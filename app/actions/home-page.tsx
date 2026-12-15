@@ -1,6 +1,7 @@
 import type { Handle, RemixNode } from 'remix/component'
 
 import { ArrowLink, Footer, Nav, Scene, SceneHead, Tabs } from '../ui/layout.tsx'
+import { EngineRun } from '../ui/engine-run.tsx'
 import { install, links } from '../ui/links.ts'
 import { Document } from './document.tsx'
 import { CopyButton } from './public/copy-button.tsx'
@@ -191,6 +192,8 @@ function Engine() {
           </>
         }
       />
+      <EngineRun />
+      <p class="mt-10 mb-4 text-[13px] font-bold tracking-wide text-overlay uppercase">Every tool</p>
       <Tabs
         name="engine"
         label="Engine tools"
@@ -251,15 +254,6 @@ function Engine() {
           },
         ]}
       />
-      <div class="mt-7">
-        <Shot
-          src="/media/engine-render.png"
-          width={1280}
-          height={720}
-          alt="A frame from a video mockingbird rendered: a sunset over hills with the title Coastal trip"
-          caption="A frame from a finished render. mockingbird never overwrites a file: the MP4 lands next to the original."
-        />
-      </div>
       <p class="mt-6 border-l-[3px] border-teal pl-4 text-[14px] text-soft">
         <code class="text-sky">{install.setup}</code> finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, whichever
         you have, and asks before adding mockingbird to each. Any other MCP client takes{' '}
