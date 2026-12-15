@@ -5,7 +5,7 @@
 
 interface Step {
   tool: string
-  ms: string
+  took: string
   does: string
   out?: string[]
   img?: { src: string; alt: string; width: number; height: number }
@@ -14,13 +14,13 @@ interface Step {
 const STEPS: Step[] = [
   {
     tool: 'measure',
-    ms: '87 ms',
+    took: '87 ms',
     does: 'Checks what came in.',
     out: ['size 1280x720', 'length 13.1s', 'loudness -20.8 LUFS, true peak -6.8 dBTP'],
   },
   {
     tool: 'transcribe',
-    ms: '5.1 s',
+    took: '5.1 s',
     does: 'Every word with its time, by Whisper large-v3 on the Mac.',
     out: [
       '28 words, 129 a minute',
@@ -33,13 +33,20 @@ const STEPS: Step[] = [
   },
   {
     tool: 'pauses',
-    ms: '153 ms',
-    does: 'Finds the dead air, since the agent can’t listen.',
-    out: ['3 pauses, start end length (s):', '1.89 3.71 1.82', '4.66 5.78 1.12', '9.48 11.20 1.72'],
+    took: '153 ms',
+    does: 'Finds the dead air, since the agent can’t listen, and suggests clips that keep 0.15 s into each pause so no word is clipped.',
+    out: [
+      '3 pauses, start end length (s):',
+      '1.89 3.71 1.82',
+      '4.66 5.78 1.12',
+      '9.48 11.20 1.72',
+      '',
+      'clips: [{"from":0,"to":2.04},{"from":3.56,"to":4.81},{"from":5.63,"to":9.63},{"from":11.05,"to":13.08}]',
+    ],
   },
   {
     tool: 'frames',
-    ms: '209 ms',
+    took: '209 ms',
     does: 'A still every 4 seconds, so the agent can see the shot and pick what to keep in frame.',
     img: {
       src: '/media/engine-frames.jpg',
@@ -50,21 +57,27 @@ const STEPS: Step[] = [
   },
   {
     tool: 'the agent',
-    ms: 'decides',
-    does: 'Keeps three stretches on word boundaries. “Um, so” and the long pauses go.',
+    took: 'decides',
+    does: 'Takes three of the four suggested clips. The one it drops, 3.56–4.81, is “Um, so”.',
     out: ['clips: 0–2.04, 5.63–9.63 (zoom 1.15), 11.05–13.08'],
   },
   {
     tool: 'captions',
-    ms: '6.3 s',
+    took: '6.3 s',
     does: 'Word-by-word captions, timed to the cut, not the source.',
     out: ['00:00:00,040 --> 00:00:01,340', 'Here’s <00:00:00,370>how <00:00:00,560>Mockingbird'],
   },
   {
     tool: 'render',
-    ms: '4.1 s',
+    took: '4.1 s',
     does: 'Cuts, crops to 9:16 around the focus, draws the captions and sets the loudness.',
     out: ['talk-short.mp4 (00:08.04), sound -20.4 LUFS, brought to -14.0 LUFS, captions drawn on the picture'],
+  },
+  {
+    tool: 'measure',
+    took: '77 ms',
+    does: 'Checks what came out.',
+    out: ['size 1080x1920', 'length 8.0s', 'loudness -14.0 LUFS, true peak -2.0 dBTP'],
   },
 ]
 
@@ -92,7 +105,7 @@ export function EngineRun() {
             <div class="min-w-0">
               <p class="text-[14px]">
                 <span class={step.tool === 'the agent' ? 'font-bold text-mauve' : 'font-bold text-sky'}>{step.tool}</span>
-                <span class="text-overlay"> · {step.ms}</span>
+                <span class="text-overlay"> · {step.took}</span>
               </p>
               <p class="text-[14px] text-soft">{step.does}</p>
               {step.out && (
@@ -129,7 +142,9 @@ export function EngineRun() {
           <table class="w-full text-left text-[14px]">
             <thead>
               <tr class="border-b border-surface0 text-overlay">
-                <th class="py-2 pr-4 font-normal" />
+                <th class="py-2 pr-4 font-normal">
+                  <span class="sr-only">Measure</span>
+                </th>
                 <th class="py-2 pr-4 font-normal">In</th>
                 <th class="py-2 font-normal">Out</th>
               </tr>
@@ -145,8 +160,8 @@ export function EngineRun() {
             </tbody>
           </table>
           <p class="mt-4 text-[14px] text-soft">
-            Six tool calls and a last measure, about 16 seconds of work on the Mac. The short lands next to the original, which is never
-            overwritten. This is a real run, with the output cut for length.
+            Seven tool calls, about 16 seconds of work on the Mac. The short lands next to the original, which is never
+            overwritten. This is a real run, with the output cut for length. The player here shows a half-size copy.
           </p>
         </div>
       </div>
