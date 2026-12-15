@@ -43,7 +43,7 @@ describe('root controller', () => {
     assert.match(body, /id="quick-start"/)
     // links between docs stay on the site, links into the repo go to GitHub
     assert.match(body, /href="\/docs\/philosophy"/)
-    assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/main\/scripts\/install\.sh"/)
+    assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/staging\/scripts\/install\.sh"/)
   })
 
   it('GET /docs/philosophy keeps GitHub-style anchors', async () => {

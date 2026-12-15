@@ -20,7 +20,6 @@ export const links = {
   models: '/docs/models',
   privacy: '/docs/privacy',
   mcp: '/docs/mcp',
-  register: '/docs/mcp#register-it',
   philosophy: '/docs/philosophy',
 }
 

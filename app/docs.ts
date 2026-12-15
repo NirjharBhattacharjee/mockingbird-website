@@ -56,6 +56,12 @@ const stripTags = (html: string) =>
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
 
+// The mockingbird branch content/docs was synced from. Links out of the
+// synced docs go to that branch, since some files they name aren't on main
+// yet. Switch it to 'main' once the editor's docs land there.
+export const DOCS_BRANCH = 'staging'
+export const docsBlob = `${links.repo}/blob/${DOCS_BRANCH}`
+
 /**
  * Points links between docs at these pages, and the rest of the repo at
  * GitHub. Links in the site's own docs are already written as /docs/... or
@@ -64,12 +70,12 @@ const stripTags = (html: string) =>
 export function rewriteHref(href: string): string {
   let doc = href.match(/^(?:\.\/)?([A-Z_]+\.md)(#.*)?$/)
   if (doc) {
-    let target = DOCS.find((d) => d.file === doc[1] && !d.site)
+    let target = DOCS.find((d) => d.file === doc[1])
     if (target) return docHref(target.slug) + (doc[2] ?? '')
-    return `${links.repo}/blob/main/docs/${doc[1]}${doc[2] ?? ''}`
+    return `${docsBlob}/docs/${doc[1]}${doc[2] ?? ''}`
   }
-  if (href.startsWith('../')) return `${links.repo}/blob/main/${href.slice(3)}`
-  if (href.startsWith('./')) return `${links.repo}/blob/main/docs/${href.slice(2)}`
+  if (href.startsWith('../')) return `${docsBlob}/${href.slice(3)}`
+  if (href.startsWith('./')) return `${docsBlob}/docs/${href.slice(2)}`
   return href
 }
 

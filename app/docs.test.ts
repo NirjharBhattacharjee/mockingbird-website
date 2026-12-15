@@ -26,8 +26,8 @@ describe('rewriteHref', () => {
   })
 
   it('sends docs this site doesn\'t list, and the rest of the repo, to GitHub', () => {
-    assert.match(rewriteHref('./WORKSPACE.md#6-running-it'), /github\.com\/.*\/blob\/main\/docs\/WORKSPACE\.md#6-running-it$/)
-    assert.match(rewriteHref('../plugin/README.md'), /\/blob\/main\/plugin\/README\.md$/)
+    assert.match(rewriteHref('./WORKSPACE.md#6-running-it'), /github\.com\/.*\/blob\/staging\/docs\/WORKSPACE\.md#6-running-it$/)
+    assert.match(rewriteHref('../plugin/README.md'), /\/blob\/staging\/plugin\/README\.md$/)
   })
 
   it('leaves the site\'s own links alone', () => {

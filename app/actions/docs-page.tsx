@@ -1,6 +1,6 @@
 import { type Handle, unsafeHTML } from 'remix/component'
 
-import { DOCS, type Doc, docHref } from '../docs.ts'
+import { DOCS, type Doc, docHref, docsBlob } from '../docs.ts'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { links } from '../ui/links.ts'
 import { cx } from './public/lib/events.ts'
@@ -49,7 +49,7 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
               ) : (
                 <>
                   This page is <code>docs/{doc.file}</code> in the mockingbird repo.{' '}
-                  <a class="link" href={`${links.repo}/blob/main/docs/${doc.file}`}>
+                  <a class="link" href={`${docsBlob}/docs/${doc.file}`}>
                     Edit it on GitHub
                   </a>
                 </>
