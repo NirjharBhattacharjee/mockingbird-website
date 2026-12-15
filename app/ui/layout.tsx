@@ -30,9 +30,30 @@ function Chip(handle: Handle<{ shortcut: string; href: string; current?: string;
   }
 }
 
+// The strip above the nav on every page. One short line on phones, so it
+// never wraps at 320px.
+function ReleaseBanner() {
+  return () => (
+    <a
+      href={links.v1}
+      class="pointer-events-auto flex h-8 items-center justify-center gap-2 overflow-hidden border-b border-surface0 bg-crust px-4 text-[12px] whitespace-nowrap text-soft hover:text-text sm:text-[13px]"
+    >
+      <span aria-hidden="true" class="text-green">
+        [v1]
+      </span>
+      <span class="md:hidden">engine out · editor 1 Jan 2027</span>
+      <span class="hidden md:inline">
+        The engine's v1.0.0 is out, and the editor comes out on 1 January 2027.{' '}
+        <span class="text-sky underline underline-offset-4">Read the release notes →</span>
+      </span>
+    </a>
+  )
+}
+
 // On the home page the bar is see-through and the bird flies into the home
 // link as you scroll (`data-flies`). Elsewhere it's a solid bar. It spans the
 // full width, inset like the section index, so it sits on the screen edges.
+// The release strip sits on top of it, on every page.
 export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
   return () => {
     let { home, current } = handle.props
@@ -43,6 +64,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
           home ? 'pointer-events-none' : 'border-b border-surface0 bg-crust/85 backdrop-blur-md',
         )}
       >
+        <ReleaseBanner />
         <nav aria-label="Main" class="flex h-18 items-center gap-3 px-4">
           <a
             id="home-slot"
@@ -148,9 +170,9 @@ export function ArrowLink(handle: Handle<{ href: string; children?: RemixNode }>
 
 export function Footer() {
   let columns: [string, [string, string][]][] = [
-    ['Explore', [['Demo', '/#demo'], ['How it works', '/#how'], ['Dictionary', '/#words'], ['Meetings', '/#record'], ['AI clients', '/#mcp'], ['Install', '/#install'], ["What's next", '/#next']]],
-    ['Docs', [['User guide', links.docs], ['Architecture', links.architecture], ['Models', links.models], ['AI clients (MCP)', links.mcp], ['Troubleshooting', links.troubleshooting]]],
-    ['Project', [['GitHub', links.repo], ['Releases', links.releases], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
+    ['Explore', [['What it is', '/#about'], ['The engine', '/#engine'], ['The editor', '/#editor'], ["What's new", '/#new'], ['What to ask', '/#ask'], ['Install', '/#install']]],
+    ['Docs', [['Getting started', links.start], ['User guide', links.docs], ['The editor', links.editor], ['The engine', links.engine], ['Tools (MCP)', links.mcp], ['Architecture', links.architecture], ['Models', links.models], ['Troubleshooting', links.troubleshooting]]],
+    ['Project', [['GitHub', links.repo], ['Releases', links.releases], ['v1.0.0', links.v1], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
     ['Community', [['Issues', links.issues], ['Contributing', links.contributing], ['Philosophy', links.philosophy]]],
   ]
   return () => (
@@ -159,9 +181,9 @@ export function Footer() {
         <div class="space-y-3">
           <p class="text-[18px] font-extrabold text-sky">mockingbird</p>
           <p class="text-[14px] text-overlay">
-            Local voice dictation for macOS.
+            The video editor for AI agents.
             <br />
-            Free forever. Your voice never leaves your Mac.
+            Free, every feature. Your footage never leaves your computer.
           </p>
           <p class="text-[14px] text-green">No analytics or trackers on this site.</p>
         </div>

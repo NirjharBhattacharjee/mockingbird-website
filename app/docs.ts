@@ -1,5 +1,8 @@
-// The docs pages are mockingbird's own docs/*.md, copied into content/docs
-// with `bun run docs:sync` and rendered with Bun's built-in Markdown parser.
+// The docs pages are Markdown in content/docs, rendered with Bun's built-in
+// parser. Most of them are mockingbird's own docs/*.md, copied by
+// `bun run docs:sync`: don't edit those here, edit them in the mockingbird repo.
+// The ones marked `site: true` are written for this site (what a first-time
+// user needs, in plain words). Sync never touches them.
 
 import { links } from './ui/links.ts'
 
@@ -8,18 +11,23 @@ export interface DocMeta {
   file: string
   title: string
   blurb: string
+  /** Written for this site, not copied from mockingbird's docs/. */
+  site?: true
 }
 
 export const DOCS: DocMeta[] = [
-  { slug: '', file: 'README.md', title: 'User guide', blurb: 'Install, every command, permissions, troubleshooting' },
-  { slug: 'agent-install', file: 'AGENT_INSTALL.md', title: 'Set up with an agent', blurb: 'Let a coding agent install it for you' },
+  { slug: 'start', file: 'GETTING_STARTED.md', title: 'Getting started', blurb: 'Install it, connect your agent, make your first edit', site: true },
+  { slug: 'agent-install', file: 'AGENT_INSTALL.md', title: 'Set up with an agent', blurb: 'Let a coding agent install and connect it for you' },
+  { slug: '', file: 'README.md', title: 'User guide', blurb: 'Install, every command, settings, troubleshooting' },
+  { slug: 'editor', file: 'EDITOR.md', title: 'The editor', blurb: 'The window where you talk to an agent and see each change in pictures', site: true },
+  { slug: 'engine', file: 'ENGINE.md', title: 'The engine', blurb: 'What your agent can do with mockingbird, in plain words', site: true },
+  { slug: 'mcp', file: 'MCP.md', title: 'Tools for agents (MCP)', blurb: 'Every tool and option, and how to register it with an agent' },
+  { slug: 'colour', file: 'COLOUR.md', title: 'Colour', blurb: 'Grading, matching a reference, LUTs and scopes' },
   { slug: 'philosophy', file: 'PHILOSOPHY.md', title: 'Philosophy', blurb: 'Why it exists, and what it must never become' },
-  { slug: 'architecture', file: 'ARCHITECTURE.md', title: 'Architecture', blurb: 'The stack, the pipeline, and who owns what' },
+  { slug: 'architecture', file: 'ARCHITECTURE.md', title: 'Architecture', blurb: 'The stack, how an edit flows, and who owns what' },
   { slug: 'models', file: 'MODELS.md', title: 'Models', blurb: 'Every model it runs, and why' },
   { slug: 'privacy', file: 'SECURITY_PRIVACY.md', title: 'Security & privacy', blurb: 'What it touches, and what it never does' },
-  { slug: 'database', file: 'DATABASE.md', title: 'Database', blurb: 'The SQLite schema, in full' },
-  { slug: 'tui', file: 'TUI.md', title: 'Terminal UI', blurb: 'The Catppuccin TUI and its screens' },
-  { slug: 'mcp', file: 'MCP.md', title: 'AI clients (MCP)', blurb: 'Transcription and the dictionary as tools for AI clients' },
+  { slug: 'database', file: 'DATABASE.md', title: 'Database', blurb: 'The SQLite files it keeps, in full' },
 ]
 
 export interface Doc extends DocMeta {
@@ -48,17 +56,26 @@ const stripTags = (html: string) =>
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
 
-/** Points links between docs at these pages, and the rest of the repo at GitHub. */
+/**
+ * Points links between docs at these pages, and the rest of the repo at
+ * GitHub. Links in the site's own docs are already written as /docs/... or
+ * https://..., so they pass through.
+ */
 export function rewriteHref(href: string): string {
-  let doc = href.match(/^\.\/([A-Z_]+\.md)(#.*)?$/)
+  let doc = href.match(/^(?:\.\/)?([A-Z_]+\.md)(#.*)?$/)
   if (doc) {
-    let target = DOCS.find((d) => d.file === doc[1])
+    let target = DOCS.find((d) => d.file === doc[1] && !d.site)
     if (target) return docHref(target.slug) + (doc[2] ?? '')
+    return `${links.repo}/blob/main/docs/${doc[1]}${doc[2] ?? ''}`
   }
   if (href.startsWith('../')) return `${links.repo}/blob/main/${href.slice(3)}`
   if (href.startsWith('./')) return `${links.repo}/blob/main/docs/${href.slice(2)}`
   return href
 }
+
+// A picture in a synced doc is `assets/...` next to the doc; the sync script
+// copies those to /media/docs.
+const rewriteSrc = (src: string) => (src.startsWith('assets/') ? `/media/docs/${src.slice(7)}` : src)
 
 export function renderMarkdown(markdown: string): Pick<Doc, 'html' | 'toc'> {
   let toc: Doc['toc'] = []
@@ -76,6 +93,7 @@ export function renderMarkdown(markdown: string): Pick<Doc, 'html' | 'toc'> {
       return `<h${level} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${inner}</h${level}>`
     })
     .replace(/href="([^"]+)"/g, (_, href: string) => `href="${rewriteHref(href)}"`)
+    .replace(/<img src="([^"]+)"/g, (_, src: string) => `<img loading="lazy" src="${rewriteSrc(src)}"`)
     // the first h1 is the page title, which the page draws itself
     .replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
   return { html, toc }

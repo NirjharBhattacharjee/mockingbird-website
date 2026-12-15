@@ -1,6 +1,6 @@
 # mockingbird-website agent guide
 
-The marketing site for [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird). Remix 3, TypeScript, Tailwind v4, run with Bun.
+The website for [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird), the video editing engine for AI agents (an MCP server an agent drives to edit real footage locally) and its editor. It is not about voice dictation: that was removed after v0.3.2. Remix 3, TypeScript, Tailwind v4, run with Bun.
 
 ## Commands
 
@@ -23,8 +23,10 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/routes.ts`, `app/router.ts`, `app/actions/controller.tsx`: route contract, router, actions
 - `app/actions/document.tsx`: the `<html>` shell (fonts, `/styles.css`, `/theme-init.js`, import map)
 - `app/actions/home-page.tsx`: the home page: the hero, then one full-height `Scene` per section, rendered on the server
-- `app/actions/docs-page.tsx`, `app/docs.ts`: the `/docs` pages, rendered with `Bun.markdown` from `content/docs/`
-- `content/docs/`: a copy of mockingbird's `docs/*.md`. Refresh it with `bun run docs:sync` (reads `../mockingbird`, or `$MOCKINGBIRD_DIR`), don't edit it here
+- `app/actions/docs-page.tsx`, `app/docs.ts`: the `/docs` pages, rendered with `Bun.markdown` from `content/docs/`. `DOCS` is the nav order, titles and blurbs. `rewriteHref` points links between synced docs at these pages and the rest of the repo at GitHub
+- `content/docs/`: the docs pages, as Markdown. Two kinds, told apart by `site: true` in `app/docs.ts`:
+  - **Site-owned** (`GETTING_STARTED.md`, `ENGINE.md`, `EDITOR.md`): written for this site, for people who aren't developers. Edit them here. Write plain, short sentences, link to other docs as `/docs/<slug>`, show pictures from `/media/` (the editor's are `/media/editor-*.png`), and never use git words for the editor (commit, branch, merge, SHA, worktree). `EDITOR.md` says what's built and what's still coming, so check it against mockingbird's `docs/WORKSPACE.md` before changing it
+  - **Synced**: copies of mockingbird's `docs/*.md`. Don't edit them here. `bun run docs:sync` (`scripts/docs-sync.ts`) copies only the upstream files named in `DOCS`, from `../mockingbird/docs` or `$MOCKINGBIRD_DIR/docs`, and the pictures they show to `public/media/docs/`. It never touches a `site: true` file. To add or drop a synced doc, change `DOCS`, then sync and delete the old file by hand. Sync from mockingbird's `staging` docs, not `main`, until the workspace docs are promoted
 - `app/ui/`: server-only layout pieces (nav, scene, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)
@@ -42,6 +44,6 @@ The tests run under Bun (`bun --bun remix test`) because the docs need `Bun.mark
 These come from mockingbird's [PHILOSOPHY.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/main/docs/PHILOSOPHY.md):
 
 - No analytics, trackers, cookies or third-party requests. Fonts are self-hosted.
-- Never call the microphone. The talk demo is scripted.
+- Never call the microphone.
 - Nothing that implies a paid tier, credits, or "free for now".
 - Respect `prefers-reduced-motion`. Every animation needs a still fallback.

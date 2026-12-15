@@ -1,14 +1,6 @@
 import { clientEntry, on, type Handle } from 'remix/component'
 
-import {
-  type TalkState,
-  currentSceneIndex,
-  cx,
-  isPageShortcut,
-  onTalk,
-  prefersReducedMotion,
-  scenes,
-} from './lib/events.ts'
+import { currentSceneIndex, cx, isPageShortcut, prefersReducedMotion, scenes } from './lib/events.ts'
 
 interface Scene {
   id: string
@@ -16,18 +8,10 @@ interface Scene {
   accent: string
 }
 
-const STATUS: Record<TalkState, [string, string]> = {
-  idle: ['idle', 'hold F to talk'],
-  listening: ['listening…', 'let go to type'],
-  transcribing: ['transcribing…', 'on this Mac, offline'],
-  typed: ['typed at your cursor', 'nothing left the machine'],
-}
-
-// Bottom left: where you are on the page, and what the demo bird is doing.
-// Also owns ↑ and ↓, which jump between scenes.
+// Bottom left: where you are on the page. Also owns ↑ and ↓, which jump
+// between scenes.
 export const SectionIndex = clientEntry(import.meta.url, function SectionIndex(handle: Handle<{ scenes: Scene[] }>) {
   let current = 0
-  let talk: TalkState = 'idle'
   let list: HTMLElement[] = []
 
   function go(i: number) {
@@ -58,27 +42,15 @@ export const SectionIndex = clientEntry(import.meta.url, function SectionIndex(h
       },
       { signal },
     )
-    onTalk((state) => {
-      talk = state
-      handle.update()
-    }, signal)
   })
 
   return () => {
-    let [title, sub] = STATUS[talk]
     let accent = handle.props.scenes[current]?.accent
     return (
       <aside
         aria-label="Sections"
         class="fixed bottom-4 left-4 z-40 hidden w-52 border border-surface0 bg-mantle/90 p-3 text-[13px] backdrop-blur xl:block"
       >
-        <p role="status" aria-live="polite" class="mb-2.5 flex items-center gap-2 border-b border-surface0 pb-2.5 leading-tight">
-          <i class={cx('block size-2 shrink-0', talk === 'listening' ? 'animate-pulse bg-red' : talk === 'idle' ? 'bg-overlay' : 'bg-green')} />
-          <span>
-            <span class="block text-text">{title}</span>
-            <span class="block text-overlay">{sub}</span>
-          </span>
-        </p>
         <ol class="relative pl-4">
           <i
             aria-hidden="true"

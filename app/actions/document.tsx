@@ -13,9 +13,9 @@ export interface DocumentProps {
 
 export const SITE_URL = 'https://mockingbirdvoice.org'
 
-const DEFAULT_TITLE = 'mockingbird — local voice dictation for macOS'
+const DEFAULT_TITLE = 'mockingbird — the video editor for AI agents'
 const DEFAULT_DESCRIPTION =
-  'Hold Fn, speak, let go. Free forever, open source, and your voice never leaves your Mac.'
+  'Hand your AI agent a recording and get an edited video back. Free and open source, every feature, and your footage never leaves your computer.'
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {

@@ -9,7 +9,7 @@
     "css:watch": "tailwindcss -i app/styles/app.css -o public/styles.css --watch",
     "test": "NODE_ENV=test bun --bun remix test",
     "typecheck": "tsc --noEmit",
-    "docs:sync": "cp ${MOCKINGBIRD_DIR:-../mockingbird}/docs/*.md content/docs/"
+    "docs:sync": "bun scripts/docs-sync.ts"
   },
   "dependencies": {
     "remix": "^3.0.0"

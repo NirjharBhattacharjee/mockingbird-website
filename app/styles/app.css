@@ -110,7 +110,7 @@
     background: var(--crust);
     color: var(--text);
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 7rem;
     -webkit-font-smoothing: antialiased;
   }
   body {
@@ -219,7 +219,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 7rem;
 }
 .doc h1 {
   margin: 3.5rem 0 1rem;
@@ -385,19 +385,6 @@
   }
 }
 
-/* level meter bars in the demo */
-@keyframes meter {
-  0%, 100% { transform: scaleY(0.15); }
-  50% { transform: scaleY(1); }
-}
-[data-state="listening"] .meter-bar {
-  animation: meter calc(260ms + var(--i) * 37ms) steps(5) infinite alternate;
-}
-.meter-bar {
-  transform-origin: bottom;
-  transform: scaleY(0.15);
-}
-
 /* the scroll hint's arrow nudges down */
 @keyframes nudge {
   0%, 100% { transform: none; }
@@ -406,14 +393,6 @@
 .nudge {
   display: inline-block;
   animation: nudge 1.6s steps(3) infinite;
-}
-
-/* the meeting scene's REC light blinks, in step with its pixel one */
-@keyframes rec-blink {
-  67% { opacity: 0.25; }
-}
-.rec-dot {
-  animation: rec-blink 1.2s steps(1) infinite;
 }
 
 /* flavor switch: a quick diagonal wipe (View Transitions) */
@@ -527,4 +506,12 @@ html[data-flying] aside[aria-label="Sections"] {
   .btn-ghost {
     translate: none !important;
   }
+}
+
+.doc img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem 0;
+  border: 1px solid var(--surface0);
+  border-radius: 0.75rem;
 }

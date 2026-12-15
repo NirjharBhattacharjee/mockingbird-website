@@ -3,7 +3,7 @@
 </h3>
 
 <p align="center">
-  The website for <a href="https://github.com/NirjharBhattacharjee/mockingbird">mockingbird</a>, local voice dictation for macOS.<br>
+  The website for <a href="https://github.com/NirjharBhattacharjee/mockingbird">mockingbird</a>, the video editing engine for AI agents, and its editor.<br>
   Live at <a href="https://mockingbirdvoice.org">mockingbirdvoice.org</a>.
 </p>
 
@@ -17,18 +17,22 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/landing.gif" alt="The landing page: the pixel wordmark assembles under the bird, holding F lights up the level meter, then scrolling morphs the pixels into each section's shape: the bird, the model pipeline, the dictionary book, the plug and the terminal" width="100%">
-</p>
-
-<p align="center">
   <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/palette/macchiato.png" width="400" alt="">
 </p>
 
-A pixel canvas sits behind the whole page. The wordmark assembles from
-scattered pixels, then morphs into a new shape for every section as you
-scroll, and in the last section you can fly the bird down a road. The docs at
-[/docs](https://mockingbirdvoice.org/docs) are rendered from mockingbird's own
-`docs/`.
+The site explains mockingbird: an MCP server your agent drives to edit real
+footage on your computer, and an editor where you talk to that agent and see
+each change in pictures. The home page sits on a pixel canvas that changes
+shape as you scroll. The docs at [/docs](https://mockingbirdvoice.org/docs)
+have two sources:
+
+- **Written for this site**, in `content/docs/`: [Getting
+  started](content/docs/GETTING_STARTED.md), [The
+  engine](content/docs/ENGINE.md) and [The editor](content/docs/EDITOR.md).
+  Edit these here.
+- **Copied from mockingbird's own `docs/`**: the user guide, the tools
+  reference, colour, philosophy, architecture and the rest. Edit these in the
+  mockingbird repo, then run `bun run docs:sync`.
 
 This repo is separate from the app on purpose: nothing here ships with
 mockingbird, and nothing in the app depends on it.
@@ -51,16 +55,16 @@ the server on change, so reload the browser after an edit.
 | `bun run start` | Production mode |
 | `bun run test` | Tests (under Bun, the docs need `Bun.markdown`) |
 | `bun run typecheck` | Type-check |
-| `bun run docs:sync` | Copy `docs/*.md` from `../mockingbird` (or `$MOCKINGBIRD_DIR`) |
+| `bun run docs:sync` | Copy the upstream docs listed in `app/docs.ts` from `../mockingbird/docs` (or `$MOCKINGBIRD_DIR/docs`). Site-written docs are never touched |
 
 ## ⌨️ On the page
 
 | Key | Does |
 |---|---|
-| **F** (hold) | Run the talk demo: the level meter jumps and raw speech turns into clean text. It's scripted, the page never asks for the microphone |
-| **T** | Cycle the Catppuccin flavors: Mocha, Macchiato, Frappé, Latte |
+| **T** | Cycle the Catppuccin flavors |
 | **↑ / ↓** | Move between sections |
-| **I G P H** | Jump to install, the guide, the philosophy, GitHub |
+
+The page lists its other keys beside the controls they belong to.
 
 ## 🧭 Ground rules
 
