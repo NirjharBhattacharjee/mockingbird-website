@@ -1,7 +1,7 @@
 // The last scene: fly the pixel bird yourself, seen from behind, over the
 // road. Nothing is captured until you take off (the button, or Space/Enter
 // with the scene in view). Esc, scrolling up or the land button give the page
-// back. F stays "hold to talk".
+// back.
 //
 // This file owns the input and the motion; the pixel field draws it.
 

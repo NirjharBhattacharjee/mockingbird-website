@@ -1,10 +1,12 @@
 import { type Handle, unsafeHTML } from 'remix/component'
 
-import { DOCS, type Doc, docHref } from '../docs.ts'
+import { DOCS, type Doc, docHref, docsBlob } from '../docs.ts'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { links } from '../ui/links.ts'
 import { cx } from './public/lib/events.ts'
 import { Document } from './document.tsx'
+
+const SITE_REPO = 'https://github.com/NirjharBhattacharjee/mockingbird-website'
 
 export function DocsPage(handle: Handle<{ doc: Doc }>) {
   return () => {
@@ -12,8 +14,8 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
     return (
       <Document title={`${doc.title} — mockingbird docs`} description={doc.blurb} path={docHref(doc.slug)}>
         <Nav current={docHref(doc.slug)} />
-        <div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-28 pb-24 md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_14rem]">
-          <nav aria-label="Docs" class="md:sticky md:top-24 md:self-start">
+        <div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-36 pb-24 md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_14rem]">
+          <nav aria-label="Docs" class="md:sticky md:top-32 md:self-start">
             <ul class="flex gap-x-4 gap-y-1 overflow-x-auto text-[15px] md:flex-col md:overflow-visible">
               {DOCS.map((d) => (
                 <li class="shrink-0">
@@ -37,15 +39,26 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
             <p class="mt-3 text-[17px] text-soft">{doc.blurb}</p>
             <article class="doc mt-8" innerHTML={unsafeHTML(doc.html)} />
             <p class="mt-16 border-t border-surface0 pt-5 text-[14px] text-overlay">
-              This page is <code>docs/{doc.file}</code> in the mockingbird repo.{' '}
-              <a class="link" href={`${links.repo}/blob/main/docs/${doc.file}`}>
-                Edit it on GitHub
-              </a>
+              {doc.site ? (
+                <>
+                  This page is written for this site: <code>content/docs/{doc.file}</code>.{' '}
+                  <a class="link" href={`${SITE_REPO}/blob/main/content/docs/${doc.file}`}>
+                    Edit it on GitHub
+                  </a>
+                </>
+              ) : (
+                <>
+                  This page is <code>docs/{doc.file}</code> in the mockingbird repo.{' '}
+                  <a class="link" href={`${docsBlob}/docs/${doc.file}`}>
+                    Edit it on GitHub
+                  </a>
+                </>
+              )}
             </p>
           </main>
 
           {doc.toc.length > 1 && (
-            <nav aria-label="On this page" class="hidden xl:sticky xl:top-24 xl:block xl:self-start">
+            <nav aria-label="On this page" class="hidden xl:sticky xl:top-32 xl:block xl:self-start">
               <p class="mb-2 text-[14px] font-bold text-text">On this page</p>
               <ul class="space-y-1.5 text-[14px]">
                 {doc.toc.map((h) => (

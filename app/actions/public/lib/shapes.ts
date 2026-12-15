@@ -8,7 +8,7 @@ export interface Cell {
   x: number
   y: number
   role: Role
-  /** shapes with parts number them from 1 (the pipeline's four stages) */
+  /** shapes with parts number them from 1 (the engine's four stages) */
   group: number
   /** depth in cells, toward the viewer; flat shapes leave it out */
   z?: number
@@ -22,22 +22,17 @@ export const FONT = '"JetBrains Mono Nerd", "JetBrains Mono Nerd Icons"'
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
-  mic: '\uf130',
-  globe: '\uf0ac',
-  words: '\uf075',
+  eye: '\uf06e',
+  scissors: '\uf0c4',
   magic: '\uf0d0',
-  cursor: '\uf246',
+  eyedropper: '\uf1fb',
   terminal: '\uf489',
-  book: '\uf02d',
-  plug: '\uf1e6',
+  film: '\uf008',
 }
 
 /** Resolves once the shapes' glyphs can be drawn on a canvas. */
 export function loadShapeFonts(): Promise<unknown> {
-  return Promise.all([
-    document.fonts.load(`800 40px ${FONT}`, 'fn'),
-    document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')),
-  ]).catch(() => {})
+  return document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')).catch(() => {})
 }
 
 type Draw = (ctx: CanvasRenderingContext2D, size: number) => void
@@ -139,18 +134,18 @@ export const SWAY: Motion = { sway: 0.22, holdOnTouch: true }
 
 /** Each shape's own motion, set as the sections get their redesigns. */
 export const MOTION: Record<string, Motion> = {
-  // the Fn key turns on its own, leans so you see its top, and holds still
-  // facing you while you touch it
-  fn: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
   // the bird in the middle sways; the four stages orbit it once every 24s
   pipeline: { sway: 0.6, tilt: 0.55, orbit: (2 * Math.PI) / 24 },
-  // the lock turns like the Fn key, and holds still when touched
+  // the lock turns on its own, leans so you see its top, and holds still
+  // facing you while you touch it
   lock: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
   // the road stays put: you're driving down it
   road: {},
-  // the dictionary and the plug turn like the lock
-  book: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
-  plug: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
+  // the editor's window swings gently, like a screen on a desk
+  window: { sway: 0.32, tilt: 0.18, holdOnTouch: true },
+  // the film strip and the colour wheel turn like the lock
+  film: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
+  wheel: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
 }
 
 /**
@@ -163,18 +158,17 @@ export type Ambient = 'flock' | 'rise' | 'orbit' | 'fall' | 'motes' | 'rush'
 
 export const AMBIENT: Record<string, Ambient> = {
   bird: 'flock',
-  fn: 'rise',
   pipeline: 'orbit',
+  window: 'motes',
+  wheel: 'rise',
+  film: 'rush',
   terminal: 'fall',
   lock: 'motes',
   road: 'rush',
   heart: 'rise',
-  book: 'motes',
-  rec: 'orbit',
-  plug: 'rise',
 }
 
-/** The pipeline ring's radius, as a share of the shape: wide enough to clear the panel. */
+/** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
 export const RING = 0.62
 
 /** Gives a flat shape thickness: its face in front, its border repeated back as walls. */
@@ -216,34 +210,9 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
       let oy = Math.round((size - s.h) / 2)
       return s.cells.map((c) => ({ ...c, x: c.x + ox, y: c.y + oy }))
     }
-    case 'fn': {
-      // A keycap like the Mac's: "fn" top right, a globe bottom left, on a
-      // rounded cap with real thickness (its rim extruded back into walls).
-      let cap = (ctx: CanvasRenderingContext2D, s: number) => {
-        ctx.beginPath()
-        ctx.roundRect(s * 0.12, s * 0.12, s * 0.76, s * 0.76, s * 0.12)
-      }
-      let face = rasterize(size, [
-        {
-          role: 'lavender',
-          draw: (ctx, s) => {
-            ctx.lineWidth = Math.max(2, Math.round(s * 0.05))
-            cap(ctx, s)
-            ctx.stroke()
-          },
-        },
-        { role: 'sky', draw: (ctx, s) => glyph(ctx, 'fn', s * 0.6, s * 0.34, s * 0.28, 800) },
-        { role: 'sky', draw: (ctx, s) => glyph(ctx, ICON.globe, s * 0.33, s * 0.66, s * 0.22) },
-      ])
-      let walls = edge(rasterize(size, [{ role: 'blue', draw: (ctx, s) => (cap(ctx, s), ctx.fill()) }]))
-      let depth = Math.max(4, Math.round(size * 0.1))
-      let cells: Cell[] = face.map((c) => ({ ...c, z: depth / 2 }))
-      for (let z = -depth / 2; z < depth / 2; z += 2) for (let c of walls) cells.push({ ...c, z })
-      return cells
-    }
     case 'pipeline': {
-      // A solid pixel mockingbird in the middle, and listen → hear → tidy →
-      // type on a ring around it, joined by a dotted orbit.
+      // The engine: a solid pixel mockingbird in the middle, and see → cut →
+      // draw → grade on a ring around it, joined by a dotted orbit.
       let mid = size / 2
       let b = logo ? sampleLogo(logo, Math.round(size * 0.4)) : null
       let bird = b
@@ -252,10 +221,10 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
       let radius = size * RING
       let span = Math.round(size * 0.2)
       let stages: [string, Role][] = [
-        [ICON.mic, 'teal'],
-        [ICON.words, 'sky'],
+        [ICON.eye, 'teal'],
+        [ICON.scissors, 'sky'],
         [ICON.magic, 'mauve'],
-        [ICON.cursor, 'peach'],
+        [ICON.eyedropper, 'peach'],
       ]
       let icons = stages.flatMap(([code, role], i) =>
         rasterize(span, [{ role, group: i + 1, draw: (ctx, s) => glyph(ctx, code, s / 2, s / 2, s * 0.9) }]).map((c) => ({
@@ -276,32 +245,78 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
     }
     case 'terminal':
       return rasterize(size, [icon(ICON.terminal, 'green')])
-    case 'book':
-      return extrude(rasterize(size, [icon(ICON.book, 'mauve', 0.98)]), Math.max(4, Math.round(size * 0.08)))
-    case 'plug':
-      return extrude(rasterize(size, [icon(ICON.plug, 'sky', 0.98)]), Math.max(4, Math.round(size * 0.08)))
-    case 'rec':
-      // A record light: a ring, and the red dot inside it (group 1, it blinks)
-      return rasterize(size, [
+    case 'film':
+      return extrude(rasterize(size, [icon(ICON.film, 'sky', 0.98)]), Math.max(4, Math.round(size * 0.08)))
+    case 'wheel': {
+      // A colour wheel like a grade's: six hues round a ring, and the
+      // balance point in the middle.
+      let hues: Role[] = ['red', 'peach', 'yellow', 'green', 'sky', 'mauve']
+      let face = rasterize(size, [
+        ...hues.map((role, i): Layer => ({
+          role,
+          draw: (ctx, s) => {
+            let a = (i * Math.PI) / 3 - Math.PI / 2
+            ctx.beginPath()
+            ctx.arc(s / 2, s / 2, s * 0.44, a + 0.04, a + Math.PI / 3 - 0.04)
+            ctx.arc(s / 2, s / 2, s * 0.26, a + Math.PI / 3 - 0.06, a + 0.06, true)
+            ctx.fill()
+          },
+        })),
+        { role: 'lavender', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s / 2, s / 2, s * 0.08, 0, Math.PI * 2), ctx.fill()) },
+      ])
+      return extrude(face, Math.max(4, Math.round(size * 0.08)))
+    }
+    case 'window': {
+      // The editor: a window with three lights, the project list down the
+      // left, the video with a play button, and clips along the timeline.
+      let face = rasterize(size, [
+        {
+          role: 'lavender',
+          draw: (ctx, s) => {
+            ctx.lineWidth = Math.max(2, Math.round(s * 0.03))
+            ctx.beginPath()
+            ctx.roundRect(s * 0.06, s * 0.17, s * 0.88, s * 0.66, s * 0.03)
+            ctx.stroke()
+            ctx.fillRect(s * 0.06, s * 0.17, s * 0.88, s * 0.07)
+            // the list's edge
+            ctx.fillRect(s * 0.27, s * 0.24, Math.max(1, s * 0.012), s * 0.59)
+          },
+        },
+        { role: 'red', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s * 0.11, s * 0.205, s * 0.016, 0, Math.PI * 2), ctx.fill()) },
+        { role: 'yellow', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s * 0.155, s * 0.205, s * 0.016, 0, Math.PI * 2), ctx.fill()) },
+        { role: 'green', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s * 0.2, s * 0.205, s * 0.016, 0, Math.PI * 2), ctx.fill()) },
+        {
+          role: 'mid',
+          draw: (ctx, s) => {
+            for (let i = 0; i < 5; i++) ctx.fillRect(s * 0.1, s * (0.3 + i * 0.07), s * (i % 2 ? 0.1 : 0.13), s * 0.025)
+          },
+        },
+        {
+          role: 'sky',
+          draw: (ctx, s) => {
+            ctx.beginPath()
+            ctx.roundRect(s * 0.33, s * 0.29, s * 0.55, s * 0.3, s * 0.02)
+            ctx.fill()
+            // the play button, cut out of the video
+            ctx.globalCompositeOperation = 'destination-out'
+            ctx.beginPath()
+            ctx.moveTo(s * 0.575, s * 0.37)
+            ctx.lineTo(s * 0.575, s * 0.51)
+            ctx.lineTo(s * 0.67, s * 0.44)
+            ctx.fill()
+            ctx.globalCompositeOperation = 'source-over'
+          },
+        },
         {
           role: 'peach',
           draw: (ctx, s) => {
-            ctx.lineWidth = s * 0.06
-            ctx.beginPath()
-            ctx.arc(s / 2, s / 2, s * 0.36, 0, Math.PI * 2)
-            ctx.stroke()
+            for (let [x, w] of [[0.33, 0.16], [0.51, 0.22], [0.75, 0.13]]) ctx.fillRect(s * x, s * 0.66, s * w, s * 0.05)
           },
         },
-        {
-          role: 'red',
-          group: 1,
-          draw: (ctx, s) => {
-            ctx.beginPath()
-            ctx.arc(s / 2, s / 2, s * 0.22, 0, Math.PI * 2)
-            ctx.fill()
-          },
-        },
+        { role: 'mauve', draw: (ctx, s) => ctx.fillRect(s * 0.42, s * 0.735, s * 0.3, s * 0.035) },
       ])
+      return extrude(face, Math.max(4, Math.round(size * 0.06)))
+    }
     case 'lock': {
       // A padlock: a riveted body with a keyhole shaped like the bird, and a
       // shackle (group 1, so it can lift) with a peach highlight down one side.

@@ -14,8 +14,16 @@ describe('root controller', () => {
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
     let body = await response.text()
     assert.match(body, /<html[\s>]/)
-    // the dictionary, meeting recording and MCP scenes
-    for (let id of ['words', 'record', 'mcp']) assert.match(body, new RegExp(`data-scene="${id}"`))
+    // the engine, the editor and the install scenes
+    for (let id of ['engine', 'editor', 'install']) assert.match(body, new RegExp(`data-scene="${id}"`))
+  })
+
+  it('puts the release strip on every page', async () => {
+    for (let path of [routes.home.href(), routes.docs.href()]) {
+      let body = await (await get(path)).text()
+      assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/releases\/tag\/v1\.0\.0"/)
+      assert.match(body, /1 January 2027/)
+    }
   })
 
   it('keeps theme-init.js attributes across client-side navigations', async () => {
@@ -35,7 +43,7 @@ describe('root controller', () => {
     assert.match(body, /id="quick-start"/)
     // links between docs stay on the site, links into the repo go to GitHub
     assert.match(body, /href="\/docs\/philosophy"/)
-    assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/main\/scripts\/install\.sh"/)
+    assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/staging\/scripts\/install\.sh"/)
   })
 
   it('GET /docs/philosophy keeps GitHub-style anchors', async () => {
@@ -45,10 +53,10 @@ describe('root controller', () => {
     assert.match(body, /href="#1-why-this-exists"/)
   })
 
-  it('GET /docs/architecture keeps the double dash GitHub makes for an em dash', async () => {
-    let body = await (await get(routes.docs.href({ slug: 'architecture' }))).text()
+  it('GET /docs/models keeps the double dash GitHub makes for an em dash', async () => {
+    let body = await (await get(routes.docs.href({ slug: 'models' }))).text()
 
-    assert.match(body, /id="16-known-gaps--scope-not-yet-decided"/)
+    assert.match(body, /id="3-speech-to-text--whisper"/)
   })
 
   it('GET /docs/<unknown> is a 404', async () => {

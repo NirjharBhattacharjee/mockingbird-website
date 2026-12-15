@@ -1,918 +1,631 @@
-# mockingbird — architecture bible
+# mockingbird — architecture
 
-> **Status:** v1 in progress — the pipeline (VAD → ASR → LLM → format), live microphone capture, the Fn hotkey FSM, text injection, and a `mockingbird` CLI that runs as a login agent exist, and `data.db` holds the dictionary, edited over the IPC socket; history storage and the TUI do not yet.
+> **Status:** pivot step 1 done (#135): dictation is gone, and mockingbird is a
+> video editing engine for AI agents, served over MCP, on macOS, Linux and
+> Windows. The plan for the rest is [#134](https://github.com/NirjharBhattacharjee/mockingbird/issues/134).
 > **Owner:** bhattacharjeenirjhar26@gmail.com
-> **Last updated:** 2026-09-20
+> **Last updated:** 2026-12-08
 
 This document is the single source of truth for what mockingbird is, what it's
-built from, and why. It is written to be read cover to cover once, then used
-as a reference. When architecture changes, this file changes in the same PR —
-it is not a design doc that gets abandoned once code exists.
+built from, and why. When architecture changes, this file changes in the same
+PR.
+
+The dictation-era version of this document (the Fn hotkey state machine, text
+injection, the cleanup model, the launchd agent) is in git:
+`git show v0.3.2:docs/ARCHITECTURE.md`.
 
 ## Changelog
 
 | Date | Change |
 |---|---|
-| 2026-09-15 | Initial version. Stack finalized as TypeScript + Bun, no Electron, no Swift, no Docker for the shipped app. |
-| 2026-09-16 | `packages/llm` scoped to a provider interface + adapters (Ollama, `llama-server`), matching the existing `asr`/`inject` pattern — stays in-process, not a separate service (§6, §10). |
-| 2026-09-16 | Workspace bootstrapped; headless pipeline built in `packages/{audio,vad,asr,llm}` and `apps/daemon/src/pipeline.ts`. Corrected from measurement: VAD windows are 32ms (Silero v5 needs 512 samples), ASR returns `confidence` not `avgLogprob`, whisper-server's endpoint is `/inference`, warm LLM cleanup is ~1.1s not ~200ms (§6). Lint tool: Biome (§14). |
-| 2026-09-16 | `bun run transcribe <file>` (`apps/daemon/src/transcribe.ts`) runs the pipeline on a recording. `packages/audio` now also decodes non-WAV input by piping it through ffmpeg, so ffmpeg is used for file decoding as well as capture (§3, §10). |
-| 2026-09-17 | Live capture: `packages/audio` streams the microphone through ffmpeg into a 30s `RingBuffer`; `apps/daemon` adds the restart `Supervisor` (backoff 250ms→5s, gives up after 5 quick failures), a `Recorder` (300ms pre-roll, 2-minute cap), and `bun run listen`, a keyboard push-to-talk stand-in for the Fn FSM (§5, §10, §16). |
-| 2026-09-17 | License decided: MIT (`LICENSE`). The §16 license gap now only covers the licenses of binaries a release archive would bundle. |
-| 2026-09-18 | Text injection: `packages/inject` types text into the focused app as Unicode key events (`CGEventKeyboardSetUnicodeString` + `CGEventPost` via `bun:ffi`), and `packages/context` reads the frontmost app with `lsappinfo`. Decided against the planned clipboard-paste/`osascript` route: typing Unicode directly needs no clipboard (nothing to clobber or restore) and no AppleScript. Text is sanitized first — newlines become spaces, so dictation can never submit a message or run a shell command (§3, §10). |
-| 2026-09-18 | Fn hotkey works, via a CoreGraphics event tap through `bun:ffi` in a worker thread (`packages/hotkey`) plus the §5 state machine (`apps/daemon/src/hotkey-fsm.ts`), wired into `bun run listen`. Measured: `uiohook-napi` panics Bun 1.4.2 (`unsupported uv function: uv_cond_init`), so it's out; macOS reports Fn as `flagsChanged` keycode 63 with flag `0x800000`. The tap is listen-only and discards every key except Fn and Esc (§3, §5, §10). |
-| 2026-09-18 | `startEngines` starts `ollama serve` itself when nothing answers at a local `MOCKINGBIRD_LLM_URL`, and stops it on close; an Ollama that was already running (desktop app, Homebrew service) is left alone. The model is loaded in the background while whisper-server starts. `scripts/install.sh` sets everything up in one command and only runs Ollama for the model pull. |
-| 2026-09-20 | `mockingbird` is now one command (`apps/daemon/src/cli.ts`) with `start`/`stop`/`restart`/`status` plus the existing `listen`/`transcribe`/`type`. `start` installs a launchd LaunchAgent (`com.mockingbird.agent`, `RunAtLoad`) that runs `apps/daemon/src/agent.ts` headless; `stop` disables it, which is what survives a reboot. The wiring both modes share moved to `apps/daemon/src/session.ts`, leaving `listen.ts` as the terminal UI. Transcribed text is now printed only when it couldn't be typed. The LLM is no longer loaded at startup — it's warmed on Fn-down instead, so an idle agent holds no model. The agent runs as `~/.mockingbird/bin/mockingbird`, a copy of the bun binary re-signed under our own identifier, so macOS names the permission after mockingbird rather than bun. Measured: `bun build --compile` is not yet an option — it embeds the `onnxruntime-node` addon but not the `libonnxruntime.1.dylib` it links against, so VAD fails at runtime (§8, §10, §11, §16). |
-| 2026-09-20 | Typing now stops mid-text when focus leaves the app the words were dictated into: `packages/inject` takes a `stillWanted` guard checked before every chunk and reports how much got through, and `apps/daemon/src/session.ts` polls `frontmostApp` (50ms) alongside the typing. The pre-typing check alone wasn't enough — a long dictation is hundreds of key events with pauses between them, long enough to follow an app switch into somewhere it wasn't meant for (§10, and the injection section of SECURITY_PRIVACY.md). |
-| 2026-09-22 | macOS keeps its own action on Fn (`com.apple.HIToolbox AppleFnUsageType`, emoji picker by default), and a listen-only tap can't take the key away from it: a tap opens the picker, which takes key focus and eats the dictation that follows. Holds are unaffected, which is why only the tap modes broke. Making the tap active would fix it, at the cost of §4's listen-only guarantee and of swallowing Fn for every other app — so mockingbird reads the setting and says so in `start`/`status` (`apps/daemon/src/fn-key.ts`) rather than fighting for the key (§5, §10). |
-| 2026-09-22 | `start` no longer rewrites `AppleFnUsageType` itself: it's a system-wide setting people use for input switching, emoji and Apple Dictation, and `stop` couldn't give it back. `start` and `restart` only point at `mockingbird fn`, which saves the old value to `~/.mockingbird/fn-key.json` before writing, and `mockingbird fn --undo` restores it. |
-| 2026-09-23 | Dictated text after existing text now starts with a space: `packages/context` reads the one character before the cursor in the focused field through Accessibility (`AXSelectedTextRange`, then `AXStringForRange` for that single character, via `bun:ffi`, 250ms messaging timeout), and `session.ts` passes a `prefix` to `typeText` unless that character is whitespace, an opening bracket or quote, or unreadable. Terminals are skipped. This is the first time mockingbird reads anything from the target app, so the injection section of SECURITY_PRIVACY.md now says what exactly (§10). |
-| 2026-09-23 | Where the character before the cursor can't be read (Chrome pages, Google Docs, Electron apps), `apps/daemon/src/spacing.ts` falls back to the end of mockingbird's own last dictation into that app, but only if no key (other than Fn) was pressed and no mouse clicked since. That comes from the Fn event tap, which now also takes mouse-downs and reports other key-downs as a bare `input` event with the keycode dropped; mockingbird marks its own typed events (`kCGEventSourceUserData`) so the tap ignores them, and any key press within 300ms of a Fn press or release is treated as part of it, whatever its keycode. The log says which of these decided each space. macOS's idle clock (`CGEventSourceSecondsSinceLastEventType`) was used first and dropped: with it, double-tap dictations never got their space while hold-to-talk ones did, which points to a quick Fn tap registering there as a key press. `formatText` now finishes every non-terminal dictation as a sentence (capital first letter; a period, or a question mark when it opens like a question), since dictations of four words or fewer skip the cleanup model and Whisper often leaves both off. The cleanup prompt asks for end punctuation explicitly (§6). |
-| 2026-09-24 | Accuracy and latency pass. Ships Whisper `large-v3-turbo` Q5_0 instead of `base.en` (`scripts/install.sh`, `apps/daemon/src/runtime.ts`, with a `MOCKINGBIRD_ASR_MODEL` override), pins `language=en` on each request, and adds `bun run bench:models`. Measured on an M3, warm, 4.5s clip: base.en 177ms, small.en Q5_1 533ms, medium.en Q5_0 1508ms, turbo Q8_0 2142ms, turbo Q5_0 2248ms — accuracy chosen over speed, with the env override as the escape hatch. `packages/audio` gained `normalizeLoudness`, applied in `pipeline.ts` before VAD so a quiet voice reaches both the VAD and Whisper at a normal level. The LLM gate now also skips cleanup for confident transcripts with no filler or stutter (`looksClean`), which is where the 400-1500ms cleanup went on most dictations, and Ollama requests cap `num_predict` (§6, §10). |
-| 2026-09-24 | Pauses no longer reach Whisper as silence: `spliceSpeech` (`packages/vad`) joins the speech segments with a 150ms gap instead of keeping everything between the first and last word, since `large-v3-turbo` writes "..." or `[BLANK_AUDIO]` for a pause where `base.en` wrote nothing. `stripNonSpeech` (`packages/asr`) drops those artifacts if they appear anyway, square-bracket tags only — a dictated "(page 3)" is real text. `acceptCleanup` now needs a long cleanup to keep 80% of its length (50% for short text, where "um, yes" → "Yes." is legitimate), so the cleanup model can't quietly drop sentences from a long dictation (§6). |
-| 2026-09-24 | Measured on a 57s recording of a real voice (`bun run bench:record`, `bench/voice/`, gitignored), which reversed two guesses from earlier today: splicing the silences out of the audio (`spliceSpeech`) makes Whisper *worse*, not better, as does trimming tight to the speech — both produced wrong words and mid-sentence capitals, where keeping the silence and padding ~1s either side produced clean sentences. `spliceSpeech` is gone; `trimToSpeech` takes a `padMs` (700ms, on top of the VAD's own 300ms). The same recording put `large-v3-turbo` Q8_0 ahead of Q5_0 on both accuracy and speed (4843ms vs 5007ms), so Q8_0 is what ships. Normalizing the level stays: without it Whisper dropped ~20s of quieter speech from the middle of that recording (§6, MODELS.md). |
-| 2026-09-24 | Long dictations were losing whole passages: with 700ms of padding around the speech, `large-v3-turbo` dropped a 20s stretch from the middle of a 57s recording (373 chars vs 650). `trimToSpeech` now pads 1500ms. Whisper's own no-speech threshold (`-nth`) and non-speech-token suppression (`-sns`) made no difference; `large-v3` (non-turbo) never dropped it but runs ~2x slower for no better accuracy on this voice, so `large-v3-turbo` Q8_0 stays the default (MODELS.md). |
-| 2026-09-24 | Names: `large-v3-turbo` writes South Asian and East Asian names phonetically ("Nurj Harbada Charjee", "Aishwarya Venkatasan") because distillation shrinks the decoder that holds them; full `large-v3` Q5_0 spells them with no help, for ~0.5s more on a short dictation, so it becomes the default (turbo Q8_0 remains one `MOCKINGBIRD_ASR_MODEL` away). Adds the user dictionary `~/.mockingbird/dictionary.txt` (`packages/llm/src/dictionary.ts`): `heard => term` lines are applied as replacements to the finished text, and terms are passed to the cleanup model as spellings to keep. Reading them to Whisper as a `prompt` is opt-in (`MOCKINGBIRD_ASR_VOCABULARY=1`): measured, it fixes a name the model never gets ("Zaya Mingjiao" → "Xiaoming Zhao") but bends ones it already spells ("Bhattacharjee" → "Bhattacharje") (§6, MODELS.md §4a). |
-| 2026-09-24 | Dictionary terms are now matched by sound rather than spelling (`correctNames`/`soundOf` in `packages/llm/src/dictionary.ts`): Whisper writes an unknown name as it hears it and never the same way twice, so "Nurj Harbada Charjee" and "Nerj Herbata Chargy" both resolve to the dictionary's "Nirjhar Bhattacharjee". Consonant skeleton, aspirates folded (`bh`→`b`), spans of one to four words, and a word joins a span only if it improves the match. Measured: no false positives on "llama", "categorise the puck", "Richard", "Sid and Ash". Also measured and rejected: f16 `large-v3` (3.1 GB) spells names *worse* than Q5_0 (§6, MODELS.md §4a). |
-| 2026-09-24 | Dictated lists. Speech that enumerates things is typed as a heading plus `- ` lines: `looksLikeList` stops the gate skipping such speech, the cleanup prompt carries a worked example (without it qwen3 kept "I will get" on every line), `formatText` preserves the lines and leaves items without full stops, and `acceptCleanup` allows a list down to 0.3 of the raw length. Typing keeps line breaks only when the caller asks (`lineBreaks`), and posts each as **Shift+Return** — a new line in chat apps, never "send". Terminals still get spaces, so the §3 rule that dictation can never submit a message or run a command holds (SECURITY_PRIVACY.md, §6, §10). |
-| 2026-09-24 | Lists, continued: with a single grocery example in the prompt, qwen3 left "I need to" on every line of a dictated task list. The prompt now carries a task example and a rule to keep each item's own detail, and `bulletize` (`packages/llm`) is the deterministic backstop — repeated lead-ins are stripped and the lines bulleted without a second round trip, with a time word moved onto the end of its item (§6, MODELS.md). |
-| 2026-09-24 | Lists cover sequences too: ordered steps ("first ... then ... finally", "number one ...") become a numbered `1.` list, unordered things stay `- ` bullets, and a list of fewer than three items falls back to the sentence. A line break is typed as a real Shift press around Return rather than a Return carrying the Shift flag, so apps that track the modifier themselves see Shift+Return too. |
-| 2026-10-01 | Releases. `release.yml` publishes a GitHub Release for each `v*.*.*` tag on `main`: the checks again, then a `git archive` source tarball and its sha256, then a PR bumping the Homebrew formula in `NirjharBhattacharjee/homebrew-mockingbird` (needs the `TAP_TOKEN` secret). Re-running `scripts/install.sh` now updates: it moves `~/mockingbird` to the newest tag (refusing if the clone has local edits) and restarts a running agent. Model downloads moved from `install.sh` into `mockingbird models pull` (`apps/daemon/src/models.ts`). Under Homebrew the shim sets `MOCKINGBIRD_ROOT` to the unversioned `opt` path, because Bun resolves symlinks in `import.meta.url` and the launch agent would otherwise name a Cellar folder that `brew upgrade` deletes (§12, §14, §16). |
-| 2026-10-01 | whisper-server runs with `-nlp` (`speedFlags` in `packages/asr`, only when its `--help` lists the flag, since an unknown flag stops it starting). Without it, each `verbose_json` request ran the encoder twice, the second time only to report a language probability: measured with `large-v3` on an M3, a 0.9s clip went from 2626ms to 1379ms and a 4.5s clip from 2928ms to 1778ms, with identical transcripts. Also measured and not shipped: a smaller encoder window (`audio_ctx`) breaks `large-v3` outright (empty or looping output), and `large-v3-turbo`, though ~0.6s faster again, drops all punctuation on a 57s dictation. |
-| 2026-10-03 | The `mockingbird` command and terminal UI move to **Go with Bubble Tea**, in `apps/cli` only. The dictation engine (daemon and `packages/*`) stays TypeScript on Bun, and Swift, Objective-C and Rust stay out. The Go command talks to the engine through its commands and the IPC socket, never its code, reads `data.db` read-only and never writes it, and needs no macOS permissions of its own, which stay with the engine's runner binary. Replaces the planned OpenTUI dashboard, which had not been built (§2, §3, §10, §15, TUI.md). |
-| 2026-10-03 | Cleanup eval loop. `bun run eval:cleanup` runs promptfoo against the cleanup step (`cleanUp`, now split out of `runPipeline` so the app and the eval share it), served to promptfoo on localhost, with local Ollama only and promptfoo's telemetry and sharing off. 28 dev and 11 held-out cases, made up, with deterministic checks. Baseline with `qwen3:4b-instruct-2507-q4_K_M` on an M3: dev 22/28, held-out 11/11. The dev failures are real: fillers left in, "I think" dropped from a stutter, "the deploy" reworded to "Deployment", two comma-separated lists the gate never sent to the model, and a paragraph split into one line per sentence in 5.4s (§6, §14). |
-| 2026-10-03 | The cleanup prompt moves to `packages/llm/prompts/cleanup.md`, assembled per dictation: the rules always, the list section only when `looksLikeList` says so, terminal and dictionary sections when they apply. The rules now say to keep the speaker's words (collapse "I I", don't delete it; don't reword; keep a paragraph one paragraph). `looksLikeList` now counts "a, b and c" with one comma, since that's how people say a list. Eval, one case at a time on an M3: dev 22/28 to 28/28, held-out 11/11 to 11/11. A list dictation right after a non-list one costs about 0.5s more than before, because Ollama has to process the list section afresh (MODELS.md §5). |
-| 2026-10-03 | First Go code in `apps/cli`: the `mockingbird` binary, on Bubble Tea v2. `mockingbird start` plays the website's launch animation, the pixel bird and wordmark from TUI.md §5, while the engine's own `start` runs underneath. The status line shows the engine's latest line, and when it's done the binary prints the engine's output and exits with its code. Every other command, and `start` when output isn't a terminal, `exec`s `bun apps/daemon/src/cli.ts`, so they behave exactly as before. The binary finds the engine through `MOCKINGBIRD_ROOT`, or by walking up from its own path. CI gains a `cli` job running `gofmt`, `go vet` and `go test -race`. `install.sh` and the Homebrew formula don't build it yet, so the installed shim still runs the TypeScript CLI (§3, §11, §14). |
-| 2026-10-03 | Model comparison. `bench:models` now scores every Whisper model on 64 synthetic clips (8 voices, 3 of them Indian English) for word error, names, memory and size, and `bench:cleanup` runs the cleanup eval per Ollama model. Neither default changes: `large-v3` Q5_0 (3.2% word error, 17/32 names) and `qwen3:4b-instruct-2507-q4_K_M` (30/30, 11/11) are the most accurate, and every faster or smaller model loses accuracy. Full tables in MODELS.md §7a. |
-
-| 2026-10-03 | Users get the Go `mockingbird` command. `release.yml` tests and builds `apps/cli` into `mockingbird-darwin-arm64`, with the tag built in for `--version`, and publishes it with its sha256 in `checksums.txt`. `install.sh` downloads it for the release it checks out, checks the sha256, keeps it at `apps/cli/mockingbird` in the clone, and writes a shim that runs it with bun's folder on the PATH. A clone that isn't on a release builds it with `go` if that's installed. Without either, or for a release from before the Go command, the shim runs the TypeScript CLI as before. The Homebrew formula builds it from source with `go` as a build-only dependency. The binary holds no macOS permissions, so replacing it on an update drops no grant (§12, §14, README.md). |
-| 2026-10-04 | Installs run in parallel and quietly. `mockingbird models pull` downloads the Whisper and VAD files while Ollama pulls the cleanup model, since they come from different servers, so the wait is the longer of the two rather than the sum; it still waits for both before reporting a failure. `install.sh` installs whatever tools are missing in one `brew install`, clones or updates the code at the same time, then runs `bun install`, then the model pull and the command download together. Each step writes its own log, `~/.mockingbird/logs/install-<step>.log`, so a step running alongside can't push a failure's reason out of view; the terminal shows one line per step and a ticking clock, and on a failure the end of that step's log, after every running step has finished. Writing the installer in Go was considered and not done: the time is in Homebrew and the downloads, which a Go installer would wait on just the same (§12). |
-| 2026-10-04 | Cleanup is typed as it's written. `OllamaProvider.stream` reads Ollama's reply as it comes, and `cleanUp` hands the session each safe piece (`verifiedPrefix`: the transcript's own words, in order) instead of waiting for the whole cleanup. The eval's cases on an M3: first words after a median 240ms instead of 626ms, long passage 1.1s instead of 3.8s, dev 30/30 and held-out 11/11 as before. A cleanup rejected after it began typing continues with the raw transcript rather than deleting anything (§6, SECURITY_PRIVACY.md). |
-| 2026-10-04 | Spoken corrections and symbols. The LLM gate no longer skips a transcript with a correction after a comma (", no wait", ", sorry", ", actually", ", make that", ", I meant") or a spoken symbol ("dash", "slash", "underscore"), however short or confident. Before, "docker ps dash a" and "at five, sorry, at six" were typed as said. The cleanup rules gain a self-correction rule. 12 new eval cases; with `qwen3:4b-instruct-2507-q4_K_M` on an M3, dev 35/37 → 36/37 and held-out 14/16 → 16/16, and the median model call no slower. The dev miss is a correction too short for `acceptCleanup`'s floor, which stays at half the transcript (MODELS.md §5). |
-| 2026-10-11 | Downloads show how far they've got. `mockingbird models pull` counts the bytes of each Whisper and VAD file as they arrive, and pulls the cleanup model through Ollama's `/api/pull` (`pullOllamaModel` in `packages/llm`) instead of running the `ollama` command, which printed its own bars. It draws one line, `Whisper ███░░░░░ 0.4/1.1 GB   cleanup model █░░░░░░░ 0.3/2.5 GB`, in place on a terminal. When `install.sh` sets `MOCKINGBIRD_PROGRESS`, it also writes that line to the file, and the install shows it instead of the clock while a download is running. Same downloads, same servers: only the display changed (§9). |
-| 2026-10-11 | The dictionary moves into SQLite (#61). `packages/store` opens `data.db` with the `dictionary` table (DATABASE.md §5); the daemon imports `~/.mockingbird/dictionary.txt` once and renames it `.imported`. The daemon counts a use when a typed transcript contains a term, and a dictionary over 50 terms gives the cleanup prompt only the terms this transcript seems to say, then the most used (MODELS.md §4a). First IPC: the daemon listens on `~/.mockingbird/mockingbird.sock` (`0600`) and `mockingbird dictionary add/remove` asks it to write; `list` reads `data.db` read-only. The socket speaks HTTP (`Bun.serve({ unix })`) for these request/reply edits; the TUI's live event stream (NDJSON) isn't built yet. If data.db can't be opened, dictation runs without the dictionary. |
-| 2026-10-11 | Bare `mockingbird` opens a home screen in the Go command: the agent's state and the engine's commands, picked with the arrow keys and run as if typed. The engine owns the list: `COMMANDS` in `apps/daemon/src/cli.ts` builds both `--help` and `help --json`, which the Go command reads along with the agent's state, so the Go side copies nothing. It also shows the permissions the running agent last reported missing (its own `checks:` line, not the terminal's grants) and a Fn key macOS has taken, from `mockingbird status --json`, and the cursor starts on the command that fixes the first problem. Output that isn't a terminal, or a terminal under 40×20, still gets the plain usage text (TUI.md §5). |
-| 2026-10-11 | `mockingbird setup` guides the first run in the Go command: start the agent, switch on each permission it reports missing (opening System Settings, then restarting the agent to check), offer to free Fn after a yes, and a test dictation confirmed from the agent's log. The engine does every step; Go only draws the checklist and calls `status --json`, `start`, `restart`, `fn`, `setup open <pane>` and `setup await-dictation`. When to tell someone to restart their Mac is left out until real cases show it (TUI.md §5). |
-| 2026-10-12 | `mockingbird uninstall` (#55) removes what an install put on the Mac after one question: the agent and its plist, Fn given back, `~/.mockingbird` (offering to keep the dictionary words as text first), the command and the installer's PATH line, and the code only when it's the installer's clean clone. A Homebrew install is pointed at `brew uninstall`. It asks again before `ollama rm` and never removes the Homebrew tools. macOS's Privacy entries are left for the user to clear by hand: `tccutil reset` hasn't been tested on a real Mac (`apps/daemon/src/uninstall.ts`). |
-| 2026-10-12 | The cleanup model can be picked with a command (#51). `mockingbird models` lists what Ollama has that can write text (`listOllamaModels` in `packages/llm`, using `/api/tags` and each model's capabilities from `/api/show`), with the eval's scores. `models use <name>` asks the daemon over its socket to save `llm_model` in the new `settings` table and restarts the agent, which reads it at start. Order of precedence: `MOCKINGBIRD_LLM_MODEL`, then the saved choice, then the default. A plist variable was ruled out: `start` rebuilds the agent's environment from the shell each time, so a choice kept there would be lost. |
-| 2026-10-12 | The agent runs from an app bundle, `~/.mockingbird/bin/mockingbird.app`, instead of a bare copy of bun (#36). The bundle carries an `Info.plist` and the logo and is signed ad-hoc as `com.mockingbird.agent`, so Login Items and the Privacy lists show mockingbird's name and icon rather than a generic executable. The move is a new identity to macOS, so every install re-grants Microphone, Accessibility and Input Monitoring once (§8, SECURITY_PRIVACY §4). |
-| 2026-10-13 | A first install ends in `mockingbird setup` (#54): when the Go command is in place and the install's output is a terminal, `install.sh` runs it with the keyboard read from `/dev/tty`, since under `curl \| bash` stdin is the script. Updates, output to a file and installs without the Go command keep the printed ending. `fn` and `fn --undo` now say "log out of your Mac (Apple menu → Log Out)" and that `mockingbird restart` isn't enough: a tester read "restart" as the command. |
-| 2026-10-14 | When recording starts in a browser, the session does one accessibility read of the caret and ignores the result (#32). The first such read switches Chrome's accessibility on, and Google Docs rebuilds its editor in response; in a fresh Doc, a dictation typed right after that first read was lost entirely. Doing it while the user speaks lets the editor settle before typing. `packages/context` gained `isBrowser`, a list of bundle IDs. This replaces a change typing one character per key event in browsers, which was reverted: Docs in Chrome takes 20-character events in full. |
-| 2026-10-14 | An interrupted model download continues where it stopped (#30): `models pull` keeps the `.part` file and asks for the rest with an HTTP `Range` request, and starts over if the server sends the whole file instead. Both hosts honour it (GitHub for the VAD model, Hugging Face for Whisper). The sha256 check is unchanged, so a damaged part is still thrown away. A first install also checks for about 5 GB free before downloading anything, and says it takes about 10 minutes. |
-| 2026-10-16 | Decided how to capture system audio, the other side of a call (#90): a Core Audio process tap, reached from `bun:ffi` and `objc_msgSend` with no Swift or Objective-C of ours. A spike built the tap and an aggregate device around it and recorded it with ffmpeg like a microphone, on macOS 26. Nothing ships yet; #89 builds it. Details in [§16](#16-known-gaps--scope-not-yet-decided). |
-| 2026-10-16 | `mockingbird mcp` (#88): an MCP server over stdin/stdout, hand-rolled (`initialize`, `ping`, `tools/list`, `tools/call`) rather than the SDK, which would be a dependency for about 60 lines of JSON-RPC. Its tools are `transcribe`, `frames`, `status`, `dictionary_list` and `dictionary_add`. `transcribe` splits a file at the VAD's speech segments into pieces of up to 30 seconds, sends each to Whisper, and timestamps lines from Whisper's word times (a new line at a sentence end after 20 s, always by 60 s). It skips the cleanup model, since the client's is stronger on a whole meeting. One-off runs (`transcribe`, `mcp`) now start their own whisper-server on a free port: on 8771 they had quietly shared the agent's, so a long file would have held up dictation. A 27-minute file took 262 s on an M3. |
-| 2026-10-16 | Recordings (#89, the command half). `mockingbird record` and `record stop` ask the agent over its socket (`POST /record/start`, `/record/stop`, `GET /record`), since the agent owns the microphone. The agent copies the capture stream dictation already reads into an ffmpeg encoder (`startEncoder` in `packages/audio`), so dictating during a recording opens nothing new and cuts no gap. Files are fragmented MP4, flushed every packet: one cut off by a crash still plays, and the next start renames its `.part` file into place. A recording stops on `record stop`, after 3 hours, when ffmpeg exits, or when the agent stops. The Fn+R hotkey from the issue isn't built: the tap is listen-only, so Fn+R also types an "R" into the focused app. A key that types nothing comes later. |
-| 2026-10-16 | A recording has both sides of a call (#94). `mockingbird record` starts a system-audio tap in a child process (`startSystemAudio` in `packages/audio`) and the encoder mixes its device into the microphone with `amix`. A crash in the tap loses system audio, not dictation; a tap that won't start leaves the recording microphone only. `mockingbird.app` gains `NSAudioCaptureUsageDescription`, without which the tap records silence; adding it rebuilds the bundle, so an upgrade re-asks for the three permissions once. Details in [§16](#16-known-gaps--scope-not-yet-decided). |
-| 2026-10-16 | Shorts over MCP (#95). `transcribe` takes `from`/`to` and `words` (each word's start and end, from Whisper's word times), a new `render` tool cuts and joins clips with one ffmpeg run, crops to 9:16 and adds captions, and a `make_short` prompt (MCP prompts, so `initialize` now declares `prompts`) tells the client how to use them together. The client picks the moments and writes the captions; mockingbird makes no editing choices. Homebrew's ffmpeg has no libass, so `render` checks `ffmpeg -filters` and, without `subtitles`, adds the captions as a `mov_text` track plus an `.srt` instead of drawing them on. Output names are claimed with an exclusive create, because tool calls run side by side and two renders could otherwise write the same file. |
-| 2026-10-16 | Fn+R starts and stops a recording (#89). The tap now reports R while Fn is held, and only then, and drops that R (press, repeats, release) so the focused app never types it. Dropping needs a tap that can block keys, which needs Accessibility; without it the tap falls back to listen-only and logs that Fn+R types an "r" as well. Blocking costs nothing per key: the callback runs on the tap's own worker, which does nothing else. The tap also switches itself back on when macOS turns it off for being slow. Measured with synthetic events and a second tap appended after ours: on `main`, both the Fn+R and a plain R reached apps; on this branch only the plain R did. In the FSM (§5), R moves any state to `CHORD`, which drops a dictation the press began and makes the release do nothing. |
-| 2026-10-18 | `mockingbird models` is a picker (TUI.md §5): Cleanup and Transcription tabs, arrow keys and Enter. The engine gained `models --json` and `models use speech <file>`; the transcription model is saved as `asr_model` in `settings` through the agent, like the cleanup model, and loaded at start after `MOCKINGBIRD_ASR_MODEL` and before the default. A saved file that's been deleted falls back to the default with a warning. The plain list drops the eval scores and lists both kinds. |
-| 2026-10-20 | A dictation into a terminal now gets a space when it follows mockingbird's own last dictation there, with no key pressed or click since: `session.ts` sends terminals through `decideSpacing` with nothing read, like an app that hides its text. Before, terminals never got one, so consecutive dictations into Claude Code in Ghostty ran together ("the bugRun the tests"). The terminal is still never read, and Enter counts as a key, so a new shell command starts without a space. The exception is Enter pressed within 300ms of Fn, which the tracker excuses as part of the Fn tap (`FN_WINDOW_MS`); the command then gets one leading space and still runs. Telling Enter apart in the event tap would close that, but the tap deliberately reports no key identity beyond Fn, Escape and R. |
-| 2026-10-20 | `mockingbird dictionary` is a table in a terminal (#102, TUI.md §5): WORD, HEARD AS, NOTE, USES and ADDED, sorted by uses, with `/` to filter, `s` to sort, and `a`/`d` to add and remove through the engine. The store gained `table()` (every column, for display; `dictionary()` stays what the pipeline reads), and the engine `dictionary list --json`, read-only. The Go command still never writes `data.db`. |
-
----
+| 2026-12-13 | The grade (#538): a clip's colour is one `grade` effect, baked by `packages/grade` into one `.cube` from the camera's published log formula, used by `render`, `scopes` and the workspace's still alike; see [COLOUR.md](./COLOUR.md). |
+| 2026-12-08 | The workspace is allowed (#368): one UI served by the engine, a desktop shell on Electron that holds no editing logic, a server on this computer, and remote access the user turns on. Its design and rules are in [WORKSPACE.md](./WORKSPACE.md); its server, page and desktop window are built (#376 to #378). |
+| 2026-11-19 | Subject masks (#260): a mask's `shape: "subject"` is MODNet's matte of each frame, run on onnxruntime in a new `packages/matte` and fetched only by `models pull modnet` (26 MB, Apache-2.0). render makes it before the graph, caches it, and reads it back with `movie=` through the clip's own framing. |
+| 2026-11-18 | Camera and light for motion pages (#274, #275): the kit's `view()` is a 2.5D camera with depth, named presets on the spring and seeded-noise shakes; `page(draw, { blur: true })` averages four sub-frame draws for motion blur. A theme names one `light` that sets shadows, rims and sweeps. Six three.js add-ons (RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass, BokehPass, OutputPass) ship in `vendor/three-addons.min.js` for `from "THREE_ADDONS"`, bundled from the same npm 0.187.0, nothing fetched at render time. |
+| 2026-11-19 | The rest of #276: each family's licence downloaded beside the fonts; user fonts from `~/.mockingbird/fonts/user/`, named by file; `motion`'s result lists the fonts drawn; each style's typography roles in `styles/roles.json` (read from what it draws) and `captionStyle.look` to take them; caption `pop` and `**keywords**`; Chinese and Japanese captions chunked by characters and joined without spaces; 20 characters a second at most per cue; captions follow each paragraph's direction (`unicode-bidi: plaintext`); `fit()` in the kit. |
+| 2026-11-19 | Colour emoji (#276): Noto Color Emoji (the COLRv1 build, 5 MB, OFL, from googlefonts/noto-emoji) is pinned and last in every font stack: the 86 styles, the kit's themes and the captions, so an emoji draws the same on every machine. |
+| 2026-11-18 | A missing font warns, and caption styles (#276): a page's text whose first family isn't in `document.fonts` (a generic, a system font, or a pinned one not pulled) is drawn in Chrome's fallback, and `motion`'s result warns with the family's name instead of saying nothing; captions in a font that isn't downloaded do the same in `render`'s result. #276 asked for a failure; the user chose a warning (degrade, don't break). Captions take a `captionStyle`: presets (`classic`, `subtitle`, `creator`, `pill`) or fields over one. |
+| 2026-11-18 | Pinned fonts for the styles (#276): `models pull chrome` also downloads the 19 OFL families the 86 motion styles use (about 7 MB), and every style and the kit's themes name one of them instead of a Mac system font. `status` reports Chrome as missing until every pinned font is there, `doctor` names the missing ones, and `setup` offers the download. |
+| 2026-11-16 | 3D motion pages (#270): three.js 0.187.0 (MIT) ships in the plugin's `vendor/`, and `motion` fills in `from "THREE"` the way it does `"KIT"`. A page that imports it is drawn on the Mac's GPU (ANGLE on Metal); 2D pages keep software rendering, so their pixels don't change. 10 s of a lit, shadowed 1080p scene with footage as a texture took 33.4 s on an M3, against 199 s in software. |
+| 2026-11-15 | Effects catalog, phase 3, part 2 (#200): `track` follows a box by zero-mean normalised cross-correlation on grey frames 320 wide, coarse then to the pixel, the template drifting toward each match; a mask's `path` takes its points, drawn as one shape moved by `overlay`, and so does an insert's box, for a title that follows a subject. |
+| 2026-11-15 | Effects catalog, phase 3, part 1 (#200): `sync` lines up cameras by their sound (log-energy envelopes cross-correlated at 10 ms, then the samples at 8 kHz); `interpolate` makes slow motion from `minterpolate`'s motion-compensated frames, after the framing and before `fps`. |
+| 2026-11-15 | Effects catalog, phase 2 (#198): chromakey, stabilize (ffmpeg's `deshake`: Homebrew's ffmpeg 9 has no vidstab), crop, freeze, reverse; a `mask` on any picture effect (rect, ellipse or polygon, feathered, moving), drawn per frame by `geq` and merged as alpha; inserts with a box, a blend mode, effects and moves; adjustment layers between the inserts and the text; `export` to FCPXML 1.10 and OpenTimelineIO (`packages/timeline/src/export.ts`). |
+| 2026-11-14 | The speech is raised to −14 LUFS before music and effects are mixed under it (#212). On a −31 LUFS recording with a bed at volume 0.15, the music sat 2.2 dB under the speech and ducked 0.6 dB; now 16.6 dB under, ducking 12.9 dB. |
+| 2026-11-14 | Chrome for every user (#250): `install.sh` and `install.ps1` download the pinned Chrome and its fonts after the models, warning instead of failing when they can't; `setup` offers it when it's missing; `doctor` checks it instead of the Core Text and Core Graphics lines left from before #155 and #169. |
+| 2026-11-12 | Screen inspection shares source metadata, exact frame timing and decoding through `packages/video`. It rejects incompatible or unknown pixel geometry and reports the input coordinate space. |
+| 2026-11-06 | `motion` swaps a page's `from "KIT"` for the kit's file URL in a copy beside the page (#213), so agents leave the templates' import alone: replacing it by hand hit a comment first, and a Windows path isn't a URL. |
+| 2026-11-06 | Windows (#202): the plugin starts there (`launch.cmd`, `launch.ps1`); filter graphs go to ffmpeg in a file, since one for 100 clips is longer than a Windows command line; off Apple Silicon the default Whisper model is `small` Q5_1, as `large-v3` took 2.6x real time on a 2-core CPU (MODELS.md §6). |
+| 2026-11-06 | Segment cache (#165): a project renders from segments of about 10 s kept in `~/.mockingbird/cache/segments/`, each keyed by its clips, what's drawn over it, the look and the engine, so an edit renders again only the segments it touches. On the v2 edit with four texts, changing one text took 16.4 s instead of 72.8 to 78.2 s. |
+| 2026-11-06 | Effects catalog, phase 1 (#197): one `effects` catalog (`apps/daemon/src/effects.ts`) instead of a tool per effect, put on a clip's picture or sound after its framing; color, LUT, vignette, sharpen, blur, denoise, high-pass, compressor, de-esser; `scopes` measures a picture for grading. |
+| 2026-11-06 | A project's overlays (#163): an HTML page on a clip, rendered alone with its transparency (ProRes 4444) and laid over the cut, cached in `~/.mockingbird/cache/overlays/`. A project sound can be a music generator (#170), its bed made at render time and cached in `~/.mockingbird/cache/music/`; `render(project, sound: true)` saves the mix alone as an .m4a. |
+| 2026-11-06 | `render` copies the groups of pictures that need no change and encodes only the clip edges and reframed clips: 4.6x faster on a talk cut into 35 s clips, about 1.6x on the 96-clip v2 edit, with copied frames bit-identical to the source (#166). |
+| 2026-11-05 | Fonts ship with Chrome (#156): `models pull chrome` also downloads Inter, Charis SIL, JetBrains Mono and Noto for Bengali, Devanagari, Arabic, Hebrew, Thai, Tamil and CJK (OFL, pinned, [NOTICE.md](../NOTICE.md)); captions and pages use them by name, so a Bengali caption or a CJK title is drawn the same with or without the system's fonts. |
+| 2026-11-05 | A motion page can't reach the network on Linux or Windows either (#157): Chrome resolves no host name and sends the rest to a dead proxy, every request any tab makes is failed at the browser unless it's a file on this computer, and on Linux the runner starts in a network namespace where one can be made. Chrome is pinned for Linux x64 and Windows x64. |
+| 2026-11-05 | Which ffmpeg (#154): the system one, not a pinned LGPL build; VideoToolbox measured slower, bigger and worse than x264 on the v2 edit ([§7](#7-rendering)). |
+| 2026-11-05 | Linux and Windows, first part (pivot step 4): CI runs the checks on all three (#151); `models pull` downloads a pinned whisper-server on Linux and Windows (#153); releases build the command for five targets, `install.sh` runs on Linux, and `install.ps1` installs on Windows (#152). ffmpeg stays the system's, and `status` names any encoder or filter the engine needs that it was built without (#154). |
+| 2026-11-04 | `transcribe` and `captions` take `model` and `language` per call; with the language on `auto` and a per-language map, the language is detected from the first speech and its model used (`enginesFor` in `runtime.ts`, #143). |
+| 2026-11-04 | `models pull <name or URL>` downloads any Whisper model against the sha256 Hugging Face gives (or `--sha256`), pinned to its commit; `models use <file> --language <code>` saves a model per language (#143). |
+| 2026-11-04 | One framing path: `render`'s parameters frame clips the way a project does, so the separate `vertical` graph is gone (same frames, measured); `captions` takes a project (#162). |
+| 2026-11-04 | Every clip input and still is decoded with the hardware where it can be (`-hwaccel auto`: 4K HEVC rendered in 34.0 s against 91.1 s); `render(draft: true)` makes a half-size preview, reading 4K from proxies of just the stretches used (#167). |
+| 2026-11-04 | J and L cuts: a project clip's `lead` moves its sound's cut off its picture's; each clip's input opens both stretches, and picture and sound are joined apart (#161). |
+| 2026-11-04 | A project's clips can have a `speed`, `moves` (focus and zoom over time, drawn with `perspective` to a fraction of a pixel) and a `transition` in (`xfade` and `acrossfade`) (#161). |
+| 2026-11-04 | Text-based editing (#160): a project's sources are heard once into a word cache (`~/.mockingbird/cache/words/`), with words placed by Whisper's DTW points and measured pauses; `transcribe(project)` gives the cut as text and `cut_words` cuts by quoting it; a project's captions come from the cache. |
+| 2026-11-04 | The playbooks' shell scripts became engine tools, so they run on every OS: `pauses` (silencedetect, and the clips between pauses) and `measure` (size, length, loudness), with cuts from `scenes` (#158). |
+| 2026-11-04 | Timeline, first part (#148): `packages/timeline` keeps an edit in a project file; the `edit` tool changes it with ops; `render` renders one, with clips from several sources framed to one size and rate, and captions made for the cut. |
+| 2026-11-04 | The Canvas motion engine is gone (#169): `packages/motion`'s Canvas 2D over Core Graphics, Core Text and vImage, and `motion`'s `.ts`/`.js` scripts. `motion` renders HTML pages only, and the kit runs in them (#168). |
+| 2026-11-04 | Captions and `render`'s texts are drawn as HTML in the pinned Chrome instead of with Core Text (#155), started under the no-network sandbox where there is one; the Core Text code is gone. Without Chrome, `render` falls back to libass or an `.srt`. |
+| 2026-11-04 | `music` makes background music from a generator module played into `OfflineAudioContext` in the pinned Chrome, under the motion sandbox, saved as a WAV at −14 LUFS (#170). The plugin's first generator is lo-fi. |
+| 2026-11-04 | `motion` renders an HTML page in a pinned headless Chrome (#145): `mockingbird models pull chrome`, a frame clock injected into the page, several tabs capturing at once, Chrome inside the motion sandbox. The Canvas engine stays until the kit is ported. |
+| 2026-11-04 | `mockingbird setup` and `doctor`, and the plugin's `launch.sh`, which answers MCP with an install tool when mockingbird isn't installed (#141). |
+| 2026-11-04 | `mockingbird record`: the microphone through ffmpeg (`avfoundation`, the input System Settings picked) into a file, for a voiceover (#142). |
+| 2026-11-04 | `audio_stats` (#171): loudness, peaks, noise floor, voice against what's between phrases, the 1 to 4 kHz share, tempo and beats, sections. The reviewer playbook checks sound with it. |
+| 2026-11-04 | `scenes`: shot changes from ffmpeg's `scdet`, decoded with the hardware where it can be (#164). |
+| 2026-11-04 | mockingbird-studio moved into `plugin/` and is now the `mockingbird` plugin; a `guide` tool and server instructions give every MCP client its playbooks (#140). |
+| 2026-11-04 | Long-form fixes (#127): `render` and `motion` reach −14 LUFS with a measured gain and a limiter instead of one pass of `loudnorm` (−15.9 → −14.3 LUFS on the v2 edit); `captions` hears overlapping padded clips as one stretch (171 s → 62 s for 96 clips); captions in a wide video are subtitle-sized. |
+| 2026-11-03 | `render` opens the source once per clip with a seek instead of trimming one input: 2.4x faster on a 96-clip edit, and frame-accurate. Over 100 clips it renders in batches and joins them, to bound memory (#137). |
+| 2026-11-03 | Pivot step 1 (#135). Deleted dictation and the meeting recorder: `packages/{hotkey,inject,context,llm,cue}`, mic capture and the system audio tap in `packages/audio`, the launchd agent, the pipeline and its FSM, learning, calibration, Ollama, the Bubble Tea screens and TUI.md. The dictionary's parsing and name matching moved to `packages/store`. With no daemon, every process opens `data.db` read-write. `apps/daemon/src/agent.ts` is now a stub that removes an upgraded Mac's leftover agent. |
+| 2026-11-02 | `motion` draws gradient-outlined text, and refuses a font that isn't installed instead of falling back to Helvetica (#133). |
+| 2026-11-01 | `motion`: Path2D, `ctx.filter`, and sound from the script (#131). Motion graphics written as code, drawn with Core Graphics through `bun:ffi` (`packages/motion`, #129). |
+| 2026-10-31 | `render` gains framing, word captions, text, b-roll and sound for shorts (#126). |
+| 2026-10-24 | `mockingbird mcp`: the engine's tools over the Model Context Protocol (#88). |
 
 ## Table of contents
 
 1. [What this is](#1-what-this-is)
 2. [Core principles](#2-core-principles)
 3. [Technology stack](#3-technology-stack)
-4. [System architecture](#4-system-architecture)
-5. [The hotkey state machine](#5-the-hotkey-state-machine)
-6. [The dictation pipeline](#6-the-dictation-pipeline)
-7. [Where SQLite fits](#7-where-sqlite-fits)
-8. [State ownership map](#8-state-ownership-map)
+4. [How an edit flows](#4-how-an-edit-flows)
+5. [The tools](#5-the-tools)
+6. [Transcription](#6-transcription)
+7. [Rendering](#7-rendering)
+8. [State](#8-state)
 9. [Everything is local](#9-everything-is-local)
 10. [Repository layout](#10-repository-layout)
 11. [Packaging](#11-packaging)
-12. [Deployment / distribution](#12-deployment--distribution)
-13. [Is Docker needed?](#13-is-docker-needed)
+12. [Distribution](#12-distribution)
+13. [Upgrading from dictation](#13-upgrading-from-dictation)
 14. [CI/CD pipeline](#14-cicd-pipeline)
-15. [v1 scope](#15-v1-scope)
-16. [Known gaps — scope not yet decided](#16-known-gaps--scope-not-yet-decided)
+15. [Roadmap](#15-roadmap)
+16. [Known gaps](#16-known-gaps)
 17. [Versioning & how this doc evolves](#17-versioning--how-this-doc-evolves)
 
 ---
 
 ## 1. What this is
 
-mockingbird is a local, open-source, voice-to-text dictation tool. Press and
-hold a hotkey (Fn on macOS by default), speak, release — the transcribed,
-cleaned-up text is typed into whatever field has focus, in any application
-(terminal, browser, editor, anything). Double-tap the hotkey to lock into
-hands-free dictation until pressed again.
+mockingbird is the engine an AI agent edits video with. The user brings the
+agent (Claude Code, Codex, Cursor, Gemini CLI, any MCP client) and its
+subscription; mockingbird gives it tools to read footage (transcripts with
+word times, stills), and to cut, frame, caption, animate and render it. The
+agent decides the edit. mockingbird runs ffmpeg, Whisper and its own
+renderers on the user's computer, and never calls a model or a server.
 
-It is explicitly positioned as a local alternative to tools like Wispr Flow:
-no audio or text ever leaves the machine, no account, no cloud model calls.
-
-Target platform for v1 is **macOS only**. Windows and Linux are designed for
-but not built in v1 — see [§16](#16-known-gaps--scope-not-yet-decided).
+The editing know-how (hooks, pacing, caption style, motion design) lives in
+[`plugin/`](../plugin/README.md) as skills, a reviewer agent and a motion
+design kit. Claude Code installs it as a plugin; every other agent gets the
+same playbooks from the `guide` tool, which reads each skill's `SKILL.md`
+(`apps/daemon/src/guide.ts`). The server's instructions, sent on connect,
+point the client's model at it.
 
 ## 2. Core principles
 
-These are constraints, not preferences. Any proposed change should be checked
-against this list.
+Constraints, not preferences. Check any proposed change against them.
 
-1. **Two languages, each with one job.** The dictation engine (the daemon
-   and every `packages/*`) is TypeScript on Bun. The `mockingbird` command
-   users type, and its terminal UI, is Go with Bubble Tea, in `apps/cli`
-   only. Go never appears in the engine, and the engine never depends on
-   the Go command. It runs, and is tested, without it. Third-party binaries
-   we depend on, like ffmpeg, the ASR server and the LLM server, run as
-   subprocesses or prebuilt native modules. We never hand-write them in
-   another language. See [§3](#3-technology-stack) for the exact boundary.
-2. **No Electron, no Swift, no native GUI toolkit.** Feedback is audio cues
-   and a Bubble Tea terminal UI, not a windowed app.
-3. **Local-first, no exceptions.** No network call happens as part of normal
-   operation. The only network activity in the entire system is an explicit,
-   user-initiated model download. See [§9](#9-everything-is-local).
-4. **Headless-testable core.** The pipeline (VAD → ASR → LLM → format) must
-   run and be tested with zero OS integration — feed it a WAV file, assert on
-   text. Platform-specific code (hotkey, injection, context) is isolated
-   behind narrow interfaces so it can be swapped or mocked.
-5. **Degrade, don't break.** If the LLM cleanup server dies, dictation falls
-   back to raw ASR output instead of stopping. If ffmpeg dies, it restarts.
-   The user should almost never see dictation simply stop working.
+1. **Two languages, each with one job.** The engine (`apps/daemon` and every
+   `packages/*`) is TypeScript on Bun, and so is the workspace's UI (`apps/web`);
+   its desktop shell (`apps/desktop`) is TypeScript on Electron. The `mockingbird`
+   command users type is Go, in `apps/cli` only; it finds the engine and hands it
+   every command. Third-party programs (ffmpeg, whisper-server) run as subprocesses.
+   We never write a `.swift`, `.mm` or `.rs` file; native macOS APIs are reached through `bun:ffi`.
+2. **One UI, served by the engine.** The workspace is a web app. Its desktop shell (Electron) opens it
+   and starts the engine, and holds no editing logic ([WORKSPACE.md](./WORKSPACE.md)). No native GUI toolkit.
+3. **Local-first, no exceptions.** mockingbird makes no network call in normal
+   operation. The only network activity is a download the user asks for:
+   `mockingbird models pull` (and `models pull chrome`, and `models pull modnet`, which only a subject mask needs), the installer, which
+   runs the first two, or `mockingbird setup`, which runs the same downloads and
+   `brew install` after asking. The workspace's server listens on this computer. See [§9](#9-everything-is-local).
+4. **Headless-testable.** Every tool runs and is tested with no GUI, no mic
+   and no permission prompt: feed it a file, assert on the output. The one question the engine asks, the user's confirmation of a look (MCP elicitation, #321), is drawn by the client, and without it the tool still runs.
+5. **Degrade, don't break.** A missing piece narrows what works instead of
+   stopping everything: no dictionary means names come out as heard, no
+   Chrome means captions through ffmpeg's `subtitles` filter or a sidecar
+   `.srt`.
 
 ## 3. Technology stack
 
-| Concern | Technology | Version (verified) | Runs as |
-|---|---|---|---|
-| Language / runtime (engine) | TypeScript on **Bun** | Bun ≥ 1.2 | our process |
-| Language (command + TUI) | **Go**, in `apps/cli` only | Go ≥ 1.26 | our process, a single compiled binary |
-| Package manager / workspaces | Bun workspaces | — | — |
-| Microphone capture, audio file decoding | `ffmpeg` (avfoundation on macOS) | system binary | subprocess, piped stdout |
-| Global hotkey | **`bun:ffi` → CoreGraphics event tap** (`uiohook-napi` crashes Bun, see §16) | — | FFI in a worker thread |
-| Voice activity detection | Silero VAD via `onnxruntime-node` | — | native module in-process |
-| Speech-to-text (ASR) | `whisper.cpp` (`whisper-server`), model: `large-v3-turbo` Q5_0 | — | subprocess, HTTP :8771 |
-| Cleanup / formatting LLM | Ollama **or** `llama-server` (llama.cpp), model: Qwen3-4B-Instruct Q4 | Ollama v0.11.4 (Go) | subprocess, HTTP :8772 |
-| Text injection | **`bun:ffi` → `CGEventKeyboardSetUnicodeString` + `CGEventPost`** | — | FFI, in-process |
-| Frontmost app | `lsappinfo` (needs no TCC grant, unlike System Events) | system binary | subprocess |
-| Persistent storage | **`bun:sqlite`** (built into Bun) + `sqlite-vec` extension | bundled with Bun | in-process, embedded |
-| Terminal UI | **Bubble Tea** v2 + Lip Gloss (Charm, MIT), Catppuccin palette | Bubble Tea v2.0.10 | the Go `mockingbird` binary |
-| Validation / IPC contract | `zod` + hand-written protocol types | — | shared package |
-| Testing | `bun test` | built-in | — |
-| Release versioning | Changesets | — | — |
+| Concern | Technology | Runs as |
+|---|---|---|
+| Engine | TypeScript on **Bun** ≥ 1.2, Bun workspaces | our process |
+| Command | **Go** ≥ 1.26, `apps/cli` | one compiled binary |
+| Decoding, cutting, mixing, encoding | the system's `ffmpeg` (Homebrew, apt, winget), never a copy we ship: a build with x264 is GPL ([#154](https://github.com/NirjharBhattacharjee/mockingbird/issues/154)) | subprocess |
+| Speech detection | Silero VAD via `onnxruntime-node` | native module in-process |
+| Speech-to-text | `whisper.cpp`'s `whisper-server` (Homebrew's on macOS, a pinned CPU build from `models pull` on Linux and Windows), default model `large-v3` Q5_0 | subprocess, HTTP on a free `127.0.0.1` port per call |
+| Captions | HTML in the pinned chrome-headless-shell, screenshotted to PNGs that ffmpeg overlays | subprocess, under the no-network sandbox |
+| Motion graphics | HTML pages in a pinned chrome-headless-shell, driven over the DevTools protocol | subprocess, under the no-network sandbox |
+| Storage | `bun:sqlite` (`data.db`: the dictionary and settings) | in-process |
+| Agent protocol | MCP, JSON-RPC over stdin/stdout | `mockingbird mcp` |
+| Tests | `bun test`, `go test` | — |
 
-**The rule that resolves "is X allowed":** if we call it via `fetch()`,
-`Bun.spawn()`, or install it as a prebuilt N-API module, it's fine regardless
-of what language it's written in internally — we never read or compile its
-source. Go we write ourselves is allowed in `apps/cli` and nowhere else. If
-we would need to write a `.swift`, `.mm`, or `.rs` file ourselves to make it
-work, it's out, full stop, for v1.
+**Is X allowed?** If we call it with `fetch()`, `Bun.spawn()`, or load it as
+a prebuilt N-API module, yes, whatever it's written in. If it needs a
+`.swift`, `.mm` or `.rs` file we write ourselves, no.
 
-**Why Go for the command.** Decided 2026-10-03. The command is the first
-thing a user installs and sees. A Go binary starts instantly and ships as
-one file, with no runtime to install before it can run. Bubble Tea and
-Lip Gloss cover the launch animation and the screens in TUI.md. The command
-needs none of the macOS permissions the engine holds. Those stay with the
-engine's runner, `~/.mockingbird/bin/mockingbird.app`, so rebuilding the
-command never drops a user's Fn or typing grant. The engine stays
-TypeScript. It works, it's tested headlessly, and a rewrite would gain
-nothing.
-
-Ollama being written in Go is not a stack violation for the same reason
-Postgres being written in C isn't one for a Node web app: it's a server we
-talk HTTP to.
-
-## 4. System architecture
-
-```mermaid
-flowchart TB
-    subgraph OS["macOS"]
-        direction TB
-
-        subgraph Daemon["mockingbirdd (Bun process, always running)"]
-            direction TB
-            HKW["Hotkey Worker\n(bun:ffi CGEventTap)\nblocking CFRunLoop"]
-            FSM["Hotkey FSM\n(main thread)"]
-            RB["Ring Buffer\n(30s circular, PCM)"]
-            SEG["Segmenter + VAD"]
-            GATE["LLM Gate"]
-            FMT["Formatter\n(voice commands,\nper-app rules)"]
-            INJ["Injector"]
-            CTX["Context Poller\n(frontmost app, 500ms)"]
-            IPC["IPC Server\n(unix socket)"]
-            DB[("bun:sqlite\n~/.mockingbird/data.db")]
-
-            HKW -->|postMessage| FSM
-            FSM --> RB
-            RB --> SEG
-            SEG --> GATE
-            GATE --> FMT
-            FMT --> INJ
-            CTX -.cached lookup.-> FMT
-            FSM -.state.-> IPC
-            GATE -.raw+final.-> DB
-            IPC <--> DB
-        end
-
-        subgraph Children["Supervised child processes"]
-            FFMPEG["ffmpeg\n(avfoundation → PCM stream)"]
-            WHISPER["whisper-server\n:8771"]
-            LLM["llama-server / ollama\n:8772"]
-        end
-
-        subgraph TUIProc["mockingbird (Go + Bubble Tea)"]
-            TUI["Dashboard, history,\ndictionary editor,\nlatency view"]
-        end
-
-        subgraph SystemAPIs["macOS system APIs (not written by us)"]
-            CG["CoreGraphics\nevent tap + injection"]
-            AV["avfoundation\naudio device"]
-            AXAPI["Accessibility /\nSystem Events"]
-        end
-
-        FFMPEG -->|stdout: 16kHz s16le PCM| RB
-        SEG -->|HTTP| WHISPER
-        GATE -->|HTTP| LLM
-        INJ -->|spawn osascript| AXAPI
-        HKW --> CG
-        FFMPEG --> AV
-        TUI <-->|unix socket, NDJSON| IPC
-    end
-```
-
-Two processes are ours to run at all times: **mockingbirdd** (the daemon —
-always on, owns all state) and, optionally, the **`mockingbird`** command's TUI (Go; attaches and
-detaches freely, holds no source of truth). Three more are supervised
-children the daemon manages: **ffmpeg**, **whisper-server**, **llama-server**.
-
-## 5. The hotkey state machine
-
-```mermaid
-stateDiagram-v2
-    [*] --> IDLE
-    IDLE --> ARMED: fn↓
-    ARMED --> CAPTURE_PTT: held > 180ms
-    ARMED --> TAP_WAIT: fn↑ (< 180ms)
-    TAP_WAIT --> CAPTURE_LOCK: fn↓ (2nd tap, < 300ms)
-    TAP_WAIT --> IDLE: timeout 300ms (discard)
-    CAPTURE_PTT --> FINALIZING: fn↑
-    CAPTURE_LOCK --> CAPTURE_LOCK: VAD silence 700ms\n(emit chunk, stays locked)
-    CAPTURE_LOCK --> FINALIZING: fn↓ (stop lock)
-    FINALIZING --> IDLE: injected
-    ARMED --> IDLE: Esc (abort)
-    CAPTURE_PTT --> IDLE: Esc (abort, discard)
-    CAPTURE_LOCK --> IDLE: Esc (abort, discard)
-    ARMED --> CHORD: R (Fn+R: start or stop a recording)
-    CAPTURE_PTT --> CHORD: R (dictation discarded)
-    CHORD --> IDLE: fn↑ (nothing to stop)
-```
-
-Fn+R starts or stops a recording (`mockingbird record`), whatever the press
-had begun: a dictation it started is discarded, and releasing Fn does nothing.
-A hands-free dictation already running is different: the Fn press stops it as
-usual, before R arrives, so its words are typed rather than lost. An R held
-from before Fn went down stays an ordinary key; whether it's Fn+R is settled by
-R's first press, not its repeats.
-`TAP_WAIT`'s 300ms window is what distinguishes a double-tap (lock mode) from
-two rapid push-to-talks. This FSM lives entirely on the daemon's main thread
-and is the single source of truth for what mockingbird is currently doing —
-the TUI only ever displays it, never owns a copy of it.
-
-## 6. The dictation pipeline
+## 4. How an edit flows
 
 ```mermaid
 sequenceDiagram
-    participant User
-    participant HK as Hotkey Worker
-    participant FSM
-    participant RB as Ring Buffer
-    participant VAD
-    participant ASR as whisper-server
-    participant Gate as LLM Gate
-    participant LLM as llama-server
-    participant Fmt as Formatter
-    participant Inj as Injector
-    participant DB as bun:sqlite
-    participant TUI
-
-    User->>HK: holds Fn
-    HK->>FSM: fn_down
-    FSM->>RB: mark t0 - 300ms (pre-roll)
-    loop while held
-        RB->>VAD: 32ms windows (512 samples)
-    end
-    User->>HK: releases Fn
-    HK->>FSM: fn_up
-    FSM->>RB: cut segment [t0-300ms, t1]
-    RB->>ASR: POST /inference (WAV)
-    ASR-->>Gate: {text, confidence, words}
-    alt short + high confidence
-        Gate->>Fmt: raw text (skip LLM)
-    else needs cleanup
-        Gate->>LLM: raw text + dictionary + app context
-        LLM-->>Fmt: cleaned text, streamed
-    end
-    Fmt->>Inj: final text, the user's own words as they arrive
-    Inj->>Inj: spawn osascript (paste or keystroke)
-    Inj->>DB: store {raw, final, timings, app}
-    Inj->>TUI: broadcast "final" event over IPC
+    participant U as User
+    participant A as Agent (Claude Code, Codex, …)
+    participant M as mockingbird mcp
+    participant F as ffmpeg / whisper-server
+    U->>A: "cut a short from talk.mp4"
+    A->>M: transcribe(talk.mp4)
+    M->>F: decode, VAD, Whisper
+    M-->>A: [mm:ss] lines
+    A->>M: transcribe(from, to, words: true) · frames(from, to)
+    M-->>A: word times · stills
+    A->>M: captions(clips) → render(clips, vertical, captions, …)
+    M->>F: one ffmpeg filter graph
+    M-->>A: talk-short-1.mp4
+    A-->>U: the file, and what it covers
 ```
 
-The cleanup is typed while the model writes it (`cleanUp` in
-`apps/daemon/src/pipeline.ts`, with an `onText` callback the session types
-from). Typed text can't be taken back, so only words `verifiedPrefix` passes
-go early: whole words from the transcript, in its order, on the first line,
-with a few held back when a dictionary term could still change them. The
-rest waits for the whole cleanup and `acceptCleanup`. Measured on an M3 with
-the eval's cases, the first words appear after a median 240ms instead of the
-whole cleanup's 626ms, and a long passage starts at 1.1s instead of 3.8s.
-Lists (the heading is the model's word) and terminals (a stray word is a
-command) are still typed whole.
+`render` can take the whole edit in its parameters, as above, or render a
+project file the agent builds up with `edit` (pivot step 5, #148): clips
+from any number of sources, with texts, b-roll and sounds attached to the
+clips they belong to, so changing the cut doesn't break their timing.
 
-Pre-roll (starting capture 300ms *before* the key registers, using the
-always-running ring buffer) is what prevents the first syllable of every
-utterance from being clipped. The same 300ms is used as padding when VAD trims
-a segment before ASR; 100ms was measured to cut soft onsets like "um". The LLM
-gate exists so a two-word confirmation like "yes please" doesn't pay LLM
-latency it doesn't need. That latency is larger than first assumed: measured
-on an Apple M3, warm Qwen3-4B Q4 cleanup of a 13-word sentence takes ~1.1s,
-against ~0.2s for `base.en` ASR (see the integration test in
-`apps/daemon/test/pipeline.integration.test.ts`).
+## 5. The tools
 
-`confidence` is the mean probability of the spoken (non-punctuation) words
-whisper-server returns; whisper.cpp exposes per-word probabilities, not an
-average log-probability. The gate currently skips the LLM for utterances of
-at most 4 words with confidence ≥ 0.7. Both thresholds were tuned on synthetic
-`say` speech only and need retuning on real recordings once `bench/` exists.
+The MCP server (`apps/daemon/src/mcp/`) serves the product's surface: tools still in `mcp.ts`, and each moved domain's `tools.ts`
+([STRUCTURE.md](./STRUCTURE.md)). Each tool, with its options, is documented in [MCP.md](./MCP.md):
 
-`packages/llm` sits behind a single provider interface (`complete()`,
-`health()`), with thin adapters per backend (Ollama, `llama-server`, and
-later a remote-LAN target per [§13](#13-is-docker-needed)) — the same
-interface-plus-adapter shape `packages/asr` and `packages/inject` already
-use. This is what makes the base-URL/model swap in [§3](#3-technology-stack)
-and the fallback-to-raw-ASR behavior in [§2](#2-core-principles) (point 5) a
-property of one small class instead of logic scattered across the Gate. It
-stays in-process inside `mockingbirdd` — this is *not* a separate service or
-process; that's a deliberate scope cut, tracked as a possible future step
-only if a second consumer beyond mockingbird ever needs the LLM independently
-of the dictation daemon's lifecycle.
+| Tool | Does |
+|---|---|
+| `transcribe` | timestamped lines, or word times, for a file or a stretch of it |
+| `frames` | stills at an interval, for the agent to look at |
+| `pauses` | the pauses in a file's sound, and render's clips between them |
+| `measure` | a video's picture size, length, loudness and true peak |
+| `audio_stats` | loudness, peaks, noise floor, voice against the rest, tempo and beats, sections |
+| `scenes` | shot changes, with how big each is, and the pace (cuts a minute, seconds a shot) |
+| `captions` | word-by-word SRT timed to the video `render` will make |
+| `edit` | changes a project file with ops (add, remove, split, trim, move, set) and returns an outline |
+| `render` | a project, or cuts from one video: framing, 9:16 or split layout, captions, text, b-roll, music and sound effects, loudness to −14 LUFS |
+| `motion` | an HTML page rendered in a pinned headless Chrome, frame by frame, to MP4 |
+| `music` | background music written as code, rendered with Web Audio in the same Chrome |
+| `export` | a project as FCPXML 1.10 and OpenTimelineIO, for Final Cut, Resolve or Premiere |
+| `sync` | lines up recordings of one take by their sound, for multicam |
+| `track` | follows a box through a video, for a mask that moves with its subject |
+| `status` | what's installed |
+| `dictionary_list`, `dictionary_add` | names to spell right |
 
-## 7. Where SQLite fits
+`mockingbird transcribe`, `dictionary`, `models` and `status` are the same
+functions as plain commands.
 
-SQLite — via `bun:sqlite`, built into Bun with zero external dependency — is
-**the entire persistence and memory layer**. This replaces the Redis idea
-from the original concept: Redis would mean shipping and supervising a
-separate daemon and a port, for data that's actually structured, queryable,
-and wanted durable — not cache-shaped. `bun:sqlite` gives us that in one file
-with no extra process.
+## 6. Transcription
 
-```mermaid
-erDiagram
-    UTTERANCE {
-        text id PK
-        integer created_at
-        text raw_text
-        text final_text
-        text app_bundle
-        integer duration_ms
-        integer t_vad
-        integer t_asr
-        integer t_llm
-        integer t_inject
-        text asr_model
-        text llm_model
-        text audio_path "nullable, opt-in retention"
-    }
-    UTTERANCE_FTS {
-        text final_text "FTS5 virtual table, content=UTTERANCE"
-    }
-    DICTIONARY {
-        text term PK
-        text hint
-        integer uses
-    }
-    APP_PROFILE {
-        text bundle PK
-        text style
-        text inject_method
-    }
-    CORRECTION {
-        integer id PK
-        text from_text
-        text to_text
-        integer count
-    }
-    SETTINGS {
-        text key PK
-        text value
-    }
+`transcribe` and `captions` decode the file with ffmpeg to 16 kHz mono, find
+speech with Silero VAD, cut it into chunks of up to 30 seconds, and send
+each to a whisper-server started for that call on a free port. Word times
+come back per chunk and are offset to the file. Names are then fixed from
+the dictionary: a `heard => term` entry replaces that exact phrase, and any
+stretch of one to three words that sounds like a term (a consonant skeleton
+compared by edit distance, `packages/store/src/dictionary.ts`) is replaced
+by it.
 
-    UTTERANCE ||--o| UTTERANCE_FTS : indexes
-```
+The model is `MOCKINGBIRD_ASR_MODEL` if set, else the one
+`mockingbird models use` saved in `data.db`, else `large-v3` Q5_0, else the
+best earlier default that's downloaded. `MOCKINGBIRD_LANGUAGE` sets the
+language (default `en`, or `auto`), and `models use --language` a model per
+language. [MODELS.md](./MODELS.md) has the
+measurements behind the default.
 
-What lives in it:
+A project's words go through a cache instead (`sourceWords` in
+`apps/daemon/src/mcp.ts`): each source is heard over the stretches its
+clips use, two seconds of padding either side, and kept in
+`~/.mockingbird/cache/words/` with the stretches it covers, so the next call
+hears only what's new. That whisper-server runs with DTW timestamps, and
+`align` places each word between the pauses `silencedetect` measured
+around its DTW point. Whisper's own word times drift up to half a second
+over a 30-second window, too far to cut on (#160).
 
-- **`utterance`** — every transcription, both `raw_text` (straight from ASR)
-  and `final_text` (after LLM + formatting), plus per-stage timings. This is
-  what powers the TUI's latency waterfall and the raw-vs-cleaned diff view.
-- **`utterance_fts`** — FTS5 virtual table for instant full-text search over
-  history in the TUI.
-- **`dictionary`** — user vocabulary (proper nouns, jargon, codenames) fed
-  into the LLM prompt as context.
-- **`app_profile`** — per-application formatting rules (e.g. Terminal gets no
-  auto-capitalization; Slack stays casual) and the preferred injection method
-  for that app.
-- **`correction`** — learned from user edits after the fact, this is the
-  closest thing to "memory" the system has: patterns of what gets corrected
-  feed back into dictionary suggestions.
-- **`settings`** — everything configurable: active hotkey binding, ASR/LLM
-  model choice, lock-mode silence threshold, etc.
+## 7. Rendering
 
-**Vector memory (optional, v1.x):** the `sqlite-vec` extension loads directly
-into the same database file via `db.loadExtension()`, giving semantic search
-over utterance history and dictionary terms without a separate vector store.
+`render` builds one ffmpeg filter graph from its parameters: each clip is
+its own input, the source opened at the clip's start (`-ss`) and read for
+its length (`-t`), so only what's kept is decoded. Then a crop and scale per
+clip for framing and zoom (or two crops stacked for a split), `concat`,
+overlays for b-roll, then the captions and text as PNG overlays drawn by
+`packages/captions` in the pinned Chrome, and an audio graph that mixes music and
+effects under the speech with sidechain ducking. When there's anything to mix,
+the speech is measured first and raised to −14 LUFS before the mix (#212), so
+a sound's `volume` and the duck's threshold mean the same on a quiet
+recording as on a loud one. The sound is written
+uncompressed, then `level` brings it to −14 LUFS: it measures the file,
+measures again through a 4x-oversampled limiter at −2 dB (peaks stay under
+−1.5 dBTP after AAC), corrects the gain once, and copies the picture into
+the final MP4 without encoding it again. `motion`'s sound mix goes through
+the same step.
+It never overwrites a file.
 
-**Concurrency model:** only the daemon writes; the TUI reads. WAL mode is
-enabled so the TUI can query history/search while the daemon is actively
-writing a new utterance, with no lock contention.
+Each input costs a decoder, about 23 MB at 1080p, so one pass opens at most
+100 clips (`CLIPS_PER_PASS`). More are cut and joined in batches of 100,
+encoded near-lossless (x264 CRF 10, PCM sound), joined with the concat
+demuxer, and then given the overlays, sound and loudness in one last pass.
+Measured on an M3 with a 96-clip edit of a 908 s 1080p60 recording
+(#137): 152.9 s with one trimmed input, 63.4 s seeking, 103.1 s in two
+batches.
 
-## 8. State ownership map
+**Which ffmpeg (#154): the system one.** mockingbird runs whatever `ffmpeg`
+is on the `PATH` (Homebrew, apt, winget) and ships none. A build with x264
+is GPL, so we can't put one in the product. An LGPL build we could download
+would have to encode with the OS's hardware encoder instead, and on the same
+96-clip edit (389 s of 1080p60, Apple M3, VMAF against a lossless render of
+the same cut) that loses on speed, size and quality:
 
-Every piece of state in the system has exactly one owner. This table is the
-tie-breaker any time it's unclear where something should live.
-
-| State | Lives in | Persisted? | Owner |
+| Encoder | Render | Video size | VMAF |
 |---|---|---|---|
-| Current FSM state (IDLE/ARMED/CAPTURING/...) | Daemon main-thread memory | no | daemon |
-| Live audio (last 30s) | Ring buffer, daemon memory | no | daemon |
-| In-flight session (current utterance being processed) | Daemon memory | no | daemon |
-| Frontmost app cache | Daemon memory, refreshed every 500ms | no | daemon |
-| Utterance history, timings | `bun:sqlite` | **yes** | daemon (writer) |
-| Dictionary / vocabulary | `bun:sqlite` | **yes** | daemon (writer) |
-| Per-app formatting rules | `bun:sqlite` | **yes** | daemon (writer) |
-| User settings (hotkey binding, model choice) | `bun:sqlite` | **yes** | daemon (writer) |
-| ASR model weights | `~/.mockingbird/models/` (flat files) | yes, on disk | filesystem |
-| LLM model weights | `~/.mockingbird/models/` (flat files) | yes, on disk | filesystem |
-| Bundled binaries (ffmpeg, whisper-server) | `~/.mockingbird/bin/` | yes, on disk | filesystem |
-| Logs | `~/.mockingbird/logs/` | yes, rotated | filesystem |
-| Unix socket, PID file | `~/.mockingbird/` | yes (ephemeral, deleted on clean stop) | filesystem |
-| ASR model weights **in RAM** | `whisper-server` process memory | no | child process |
-| LLM weights **in RAM/VRAM** | `llama-server`/Ollama process memory | no | child process |
-| TUI view state (scroll position, active tab) | TUI process memory | no, or tiny local prefs file | TUI |
-| macOS permission grants (Mic, Accessibility, Input Monitoring) | TCC database | yes | **macOS itself**, not us |
+| x264 CRF 18 `veryfast` (today) | 64.0 s, 61.5 s | 51 MB | 95.6 |
+| VideoToolbox H.264 `-q:v 65` | 121.6 s, 120.9 s | 139 MB | 94.6 |
 
-The single rule this enforces: **the daemon is the only writer to durable
-state.** The TUI, and any future client, is a read-only view over IPC plus
-direct read-only SQLite queries. This is what makes "headless-testable core"
-in [§2](#2-core-principles) actually true — you can kill every UI and the
-system still fully works from a script talking to the socket.
+Encoding the lossless cut alone, VideoToolbox H.264 at x264's bitrate
+(867 kb/s) took 109.6 s against x264's 45.5 s and scored 73.8 against 95.0.
+HEVC VideoToolbox at that bitrate scored 83.8 in 120.8 s. OpenH264, the
+other LGPL option, isn't in Homebrew's build and wasn't measured. The cost of
+using the system ffmpeg is that its version differs between machines, so
+`doctor` has to check for the encoder and filters the engine uses
+(`libx264`, `sidechaincompress`, `aevalsrc`, `ebur128`, `alimiter`).
+
+**Stream copy (#166).** When nothing is drawn over the picture (no
+captions, text or inserts), there's no split or draft, and no clip has a
+transition, a J or L cut or a speed, `render` copies what it can instead
+of encoding it. That needs a source in H.264 yuv420p at the output's size
+and rate, with every frame on that rate's grid. Each unzoomed clip keeps
+the whole groups of pictures inside it: from its first closed keyframe to
+its last, copied as they are. Only the frames before the first and after
+the last are encoded, with zoomed clips encoded whole. All of those are one
+x264 stream with an IDR forced at each piece, split there with the segment
+muxer. x264 numbers its parameter sets 1 (`sps-id=1`), so they never
+overwrite the source's 0 where pieces meet. ffmpeg and AVFoundation both
+decode every frame. The sound is cut to the same whole frames, mixed and
+levelled as before. Each piece's frame count is checked, and any failure
+falls back to encoding everything. Copies come from the first clip's source
+only. On the v2 edit (96 clips averaging 4 s, keyframes every 1.95 s), 57%
+of frames are copied: 72.5 to 90.9 s became 49.7 to 51.5 s on a loaded M3.
+Ten 35 s clips from the same recording went from 57.4 s to 12.4 s.
+Copied frames are bit-identical to the source.
+
+**Segment cache (#165).** A project's render (`segmented` in `mcp.ts`) is
+cut into segments of whole clips: one ends at the first clip edge once it's
+10 s long or holds `CLIPS_PER_PASS` clips, but never where a transition
+joins two clips or an insert plays across the edge (`segments`). Each
+segment is rendered on its own with its part of the captions and texts over
+it, in x264 CRF 18 with float sound, and kept as `<key>.mkv` with its length
+in `<key>.seconds` in `~/.mockingbird/cache/segments/`. The key is made of its clips (each
+source by path, size and modified time), the captions and texts by their
+words and times, the inserts, the size, rate and split, the Chrome that
+draws the text, and the code of `mcp.ts`, `effects/` and the captions
+package. Text is keyed by its words, not its pixels: Chrome's antialiasing
+varies a little with the line it drew before. The segments are joined by the
+concat demuxer without encoding again. A segment's overlays are timed from
+where concat puts it, the lengths of the segments before it, not the
+timeline's time. The sounds are then mixed under the joined speech, and the
+loudness is levelled over the whole video, as before. A project with nothing
+drawn over it and every clip as recorded keeps #166's stream copy instead,
+since copying beats encoding. Drafts and `soundOnly: true` don't use the cache.
+
+Measured on a loaded M3 (load 5 to 10) with the v2 edit (96 clips, 389 s
+of 1080p60) and four texts:
+
+| Render | Time |
+|---|---|
+| Today's render, no cache | 72.8 s, 78.2 s |
+| First render, filling the cache (28 segments) | 81.9 s |
+| Again, nothing changed (28 of 28 reused) | 11.3 s |
+| One text changed (26 of 28 reused) | 16.4 s |
+
+Against today's render of the changed project, compared frame by frame,
+every frame matches at 44 dB PSNR or better except one at 31 dB; both have
+23,311 frames, the text appears and goes on the same frames, and loudness is
+−14.4 against −14.3 LUFS. The cache took 214 MB for this edit, most of it
+the float sound. Nothing is evicted yet; deleting the folder is safe.
+
+A project (`packages/timeline`) compiles into the same inputs: each clip
+with its own source, everything laid over the cut timed in the finished
+video from the clip it's on, and captions made with `wordCaptions` from each
+source's words. Its clips can differ in size and frame rate, so each is
+cropped to the project's shape, scaled to its size and set to its rate
+before `concat`, and a clip from a source with no sound gets silence
+(`aevalsrc`). The package does no I/O beyond reading and writing the
+project file; probing and rendering stay in the engine.
+
+`motion` runs in a separate Bun process with the network denied
+(`apps/daemon/src/motion/runner.ts`): under `sandbox-exec` on macOS, in a
+network namespace (`unshare -rn`) on Linux where one can be made, and with
+Chrome's own blocking alone on Windows (`noNetwork` in
+`packages/motion/src/sandbox.ts`).
+
+`music` uses the same sandboxed process and Chrome:
+`packages/motion/src/music.ts` opens the generator module as a file page,
+seeds `Math.random`, has the module schedule its sound on an
+`OfflineAudioContext`, renders it, and reads the samples back over the
+DevTools pipe ten seconds at a time into a float WAV. The engine then
+levels it to −14 LUFS.
+
+An HTML page is rendered by `packages/motion/src/html.ts` in the pinned
+chrome-headless-shell, started from that sandboxed process, so the sandbox
+covers Chrome too. It's driven over the DevTools protocol on a pipe
+(`--remote-debugging-pipe`), so no port is opened. Each tab gets a script
+before the page's own that freezes the page's clocks and steps them frame
+by frame (`pageClock`). Frame `i` is captured by tab `i mod n` as a PNG with
+transparency, and ffmpeg gets the frames in order and lays them over the
+video or over black. Every tab steps through every frame and captures only
+its own, so all tabs have the same history: an animation a page starts at
+frame 40 starts at frame 40 in every tab.
+A project's clips can also change speed (`setpts`, `atempo`), move
+(`perspective`, evaluated every frame from the frame number, after `fps`),
+and come in with a transition: then the clips are joined one at a time,
+`xfade` and `acrossfade` where there's a transition and `concat` where
+there isn't, each step set back to one timebase (`settb`), which `xfade`
+needs.
+
+## 8. State
+
+Nothing runs unless the user starts it. Each command and each MCP server is its own
+short-lived process. The workspace's server is the one that stays up, for as long as its window is open.
+
+| What | Where | Written by |
+|---|---|---|
+| Dictionary, settings | `~/.mockingbird/data.db` ([DATABASE.md](./DATABASE.md)) | any mockingbird process (WAL, 5 s busy timeout) |
+| Models | `~/.mockingbird/models/` | `mockingbird models pull` |
+| Headless Chrome | `~/.mockingbird/bin/chrome-headless-shell-<version>/` | `mockingbird models pull chrome` |
+| Word cache: each source's words and pauses | `~/.mockingbird/cache/words/` | `transcribe(project)`, `edit`'s `cut_words`, `render(project)` with captions |
+| Draft proxies: 720-line copies of the stretches of 4K sources a project uses | `~/.mockingbird/cache/proxies/` | `render(project, draft: true)` |
+| Overlays: a project's HTML pages rendered with their transparency | `~/.mockingbird/cache/overlays/` | `render(project)` with an overlay |
+| Music beds: a project's generated sounds | `~/.mockingbird/cache/music/` | `render(project)` with a generator |
+| Segments: a project's render in pieces of about 10 s | `~/.mockingbird/cache/segments/` | `render(project)` |
+| Subject masks: MODNet's matte of a clip's stretch, as grey video | `~/.mockingbird/cache/masks/` | `render` with a `subject` mask |
+| Renders, stills | beside the source, or a temp folder for stills | `render`, `motion`, `frames` |
+
+`MOCKINGBIRD_HOME` moves `~/.mockingbird`.
 
 ## 9. Everything is local
 
-This is a hard product guarantee, not an aspiration, and it should be
-verifiable, not just promised.
-
-- **No cloud ASR, no cloud LLM.** Transcription and cleanup run on-device via
-  `whisper-server` and `llama-server`/Ollama, both bound to `127.0.0.1` only.
-- **No telemetry, no analytics, no crash reporting phones home.** If we ever
-  add opt-in anonymous usage stats, it is default-off and requires an
-  explicit, separate opt-in — never bundled into a general "yes" during
-  onboarding.
+- **No cloud model.** Transcription runs in whisper-server, bound to
+  `127.0.0.1`. The agent's model is the agent's business: what a tool
+  returns goes wherever that agent sends it ([MCP.md](./MCP.md#where-your-text-goes)).
+- **No telemetry, no analytics, no crash reporting.** If opt-in usage stats
+  are ever added, they're off by default and asked for separately from
+  setup.
 - **No account, no login, no license server.**
-- **The only network activity in the entire system is model download**,
-  which is user-triggered (`mockingbird models pull`), shows exactly
-  what URL it's fetching from (Hugging Face / ggml model repos), and never
-  happens silently in the background.
-- **Audio never leaves the ring buffer** unless the hotkey fires a capture.
-  The ring buffer itself never touches disk unless the user explicitly
-  enables audio retention (`audio_path` in the schema is nullable and off by
-  default) for debugging/training-their-own-dictionary purposes.
-- **The IPC socket is a Unix domain socket with `0600` permissions**, not a
-  TCP port — nothing on the network, even the local network, can reach it.
-- **The MCP server is the one way text leaves mockingbird, and only to the
-  user's own AI client.** `mockingbird mcp` speaks over stdin/stdout to a
-  client the user registered, with no port. If that client sends the text to
-  a cloud model, that's the client's network call, not mockingbird's
-  ([MCP.md](./MCP.md), [SECURITY_PRIVACY.md §3](./SECURITY_PRIVACY.md#3-network-policy)).
-- **Enforced, not just claimed:** the shipped binary requests no outbound
-  network entitlement beyond what's needed for the explicit model-download
-  command. Anyone can `lsof -i` while dictating and see nothing outbound.
+- **The only network activity is a download the user runs**
+  (`mockingbird models pull`, `models pull chrome` for the headless
+  Chrome and its fonts, and `models pull modnet` for subject masks), which names each URL and checks each file's sha256. On Linux and
+  Windows `models pull` also downloads whisper.cpp's own whisper-server
+  build (release b5454, pinned sha256) into `~/.mockingbird/bin`.
+  `mockingbird setup` runs the same downloads, all but MODNet, only after showing their size
+  and hosts and getting a yes, and asks before `brew install` for a missing
+  ffmpeg, whisper-cpp or tesseract (Homebrew fetches and checks those itself).
+  mockingbird never checks for updates.
+- **`mockingbird mcp` opens no port.** It speaks over stdin and stdout to the agent that started it. The workspace's
+  server binds `127.0.0.1` and wants a token; it binds another address only once the user turns remote access on.
+- **An agent's motion script or page can't reach the network.** Chrome
+  resolves no host name, sends everything else to a proxy on the discard
+  port, and fails every request but a local file at the browser, for every
+  tab (pages, captions, music), on every OS. Around that,
+  the runner starts under `sandbox-exec` with `deny network*` on macOS, and
+  in a network namespace on Linux where the kernel allows one.
+
+The installers run `models pull chrome` after `models pull`, and
+`mockingbird setup` offers it when Chrome is missing; either way a failed
+Chrome download only warns, since transcribe and render work without it.
 
 ## 10. Repository layout
 
 ```
 mockingbird/
-├── docs/
-│   ├── README.md
-│   └── ARCHITECTURE.md          ← this file
 ├── apps/
-│   ├── daemon/                  mockingbirdd — supervisor, FSM, IPC server
-│   │   └── src/
-│   │       ├── cli.ts           `mockingbird` — the one command users run
-│   │       ├── agent.ts         headless entry launchd runs (no TTY)
-│   │       ├── agent/plist.ts   LaunchAgent plist, as a pure function
-│   │       ├── agent/launchctl.ts  launchctl argv + output parsing
-│   │       ├── session.ts       engines + capture + Fn + pipeline, no UI
-│   │       ├── hotkey-fsm.ts     Fn hold / double-tap state machine (§5)
-│   │       ├── supervisor.ts    child process lifecycle + restart policy
-│   │       ├── recorder.ts      ring buffer → recordings, with pre-roll and a length cap
-│   │       ├── pipeline.ts      VAD → ASR → LLM gate → format
-│   │       ├── runtime.ts       model checks, engine startup shared by the CLIs
-│   │       ├── transcribe.ts    `bun run transcribe <file>` CLI
-│   │       ├── listen.ts        `bun run listen` CLI (keyboard push-to-talk)
-│   │       ├── listen-controller.ts
-│   │       └── main.ts
-│   └── cli/                     `mockingbird` — Go + Bubble Tea command and TUI
+│   ├── daemon/src/          the engine (the name predates the pivot)
+│   │   ├── cli.ts · install/   every command · the install report (`status`) and `models pull`
+│   │   ├── mcp/ · mcp.ts · screen/   the MCP server · the tools not yet moved · screen recording
+│   │   ├── inspect/         `frames`, `scenes`, `scopes`, `pauses`, `measure`, `audio_stats`, `sync`, `track`
+│   │   ├── transcript/      `transcribe`, `dictionary_list`, `dictionary_add`; the word cache; `mockingbird dictionary`
+│   │   ├── clock.ts         `[mm:ss]` and `[mm:ss.cc]` times, shared by the tools
+│   │   ├── guide.ts         the plugin's playbooks, served by `guide`
+│   │   ├── motion/runner.ts   runs a motion script or page in its own process
+│   │   ├── transcribe.ts    `mockingbird transcribe`
+│   │   ├── record.ts        `mockingbird record`, the mic through ffmpeg
+│   │   ├── models.ts        `mockingbird models`, pinned downloads
+│   │   ├── runtime.ts       model lookup, VAD + whisper-server startup
+│   │   ├── setup.ts         `mockingbird setup` and `doctor`
+│   │   ├── agents.ts        the coding agents' MCP configs, read and added to
+│   │   ├── uninstall.ts     `mockingbird uninstall`
+│   │   ├── retire.ts        removes what dictation left on a Mac (§13)
+│   │   └── agent.ts         stub launchd still runs on upgraded Macs
+│   └── cli/                 `mockingbird`, the Go command
 ├── packages/
-│   ├── protocol/                shared IPC types + zod schemas
-│   ├── audio/                   ring buffer, ffmpeg capture + file decoding, per-OS args
-│   ├── vad/                     Silero ONNX wrapper
-│   ├── asr/                     engine interface + whisper-server adapter
-│   ├── llm/                     provider interface + adapters (Ollama,
-│   │                            llama-server), prompt assembly, per-app
-│   │                            profiles, caching
-│   ├── hotkey/                  CGEventTap via bun:ffi, run in a worker thread
-│   ├── inject/                  types text as Unicode key events (x11/win32 later)
-│   ├── context/                 frontmost app via lsappinfo, terminal detection,
-│   │                            the char before the cursor via Accessibility
-│   └── store/                   bun:sqlite, migrations, FTS5, sqlite-vec
-├── bench/                       WER + latency harness over a fixed corpus
-├── scripts/                     setup, model download, release packaging
-├── .github/workflows/           CI/CD — see §14
-├── package.json                 Bun workspace root
-├── bunfig.toml
-└── LICENSE
+│   ├── audio/               file decoding through ffmpeg, WAV, PCM helpers,
+│   │                        levels, the speech band, tempo, sections
+│   ├── vad/ · agents/       Silero ONNX wrapper · the user's agent CLIs, one interface
+│   ├── matte/               MODNet ONNX wrapper: a frame's subject matte
+│   ├── asr/                 whisper-server adapter, word diff (WER)
+│   ├── captions/            SRT parsing, captions drawn as HTML in Chrome
+│   ├── motion/              HTML pages and Web Audio music in headless Chrome,
+│   │                        to MP4 and WAV
+│   ├── timeline/ · versions/   project files: format, checks, edit ops, outline, changes in words · a project folder's versions and threads, on git
+│   ├── video/               source metadata, frame timing and decoding
+│   └── store/               data.db, the dictionary's parsing and name matching
+├── plugin/                  the Claude Code plugin: skills, the reviewer agent,
+│                            the motion kit, templates, sound effects, research
+├── .claude-plugin/ · mcpb/   the marketplace file that points at plugin/ · the Claude Desktop bundle's manifest and icon
+├── bench/                   Whisper model comparison over a synthetic corpus
+├── scripts/                 install.sh, fixture generation, the bundle's packer
+└── .github/workflows/       ci.yml, release.yml
 ```
 
-Two structural rules, unchanged from earlier design passes and still load-
-bearing:
+Two rules, load-bearing (all the import rules and the domain map: [STRUCTURE.md](./STRUCTURE.md)):
 
 1. `packages/*` never imports from `apps/*`.
-2. Every platform-specific concern is hidden behind `asr`, `inject`,
-   `context`, and `audio` — the entire Windows/Linux port surface later.
+2. Platform-specific code stays inside `packages/*` (`audio`, `captions`,
+   `motion`) so the Linux and Windows ports in step 4 touch those and
+   nothing else.
 
 ## 11. Packaging
 
-Bun compiles a TypeScript project into a **single, self-contained native
-executable** with `bun build --compile` — the Bun runtime is embedded, so end
-users need not install Bun themselves.
+The engine ships as source and runs on Bun. `bun build --compile` isn't used
+yet: it embeds the `onnxruntime-node` addon but not the
+`libonnxruntime.1.dylib` it links against, so VAD fails at runtime.
 
-```mermaid
-flowchart LR
-    SRC["apps/daemon/src/main.ts\n(+ all packages/*, bundled)"]
-    SRC -->|bun build --compile\n--target=bun-darwin-arm64| BIN1["mockingbirdd\n(arm64 binary)"]
-    SRC -->|--target=bun-darwin-x64| BIN2["mockingbirdd\n(x64 binary)"]
+The `mockingbird` command is a Go binary from `apps/cli`. It finds the engine
+through `MOCKINGBIRD_ROOT` or by walking up from its own path, and replaces
+itself with `bun apps/daemon/src/cli.ts <args>`.
 
-    subgraph Archive["release archive: mockingbird-darwin-arm64.tar.gz"]
-        BIN1
-        FF["ffmpeg (static)"]
-        WS["whisper-server (prebuilt)"]
-        TUIBIN["mockingbird\n(Go command + TUI)"]
-    end
+## 12. Distribution
 
-    Archive -->|first run| SETUP["mockingbird setup\n→ TCC permission prompts\n→ creates ~/.mockingbird/"]
-    SETUP -->|explicit, user-triggered| MODELS["mockingbird models pull\n→ downloads weights to\n~/.mockingbird/models/"]
-```
+- **Homebrew:** `brew install nirjharbhattacharjee/mockingbird/mockingbird`.
+  The formula downloads the release's source tarball, checks its sha256,
+  runs `bun install --production` into `libexec`, builds the Go command with
+  Homebrew's `go`, and writes a shim that sets `MOCKINGBIRD_ROOT`.
+- **`install.sh`:** `curl -fsSL …/releases/latest/download/install.sh | bash`.
+  Installs Bun, whisper-cpp and ffmpeg with Homebrew, clones the repo at the
+  newest release tag on `main`, downloads that release's Go binary and checks
+  it against `checksums.txt`, runs `models pull`, and writes
+  `~/.local/bin/mockingbird`. Each step logs to `~/.mockingbird/logs/`.
+  On Linux there's no Homebrew: git and ffmpeg come from the system's
+  package manager (it stops and says which are missing), Bun from its own
+  release with a pinned sha256, and whisper-server from `models pull`.
+- **`install.ps1`** (Windows x64): `irm …/releases/latest/download/install.ps1 | iex`.
+  Installs Git and ffmpeg with winget, Bun from its release (pinned sha256),
+  clones the repo at the newest release tag, runs `bun install` and
+  `models pull`, downloads `mockingbird-windows-x64.exe` and checks it, and
+  writes `~/.mockingbird/bin/mockingbird.cmd`, which it adds to the user's
+  PATH. The command runs the engine as a child there, since Windows can't
+  replace a process.
+- **From a clone:** `bun install`, then `bun apps/daemon/src/cli.ts`.
 
-What's **compiled into** the binary: all of our TypeScript, across every
-`packages/*`. What's **bundled alongside it** in the release archive: ffmpeg
-and whisper-server as prebuilt platform binaries — small enough to ship,
-needed on every run. What's **downloaded separately, on demand**: model
-weights (hundreds of MB to a few GB) — too large to bundle, and the user
-should get to choose which ASR/LLM size fits their machine.
+Updating is always something the user runs: the install command again, or
+`brew upgrade`.
 
-The `mockingbird` command is compiled from `apps/cli` (Go) as its own
-binary and runs as its own process. The user runs it to install, start or
-look at mockingbird, and dictation works without it. For now it hands every
-command to the engine's TypeScript CLI (`exec bun apps/daemon/src/cli.ts`),
-which it finds through `MOCKINGBIRD_ROOT` or by walking up from its own
-path, and adds only the launch animation around `start`.
+Release binaries are only ad-hoc signed (Go's linker does it), not signed
+with a Developer ID or notarized: that needs a paid certificate the
+maintainer doesn't have yet. Neither install path hits Gatekeeper, because
+`curl` and Homebrew don't set `com.apple.quarantine`. Only a browser
+download does; the [user guide](./README.md#apple-could-not-verify-mockingbird)
+explains what that looks like and the way past it.
 
-## 12. Deployment / distribution
+## 13. Upgrading from dictation
 
-There is no server-side "deployment" — this is a desktop tool, so
-"deployment" means **getting a binary onto the user's machine**.
+v0.3.2 and earlier installed a launchd agent
+(`~/Library/LaunchAgents/com.mockingbird.agent.plist`) that ran
+`apps/daemon/src/agent.ts` through a copy of bun in
+`~/.mockingbird/bin/mockingbird.app`, and `mockingbird fn` may have changed
+the system Fn setting. After an upgrade, `agent.ts` is a stub: the next time
+launchd starts it, it calls `retireDictation()` (`retire.ts`), which puts the
+Fn setting back from `~/.mockingbird/fn-key.json`, removes the app and the
+plist, and boots the agent out. `install.sh` and `mockingbird uninstall` call
+the same function. The old `data.db` is migrated: its words stay, learned
+ones included, and the dictation tables go ([DATABASE.md](./DATABASE.md)).
 
-```mermaid
-flowchart TB
-    TAG["git tag v1.2.0"] --> REL["GitHub Release\n(built by CI, §14)"]
-    REL --> ASSET1["mockingbird-darwin-arm64.tar.gz"]
-    REL --> ASSET2["mockingbird-darwin-x64.tar.gz"]
-    REL --> CHECKSUMS["checksums.txt (sha256)"]
-
-    ASSET1 --> HOMEBREW["Homebrew tap:\nNirjharBhattacharjee/homebrew-mockingbird\n(formula auto-bumped by CI)"]
-    ASSET1 --> CURL["curl -fsSL install.sh | sh\n(downloads + verifies checksum)"]
-    ASSET1 --> MANUAL["Manual download\nfrom GitHub Releases page"]
-    SRC2["Source checkout"] --> BUNRUN["bun install && bun run build\n(contributors / unsupported platforms)"]
-
-    HOMEBREW --> USER["User's Mac"]
-    CURL --> USER
-    MANUAL --> USER
-    BUNRUN --> USER
-```
-
-Primary channel for v1 is a **Homebrew tap**
-(`brew install nirjharbhattacharjee/mockingbird/mockingbird`) since the target
-user is a developer on macOS. A `curl | sh` installer is the fallback for
-anyone without Homebrew. Building from source via `bun install` is always
-supported and is how contributors and unsupported architectures run it.
-
-**Today** both channels ship the engine as source, not the archives in the
-diagram. Only the `mockingbird` command is compiled:
-
-- **Homebrew:** the formula downloads the release's source tarball, checks
-  its sha256, runs `bun install --production` into `libexec`, and writes a
-  `mockingbird` shim. It depends on Homebrew's `bun`, `ffmpeg`, `ollama` and
-  `whisper.cpp`. The shim sets `MOCKINGBIRD_ROOT` to the `opt` path so the
-  launch agent survives `brew upgrade`. For a release that has `apps/cli`,
-  it builds the Go command with Homebrew's `go`, a build-only dependency,
-  and the shim runs that. Models aren't part of the install: the caveats
-  point at `mockingbird models pull`.
-- **`install.sh`:** clones the repo and checks out the newest release tag
-  on `main` (a tag pushed on another branch never went through
-  `release.yml`, so it's skipped), or follows `main` while no tag exists.
-  It then downloads that release's `mockingbird-darwin-arm64`, checks it
-  against `checksums.txt`, and writes a shim that runs it. Steps that don't
-  depend on each other run together (tools with code, models with the
-  command), and each writes its own log in `~/.mockingbird/logs/`
-  rather than the terminal. A clone that
-  isn't on a release builds the command with `go`, if installed. Failing
-  both, the shim runs the TypeScript CLI directly.
-
-**Updating is always something the user runs**, never something mockingbird
-does: re-running the install command, or `brew upgrade`. Either one brings
-the code up to the latest release, and the agent keeps running the old code
-until it restarts (`install.sh` restarts it; after `brew upgrade` the user
-runs `mockingbird restart`). mockingbird itself never checks for a new
-version, which keeps [§9](#9-everything-is-local) intact.
-
-## 13. Is Docker needed?
-
-**Not for the shipped app — and it can't be, structurally.** The daemon needs
-direct host access to: the microphone, the Accessibility/Input-Monitoring TCC
-grants, and the ability to inject keystrokes into *other host GUI
-applications*. None of that is reachable from inside a container. On macOS
-specifically, Docker Desktop runs containers inside a Linux VM with no path
-to host TCC-gated APIs at all — a containerized mockingbird literally cannot
-dictate into your terminal, because your terminal isn't inside the
-container.
-
-So: **the end-user daemon is never containerized.** That's not a limitation
-we're working around, it's a correct reflection of what this tool is.
-
-Docker still earns a place in two auxiliary roles:
-
-```mermaid
-flowchart LR
-    subgraph NotUsed["Not used for"]
-        A["Running mockingbirdd\nfor end users"]
-    end
-    subgraph UsedFor["Used for"]
-        B["CI Linux build/test matrix\n(§14)"]
-        C["Optional devcontainer for\ncontributors on any OS"]
-        D["Optional: remote GPU inference\n(power users only, v1.x+)\nwhisper-server / llama-server\non a LAN box, still zero cloud"]
-    end
-```
-
-That last one (D) is worth naming explicitly since it's the one legitimate
-future case: someone with a beefy GPU box on their home network might want to
-run `whisper-server`/`llama-server` there instead of their laptop, and point
-mockingbird at `http://192.168.x.x:8771` instead of `127.0.0.1`. That's still
-"local" in the sense that matters (nothing leaves the user's own network, no
-third party ever sees the data) — it's just not *the same machine*. This is
-explicitly out of scope for v1 (default and only mode is single-machine,
-`127.0.0.1`) but the `asr`/`llm` packages should be designed so the base URL
-is configuration, not a hardcoded assumption, so this door isn't closed.
+**When the stub goes:** `agent.ts`, `retire.ts` and the `retire` step in
+`install.sh` and `mockingbird uninstall` stay in every 0.x release and are
+deleted in v1.0.0. A Mac that skips straight from v0.3.2 to v1.0.0 would keep
+a launchd agent pointing at a missing file and a changed Fn setting, so the
+v1.0.0 release notes tell anyone on v0.3.2 or earlier to install v0.4.2
+first (it retires dictation on install), or to run
+`launchctl bootout gui/$(id -u)/com.mockingbird.agent`,
+`rm ~/Library/LaunchAgents/com.mockingbird.agent.plist`,
+`lsregister -u ~/.mockingbird/bin/mockingbird.app` (from
+`/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`)
+and `rm -rf ~/.mockingbird/bin/mockingbird.app ~/.mockingbird/fn-key.json`,
+then set "Press 🌐 key to" back in System Settings → Keyboard. Without the
+last `rm`, a later 0.x install would put the old Fn setting back over it.
 
 ## 14. CI/CD pipeline
 
-Two workflows: one that gates every change, one that ships releases.
+**`ci.yml`**, on every push and pull request:
 
-```mermaid
-flowchart TB
-    subgraph PR["On every push / PR — ci.yml"]
-        direction TB
-        P1["bun install"] --> P2["bun run typecheck\n(tsc --noEmit, all workspaces)"]
-        P2 --> P3["bun run lint"]
-        P3 --> P4["bun test\n(unit tests, all packages)"]
-        P4 --> P5["headless pipeline test:\nfixture WAV → ASR → LLM → text\n(tiny whisper model, no mic/hotkey)"]
-        P5 --> P6["bun build --compile\nsmoke test (macos runner)"]
-        P6 --> GATE{"all green?"}
-        GATE -->|yes| MERGE["mergeable"]
-        GATE -->|no| BLOCK["blocked"]
-    end
+1. `check` (macOS): `bun install --frozen-lockfile`, `bun run typecheck`,
+   `bun run lint` (Biome), `bun test`. `web` (macOS, Linux; not yet required)
+   runs the page's Chrome tests; the other integration tests need local
+   models, so they run with `bun run test:integration`.
+2. `cli` (macOS): `gofmt`, `go vet`, `go test -race` in `apps/cli`.
+3. `check-other`, `cli-other` (Linux, Windows): the same checks, not yet
+   required; [CONTRIBUTING.md §8](../CONTRIBUTING.md#on-linux-and-windows)
+   lists what each OS skips.
+4. `transcribe-other` (Linux x64 and arm64, Windows): `models pull
+   whisper-server`, base.en, the whisper-server and transcribe tests.
+   `bundle` (all OSes, not required): a render through the `.mcpb`.
+5. `dco` (pull requests): every commit carries a `Signed-off-by` line for
+   its author ([CONTRIBUTING.md §11](../CONTRIBUTING.md#11-contributor-licensing--dco-not-a-cla)).
 
-    subgraph REL["On tag push v*.*.* — release.yml"]
-        direction TB
-        R1["changeset version check"] --> R2["matrix build:\nmacos-14 (arm64)\nmacos-13 (x64)"]
-        R2 --> R3["bun build --compile\nper target"]
-        R3 --> R4["bundle ffmpeg + whisper-server\ninto tar.gz per target"]
-        R4 --> R5["sha256sum → checksums.txt"]
-        R5 --> R6["bench/ latency+WER report\nattached as release artifact"]
-        R6 --> R7["gh release create\n(changelog from Changesets)"]
-        R7 --> R8["PR to homebrew-mockingbird tap:\nbump version + sha256"]
-    end
+**`release.yml`**, on a `v*.*.*` tag (the `production` environment) or a
+push to the `staging` branch (the `staging` environment, #205):
 
-    MERGE -.eventually tagged.-> R1
-```
+1. Refuse a tag that isn't on `main` (tags only).
+2. Rerun the checks on the tagged commit.
+3. Build `apps/cli` for macOS (arm64, x64), Linux (x64, arm64) and
+   Windows (x64), as `mockingbird-<os>-<arch>`, with the tag built in.
+4. Pack the source (`git archive`) and the tested `.mcpb`, and write the
+   sha256 of both, the binaries and both installers to `checksums.txt`.
+5. Create the GitHub Release with those files. A tag with a `-` is a
+   prerelease, which the installer only takes with `MOCKINGBIRD_CHANNEL=beta`
+   and the tap never does.
+6. Open a PR on `NirjharBhattacharjee/homebrew-mockingbird` with the new
+   `url` and `sha256` (needs the `TAP_TOKEN` secret; not for prereleases or
+   staging).
 
-**`ci.yml`** (runs on every PR and push to any branch):
+A push to `staging` publishes steps 2 to 5 as a prerelease tagged
+`staging-<sha>`, never marked latest, and deletes the staging prerelease
+before it. `MOCKINGBIRD_CHANNEL=staging` makes the installers check out the
+head of `staging` and download its command by that tag (or build it with Go
+while the build is still running). Each build has its own tag because moving
+one tag would make `git fetch --tags` fail in every clone that has it. Each
+environment deploys only from its own refs: `production` from `v*` tags,
+`staging` from the `staging` branch.
 
-1. `bun install` — deterministic via `bun.lock`.
-2. Typecheck every workspace with `tsc --noEmit`.
-3. Lint and format check with Biome (`biome.json`) — one fast binary, no
-   separate Prettier.
-4. `bun test` across all `packages/*` — this is where the FSM, ring buffer,
-   formatter, and store logic get unit tested with zero OS dependency.
-5. **Headless pipeline integration test** — the one that matters most: feed a
-   committed fixture WAV through the real `asr` → `llm` → formatter chain
-   (using a small/fast model in CI, not the shipping-size one) and assert on
-   output. This is only possible because of the "headless-testable core"
-   principle in [§2](#2-core-principles) — no hotkey, no mic, no injection
-   needed to test 90% of the interesting logic.
-6. A `bun build --compile` smoke test on a macOS runner — catches bundling
-   breakage before release day.
-7. On pull requests, a `dco` job checks every commit carries a
-   `Signed-off-by` line for its author
-   ([CONTRIBUTING.md §11](../CONTRIBUTING.md#11-contributor-licensing--dco-not-a-cla)).
+**`install.yml`**, on a pull request that changes an installer or what it
+runs: `install.sh` on clean Linux x64 and arm64 runners and `install.ps1`
+on Windows (PowerShell 5.1), from the clone, then `mockingbird status`.
 
-**`release.yml`** (runs on `v*.*.*` tag push). What it does today:
+**Production is a release from `main`; staging is the `staging` branch,**
+where open PRs are merged together to be tried for a few days. Rulesets require a pull
+request, squash merges, green `check` and `cli`, and resolved threads on
+`main`, and let only an admin create a `v*` tag.
 
-1. Refuse a tag that isn't on `main`.
-2. Rerun install, typecheck, lint and unit tests on the tagged commit.
-3. Test `apps/cli` and build it into `mockingbird-darwin-arm64`, with the
-   tag built in for `mockingbird --version`.
-4. Pack the source with `git archive` into `mockingbird-<version>.tar.gz`
-   and write its sha256, the binary's and `install.sh`'s to `checksums.txt`.
-5. Create the GitHub Release with those four files and notes generated from
-   the merged PRs. `install.sh` is attached so the README's install command
-   (`releases/latest/download/install.sh`) runs the released installer, not
-   whatever `main` has. A tag with a `-` (`v0.2.0-rc.1`) is published as a
-   prerelease, which GitHub never marks latest.
-6. Except for a prerelease, open a PR on `NirjharBhattacharjee/homebrew-mockingbird` setting the
-   formula's `url` and `sha256` to the new tarball. The workflow's own token
-   can't write to another repo, so this needs a `TAP_TOKEN` secret (a
-   fine-grained token with contents and pull-request write access to the
-   tap); without it the step warns and the release still ships.
+## 15. Roadmap
 
-Once the compiled binary exists, it grows into the full version:
+From [#134](https://github.com/NirjharBhattacharjee/mockingbird/issues/134), each step shippable on its own:
 
-1. Build the compiled binaries for each macOS target in a matrix.
-2. Bundle the platform-appropriate ffmpeg/whisper-server binaries alongside.
-3. Generate checksums.
-4. Run the `bench/` harness and attach its report to the release — so every
-   release has a recorded latency/WER baseline, and regressions are visible
-   in the release history itself, not just in someone's terminal.
-5. Create the GitHub Release with a changelog generated by **Changesets**
-   (contributors add a changeset describing their change; release CI
-   aggregates them into the changelog and bumps versions across the
-   workspace).
-6. Open an automated PR against the `homebrew-mockingbird` tap repo bumping
-   the formula's version and sha256 — reviewed and merged by us, not
-   auto-merged, at least until the process has proven itself.
+1. ~~Delete dictation~~ (#135).
+2. Render speed on today's engine: hardware encoding, parallel segments.
+3. Plugin and install: mockingbird-studio moves into `plugin/`; `setup`, `doctor`, `record`, `guide` over MCP; model and language per call.
+4. Linux and Windows.
+5. The timeline: `project.json` and edit verbs.
+6. Render pipeline: segment cache, smart stream copy, proxies.
+7. The HTML motion engine in a pinned headless Chrome, and Web Audio music.
+8. Effects catalog, phase 1: color, scopes, transitions, speed, audio cleanup.
+9. Effects catalog, phase 2: keying, masks, stabilization; FCPXML and OTIO export.
+10. Self-hosted cloud.
+11. Effects catalog, phase 3: tracking, AI masks, multicam.
+12. The workspace ([WORKSPACE.md](./WORKSPACE.md), [#367](https://github.com/NirjharBhattacharjee/mockingbird/issues/367)).
 
-**`main` is staging, releases are production.** Merging a PR changes `main`
-and nothing users run: the installer and the Homebrew tap both install the
-latest release tag. Two GitHub rulesets hold this in place. On `main`: a pull
-request for every change, squash merge only, `check` and `cli` green, review
-threads resolved, no force-push or deletion. On `v*` tags: only a repository
-admin can create, move or delete one, and `release.yml` refuses any not on
-`main`. A prerelease tag is the beta channel: the installer only picks it up
-with `MOCKINGBIRD_CHANNEL=beta`, and the Homebrew tap never does.
+## 16. Known gaps
 
-**Why Changesets specifically:** this is a multi-package Bun workspace
-(`packages/protocol`, `packages/asr`, etc.) and Changesets is built for
-exactly that shape — each PR declares which packages it bumped and why, and
-release tooling turns the accumulated changesets into both version bumps and
-a human-readable changelog, without hand-writing either.
-
-## 15. v1 scope
-
-What "v1" concretely means, so "this project will be made better with time"
-has a fixed line to improve past:
-
-- macOS only (arm64 primary, x64 best-effort).
-- Fn key push-to-talk + double-tap lock mode.
-- Local ASR (whisper.cpp) + local LLM cleanup (Ollama or llama.cpp), both
-  swappable via config.
-- Text injection into any focused field via clipboard-paste or synthetic
-  keystrokes.
-- Per-app formatting rules (at least Terminal vs. everything-else).
-- User dictionary (manually edited).
-- SQLite-backed history with full-text search, exposed via the TUI.
-- Bubble Tea dashboard (Go, `apps/cli`): live state, latency waterfall,
-  history browser, dictionary editor.
-- A home screen for bare `mockingbird`: the agent's state and every command,
-  picked with the arrow keys ([TUI.md §5](./TUI.md#home-screen-built)).
-- Homebrew + curl installer distribution.
-- No GUI app, no menubar icon, no floating HUD — audio cues + TUI only.
-
-## 16. Known gaps — scope not yet decided
-
-Flagged explicitly rather than silently deferred. Each of these needs an
-actual decision before or during v1, not an assumption:
-
-- **Licenses of bundled binaries.** mockingbird itself is MIT (decided
-  2026-09-17, see `LICENSE`). Still open: checking every binary a release
-  archive would bundle. whisper.cpp and llama.cpp are MIT, but a static
-  ffmpeg build can be GPL depending on how it was configured (Homebrew's is
-  built with `--enable-gpl`), which matters if it ships inside our archive.
-- **Windows & Linux hotkey/inject/context backends.** Designed for (see
-  [§10](#10-repository-layout)'s package boundaries) but not implemented.
-  Notably: **Fn does not exist on Windows** (handled in keyboard firmware,
-  never reaches the OS) — the default binding there must be something else
-  entirely (e.g. double-tap Right Ctrl), not a Fn fallback.
-- **Wayland.** No global shortcuts by design on Wayland compositors; needs
-  `xdg-desktop-portal` GlobalShortcuts + `libei`/`uinput`, and support is
-  compositor-uneven. Likely X11-only at first on Linux.
-- **"Scratch that" / undo of already-injected text.** Only tractable via the
-  keystroke-injection path (need to know exactly how many characters we
-  typed to backspace them); the clipboard-paste path can't be undone this
-  way. Needs a design decision, not just a TODO.
-- ~~**Auto-launch on login.**~~ Settled 2026-09-20: `mockingbird start` writes
-  `~/Library/LaunchAgents/com.mockingbird.agent.plist` with `RunAtLoad`, and
-  `mockingbird stop` runs `launchctl disable`, whose state persists across
-  reboots — so the plist stays on disk and the agent stays off until the next
-  `start`. `KeepAlive` is `Crashed`-only, so a deliberate exit (no microphone,
-  a missing model) doesn't relaunch every 10s forever. macOS attributes the Fn
-  and typing permissions to the binary launchd runs, which is
-  `~/.mockingbird/bin/mockingbird.app/Contents/MacOS/mockingbird`: a copy of
-  the bun binary inside an app bundle signed as `com.mockingbird.agent`, so the
-  Privacy lists and Login Items show mockingbird's name and logo, and `bun`
-  itself stays unprivileged. What that copy costs is in SECURITY_PRIVACY §4; a truly
-  compiled binary is still blocked on `onnxruntime-node`.
-- ~~**Auto-update.**~~ Settled 2026-10-01: there is no self-update command.
-  Updating is re-running the install command or `brew upgrade`, both run by
-  the user and neither part of mockingbird, so the app's only network call
-  stays `mockingbird models pull` ([§12](#12-deployment--distribution)).
-- **Diagnostics / bug reports.** An explicit `mockingbird diagnostics export`
-  command bundling logs + config (never audio, never transcripts, unless the
-  user opts in per-export) for attaching to a GitHub issue by hand — no
-  automatic crash reporting.
-- **Multi-language support.** Whisper itself is multilingual; our formatting
-  rules, voice commands, and dictionary matching are currently English-only
-  assumptions baked into the design.
-- **Long-session memory bounds.** Partly settled: the ring buffer is fixed at
-  30s (~1 MB), and a single push-to-talk recording stops growing at 2 minutes
-  (`Recorder.maxRecordingMs`). Lock mode, which emits a chunk per silence
-  instead of one recording, still needs its own cutoff.
-- **Config surface.** Dictionary editing is planned in the TUI; broader
-  settings (model choice, thresholds, hotkey rebinding) need either more TUI
-  screens or a `mockingbird config` CLI — undecided which.
-- **Device picker.** Partly settled: capture uses the system default input
-  (avfoundation `:default`), and `bun run listen --list-devices` /
-  `--device <n|name>` override it per run. Not yet decided: persisting the
-  choice in `settings`, and following the system default when it changes
-  while mockingbird is running (today that needs a restart).
-- **System audio (#90, built in #94).** A call's other voices come
-  through system audio, which ffmpeg can't capture. A Core Audio process tap
-  can (macOS 14.2+), and needs no driver. `packages/audio/src/system-tap.ts`
-  does this in a child process of its own, since a wrong Objective-C call
-  crashes the process that makes it, and `mockingbird record` mixes the
-  device into the microphone with ffmpeg's `amix`:
-  1. `[[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:@[]]`
-     through `objc_msgSend`, left public and unmuted, then
-     `AudioHardwareCreateProcessTap`.
-  2. `AudioHardwareCreateAggregateDevice` with the tap in `taps`,
-     `tapautostart`, and the default output device as `master` and only
-     sub-device. Without that clock the tap records silence.
-  3. ffmpeg records the aggregate device with avfoundation, like a
-     microphone, so the capture code stays as it is.
-
-  Measured in a spike: with the Mac's output muted, the recording still
-  held the speech at a mean of −17.7 dB, and transcribed word for word. The
-  tap and the device go away when the process that made them exits.
-
-  Permission, measured running as `mockingbird.app` (#94): without
-  `NSAudioCaptureUsageDescription` in its `Info.plist`, the tap hands over
-  silence and nothing asks. With it, reading the device is microphone
-  access, so the existing Microphone grant covers it, and no separate
-  "System Audio Recording" prompt appeared on macOS 26. Adding the key
-  rebuilds the bundle, so an upgrade asks for all three permissions once.
-  If the tap can't start (older macOS, a Core Audio error), the recording
-  carries on with the microphone only, and the agent's log says why.
-
-  Before macOS 14.2 there are no process taps. The fallback, set up by the
-  user:
-  1. `brew install blackhole-2ch`, which installs the BlackHole 2ch device.
-  2. In Audio MIDI Setup, **+** → Create Multi-Output Device, with the
-     speakers (or headphones) and BlackHole 2ch both ticked.
-  3. In System Settings → Sound → Output, pick that Multi-Output Device.
-
-  ffmpeg then records BlackHole 2ch with avfoundation, as it is.
-- **End-to-end latency target.** Each stage is timed (`vadMs`, `asrMs`,
-  `llmMs`) and the changelog above records what those numbers were at each
-  change, but nothing sets how long the whole release-to-typed-text path
-  may take, per stage or in total, or fails a change that makes it slower.
-  Needs a number and a check, ideally in the `bench/` harness from
-  [§14](#14-cicd-pipeline).
-- **Uninstall story.** What `brew uninstall` leaves behind in `~/.mockingbird/`
-  (models, history, logs) and whether/how to offer full cleanup.
+- **`record` is macOS only for now.** Transcription, `render` (captions and
+  texts included, drawn in Chrome), `motion` and the other commands work on
+  Linux and Windows.
+- **No compiled engine** ([§11](#11-packaging)): Bun has to be installed.
+- **One render call per edit.** Any change re-renders everything (step 5).
+- **The agent sees a few stills, not the video.** Tool outputs stay small so
+  an edit doesn't use up the user's subscription; token cost per edit isn't
+  measured yet.
+- **No eval** of edit quality: pacing, caption accuracy, reviewer pass rate.
 
 ## 17. Versioning & how this doc evolves
 
-This document is versioned alongside the code, not separately. Practically:
-
-- Any PR that changes architecture, adds/removes a dependency, or changes
-  where state lives **must** update the relevant section of this file in the
-  same PR.
-- The [Changelog](#changelog) table at the top gets a new row per
-  architecturally-significant change, dated, one line.
-- When a "known gap" in [§16](#16-known-gaps--scope-not-yet-decided) gets
-  decided and built, it moves out of that list and into the relevant section
-  above — the gap list should shrink over time, not just grow.
-- Nothing here is precious. If reality diverges from this doc, the doc is
-  wrong and gets fixed — treat contradictions between this file and the
-  actual code as a bug against the doc, filed and fixed like any other.
+- A PR that changes architecture, data handling, a model or a tool updates
+  the matching doc (this one, [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md),
+  [MODELS.md](./MODELS.md), [DATABASE.md](./DATABASE.md), [MCP.md](./MCP.md), [WORKSPACE.md](./WORKSPACE.md))
+  in the same PR, and adds a changelog row here when it changes this one.
+- Releases follow semver on the git tag. The `0.x` series can still change
+  any tool's parameters; the timeline in step 5 will.

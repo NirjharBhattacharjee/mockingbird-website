@@ -2,7 +2,7 @@
 // square cells.
 //
 // - Background dots twinkle. The bottom edge is a level meter that idles in
-//   the hero and jumps anywhere on the page while you "talk" (hold F).
+//   the hero.
 // - The pointer lights nearby cells, a click sends out a square ripple.
 // - In the hero, a pool of pixels spells the "mockingbird" wordmark. It
 //   cycles color while idle, glitches when you hover it, and pixels shy away
@@ -19,7 +19,7 @@
 // (sizes snap to whole pixels, brightness drops in steps with depth), and a
 // shared wave field ripples them under the pointer.
 
-import { currentSceneIndex, onTalk, onTheme, prefersReducedMotion, scenes } from './events.ts'
+import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './events.ts'
 import { type Palette, type RGB, type Role, bands, hex, mix, readPalette, rgb } from './palette.ts'
 import { FLAP, LIFT, type BirdCell, divePose, flapFrame, turnBird } from './bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
@@ -184,7 +184,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let motes: Mote[] = Array.from({ length: 240 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }))
   let diveFrames = new Map<string, BirdCell<Role>[]>()
   let lastP = 0
-  // when a "how it works" tab was picked, and where each stage is on screen
+  // when an engine tab was picked, and where each stage is on screen
   let pickedAt = -1e9
   let stageAt: { x: number; y: number; r: number }[] = []
   // the lock's shackle: how far it's open (a share of the lock's height)
@@ -197,7 +197,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let particles: Particle[] = []
   let active = ''
   let morphAt = 0
-  // the pipeline stage the "how it works" tabs point at (Listen starts checked)
+  // the engine stage its tabs point at (the first starts checked)
   let highlight = 1
   let pointer: { x: number; y: number } | null = null
 
@@ -214,11 +214,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // how far down the road you've come, in dash lengths
   let roadAt = 0
   let ripples: { x: number; y: number; at: number }[] = []
-  let sparks: { x: number; y: number; vx: number; vy: number; life: number }[] = []
   let glitches = new Map<number, Glitch>()
-  let level = 0
-  let target = 0
-  let recording = false
   let bootAt = 0
   let lastHover = 0
   let nextAutoGlitch = 0
@@ -497,43 +493,25 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     )
   }
 
-  // Touching a pipeline stage picks its tab, and pressing the Fn key is
-  // holding F: the scripted demo, no microphone. These are interactions, not
-  // animations, so they work with reduced motion too. Only the pointer that
-  // pressed the key lets go, and a touch press holds the key still the way
-  // hovering does.
-  let keyPointer: number | null = null
+  // Touching an engine stage picks its tab. That's an interaction, not an
+  // animation, so it works with reduced motion too.
   window.addEventListener(
     'pointerdown',
     (e) => {
+      if (active !== 'engine') return
       if (e.target instanceof Element && e.target.closest('a, button, input, label, .panel')) return
-      if (active === 'how') {
-        let hit = stageAt.findIndex((st) => Math.hypot(e.clientX - st.x, e.clientY - st.y) < st.r)
-        if (hit >= 0) document.querySelectorAll<HTMLInputElement>('#how input[name="how"]')[hit]?.click()
-      }
-      let key = formations.get('demo')
-      if (active !== 'demo' || !key || keyPointer !== null || !hits(key, e.clientX, e.clientY)) return
-      keyPointer = e.pointerId
-      pointer = { x: e.clientX, y: e.clientY }
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))
+      let hit = stageAt.findIndex((st) => Math.hypot(e.clientX - st.x, e.clientY - st.y) < st.r)
+      if (hit >= 0) document.querySelectorAll<HTMLInputElement>('#engine input[name="engine"]')[hit]?.click()
     },
     { signal },
   )
-  let release = (e: PointerEvent) => {
-    if (e.pointerId !== keyPointer) return
-    keyPointer = null
-    if (e.pointerType !== 'mouse') pointer = null
-    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'f' }))
-  }
-  window.addEventListener('pointerup', release, { signal })
-  window.addEventListener('pointercancel', release, { signal })
 
-  // The "how it works" tabs light up their stage of the pipeline shape.
+  // The engine's tabs light up their stage of the ring.
   document.addEventListener(
     'change',
     (e) => {
       let input = e.target as HTMLInputElement
-      if (input.name !== 'how') return
+      if (input.name !== 'engine') return
       highlight = Number(input.value) + 1
       pickedAt = performance.now()
       requestDraw()
@@ -599,12 +577,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   }
 
   function meterHeight(x: number, t: number, show: number) {
-    // Two slow waves for idle breathing, plus faster speech-like jitter that
-    // takes over as the level rises.
+    // two slow waves, breathing
     let idle = 0.45 + 0.3 * Math.sin(x * 0.11 + t * 0.6) * Math.sin(x * 0.037 - t * 0.35)
-    let talk = Math.abs(Math.sin(x * 0.29 + t * 7.3) * Math.sin(x * 0.13 - t * 4.1) + 0.6 * Math.sin(x * 0.71 + t * 11))
     let envelope = Math.sin((Math.PI * (x + 0.5)) / cols) ** 0.6
-    return rows * 0.22 * envelope * (idle * (1 - level) * show + (0.35 + 0.9 * talk) * level)
+    return rows * 0.22 * envelope * idle * show
   }
 
   // Each section's world: the background takes a faint tint of its hue,
@@ -674,14 +650,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         if (depth <= mh + 1 && mh > 0.5) {
           let q = 1 - (depth - 1) / Math.max(mh, 1)
           on = r < 0.18 + 0.78 * q
-          tone = depth > mh - 2 && level > 0.2 ? 2 : q > 0.75 ? 1 : 0
+          tone = q > 0.75 ? 1 : 0
         } else {
           on = r < 0.018
           if (on && !reduced && hash(x, y, 3) < 0.25) on = Math.sin(t * (0.4 + hash(x, y, 4)) + r * 40) > -0.3
           tone = hash(x, y, 2) > 0.92 ? 1 : 0
         }
         if (!on) continue
-        let color = tone === 2 ? (recording ? crest : lit) : tone === 1 ? mid : dim
+        let color = tone === 1 ? mid : dim
         if (streak && depth > mh + 1) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
         else square(x, y, color)
       }
@@ -701,17 +677,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
     }
     ripples = ripples.filter((rp) => now - rp.at < 38 * 22)
-
-    // sparks: notes leaving the bird's beak while you talk
-    for (let s of sparks) {
-      s.x += s.vx
-      s.y += s.vy
-      s.life--
-      let x = Math.round(s.x / C)
-      let y = Math.round(s.y / C)
-      if (x >= 0 && y >= 0 && x < cols && y < rows) heat[y * cols + x] = Math.max(heat[y * cols + x], s.life / 40)
-    }
-    sparks = sparks.filter((s) => s.life > 0)
 
     for (let i = 0; i < heat.length; i++) {
       let h = heat[i]
@@ -760,7 +725,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cy = r.top + r.height / 2
     let isWord = active === 'top'
     let wb = isWord ? wordBands(now) : null
-    let pressed = recording && f.anchor.closest('#demo') ? 1 : 0
     let cell = f.cell
     let target = cell - f.gap
     let half = f.size.w / 2
@@ -794,7 +758,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     }
     // the road's dashes run toward you as you scroll (and drift on their
     // own); the heart beats once a second, a cell bigger on the beat
-    let road = active === 'next' || active === 'fly'
+    let road = active === 'fly'
     roadAt += dt / (flight.on ? 300 : 2500)
     let drive = reduced && !flight.on ? 0 : scrollY / 240 + roadAt
     let beat = !reduced && active === 'involved' && now % 1000 < 140 ? 1 / half : 0
@@ -834,7 +798,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       if (c) {
         // turn the cell around the shape's vertical axis, lean it, project
         let u = (c.x - half) * (1 + beat)
-        let v = (c.y - f.size.h / 2) * (1 + beat) + pressed * 2 - (c.group === 1 ? lift : 0)
+        let v = (c.y - f.size.h / 2) * (1 + beat) - (c.group === 1 ? lift : 0)
         let z0 = c.z ?? 0
         let x1 = u * cos + z0 * sin
         let z1 = -u * sin + z0 * cos
@@ -855,14 +819,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let dim = cover
       if (c) {
         goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[c.role]
-        if (highlight && c.group && f.anchor.closest('#how') && c.group !== highlight) dim = DIM_STEPS
-        // pressed (F held, or the key clicked): the cap lights up, and its
-        // rim glows brighter with the voice level, like a backlit key
-        if (pressed) goal = mix(goal, palette.crest, c.role === 'lavender' ? 0.35 + 0.5 * level : 0.35)
+        if (highlight && c.group && f.anchor.closest('#engine') && c.group !== highlight) dim = DIM_STEPS
         if (!reduced && k === 1 && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) goal = palette.crest
-        // the record light blinks
-        if (c.group === 1 && active === 'record' && !reduced && now % 1200 > 800) goal = mix(goal, palette.bg, 0.65)
-        // a pulse runs round the orbit, listen → hear → tidy → type, and each
+        // a pulse runs round the orbit, see → cut → draw → grade, and each
         // stage flares as it passes
         if (c.ring && !reduced) {
           let d = Math.abs(wrap(c.ring.angle - pulse))
@@ -1113,8 +1072,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       paint(css(fade ? mix(color, palette.bg, fade) : color), px, py, s - g)
     }
 
-    // feathers from a flutter, and the notes leaving the beak while you talk,
-    // drawn on the glowing layer
+    // feathers from a flutter, drawn on the glowing layer
     for (let fe of feathers) {
       fe.x += fe.vx + Math.sin(fe.life / 6) * 0.6
       fe.y += fe.vy
@@ -1122,17 +1080,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       paint(css(mix(palette[fe.role], palette.bg, 1 - fe.life / 100)), fe.x, fe.y, s)
     }
     feathers = feathers.filter((fe) => fe.life > 0)
-    for (let sp of sparks) paint(css(mix(palette.crest, palette.bg, 1 - sp.life / 50)), sp.x, sp.y, Math.max(2, Math.round(C * 0.6)))
-
-    if (recording && !diving && Math.random() < 0.45) {
-      sparks.push({
-        x: x + bird.w * s,
-        y: y + bird.h * s * 0.24,
-        vx: (0.25 + Math.random() * 0.35) * C,
-        vy: (-0.12 - Math.random() * 0.3) * C,
-        life: 30 + Math.random() * 20,
-      })
-    }
   }
 
   function draw(now: number) {
@@ -1169,7 +1116,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   function frame(now: number) {
     if (!running || signal.aborted) return
-    level += (target - level) * (target > level ? 0.18 : 0.06)
     // If frames run slow for ~1.5s, drop the glow; if still slow, use fewer pixels.
     // clamped, so the gap after a hidden tab comes back is not a slow frame
     if (lastFrame) frameMs = frameMs * 0.95 + Math.min(now - lastFrame, 50) * 0.05
@@ -1212,14 +1158,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       if (w && hue.startsWith('#')) w.hue = hex(hue)
     }
     requestDraw()
-  }, signal)
-  onTalk((state) => {
-    recording = state === 'listening'
-    target = recording ? 1 : 0
-    if (reduced) {
-      level = target
-      requestDraw()
-    }
   }, signal)
 
   async function boot() {

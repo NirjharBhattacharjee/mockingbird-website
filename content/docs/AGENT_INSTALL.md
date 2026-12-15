@@ -2,79 +2,126 @@
 
 This page is written for an AI agent (Claude Code, Codex, Cursor, Gemini CLI,
 or any agent that can run shell commands) that a person has asked to set up
-mockingbird on their Mac. If you're that person, paste this into your agent:
+mockingbird on their computer, a Mac, Linux or Windows. If you're that
+person, paste this into your agent:
 
 ```text
-Set up mockingbird on this Mac by following
+Set up mockingbird on this computer by following
 https://raw.githubusercontent.com/NirjharBhattacharjee/mockingbird/main/docs/AGENT_INSTALL.md
 ```
 
-mockingbird is local voice dictation: hold Fn, speak, let go, and the text is
-typed where the cursor is. Everything runs on the Mac. The installer and the
-model download are its only network use.
+mockingbird is a video editing engine for AI agents. It gives you tools to
+transcribe, cut, caption, animate and render the person's footage, on their
+computer. The installer and the model download (by `models pull`, or by
+`setup` after asking) are its only network use.
 
 ## Rules for the agent
 
+- Find out which system you're on, then follow only that system's part of
+  each step. macOS and Linux share commands. Windows has its own.
 - Run the steps in order. Each says how to tell whether it worked.
-- Never use `sudo`. Nothing here needs it.
-- Some steps only the person can do, marked **(person)**. macOS doesn't let
-  any program grant itself the permissions mockingbird needs. Stop there, tell
-  them exactly what to do, and wait for them to say they've done it.
-- Don't change anything the person didn't ask for: not their shell profile,
-  not system settings, not the code. Where a step offers a change, ask first.
+- Never use `sudo`, or run anything as administrator. Where something needs
+  the person's password, the step says so and they do it.
+- Don't change anything the person didn't ask for. That covers their shell
+  profile, system settings and the code. Where a step offers a change, ask
+  first.
 
-## 1. Check the Mac
+On Windows the commands are PowerShell. If your shell is bash (Claude Code
+runs commands in Git Bash on Windows), save each block as a `.ps1` file in
+`~\.mockingbird` and run it with
+`powershell -NoProfile -ExecutionPolicy Bypass -File <that file>`.
+
+## 1. Check the computer
+
+### macOS and Linux
 
 ```sh
 uname -sm
-echo "ssh: ${SSH_CONNECTION:-no}"
-command -v brew || ls /opt/homebrew/bin/brew
+command -v brew || ls /opt/homebrew/bin/brew /usr/local/bin/brew 2>/dev/null
+for t in git curl ffmpeg unzip; do command -v "$t" >/dev/null || echo "missing: $t"; done
 df -h "$HOME" | awk 'NR==2 {print "free:", $4}'
 ls -l ~/.local/bin/mockingbird 2>/dev/null && ~/.local/bin/mockingbird status
 ```
 
-- `uname -sm` must print `Darwin arm64`. Anything else isn't supported: tell
-  the person mockingbird needs a Mac with Apple Silicon, and stop.
-- `ssh:` must print `no`. Over SSH, `mockingbird start` can't reach the
-  person's login session. Ask them to run you in a terminal on the Mac itself.
-- The `brew` line must print a path. If only `/opt/homebrew/bin/brew` exists,
-  Homebrew is installed but not on your PATH: start each command below with
-  `eval "$(/opt/homebrew/bin/brew shellenv)" && `. If neither exists,
+- `uname -sm` must print one of `Darwin arm64`, `Darwin x86_64`,
+  `Linux x86_64` or `Linux aarch64`. Anything else isn't supported, so tell
+  the person and stop. Every tool works on all four, except on
+  `Linux aarch64`: Chrome has no build for it, so `motion` and `music`
+  don't run, and ffmpeg draws captions in plain type instead (or, if
+  ffmpeg has no `subtitles` filter, writes them as a separate subtitle track).
+- **On a Mac**, the `brew` line must print a path. If it only lists
+  `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, Homebrew is installed
+  but not on your PATH. Start each command below with
+  `eval "$(<that path> shellenv)" && `. If it prints nothing,
   **(person)** Homebrew's installer asks for their password, so ask them to
   install it from <https://brew.sh> and tell you when it's done, then check
-  again.
-- `free:` must be at least 6G (or 6Gi; Ti is plenty). If it's less, tell the person how much
-  is free and that mockingbird needs about 6 GB, and stop.
-- If the last command printed anything, mockingbird is already installed. If
-  it shows `agent:  running`, go to step 5. Otherwise ask the person whether
-  to update it with step 2 or just start it with step 3. Don't reinstall
-  without asking: step 2 replaces `~/.local/bin/mockingbird`, including a link
-  to their own copy of the code if that's what it is (`ls -l` shows the
-  target). Permissions they've granted survive an update.
+  again. Ignore the `missing:` lines on a Mac, since Homebrew brings ffmpeg.
+- **On Linux**, the `brew` line doesn't matter, but there must be no
+  `missing:` lines. If there are, **(person)** ask them to install those with
+  their package manager (for example `sudo apt install git curl ffmpeg unzip`,
+  which needs their password), then check again.
+- `free:` must be at least 3G (or 3Gi; T or Ti is plenty). If it's less, tell
+  the person how much is free and that mockingbird needs about 3 GB, and stop.
+- If the last command printed anything, mockingbird is already installed. See
+  [Already installed](#already-installed).
+
+### Windows
+
+```powershell
+$env:PROCESSOR_ARCHITECTURE
+Get-Command winget, git, ffmpeg -ErrorAction SilentlyContinue | ForEach-Object Name
+"free: {0:N1} GB" -f ((Get-PSDrive $HOME.Substring(0, 1)).Free / 1GB)
+$mb = "$HOME\.mockingbird\bin\mockingbird.cmd"
+if (Test-Path $mb) { & $mb status }
+```
+
+- The first line must print `AMD64`. Windows on ARM isn't supported yet, so
+  tell the person and stop.
+- The list must include `winget`, or both `git` and `ffmpeg`. The installer
+  uses winget to get whichever of Git and ffmpeg is missing, and Windows may
+  ask the person to allow that. If neither is there, **(person)** ask them to
+  install App Installer from the Microsoft Store, which brings winget, and
+  check again.
+- `free:` must be at least 3 GB. If it's less, tell the person how much is
+  free and that mockingbird needs about 3 GB, and stop.
+- If the last line printed anything, mockingbird is already installed. See
+  [Already installed](#already-installed).
+
+### Already installed
+
+Ask the person whether to update it with step 2 or go to step 3. Don't
+reinstall without asking. On macOS and Linux, step 2 replaces
+`~/.local/bin/mockingbird`, including a link to their own copy of the code
+if that's what it is (`ls -l` shows the target).
 
 ## 2. Install
 
-The installer clones the code into `~/mockingbird`, installs Bun, whisper-cpp,
-Ollama and ffmpeg with Homebrew, downloads the speech and cleanup models into
-`~/.mockingbird`, and puts the `mockingbird` command in `~/.local/bin`. If
-that folder isn't on the PATH, it adds it to the shell's profile: `~/.zshrc`
-for zsh, or for bash whichever of `~/.bash_profile`, `~/.bash_login` and
-`~/.profile` bash reads. New terminal windows pick it up. The first run
-downloads about 4 GB, so it usually takes 5 to 20 minutes.
+The installer clones the code into `~/mockingbird`, installs Bun and ffmpeg,
+downloads the speech models and whisper-server into `~/.mockingbird`, and
+puts the `mockingbird` command on the PATH. The first run downloads about
+1.1 GB, so it usually takes a few minutes. Where the tools come from:
 
-First download the installer, and check this command succeeds. If it prints
-`curl: (...)`, nothing was installed: check the network and try again.
+- **macOS:** Bun, whisper-cpp and ffmpeg from Homebrew. `mockingbird setup`
+  also offers tesseract, which only `screen_privacy` needs.
+- **Linux:** Bun from its own pinned release. Git and ffmpeg are the ones
+  from step 1.
+- **Windows:** Git and ffmpeg from winget, Bun from its own pinned release.
+
+You download the installer into the person's own folder rather than a temp
+folder, where another account could swap the file before it runs. Then you
+run it in the background, so a time limit on your commands can't cut it off.
+
+### macOS and Linux
+
+Download it, and check this command succeeds. If it prints `curl: (...)`,
+nothing was installed, so check the network and try again.
 
 ```sh
 mkdir -p ~/.mockingbird && rm -f ~/.mockingbird/install.out
 curl -fsSL https://github.com/NirjharBhattacharjee/mockingbird/releases/latest/download/install.sh -o ~/.mockingbird/install.sh
 ```
 
-It goes in the person's own folder rather than `/tmp`, where another account
-on the Mac could swap the file before it runs.
-
-Then run it in the background, so a time limit on your commands can't cut it
-off. This returns at once:
+Then start it. This returns at once:
 
 ```sh
 nohup bash -c 'bash ~/.mockingbird/install.sh; echo "exit=$?"' > ~/.mockingbird/install.out 2>&1 &
@@ -88,13 +135,14 @@ tail -n 8 ~/.mockingbird/install.out
 ```
 
 It has finished when the last line is `exit=` and a number. Before that it's
-still working, even if a step has failed: it waits for every step to end.
+still working, even if a step has failed, because it waits for every step to
+end.
 
 - **`exit=0`:** it worked. Each step has a line starting `✓`, then `All set.`
 - **Any other number:** it failed. The output names the failed step and shows
   the end of its log. Every step's full log is in
   `~/.mockingbird/logs/install-<step>.log`. See
-  [If something fails](#if-something-fails), then run step 2 again: finished
+  [If something fails](#if-something-fails), then run step 2 again. Finished
   steps are skipped.
 - Run `grep -A1 'note:' ~/.mockingbird/install.out`. If it says
   `~/.local/bin` isn't on the PATH, tell the person. That happens when their
@@ -102,114 +150,131 @@ still working, even if a step has failed: it waits for every step to end.
   They should add the `export PATH=...` line it shows to their shell profile,
   or you can, if they say so. The steps below use the full path either way.
 
-## 3. Start it
+### Windows
 
-```sh
-~/.local/bin/mockingbird start
+Download it, and check this command succeeds. If it prints an error,
+nothing was installed, so check the network and try again.
+
+```powershell
+$mb = "$HOME\.mockingbird"
+New-Item -ItemType Directory -Force $mb | Out-Null
+Remove-Item -ErrorAction SilentlyContinue "$mb\install.out"
+Invoke-WebRequest https://github.com/NirjharBhattacharjee/mockingbird/releases/latest/download/install.ps1 -OutFile "$mb\install.ps1"
 ```
 
-This runs mockingbird in the background now and at every login, then waits up
-to about 15 seconds for it to report what it can do. Running it again is safe:
-it restarts mockingbird and reports again. It ends with one of:
+Then start it in a hidden PowerShell window. This returns at once:
 
-| Output contains | Next |
-|---|---|
-| `Fn and typing are allowed. Hold Fn anywhere and speak.` | Step 5. It only says this when the microphone works too. |
-| `The agent can't use ... yet` | Step 4. It has also opened System Settings at the first permission it names. |
-| `The agent hasn't reported in yet` | Wait 10 seconds, then step 5. |
-
-## 4. Permissions **(person)**
-
-Tell the person, keeping only the bullets for the permissions `start` named.
-If `start` also printed `couldn't rename the agent for System Settings`, the
-program is listed as **bun** instead of **mockingbird**: say **bun** in the
-message.
-
-> In **System Settings → Privacy & Security**:
-> - **Input Monitoring**: turn on **mockingbird**. If it isn't in the list,
->   click **+**, press **Cmd+Shift+G**, paste `~/.mockingbird/bin/mockingbird.app`,
->   and add it.
-> - **Accessibility**: the same, in the Accessibility list.
-> - **Microphone**: mockingbird has just asked for the microphone, so there
->   may be a macOS pop-up on screen. Click **Allow**. If there's no pop-up,
->   or you clicked Don't Allow earlier, turn **mockingbird** on in the
->   Microphone list instead.
->
-> Tell me when that's done.
-
-These go to `~/.mockingbird/bin/mockingbird.app`, the program that runs in
-the background, not to the terminal or to your own app. It shows with the
-mockingbird logo.
-
-When they say it's done, run step 3 again. macOS only reads the permissions
-when mockingbird starts, and `start` restarts it and reports what it now has.
-(`status` suggests `mockingbird restart` for this. That works too, but only
-`start` reports back.) If it still names a permission, go through this step
-once more with just that one. If it's still missing after that, stop and tell
-the person which one.
-
-The microphone check is different: mockingbird listens for a moment at
-startup and reports it missing if it heard pure silence. That's usually the
-permission, but a muted input or no microphone at all looks the same. If the
-person says **mockingbird** is already on in the Microphone list, don't ask
-again. Ask them to check **System Settings → Sound → Input** instead: a
-microphone is selected, and its level moves when they speak.
-
-## 5. Check it
-
-```sh
-~/.local/bin/mockingbird status
-grep "checks: Fn" ~/.mockingbird/logs/agent.log | tail -n 1
+```powershell
+$mb = "$HOME\.mockingbird"
+$run = "& { try { & '$mb\install.ps1' } catch { `$_ }; 'finished' } *> '$mb\install.out'"
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($run))
 ```
 
-- `status` must show `agent:  running (pid ...)`. Anything else is in
-  [If something fails](#if-something-fails).
-- The log line is what the background program can do. Its time must be
-  after the `start` you ran last; if it isn't, wait 10 seconds and look
-  again. It must read `checks: Fn ok, typing ok, microphone ok`. `Fn MISSING` is Input
-  Monitoring and `typing MISSING` is Accessibility: back to step 4 for that
-  one. `microphone SILENT` means it heard only silence, which is the
-  Microphone permission or the input itself; step 4 says how to tell.
-- Ignore `status`'s `this terminal:` line. It's about your shell's
-  permissions, which mockingbird doesn't use.
-- If `start` or `status` printed a line starting `If tapping Fn opens the
-  emoji picker` or `macOS opens`, tapping Fn may open the emoji picker or
-  Apple's dictation instead of dictating. Ask the person whether to bind Fn to
-  dictation only, which changes a system-wide keyboard setting. If they agree,
-  run `~/.local/bin/mockingbird fn`. `mockingbird fn --undo` puts it back.
-- Then step 6.
+Check on it every 30 to 60 seconds (wait between checks with your tool's own
+wait or `Start-Sleep 30`):
 
-## 6. Hand it over **(person)**
+```powershell
+Get-Content -Tail 8 "$HOME\.mockingbird\install.out"
+```
 
-You can't test dictation yourself: it needs a real Fn key and a voice. Tell
-the person:
+It has finished when the last line is `finished`.
 
-> Click into any app, hold **Fn**, say something, and let go. A rising
-> *tink* means it's recording, a falling *pop* means it's transcribing, and
-> the text is then typed where your cursor is. A low *basso* means it heard
-> you but couldn't type. Tell me if that happens.
+- **`All set.` above it:** it worked. Each step has a line starting `✓`.
+- **A line starting `error:`, or any other error above it:** it failed. See
+  [If something fails](#if-something-fails), then run step 2 again. Finished
+  steps are skipped.
 
-If they report a problem, run step 5 again and read
-`tail -n 50 ~/.mockingbird/logs/agent.log`. The log records what happened,
-never what they said.
+The installer adds `~\.mockingbird\bin` to the person's PATH, but only new
+terminals see it. Your own shell doesn't, so the steps below use the full
+path.
+
+## 3. Check it
+
+macOS and Linux:
+
+```sh
+~/.local/bin/mockingbird doctor
+```
+
+Windows:
+
+```powershell
+& "$HOME\.mockingbird\bin\mockingbird.cmd" doctor
+```
+
+It exits 0 when everything mockingbird needs is there. A line starting `✗`
+is something missing, with a `fix:` line under it. Run that, or run step 2
+again. A line starting `!` is optional but worth fixing: `chrome` means the
+installer couldn't download the Chrome that captions, motion and music draw
+in, and `old plugin` means Claude Code still has the out-of-date
+mockingbird-studio plugin. Run the `fix:` line, asking the person first for
+anything in Claude Code. On `Linux aarch64` there's no Chrome to download,
+so leave that `!` alone. The last lines list the coding agents on this
+computer and whether each has mockingbird.
+`--json` gives the same as JSON.
+
+## 4. Connect it to yourself
+
+Run `doctor --json` as in step 3. If your own entry under `agents` says
+`"registered": false`, ask the person whether to add mockingbird to the
+agents it found, then:
+
+macOS and Linux:
+
+```sh
+~/.local/bin/mockingbird setup --yes
+```
+
+Windows:
+
+```powershell
+& "$HOME\.mockingbird\bin\mockingbird.cmd" setup --yes
+```
+
+It adds the MCP server to each agent's config (Claude Code with `claude mcp
+add`; Cursor, Gemini CLI, VS Code and Codex in their config files, which it
+edits rather than replaces). If you're not in that list, the server is the
+`mockingbird` command with the argument `mcp`, over stdio, and
+[MCP.md](./MCP.md#register-it) has the JSON. Write the full path, because
+JSON configs don't expand `~`:
+
+- macOS and Linux: `/home/<user>/.local/bin/mockingbird` on Linux, or
+  `/Users/<user>/.local/bin/mockingbird` on a Mac.
+- Windows: the command is `cmd` with the arguments `/c`,
+  `C:\Users\<user>\.mockingbird\bin\mockingbird.cmd` and `mcp`, which is
+  what `setup` writes. Many agents can't start a `.cmd` file directly.
+
+Most agents load MCP servers at start, so tell the person to restart you,
+then call the `status` tool to check.
+
+For Claude Code, the plugin is another way in: `/plugin marketplace add
+NirjharBhattacharjee/mockingbird`, then `/plugin install mockingbird@mockingbird`.
+It brings the skills too, and works on Windows as well. Use one or the
+other, not both, or every tool shows up twice.
+
+## 5. Hand it over
+
+Tell the person it's ready, and that they can ask for an edit with a
+video's path, for example "cut a 60-second vertical short with captions
+from ~/Movies/talk.mp4".
 
 ## If something fails
 
 | What you see | What to do |
 |---|---|
-| `mockingbird needs a Mac with Apple Silicon.` | Not supported. Stop. |
-| `Homebrew is needed first` | See step 1's `brew` check. |
+| `mockingbird runs on macOS, Linux and Windows` or `needs a 64-bit ... processor` | Not supported. Stop. |
+| `mockingbird needs git ffmpeg ...` (Linux) | **(person)** Ask them to install those with their package manager (it needs their password), then step 2 again. |
+| `mockingbird needs git` or `needs ffmpeg` (Windows) | winget isn't there. **(person)** Ask them to install App Installer from the Microsoft Store, or the tool it names, then step 2 again. |
+| `Bun's Linux build needs glibc, and this system uses musl` | Alpine and other musl systems aren't supported by the installer. Tell the person and stop. |
+| `whisper.cpp's whisper-server ... doesn't run on this computer` (Linux) | whisper.cpp's Ubuntu build needs glibc 2.34 or newer, so the installer stopped. **(person)** Ask them to `brew install whisper-cpp` or build whisper.cpp, and tell you its path. Run `export MOCKINGBIRD_WHISPER_SERVER=<that path>` in the shell you run step 2 in, then step 2 again there: it finds that one and finishes. Check with `mockingbird status` in the same shell. If the agent's MCP server doesn't get the person's environment, add the variable to its MCP config too. |
+| `Homebrew is needed first` (macOS) | See step 1's `brew` check. |
 | `... has local changes, so it wasn't updated` | The person edited `~/mockingbird`. Ask before discarding anything. Never run `git checkout` or `git reset` there on your own. |
-| `error: <step> failed` | Read `~/.mockingbird/logs/install-<step>.log`. For a network error, run step 2 again. |
-| `curl: (...)` when starting step 2 | The installer didn't download, so nothing ran. Check the network, then step 2 again. |
-| `command not found: mockingbird` | Use `~/.local/bin/mockingbird`. |
-| `agent: crashed` or `exited` in `status` | Read `tail -n 50 ~/.mockingbird/logs/agent.log`, then step 3 again. |
-| Fn does nothing | Step 5's log line names what's missing. |
-| Text typed twice | Something else is also running `mockingbird listen`. Close it. |
-
-To turn it off: `~/.local/bin/mockingbird stop`. It stays off, including
-after a reboot, until the next `start`.
+| `error: <step> failed` (macOS, Linux) | Read `~/.mockingbird/logs/install-<step>.log`. For a network error, run step 2 again. |
+| `Couldn't replace ...mockingbird.exe` (Windows) | An agent has mockingbird running. Ask the person to close that agent, then step 2 again. |
+| `curl: (...)`, or an `Invoke-WebRequest` error, when starting step 2 | The installer didn't download, so nothing ran. Check the network, then step 2 again. |
+| `command not found: mockingbird` | Use the full path: `~/.local/bin/mockingbird`, or `~\.mockingbird\bin\mockingbird.cmd` on Windows. |
+| `edit` says the user's app cancelled mockingbird's question about the look, every time | The agent runs non-interactively (`claude -p`, a script or CI), which cancels every question the server asks. **(person)** Tell them; if they want the agent's word to settle the look there, they add `MOCKINGBIRD_LOOK_CONFIRM=off` to the env of the MCP config's mockingbird server. Don't set it yourself. |
+| The `status` tool isn't there after a restart | The MCP config has the wrong path, or wasn't reloaded. On Windows, check it runs `cmd /c`, as in step 4. |
 
 More detail for people: [the user guide](./README.md), especially
-[Permissions](./README.md#permissions) and
 [Troubleshooting](./README.md#troubleshooting).

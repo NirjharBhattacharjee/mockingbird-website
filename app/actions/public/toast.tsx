@@ -66,8 +66,8 @@ export const Toast = clientEntry(import.meta.url, function Toast(handle: Handle)
           </button>
         </div>
         <p class="text-soft">
-          Hold <kbd class="kbd py-0">F</kbd> to talk, like you would on your Mac. Press <kbd class="kbd py-0">T</kbd> to change the flavor,
-          and <kbd class="kbd py-0">↑</kbd> <kbd class="kbd py-0">↓</kbd> to move between sections.
+          Press <kbd class="kbd py-0">T</kbd> to change the flavor, and <kbd class="kbd py-0">↑</kbd> <kbd class="kbd py-0">↓</kbd> to move
+          between sections. At the end, you can fly the bird.
         </p>
       </aside>
     ) : null

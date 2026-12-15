@@ -1,27 +1,26 @@
 # mockingbird — security & privacy
 
-> **Status:** v1 design, pre-code — this document describes the policies the
-> architecture in [ARCHITECTURE.md](./ARCHITECTURE.md) is committed to, plus
-> the privacy risks that remain even when those policies hold. Where
-> something is a guarantee we intend to enforce mechanically, it says so.
-> Where it's a known open risk, it says that instead — this file is not
-> marketing copy.
 > **Owner:** bhattacharjeenirjhar26@gmail.com
-> **Last updated:** 2026-09-16
+> **Last updated:** 2026-12-15 (serving a render the last walk found, #582)
+>
+> Where something is a guarantee enforced in code, this says so. Where it's
+> an open risk, it says that instead. This file is not marketing copy.
 
-Everything mockingbird does is built around one sentence: **your voice and
-your keystrokes never leave your machine.** This document exists to make that
-claim checkable rather than trusted on faith, and to be honest about the
-privacy exposure that local-first design does *not* eliminate — a tool that
-listens to your microphone and types into every app you use has a large blast
-radius even with zero network calls.
+mockingbird is built around one sentence: **your footage never leaves your
+computer because of mockingbird.** Raw video is about as private as data
+gets: faces, voices, homes, screens, other people. This document makes that
+claim checkable, and is honest about what local-first doesn't cover, chiefly
+that the AI agent driving mockingbird decides where tool results go.
+
+The dictation-era version (microphone, Accessibility and Input Monitoring
+grants, dictation history) is in git: `git show v0.3.2:docs/SECURITY_PRIVACY.md`.
 
 ## Table of contents
 
-1. [Threat model — what this defends against, and what it doesn't](#1-threat-model--what-this-defends-against-and-what-it-doesnt)
+1. [Threat model](#1-threat-model)
 2. [Data inventory — what mockingbird actually touches](#2-data-inventory--what-mockingbird-actually-touches)
 3. [Network policy](#3-network-policy)
-4. [macOS permissions (TCC)](#4-macos-permissions-tcc)
+4. [macOS permissions](#4-macos-permissions)
 5. [At-rest storage & retention](#5-at-rest-storage--retention)
 6. [Process & trust boundaries](#6-process--trust-boundaries)
 7. [Supply chain & install integrity](#7-supply-chain--install-integrity)
@@ -31,533 +30,439 @@ radius even with zero network calls.
 
 ---
 
-## 1. Threat model — what this defends against, and what it doesn't
+## 1. Threat model
 
-**In scope — this design defends against:**
+**Defended against:**
 
-- A remote party (the vendor, a cloud API, an analytics SDK) ever observing
-  your audio, your dictated text, or the fact that you use mockingbird at
-  all, during normal operation.
-- Network-based interception of dictation content — there is no dictation
-  traffic on any network, local or remote, to intercept.
-- Silent background exfiltration introduced by a dependency — enforced by
-  the "no dependency we didn't compile ourselves speaks HTTP outward" rule
-  in [§3](#3-network-policy).
+- A remote party (us, a cloud API, an analytics SDK) seeing your footage,
+  transcripts or renders, or learning that you use mockingbird, because of
+  anything mockingbird does.
+- A page an agent writes for `motion`, or a generator for `music`, reaching the network
+  ([§6](#6-process--trust-boundaries)).
+- A web page open in your browser, another user of this computer, or another
+  device on your network reaching the workspace's server without its token
+  ([§6](#the-workspace)).
 
-**Explicitly out of scope — this design does not defend against:**
+**Not defended against:**
 
-- **A local attacker with code execution as your user**, or physical access
-  to an unlocked/unencrypted Mac. Anyone who can run code as you can read
-  `~/.mockingbird/data.db` directly; mockingbird does not add a second lock
-  on top of your OS account.
-- **Malware already on the machine.** whisper-server and llama-server bind
-  to `127.0.0.1`, but *any other local process* — including malware running
-  as the same user — can also reach `127.0.0.1:8771`/`:8772`. Loopback
-  binding stops the network; it does not stop your own machine from talking
-  to itself.
-- **A compromised daemon.** Because mockingbirdd holds Accessibility/Input
-  Monitoring grants (see [§4](#4-macos-permissions-tcc)), a supply-chain
-  compromise of the daemon binary itself would have near-total control:
-  global keylogging and arbitrary keystroke injection into any app. This is
-  the single highest-value target in the system, which is why
-  [§7](#7-supply-chain--install-integrity) treats build/release integrity as
-  a security control, not paperwork.
-- **Root-level or kernel-level compromise, or a malicious OS update.**
-  Outside any userland tool's control.
-
-If a threat isn't in the first list, treat it as present and unmitigated
-until it's explicitly closed.
+- **The agent you connect.** Whatever a tool returns (a transcript, still
+  paths the agent then opens, file names) goes wherever that agent sends it.
+  With a cloud-hosted model, that's its provider. That's your choice of
+  tool, and [MCP.md](./MCP.md#where-your-text-goes) says so where the
+  server is set up.
+- **A device you gave the workspace's link to.** Remote access is the whole
+  workspace: that device can read the project, see its stills and renders,
+  and tell an agent what to do, and an agent can run commands as you.
+- **A local attacker running code as you**, or malware on the machine. It
+  can read your videos and `~/.mockingbird` directly, and reach a
+  whisper-server on `127.0.0.1` while a transcription runs.
+- **A compromised mockingbird release.** It runs with your user's file
+  access. [§7](#7-supply-chain--install-integrity) is the control.
 
 ## 2. Data inventory — what mockingbird actually touches
 
-| Data | Sensitivity | Where it lives | Persisted? |
+| Data | Sensitivity | Where | Persisted? |
 |---|---|---|---|
-| Live microphone audio | High — raw voice | Ring buffer, daemon memory | No (RAM only, 30s window, overwritten continuously) |
-| Captured utterance audio | High | Passed to `whisper-server` over loopback HTTP | Not persisted **unless** the user opts in to `audio_path` retention (off by default) |
-| Raw ASR transcript | High — often as sensitive as the audio itself | `bun:sqlite`, `utterance.raw_text` | **Yes**, indefinitely, no expiry by default |
-| Final (LLM-cleaned) transcript | High | `bun:sqlite`, `utterance.final_text`, plus `utterance_fts` | **Yes**, indefinitely |
-| Which app you dictated into | Medium — behavioral/usage signal | `utterance.app_bundle` | Yes |
-| Per-stage latency timings | Low | `utterance.t_*` columns | Yes |
-| User dictionary (names, jargon, codenames) | Medium–High — can include proper nouns like client/project names | `dictionary` table | Yes |
-| Correction history (word pairs from fixes you made to a dictation, e.g. "near jar" → "Nirjhar") | Medium — names and jargon, never the text around them | `correction` table | Yes, until `mockingbird dictionary forget` |
-| Settings (hotkey binding, model choice) | Low | `settings` table | Yes |
-| Recordings you start (`mockingbird record`) | High — whole conversations, and other people's voices | `~/.mockingbird/recordings/*.m4a` (folder `0700`) | **Yes**, until you delete them |
-| ASR/LLM model weights | None (public model files) | `~/.mockingbird/models/` | Yes, on disk |
-| Logs | Variable — see [§8](#8-known-privacy-issues--open-unresolved) | `~/.mockingbird/logs/` | Yes, rotated |
+| Your source videos and audio | High | wherever you keep them; read, never moved or changed | yours |
+| Decoded audio | High | memory, and HTTP over loopback to whisper-server | no |
+| Transcripts and word times | High | returned to the agent | no, unless the agent saves them |
+| Draft proxies: small copies of the stretches of large sources a project uses | High | `~/.mockingbird/cache/proxies/` | yes, until `~/.mockingbird` is deleted or the cache folder is |
+| A project's words and pauses (the word cache) | High | `~/.mockingbird/cache/words/`, one file per source, model and language | yes, until `~/.mockingbird` is deleted or the cache folder is |
+| Rendered segments of a project: its footage and sound, cut and encoded | High | `~/.mockingbird/cache/segments/` | yes, until `~/.mockingbird` is deleted or the cache folder is; deleting a source or a render doesn't remove them |
+| A project's overlays, rendered (what its pages draw) | Medium | `~/.mockingbird/cache/overlays/` | yes, until `~/.mockingbird` is deleted or the cache folder is |
+| A project's generated music beds | Low | `~/.mockingbird/cache/music/` | yes, until `~/.mockingbird` is deleted or the cache folder is |
+| Stills (`frames`) | High | a new temp folder per call | yes, until the OS clears temp |
+| A versioned project's history: every saved state of its project files, pages and styles, never footage | Medium | `.git` in the project folder | yes, until the folder or its `.git` is deleted |
+| A project's threads: a copy of those files per thread, with links to the project's footage | Medium | `~/.mockingbird/threads/` | yes, until `~/.mockingbird` is deleted |
+| Renders | High | beside the source, or where `out` says | yes, they're the point |
+| Dictionary (names, jargon) | Medium | `data.db`, `dictionary` | yes, until removed |
+| Settings (the model in use) | Low | `data.db`, `settings` | yes |
+| The projects mockingbird knows: each one's name and folder | Low | `workspace.db`, `project` | yes, until removed |
+| What your agents used: token counts and cost per day, thread, agent and model | Low | `workspace.db`, `usage` | yes, until `workspace.db` is deleted |
+| Imported footage and assets: a copy (a clone on APFS) or a link, read-only | High | the project folder, `footage/` and `assets/` | yes, they're yours |
+| Model weights | None (public files) | `~/.mockingbird/models/` | yes |
+| Headless Chrome | None (public files) | `~/.mockingbird/bin/` | yes |
+| Install logs | Low | `~/.mockingbird/logs/` | yes |
 
-The two lines that matter most: **raw and final transcripts persist to an
-unencrypted SQLite file by default, forever**, and **audio is the one thing
-that does *not* persist by default.** Anyone reasoning about "what could leak
-from this machine" should start from that table, not from the network story.
+An upgraded Mac may still have dictation's `~/.mockingbird/recordings/` and
+`calibration/` folders. Nothing reads them now; `mockingbird uninstall` asks
+about recordings before deleting `~/.mockingbird`.
 
 ## 3. Network policy
 
-This is the part of the design that's easiest to make into a hard,
-mechanical guarantee, per [ARCHITECTURE.md §9](./ARCHITECTURE.md#9-everything-is-local):
+Enforced by [ARCHITECTURE.md §9](./ARCHITECTURE.md#9-everything-is-local):
 
-- **No cloud ASR, no cloud LLM.** Both run on-device, bound to `127.0.0.1`.
-- **No telemetry, no analytics, no crash reporting.** If opt-in anonymous
-  usage stats are ever added, they must be default-off, behind an explicit
-  separate toggle — never folded into a general onboarding "accept".
-- **No account, login, or license server** — nothing to phone home to in the
-  first place.
-- **The only network call in the entire system is model download**
-  (`mockingbird models pull`), and it must always: be user-triggered,
-  print the exact URL being fetched (Hugging Face / ggml repos), and never
-  run silently in the background (this rules out silent auto-update checks
-  too — see [§16 of ARCHITECTURE.md](./ARCHITECTURE.md#16-known-gaps--scope-not-yet-decided)).
-- **`mockingbird mcp` hands text to an AI client, and the client decides
-  where it goes** ([MCP.md](./MCP.md)). The server opens no port: the client
-  starts it and talks over stdin/stdout. It runs only when the user has
-  registered it with a client, and mockingbird itself still calls no model.
-  But a transcript it returns to a client backed by a cloud model goes to
-  that model's provider, as if the user had pasted it there. That's the
-  user's choice in their own tool, not a network call mockingbird makes, and
-  the docs say so where the server is set up. Its `transcribe` reads any file
-  path the client passes; the client can already read those files itself.
-- **The stack rule in [ARCHITECTURE.md §3](./ARCHITECTURE.md#3-technology-stack)
-  is itself a security control**: every dependency is either code we wrote
-  (auditable) or a binary we `fetch()`/`spawn()`/load as a prebuilt module
-  (opaque, but sandboxed to loopback-only HTTP or in-process calls we
-  control the arguments to) — never source we compile from a language we
-  can't easily audit ourselves.
-- **Enforced, not just claimed:** the release binary should request no
-  outbound network entitlement beyond the explicit model-download path.
-  `lsof -i` while dictating should show nothing outbound. This should
-  eventually be a CI check (e.g. a network-namespace or `sandbox-exec`
-  smoke test that asserts the daemon makes zero non-loopback connections
-  during a scripted dictation run), not just a doc claim — tracked in
-  [§9](#9-hardening-roadmap).
+- **No cloud model in mockingbird.** whisper-server runs on `127.0.0.1`, on
+  a free port, only for the length of a call.
+- **No telemetry, analytics or crash reporting.** Any future opt-in stats
+  are off by default and asked for on their own.
+- **No account, login or license server.**
+- **The only download is one you run:** `mockingbird models pull`, which
+  prints each URL and checks each file against a pinned sha256: the speech
+  models, and on Linux and Windows whisper.cpp's whisper-server build.
+  `models pull chrome` fetches the headless Chrome that `motion`, `music`
+  and captions render in, with the open-licensed fonts pages and captions
+  use, from google/fonts on GitHub ([NOTICE.md](../NOTICE.md)), checked
+  the same way. `models pull modnet` fetches MODNet, the 26 MB model
+  subject masks run, from a pinned Hugging Face commit, checked the same
+  way. `mockingbird setup` runs
+  the same downloads (all but MODNet, which only `models pull modnet`
+  fetches; just the fonts where there's no pinned Chrome), after showing
+  their size and hosts, and `brew install` for a missing ffmpeg,
+  whisper-cpp or tesseract after naming them; each only on a yes (or `--yes`). Homebrew
+  fetches and checks its own downloads. No update checks.
+- **`mockingbird mcp` opens no port.** The agent starts it and talks over
+  stdin and stdout.
+- **The workspace's server is the one long-running listener.** It binds `127.0.0.1`,
+  wants a token on every request and makes no call out. It binds another
+  address only while the user has remote access on
+  ([§6](#the-workspace)). The desktop app loads that server's page and
+  nothing else, and never checks for updates.
+- **The stack rule is a security control.** Every dependency is code in
+  this repo or a program we spawn with arguments we control
+  ([ARCHITECTURE.md §3](./ARCHITECTURE.md#3-technology-stack)).
 
-## 4. macOS permissions (TCC)
+## 4. macOS permissions
 
-mockingbird needs three TCC grants to function, and it's worth being blunt
-about what each one actually means:
-
-| Permission | Why it's needed | What it *also* grants |
-|---|---|---|
-| **Microphone** | Capture audio for dictation, and system audio in `mockingbird record` (#94): reading the system-audio tap's device counts as microphone access, given `NSAudioCaptureUsageDescription` in `mockingbird.app` | During a recording, everything the Mac plays, other people's voices on a call included. Dictation alone never opens the tap |
-| **Accessibility** | Type dictated text into the focused app (`CGEventPost`), and read the one character before the cursor there, to decide on a space | Broad UI automation: the ability to synthesize any input into any app |
-| **Input Monitoring** | Global hotkey detection (CoreGraphics event tap via `bun:ffi`) | **System-wide keystroke observation** — the same class of access a keylogger needs |
-| macOS grants storage (which apps hold which TCC grants) | — | Lives in Apple's TCC database, **not** ours — see [state ownership map, ARCHITECTURE.md §8](./ARCHITECTURE.md#8-state-ownership-map) |
-
-Input Monitoring in particular means the daemon *could* technically log every
-keystroke on the system, not just what it types itself. mockingbird's design
-intent is that it only ever acts on the hotkey and never records or persists
-other keystrokes — but this is a code-review and audit obligation, not
-something the OS permission model itself prevents. Anyone auditing this
-project for trust should start at `packages/hotkey/src/event-tap.ts`, the most
-security-sensitive file in the repo. As implemented today, that file:
-
-- creates the tap with `kCGEventTapOptionDefault`, which may drop events, and
-  drops exactly one: R while Fn is held (Fn+R starts or stops a recording),
-  so the focused app doesn't type it. Every other event passes through
-  unmodified. Without Accessibility, which a blocking tap needs, it falls back
-  to `kCGEventTapOptionListenOnly` and Fn+R types an "r" as well;
-- **drops the keycode of every key except Fn, Esc, and R while Fn is held
-  inside the tap callback**, so no other key's identity is ever passed on,
-  stored, or logged, and an "r" typed without Fn is as anonymous as any other
-  key: the filter is one function (`TapDecoder.decode`), deliberately easy to
-  verify;
-- reduces every other key press and every mouse click to a bare "input
-  happened" with a timestamp and whether it was a key or a click, and no key,
-  character, or position. A key press within 300ms of Fn is taken as part of
-  the Fn tap; a click never is. The only
-  use is deciding whether the text cursor may have moved since the last
-  dictation (see below). Fn, the 🌐 key, and the key events mockingbird types
-  itself (marked with `TYPED_EVENT_MARK`) don't count;
-- never records typed characters, only Fn/Esc/Fn+R identity and timing.
-
-Typing into other apps (Accessibility) is the mirror image of that risk, and
-lives in `packages/inject/src/typing.ts`. As implemented today it:
-
-- types text as Unicode key events, so the **clipboard is never read or
-  written** — nothing of yours is clobbered, and dictation doesn't end up in
-  clipboard-history tools;
-- **never presses Return.** A dictated list is typed with line breaks, but
-  each one is posted as **Shift+Return**, which chat apps (Slack, WhatsApp,
-  Discord, Gmail) treat as a new line rather than "send". In a terminal, where
-  any Return runs the command, line breaks are still flattened to spaces, and
-  so are they in an editor with a terminal built in (VS Code, Cursor, Zed,
-  JetBrains IDEs), since which pane has focus can't be seen
-  (`apps/daemon/src/session.ts` passes `lineBreaks` only when
-  `mayRunCommands` in `packages/context` says no). So dictation cannot send a
-  half-finished message or run a command in any app on that list; a terminal
-  it doesn't know, or one running in a browser tab, still takes Shift+Return
-  as Return;
-- strips every other control character, so nothing else can act as a key;
-- strips other control codes, which could otherwise do stranger things to a
-  terminal;
-- types only what the pipeline produced, into whichever app you had in front;
-- types a cleanup while the model is still writing it only as far as it is
-  **your own words, in the order you said them** (`verifiedPrefix` in
-  `packages/llm/src/stream.ts`). An answer, a translation, or a symbol the
-  model adds stops it there, and the rest waits for the whole cleanup and
-  `acceptCleanup`, as before. Text already typed is never deleted again: if
-  the cleanup is then rejected, your transcript carries on from where the
-  typed words stopped. Words the model left out of the typed part, at most
-  five in a row, stay out. A terminal never gets text early;
-- reads **one character** of what's already in that app: the one just before
-  the cursor (or before the selection), so a new sentence gets a space after
-  the last one. `packages/context/src/caret.ts` asks for exactly that range
-  through Accessibility (`AXStringForRange`, length 1), never the field's
-  whole value. The character decides one space and is dropped; it's never
-  logged, stored, or sent to the models, and `mockingbird type --check` reports
-  only whether it could be read. Terminals are skipped, and so is any field
-  that doesn't answer within 250ms;
-- where that character can't be read (Chrome pages, Google Docs, Electron
-  apps), falls back to the last character of **its own** previous dictation
-  into the same app, held in memory only, and only if no key was pressed and
-  no mouse button clicked since. It learns that from its own Fn-key tap,
-  which passes on only that some input happened, when, and whether it was a
-  key or a click (above). macOS's
-  own idle clock (`CGEventSourceSecondsSinceLastEventType`) was tried first
-  and dropped: with it, double-tap dictations never got their space, which
-  points to it counting a quick Fn tap as a key press;
-- **stops mid-text when focus leaves the app you dictated into**: typing asks a
-  guard before every chunk, and `apps/daemon/src/session.ts` answers it by
-  polling the frontmost app throughout. So a long dictation — hundreds of key
-  events, with pauses — can't follow you into a chat window or a password
-  field. What didn't get through is reported as undelivered, never as typed.
-
-Both grants are checked before use (`CGPreflightPostEventAccess`,
-`IOHIDCheckAccess`) rather than assumed, and mockingbird degrades to printing
-in the terminal when they're missing.
-
-Because these grants are broad, macOS's own permission prompts are the
-user's real control surface — mockingbird should never try to work around a
-denied grant (e.g. no fallback keylogging technique if Input Monitoring is
-refused; dictation should simply not function until granted).
-
-### The grants land on different programs depending on how you run it
-
-TCC records a grant against the **responsible process**, not the file that
-called the API. For a command run from a terminal, responsibility resolves up
-to the terminal app — which is why `mockingbird listen` uses Ghostty's or
-Terminal's grants. Under launchd there is no such parent, so the agent's own
-executable becomes responsible.
-
-`mockingbird start` therefore does not run the agent as `bun`. It builds
-**`~/.mockingbird/bin/mockingbird.app`**, a small app bundle with a copy of
-the Bun binary as its executable, an `Info.plist` and the logo, signed ad-hoc
-as `com.mockingbird.agent`. The LaunchAgent runs
-`mockingbird.app/Contents/MacOS/mockingbird`. The grants land on the bundle,
-and four things follow:
-
-- **The Privacy lists and Login Items show mockingbird's name and logo** (#36).
-  macOS takes both from the bundle; a bare executable only ever gets the
-  generic icon. It's still labelled as from an unidentified developer, since
-  only a paid Apple Developer ID changes that.
-
-- **`bun` itself needs no permission.** Had the agent run as
-  `/opt/homebrew/bin/bun`, Accessibility and Input Monitoring on that binary
-  would extend to *every* bun script for which bun is the responsible process:
-  each one able to synthesize input into any app and observe every keystroke,
-  with no way to scope the grant to mockingbird or revoke it for one script
-  alone. A separately-named copy is a separate TCC client, so that does not
-  happen. Anyone upgrading from an earlier build should remove `bun` from both
-  Privacy lists.
-- **The grants survive upgrades and edits.** TCC keys the client by its
-  bundle identifier plus, absent a signing identity, its cdhash. The bundle
-  changes on neither `brew upgrade bun` (it is ours, not Homebrew's) nor a
-  `git pull` (it is the runtime, not our TypeScript). `mockingbird start`
-  rebuilds it only when the installed bun or the bundle itself has changed,
-  and says so, because that is the one moment the grants need redoing.
-  Moving from the old bare runner, `~/.mockingbird/bin/mockingbird`, to the
-  bundle is one of those moments: every install re-grants once, and the old
-  entry can be removed from each list.
-- **The checkout becomes security-critical.** The binary executes
-  `apps/daemon/src/agent.ts` from wherever mockingbird was installed, and it
-  holds Accessibility. Anyone who can write to that directory, or to
-  `~/.mockingbird/bin/`, can type into any app as you and watch your
-  keystrokes. `bin/` is created `0700` and the plist `0600`, but the checkout
-  is on the user's own filesystem and this is worth stating plainly rather
-  than implying `0700` settles it.
-
-Compiling a genuine single binary (ARCHITECTURE §11) would be cleaner still,
-and was tried: `bun build --compile` embeds the `onnxruntime-node` addon but
-not the `libonnxruntime.1.dylib` it links against, so VAD fails to load at
-runtime. It also re-signs on every build, which would drop the grants each
-time. Both are tracked in [§9](#9-hardening-roadmap).
+None. Reading and writing files the user points at needs no TCC grant. A
+folder macOS protects (Desktop, Documents, Downloads) prompts for the
+terminal or agent app that runs mockingbird, the first time, as it would for
+`ls`. `mockingbird record` needs the microphone: macOS asks once, for the
+terminal it runs in, and the answer is that terminal's to keep or revoke in
+System Settings → Privacy & Security → Microphone. It records only while the
+command runs and only into the file it was given; a recording that comes out
+silent says where to look, since a denied mic records silence rather than
+failing.
 
 ## 5. At-rest storage & retention
 
-- **Location:** everything lives under `~/.mockingbird/` — `data.db`,
-  `models/`, `bin/`, `logs/`, the Unix socket, and PID file. See the
-  [repository/state layout](./ARCHITECTURE.md#10-repository-layout) and
-  [state ownership map](./ARCHITECTURE.md#8-state-ownership-map).
-- **No encryption at rest, by default, in v1.** `bun:sqlite` stores
-  `data.db` as a plain SQLite file. Anyone with filesystem read access to
-  your user account — another local process running as you, a stolen
-  unencrypted laptop, a misconfigured backup — can open it with any SQLite
-  client and read your full dictation history in plaintext. This is the
-  single biggest gap between "no data leaves your machine" and "your data is
-  actually protected," and it's tracked as the top item in
-  [§9](#9-hardening-roadmap).
-- **Audio retention is opt-in and off by default.** The `audio_path` column
-  on `utterance` is nullable; nothing is written unless the user explicitly
-  turns on retention (for debugging or building their own dictionary
-  training set). This is the one piece of the inventory in
-  [§2](#2-data-inventory--what-mockingbird-actually-touches) that defaults
-  to *not* persisting.
-- **Recordings are the one audio mockingbird keeps on purpose.**
-  `mockingbird record` starts one and `mockingbird record stop` ends it
-  (#89). It's the microphone stream dictation already reads, mixed with
-  everything the Mac plays (#94): on a call, that's the other people's
-  voices too. It's encoded to
-  `~/.mockingbird/recordings/<date>-<time>.m4a` in a `0700` folder, and kept
-  until you delete it: nothing expires or uploads it. Every start sets the
-  folder to `0700`, including one that already existed with looser
-  permissions (`Recordings.begin()`), since `mkdir` leaves an existing
-  folder as it was. A recording can't start
-  silently: its start and stop sounds play even with `MOCKINGBIRD_CUES=0`, a
-  reminder plays every 30 minutes, macOS shows its orange microphone dot, and
-  `mockingbird status` says `● recording`. It stops by itself after 3 hours
-  (`MOCKINGBIRD_RECORD_MAX_HOURS`). Recording people without their consent is
-  illegal in many places; the command says so when it starts.
-- **Uninstalling deletes it.** `mockingbird uninstall` removes
-  `~/.mockingbird`, `data.db` included, after one question. The dictionary
-  gets its own: the default keeps a copy of the words, as plain text in
-  `~/mockingbird-dictionary.txt`, and only the words. Nothing else from
-  `data.db` is copied out. Recordings get their own question too, and the
-  default moves them to `~/mockingbird-recordings`.
-- **The Unix socket is `0600`**, not a TCP port — only your own user account
-  can connect to it, and it's deleted on clean daemon shutdown.
-- **Diagnostics export** (`mockingbird diagnostics export`, still
-  undesigned — see [ARCHITECTURE.md known gaps](./ARCHITECTURE.md#16-known-gaps--scope-not-yet-decided))
-  must bundle logs and config only. Audio and transcripts must never be
-  included unless the user opts in *per export* — this is a hard requirement
-  for that command's design, not a nice-to-have, since the natural failure
-  mode of a "just attach everything" diagnostics bundle is pasting someone's
-  dictation history into a public GitHub issue.
-- **Logs can leak transcript content if the daemon ever logs raw pipeline
-  data for debugging.** This needs an explicit rule once logging is
-  implemented: log stage timings, error codes, and model names freely; never
-  log `raw_text`/`final_text` content at any log level above an explicitly
-  opt-in "verbose debug" mode that warns the user before enabling it.
-- **As implemented, the background agent's log holds no transcript.**
-  `mockingbird start` points launchd's `StandardOutPath`/`StandardErrorPath`
-  at `~/.mockingbird/logs/agent.log` (directory `0700`, plist `0600`). It
-  records start-up, engine and permission state, errors, and the *character
-  count* of each utterance with where it was delivered — never the words. The
-  opt-in escape hatch named above is `MOCKINGBIRD_LOG_TEXT=1`, which adds the
-  text and is off by default. The agent truncates the file at 1 MB on start,
-  because launchd appends to it forever and never rotates it.
-
-### Learning from your corrections
-
-When you fix a misheard word in something mockingbird typed, it reads the
-fix back and can add the word to the dictionary (#62). To do that it reads
-text in another app's field after you've edited it, so it keeps to these
-rules.
-
-- **Only the dictation and a little around it.** Right after typing it
-  notes where the dictation starts and up to 30 characters either side,
-  in memory. Later it reads that span again with up to 100 characters of
-  slack, in case the text moved. It never asks the app for the whole field.
-- **Only once you're done, and only if you touched it.** That means some
-  typing or clicking and then 5 seconds of quiet, or the start of the next
-  dictation. With no input since the dictation, it reads nothing. It never
-  records keystrokes. The event tap still reduces every key except Fn to a
-  bare "input" event.
-- **Only the same app.** Every read after the first checks which process the
-  focused field belongs to before reading anything from it, and stops if it
-  isn't the app the dictation went into.
-- **Never password fields** (`AXSecureTextField`), terminals, or apps listed
-  in `MOCKINGBIRD_LEARN_EXCLUDE` (bundle ids, comma separated).
-- **Only word pairs are stored**, with a count: never the text around them,
-  and neither the pair nor the text is logged. The log says only that a word
-  was learned.
-- **No ordinary words.** It never adds a word from the system word list,
-  `/usr/share/dict/words`, so a fix like "great" → "grate"
-  can't start rewriting every later "great".
-- **Off with `MOCKINGBIRD_LEARN=0`.** `mockingbird dictionary` lists learned
-  words (marked `# learned`), `mockingbird dictionary remove <word>` drops one
-  with its pairs, and `mockingbird dictionary forget` deletes every learned
-  word and every pair.
-
-It can't learn in apps that don't expose their text through Accessibility,
-such as Google Docs and many Electron apps.
+- `data.db` is unencrypted SQLite holding the dictionary and settings
+  ([DATABASE.md](./DATABASE.md)). Nothing in it expires.
+- Stills go to `mkdtemp` folders under the system temp directory. The
+  workspace's stills stay in `~/.mockingbird/cache/stills/` and `cache/frames/` until
+  they're removed.
+- Renders never overwrite an existing file.
+- `mockingbird uninstall` removes `~/.mockingbird`, the code and the
+  command, after offering to copy the dictionary out.
 
 ## 6. Process & trust boundaries
 
 ```mermaid
 flowchart LR
-    subgraph Trusted["Trusted — our code, in-process"]
-        DAEMON["mockingbirdd\nholds TCC grants"]
-    end
-    subgraph SemiTrusted["Semi-trusted — supervised subprocesses,\nnetwork-reachable on loopback only"]
-        FF["ffmpeg"]
-        WS["whisper-server :8771"]
-        LS["llama-server / ollama :8772"]
-    end
-    subgraph LocalPeers["Any other process on this machine"]
-        OTHER["could also reach\n127.0.0.1:8771/:8772"]
-    end
-
-    DAEMON <-->|stdout pipe| FF
-    DAEMON <-->|HTTP, loopback| WS
-    DAEMON <-->|HTTP, loopback| LS
-    OTHER -.unmitigated.-> WS
-    OTHER -.unmitigated.-> LS
+    AG["the agent"] <-->|stdin/stdout| MCP["mockingbird mcp\n(your user's file access)"]
+    MCP -->|spawn| FF["ffmpeg"]
+    MCP <-->|HTTP, 127.0.0.1, free port| WS["whisper-server"]
+    MCP -->|spawn under sandbox-exec,\nnetwork denied| MS["motion runner"]
+    MS -->|spawn, pipe| CH["headless Chrome\n(HTML pages, music)"]
 ```
 
-- The daemon is the only process holding TCC grants; the ASR/LLM servers
-  never touch the microphone, Accessibility, or Input Monitoring APIs
-  directly.
-- Loopback binding keeps `whisper-server`/`llama-server` off the network,
-  but **does not** isolate them from other local processes — see
-  [§1](#1-threat-model--what-this-defends-against-and-what-it-doesnt). If
-  this needs closing, the options are a shared-secret header on loopback
-  requests or a Unix-socket transport for these servers too, matching the
-  IPC socket's model — not yet decided, tracked in
-  [§9](#9-hardening-roadmap).
-- **Model files are untrusted input to native code.** A GGUF or ONNX file is
-  parsed by `whisper.cpp`/`onnxruntime-node`, both written in C/C++ — a
-  malicious or corrupted model file is a plausible memory-corruption vector.
-  This is why model downloads should eventually verify a checksum/signature
-  against the source repo's published hash before loading, not just fetch
-  and run.
+- **`motion` runs a page the agent wrote** ([MCP.md](./MCP.md#motion-graphics)).
+  Each call starts a new Bun process under `sandbox-exec` with every network
+  operation denied, so the page, and the Chrome it runs in, can't reach the
+  network. It can still read and write files as you, which is no more than
+  an agent with a shell has, but an agent with only file-writing tools gains
+  a way to run code. The server never fetches a page; it runs a path the
+  agent gives it. An agent that shouldn't run code on your computer
+  shouldn't be given `mockingbird mcp`.
+- **A `music` generator is the agent's code too**, run the same way: in
+  Chrome, started from a new process under the same sandbox.
+- **An HTML page renders in Chrome inside that sandbox.** Chrome is
+  started from the sandboxed process, so the network is denied to it and
+  to the page as well; a `fetch` from a page fails there.
+- **How each OS keeps a page off the network (#157).** On every OS, Chrome
+  starts with `--host-resolver-rules=MAP * ~NOTFOUND` (no name resolves)
+  and a proxy on `127.0.0.1:9` with loopback not bypassed (an IP address
+  goes nowhere), and `launchChrome` turns on DevTools' `Fetch` interception
+  for the whole browser, so every request from every tab it opens (a motion
+  page, a caption, a music generator) stops there and is failed unless it's
+  a file on this computer. That also fails a `file://` URL with a host,
+  which Windows would read over SMB. The flags and the gate each stop a
+  `fetch` alone; the tests fetch a server on `127.0.0.1` and check it was
+  never reached. WebRTC may send UDP only through the proxy
+  (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`; the test's
+  STUN server got 4 packets without it, 0 with it). Around Chrome and the runner:
+  - **macOS:** `sandbox-exec` with `deny network*`.
+  - **Linux:** a user and network namespace (`unshare -rn`), which has no
+    interface but loopback. Some kernels refuse one to a normal user
+    (Ubuntu's AppArmor setting `apparmor_restrict_unprivileged_userns`);
+    then Chrome's blocking stands alone.
+  - **Windows:** Chrome's blocking alone; Windows has no sandbox a process
+    can put itself in without a service or admin rights.
+  - A canvas script is imported by the runner itself, outside Chrome, so it
+    runs only where there is an OS sandbox (macOS, Linux with a namespace);
+    elsewhere `motion` refuses it and asks for a page. Chrome's own
+  sandbox can't start inside another, so it runs with `--no-sandbox`. A
+  motion page or music generator can read files through `file://` only in
+  its own folder, the fonts' folders and the plugin's (the kit, styles and
+  generators), and for a page inside a versioned project, that project's
+  `footage/` and `assets/` (#370): the same `Fetch` gate fails any other file, after following
+  symlinks, so `fetch("../../x")` gets an error that names the file and the
+  folders the page may read (#312). A look board may also read the look's
+  folder; any other page keeps what it loads under its own. The sounds a page
+  lists in `mockingbird.audio` are read by ffmpeg, not Chrome, and aren't
+  limited this way. Caption pages don't run the agent's code and aren't
+  limited either. Chrome is
+  pinned to one version and checked against its sha256 when pulled. A
+  security fix in Chrome reaches users only when mockingbird bumps the pin,
+  so the pin should move with Chrome's stable releases.
+- **`render` draws captions in Chrome too**, started directly under the
+  same no-network `sandbox-exec` profile. A caption is put on the page as
+  text (`textContent`), never as markup, so an SRT can't load anything or
+  run script.
+- **Every tool reads any path the agent passes.** The agent can usually
+  read those files itself; mockingbird adds no new reach.
+- **Model files and media are untrusted input to native code.** whisper.cpp,
+  onnxruntime and ffmpeg are C/C++. Models are sha256-pinned; media isn't
+  and can't be, so a malicious video is as dangerous as it is to ffmpeg
+  anywhere.
+
+### The workspace
+
+The workspace's server, page and desktop window are built
+([WORKSPACE.md](./WORKSPACE.md)); remote access isn't. The server's rules
+below are what the code does, each checked by
+`apps/daemon/test/workspace-server.test.ts`. Remote access is still a rule
+for code to land under.
+
+```mermaid
+flowchart LR
+    UI["the page\n(desktop window, or a device\nyou gave the link to)"] <-->|HTTP + WebSocket, token| WS["workspace server\n(127.0.0.1)"]
+    WS -->|spawn, in the thread's folder| AG["the agent CLI you picked"]
+    AG <-->|stdin/stdout| MCP["mockingbird mcp"]
+```
+
+- **Every request needs the token**, on loopback too: another user of the
+  computer, or a web page in a browser on it, can reach `127.0.0.1`. The
+  server makes a new token (32 random bytes) each time it starts and hands
+  it to the desktop window in the link. Opening the link trades the token
+  for an `HttpOnly`, `SameSite=Strict` cookie and takes it out of the
+  address. Tokens are compared in constant time, and a request without one
+  gets a 403. The token is never kept, so a page opened before a restart
+  can't get back in by itself: it says mockingbird started again, and the
+  403 says to open the link `mockingbird workspace` printed.
+- **A page on another site can't drive it.** The server refuses a request
+  whose `Host` isn't `127.0.0.1` or `localhost` on its own port (DNS
+  rebinding), refuses one whose `Origin` isn't its own page, WebSockets
+  included, and takes changes only as JSON. Every answer carries a
+  Content-Security-Policy that lets the page load from the server alone,
+  and `Cache-Control: no-store`.
+- **A file attached from a browser** is saved under
+  `~/.mockingbird/uploads/`, by the last part of its name only, so a name
+  can't lead out of that folder. There's no limit on its size: the token is
+  the gate. A file sent to be added to the library is removed from there
+  when the library takes or refuses it. One whose request to add it never
+  arrived stays, as a file attached to a message does.
+- **The library's routes read the project's library and nothing else.** A
+  file is served only if the library's own listing holds it: a file
+  directly in the project's `footage/`, `assets/pictures/`, `assets/music/`
+  or `assets/fonts/`, matched by the whole of the path asked for, so a
+  path with `..`, an absolute one or one elsewhere in the project gets a
+  404. The folder a file sits in must really be inside the project's
+  `footage/` or `assets/`, so a link put where one of those folders should
+  be serves nothing. A file that is itself a link is read wherever it
+  leads: that's how footage left on another disk is in the library, and
+  only someone who can already write the project folder can make one. A
+  finished video is served only if it's one of the project's own full
+  renders, found by walking the folder without following links. A render
+  the last walk found is served without walking again only while it's
+  still that file: no link anywhere on its path, the same size and time,
+  and not a file a project file plays. Anything else walks. One made
+  in a thread is listed with that thread's own addresses, and served by
+  its routes under their checks. A file
+  keeps its type only when that's a video, a sound, a picture or a font.
+  Anything else goes out as plain bytes with `nosniff`, so nothing in a
+  library can be loaded by the page as a script or opened as a page. The
+  page shows a picture in an `<img>`, where an SVG's scripts don't run.
+  Thumbnails are made by the same ffmpeg call as a thread's stills, with
+  the same protocol and format limits.
+- **Adding to the library copies a file the page names by its path.** The
+  path has to be absolute and a real file, and its name has to end as
+  video, sound, a picture or a font does, so `POST
+  /api/projects/:id/library` can't bring in a key, a document or a
+  database. It can bring in any media file or font this user can read,
+  which the library's routes then serve: with the token that's no more
+  than the agent can already read, and it's part of what a device given
+  remote access gets. Nothing is overwritten, and imported files are
+  read-only. A refusal names the file by its name alone, never its folder.
+- **Removing and renaming a library file** (`.../library/remove`,
+  `.../library/rename`) find it by the same checks as serving it, so
+  nothing outside the library's own folders can be named. A link is
+  removed or renamed itself, never the file it leads to. A new name is one
+  plain file name: no separator, no first dot, no character Windows
+  refuses, keeping the file's ending. Neither is done while a video's
+  project file names the file.
+- **Deleting a thread** (`POST /api/threads/:id/delete`) removes only
+  what git lists as that project's thread of that name, never the project
+  folder. A link in it is removed itself, never the library file it leads
+  to. It's refused while the thread's agent works.
+- **Stills and renders are read from the thread's folder, and a still
+  from a file one of its project files names.** A still's
+  `file` and a render's `name` are paths in the thread's folder: one that
+  is absolute or has a `..` in it is refused, and a render must be one the
+  thread made. `footage/` and `assets/` are links to the project's library,
+  so a still may read through them, and a link that leads anywhere but the
+  thread's folder or its project's is refused. A project file may name
+  footage that is somewhere else on the computer, such as a file attached
+  to a message and cut from where it is, and `render` reads it there. So
+  that Review and the timeline can show it (#559), the server gives such a
+  file's still an address with the whole path and `k`, an HMAC of the
+  thread and the path under a key made new at each start. The still route
+  reads outside the thread's folder only with a `k` that matches, so a
+  page can see a frame of a file the server listed from a project file
+  and can't ask for any other. A project file that names a file on a
+  network share (`\\server\share` on Windows) gets no such address, and the
+  server doesn't look at the share to see if the file is there. ffmpeg reads a still with
+  only the `file` protocol and a fixed list of video and picture formats
+  allowed. The protocol alone isn't enough: on Windows a `\\server\share`
+  path is a file, so a playlist could still send ffmpeg to another
+  computer. The format list leaves out every playlist and list-of-files
+  format, so a still reads the one file it was asked for. A still of a
+  format outside the list (a rare camera format, say) shows no picture.
+  Both routes need the token like every other, so another
+  site's `<img>` or `<video>` gets a 403. Stills are cached in
+  `~/.mockingbird/cache/stills/`.
+- **A change by hand can do only what the timeline shows.**
+  `POST /api/threads/:id/edit` lets six operations through, on one of the
+  thread's own videos: trim, split, move, remove, a `set` that carries
+  only a text's words, times and height in the picture, an overlay's times
+  and box or a sound's start, and one that moves the captions up or down.
+  A height or a box has to be numbers inside the picture, and a box has
+  its four sides and nothing else. Any
+  other operation, field or value is refused before anything is changed, as
+  is a request with more than 50 operations. So the page can't add a file by
+  its path, change an effect, or set the project's size or look, or anything
+  of its captions but where they sit.
+  It never takes the look's approval. That stays the user's yes in the
+  conversation, and the engine that renders the draft afterwards is started
+  with no way to ask for it, so a video whose look isn't approved gets no
+  draft. Both this route and the one that asks for a draft need the token
+  and are refused while the agent is working.
+- **Remote access is off until the user turns it on**, and one click turns
+  it off. The workspace shows which devices are connected. The link carries
+  the token, so anyone who has the link has the workspace, agents included.
+  The connection is plain HTTP: a private network such as Tailscale
+  encrypts it, and on shared Wi-Fi anyone on that network can read the
+  token and use it. A warning doesn't protect the token. Whether remote
+  access may run on a network that doesn't encrypt it is the owner's
+  decision, recorded here before that code lands
+  ([§8](#8-known-privacy-issues--open-unresolved), issue 6).
+- **The server makes no outbound connection.** It serves, and it spawns
+  processes on this computer.
+- **An agent is the user's own CLI**, started in the thread's folder with
+  the permissions the user gave it. What it sends its provider is between
+  the user and that provider, as it is today
+  ([§1](#1-threat-model)). mockingbird keeps the conversation in
+  `workspace.db` on this computer and sends it nowhere.
+- **The agents view shows numbers the agents gave, and they stay here.**
+  What an agent says it used (token counts, and a cost when it gives one)
+  is kept in `workspace.db` by day, thread, agent and model. What Claude
+  says about the plan's limit is kept in memory until the server stops.
+  Neither leaves this computer, and mockingbird asks no service about a
+  plan, a limit or a price. The one thing the view starts is each
+  installed agent's own program with `--version`, once per program file
+  and stopped after 5 seconds, to show its version. Nothing in mockingbird
+  reads these numbers to limit anything.
+- **An agent driven over the Agent Client Protocol** (Gemini CLI,
+  OpenCode) is handed the thread's folder, the command that starts
+  `mockingbird mcp`, and the user's messages, over its stdin. The driver
+  tells it mockingbird reads and writes no files for it and has no
+  terminal, and refuses every request but the one that asks the user for
+  permission, so the agent can do through mockingbird only what the user
+  answers yes to. Lines from the agent that aren't valid messages are
+  dropped. Its own file and shell tools run as the user, as they do from a
+  terminal.
+- **The engine asks the user through the agent's client, never the
+  model.** A `mockingbird mcp` started for a thread asks its question
+  (approving a look) over stdin and stdout, as it does in any MCP client.
+  The driver puts it in the conversation and only an answer given there
+  counts. A turn that ends first answers it no.
+- **The desktop app is a window.** It loads the server's page and nothing
+  else, with `contextIsolation` and the sandbox on and `nodeIntegration`
+  off. It won't navigate anywhere but the server's address, opens no other
+  window, and refuses every permission a page can ask for. A link to
+  another site opens in the system's browser. The page gets four things
+  from it: a folder picker, a file picker, a dropped file's path, and Show
+  in folder (#427), which opens a project's own `renders/` folder only
+  after the engine lists that folder as a project's, and never one a link
+  leads out of it to. It has
+  no updater and no crash reporter, and its smoke test
+  (`apps/desktop/test/smoke.ts`) checks the window loads the engine's page
+  and the engine stops with it.
 
 ## 7. Supply chain & install integrity
 
-- **Release binaries are checksummed** (`checksums.txt`, sha256) per
-  [ARCHITECTURE.md §12](./ARCHITECTURE.md#12-deployment--distribution), but
-  the `curl -fsSL install.sh | sh` path is only as trustworthy as the
-  install script verifying that checksum *before* execution — this must be
-  a hard requirement of that script, not an afterthought.
-- **The current source installer** (`scripts/install.sh`) trusts GitHub and
-  this repo, the same way `git clone` does: it checks out the newest release
-  tag on `main` (or `main` before any release exists), so pinning the script alone
-  would add nothing, and a checksum published in this repo can't catch a
-  compromise of this repo. Everything it fetches from elsewhere is verified:
-  tools come from Homebrew (sha256 per formula) and the models are pinned and
-  sha256-checked (`apps/daemon/src/models.ts`). Re-running it is also how a
-  user updates, and it refuses to overwrite a clone with local edits.
-  If Homebrew is missing and the user says yes, it runs Homebrew's own
-  installer from `raw.githubusercontent.com/Homebrew/install`, unpinned,
-  the way brew.sh tells people to install it.
-- **The Homebrew formula** (in `NirjharBhattacharjee/homebrew-mockingbird`)
-  pins each release's source tarball by sha256. CI opens the PR that bumps
-  it; a person merges it, so a release reaches `brew upgrade` only after
-  review. `bun install` inside the formula fetches npm dependencies, checked
-  against `bun.lock` (`--frozen-lockfile`).
-- **Bundled third-party binaries** (ffmpeg, whisper-server) ship inside the
-  release archive. Their provenance (which upstream build, which commit,
-  which signature if any) should be recorded in the release process so a
-  compromise upstream is traceable.
-- **The Homebrew tap PR is reviewed and merged by a human**, not
-  auto-merged — this is a deliberate supply-chain control per
-  [ARCHITECTURE.md §14](./ARCHITECTURE.md#14-cicd-pipeline) and should stay
-  that way even once the release process is trusted.
-- **Auto-update, if it ships, must stay opt-in / explicit-confirm** — a
-  silent background updater is both a "local-first" violation (unannounced
-  network activity) and a supply-chain risk multiplier (a compromised update
-  channel becomes a silent, automatic compromise of the daemon).
+- **`scripts/install.sh`** trusts GitHub and this repo, as `git clone` does:
+  it checks out the newest release tag on `main`. What it fetches elsewhere
+  is verified: Homebrew formulas by sha256, the Go binary against the
+  release's `checksums.txt`, models against pinned sha256s. If Homebrew is
+  missing and you agree, it runs Homebrew's own installer, unpinned, as
+  brew.sh says to. On Linux it uses the system's git and ffmpeg and
+  downloads Bun's release zip, checked against a sha256 pinned in the
+  script.
+- **`scripts/install.ps1`** (Windows) trusts GitHub the same way. Git and
+  ffmpeg come from winget, which checks each installer's hash; Bun's zip
+  and the Go binary are checked as above.
+- **The Homebrew formula** pins each release's source tarball by sha256.
+  CI opens the PR that bumps it and a person merges it. `bun install`
+  inside it is checked against `bun.lock`.
+- **Release binaries aren't signed or notarized yet** (#159). The
+  installers download with `curl` and `Invoke-WebRequest`, which add no
+  quarantine flag or Mark of the Web, so Gatekeeper and SmartScreen don't
+  check them; their integrity comes from `checksums.txt`. A browser
+  download is flagged, and the README says what the user sees.
+- **Updates are never automatic.** A silent updater would be unannounced
+  network activity and a way to compromise every install at once. That
+  holds for the desktop app: no updater ships in it.
+- **The workspace's packages.** The page's libraries (React, Tailwind,
+  Radix and a Markdown renderer) are npm packages pinned by `bun.lock`.
+  They're bundled into static files on this computer, and the page loads
+  nothing from the network when it runs. Electron is pinned to an exact
+  version in `apps/desktop`'s own `bun.lock`, outside the engine's
+  workspace, so only someone who runs the desktop app fetches it. Its
+  binary comes from Electron's release on GitHub the first time the app is
+  run, through the package's own script, which checks it against the sums
+  the `electron` package ships.
+- **Claude's Agent SDK** (`@anthropic-ai/claude-agent-sdk`, in
+  `packages/agents`) is the one dependency that isn't open source:
+  Anthropic publishes it under its own terms. It's pinned to an exact
+  version, checked against `bun.lock`, and loaded only when a Claude turn
+  starts, so nothing else needs it. The copy of Claude Code it bundles
+  (about 400 MB a platform) is left out of the install by the `overrides`
+  in `package.json`. It starts the `claude` the user installed, signed in
+  as they are, and that program talks to its provider as it does from a
+  terminal.
 
 ## 8. Known privacy issues — open, unresolved
 
-These are real gaps as currently designed, not hypothetical edge cases. None
-of them are mitigated by "no network calls":
-
-1. **Backup exposure.** Time Machine, iCloud Desktop/Documents sync (if
-   `~/.mockingbird` were ever under a synced folder — it isn't by default,
-   but nothing currently prevents a user from relocating it), and any
-   third-party backup tool will happily back up an unencrypted, complete
-   dictation history in `data.db`. No `.gitignore`-equivalent exclusion
-   guidance exists yet for backup tools.
-2. **No data export or deletion UI in v1.** History and dictionary data
-   accumulate indefinitely in SQLite with no built-in "delete my history,"
-   "delete this utterance," or "export and wipe" flow. A user who dictates
-   something sensitive by mistake currently has no in-product way to remove
-   it short of directly editing the SQLite file.
-3. **Swap/pagefile.** The "audio never touches disk" guarantee in
-   [ARCHITECTURE.md §9](./ARCHITECTURE.md#9-everything-is-local) is about
-   deliberate persistence, not physical memory. Under memory pressure, macOS
-   can page process memory — including the ring buffer and in-flight
-   transcript text — to disk via swap, which is encrypted at rest only if
-   FileVault is enabled. This is an OS-level caveat worth stating explicitly
-   rather than letting "never touches disk" be read as an absolute.
-4. **Model-download metadata leak.** The one legitimate network call
-   (`mockingbird models pull`) necessarily tells Hugging Face / the model
-   host which model you're fetching, from your IP, at that timestamp. This
-   is disclosed and user-triggered, not hidden — but it is still information
-   about you leaving the machine, and should be named as such rather than
-   folded into "no network calls."
-5. **Correction/dictionary data can be more sensitive than it looks.**
-   `dictionary` and `correction` are designed to hold proper nouns and
-   learned edits — which in practice means client names, project codenames,
-   or personal names end up persisted in a structured, searchable table
-   without the user necessarily thinking of "adding a word" as "storing a
-   record."
-6. **Multi-user / shared Mac accounts.** File permissions on `~/.mockingbird`
-   default to whatever the OS gives a new directory under the user's home —
-   worth an explicit `chmod` to `0700` at setup time rather than relying on
-   umask defaults, especially since this directory holds the SQLite history.
-7. **FTS5 full-text search widens the blast radius of a single leak.** Once
-   `utterance_fts` exists, a single unauthorized read of `data.db` is not
-   just "dump the file" — it's instantly searchable, which matters if this
-   file is ever attached to a bug report, shared for debugging, or copied
-   during troubleshooting.
+1. **The agent sees what it asks for.** A transcript of a private recording
+   goes to a cloud model if the agent uses one. Local-model agents avoid it.
+2. **Stills sit in temp folders** until macOS clears them.
+3. **Backups** (Time Machine, sync tools) copy `data.db` and renders like any
+   other file.
+4. **`models pull` tells the host** (Hugging Face, GitHub, Google for Chrome) which file you
+   fetched, from your IP, at that time. Disclosed, user-run, still a leak.
+5. **The dictionary can be more sensitive than it looks**: client names,
+   codenames, people's names.
+6. **Remote access sends stills and previews to the device you opened it
+   on.** That's footage leaving this computer because you asked for it. Over
+   a network that doesn't encrypt it, someone on that network can read
+   them, and the link's token with them. Not built yet, and not decided:
+   remote access either requires an encrypted network, or this risk is
+   accepted and stated here ([§6](#the-workspace)).
 
 ## 9. Hardening roadmap
 
-Rough priority order, highest-impact first — none of this is scheduled yet,
-this is a "if solving one of these, start here" list:
-
-1. **Ship a genuinely compiled, stably-signed binary.** Two blockers, both
-   measured: `bun build --compile` doesn't carry `libonnxruntime.1.dylib`
-   alongside the embedded addon, and an ad-hoc signature changes on every
-   build, dropping the TCC grants. A self-signed certificate held in the
-   keychain fixes the second (the designated requirement keys on the
-   certificate, not the cdhash); the first needs the dylib shipped beside the
-   binary or VAD moved off `onnxruntime-node`. Until then the re-signed copy
-   bundle in [§4](#4-macos-permissions-tcc) carries the grants, and the checkout it
-   runs is part of the trusted computing base.
-2. **Encrypt `data.db` at rest**, or at minimum document and default to
-   `0600`/`0700` permissions on `~/.mockingbird` and its contents at setup
-   time, and evaluate SQLCipher or app-level column encryption for
-   `raw_text`/`final_text`.
-3. **Ship a real delete/export story** before v1 GA: `mockingbird history
-   clear`, per-utterance delete from the TUI, and a documented retention
-   policy (even if the policy is "kept forever unless you delete it" — say
-   so explicitly in-product, not just in this doc).
-4. **CI network-isolation smoke test** that fails the build if the compiled
-   daemon makes any non-loopback connection during a scripted dictation run
-   — turns [§3](#3-network-policy) from a claim into an enforced gate,
-   mirroring how `ci.yml` already gates typecheck/lint/tests per
-   [ARCHITECTURE.md §14](./ARCHITECTURE.md#14-cicd-pipeline).
-5. **Logging policy enforced in code review**: no transcript content above
-   opt-in verbose-debug logging, checked as part of the review checklist for
-   any PR touching `packages/asr`, `packages/llm`, or the daemon's logger.
-6. **Checksum/signature verification on downloaded model weights**, before
-   they're loaded by native parsers.
-7. **Loopback-service authentication** for `whisper-server`/`llama-server`
-   (shared secret or move to Unix sockets) to close the "any local process
-   can query them" gap in [§1](#1-threat-model--what-this-defends-against-and-what-it-doesnt).
-8. **Backup-tool exclusion guidance** (e.g. a documented Time Machine
-   exclusion, or a `com.apple.metadata:com_apple_backup_excludeItem`
-   extended attribute set at setup time) if `data.db` is to stay
-   unencrypted.
-9. **GitHub's private vulnerability reporting**, enabled via the repo's
-   Security settings so `SECURITY.md`'s reporting flow is backed by
-   Advisories rather than a plain email thread — see
-   [§10](#10-reporting-a-vulnerability).
+1. A compiled, signed engine binary (blocked on `onnxruntime-node`'s dylib,
+   [ARCHITECTURE.md §11](./ARCHITECTURE.md#11-packaging)).
+2. A CI check that runs every tool on fixtures with the network denied and
+   fails on any non-loopback connection.
+3. Delete stills when the MCP session ends.
+4. whisper-server on a Unix socket instead of a loopback port.
+5. GitHub private vulnerability reporting, so [SECURITY.md](../SECURITY.md)
+   is backed by Advisories.
 
 ## 10. Reporting a vulnerability
 
-The project is on GitHub at
-[github.com/NirjharBhattacharjee/mockingbird](https://github.com/NirjharBhattacharjee/mockingbird),
-and the root-level [`SECURITY.md`](../SECURITY.md) is the canonical
-reporting entry point — **do not open a public issue for a vulnerability.**
-In short: report privately to bhattacharjeenirjhar26@gmail.com, or via
-GitHub's private vulnerability reporting once it's enabled on the repo (see
-[§9](#9-hardening-roadmap), item 8, still open).
-
-This document should move out of "pre-code" status and start being checked
-against real code (permissions actually requested, what actually gets
-logged, whether the CI network-isolation test in
-[§9](#9-hardening-roadmap) exists) as soon as `apps/daemon` has its first
-commit — per the same rule [ARCHITECTURE.md §17](./ARCHITECTURE.md#17-versioning--how-this-doc-evolves)
-applies to itself: if reality diverges from this doc, the doc is wrong and
-gets fixed in the same PR.
+Don't open a public issue. Report privately to
+bhattacharjeenirjhar26@gmail.com; [SECURITY.md](../SECURITY.md) has the
+details.
