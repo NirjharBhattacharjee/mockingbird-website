@@ -187,7 +187,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
   let pointer: { x: number; y: number } | null = null
 
-  // the cells with words over them
+  // the cells with words over them, or near them
   let main = document.querySelector('main')
   let wordsAt = main && createQuiet(main, signal)
   let words: Uint8Array | null = null
@@ -551,9 +551,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let { bg } = palette
     return solid(Math.round(c[0] + (bg[0] - c[0]) * t), Math.round(c[1] + (bg[1] - c[1]) * t), Math.round(c[2] + (bg[2] - c[2]) * t))
   }
-  /** Whether there are words over this point of the screen. */
-  const underWords = (x: number, y: number) =>
-    words !== null && x >= 0 && y >= 0 && x < W && y < H && words[Math.floor(y / C) * cols + Math.floor(x / C)] === 1
+  /** Whether there are words over this point of the screen, or near it. */
+  const nearWords = (x: number, y: number) =>
+    words !== null && x >= 0 && y >= 0 && x < W && y < H && words[Math.floor(y / C) * cols + Math.floor(x / C)] > 0
 
   // Each section's world: the background takes a faint tint of its hue, and
   // pixels drift across it in their own way (ambient.ts).
@@ -570,7 +570,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cy = r.top + r.height / 2
     // they fade in with the section
     let color = css(mix(tint, mix(f.hue, palette.bg, 0.4), clamp01((now - morphAt) / MORPH_MS)))
-    ambient(kind, { W, H, cell: C, cx, cy, pointer, words: underWords }, now, (x, y, w, h) => paint(color, x, y, w, h))
+    ambient(kind, { W, H, cell: C, cx, cy, pointer, words: nearWords }, now, (x, y, w, h) => paint(color, x, y, w, h))
   }
 
   /** The shape's turn around its vertical axis this frame. */
@@ -762,6 +762,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       pt.size = size
       pt.spare = !c
       if (!size || (!c && k === 1)) return
+      // on their way they pass behind the words, and the air round them
+      if (k < 1 && !isWord && nearWords(x, y)) return
       // the word goes out pixel by pixel as it nears the nav
       if (isWord && c && ty < NAV + hash(c.x, c.y, 9) * 3 * cell) return
       // a dash is lit for half of each stretch of road; the stretches shrink
