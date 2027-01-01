@@ -1,0 +1,141 @@
+// The real edit the home page tells, as numbers: what its clock says for how
+// far you've scrolled, and where everything is then. No page in here, so it can
+// be tested. story-canvas.ts draws it and story.tsx runs it.
+//
+// How far you've scrolled is counted in beats: 1.5 is halfway through the
+// second. The clock is the edit's own, in seconds since the request was sent.
+
+export interface Clip {
+  /** where it lands in the trailer, and for how long, s */
+  at: number
+  d: number
+  /** where it is in the film, s */
+  from: number
+  /** the still it was picked by, in the order they were looked at */
+  still: number
+}
+
+export interface StoryData {
+  /** how long the film and the trailer are, s */
+  film: number
+  length: number
+  /** the stills it looked at: `count` of them from `from`, one every `every` s of the film */
+  batches: { at: number; from: number; every: number; count: number }[]
+  /** when each word it heard is said, s */
+  words: number[]
+  clips: Clip[]
+  /** how loud the trailer's sounds are, ten times a second, 0 to 99 */
+  voice: number[]
+  score: number[]
+  hit: number[]
+  dragon: number[]
+  /** the last clip's own sound, before it was fixed */
+  end: number[]
+  steps: [at: number, text: string][]
+}
+
+export const BEATS = 6
+
+/** What the clock says at each of these points. In between it runs evenly. */
+const CLOCK: [beat: number, seconds: number][] = [
+  [0.1, 0],
+  [0.9, 11],
+  [1, 12.4],
+  // it has the words, and looks at the film twice from end to end
+  [1.28, 13.5],
+  [1.38, 14.7],
+  [1.48, 15.2],
+  // then thinks, finds the cuts, and looks closer six times
+  [1.54, 84.5],
+  [1.56, 88],
+  [1.61, 89.2],
+  [1.66, 90.8],
+  [1.71, 91.9],
+  [1.76, 93.1],
+  [1.81, 94],
+  [2, 95],
+  [2.05, 171.1],
+  [2.4, 295.4],
+  [2.95, 306.7],
+  [3.1, 328.8],
+  [3.6, 363.6],
+  [3.95, 400],
+  // it watches its draft
+  [4, 403.6],
+  [4.3, 424],
+  // and fixes three things
+  [4.45, 427.8],
+  [4.8, 477.6],
+  [5, 495.5],
+  [5.1, 515.4],
+]
+
+/** When each batch of stills comes in, and how long the whole batch and one still take, in beats. */
+export const LOOKS = [1.28, 1.38, 1.56, 1.61, 1.66, 1.71, 1.76, 1.81]
+const SPREAD = 0.05
+const FLIGHT = 0.11
+
+/** A still of the wall: 128 by 56. */
+const ASPECT = 128 / 56
+
+export const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+/** How far `p` has got from `a` to `b`, 0 to 1. */
+export const span = (p: number, a: number, b: number) => clamp01((p - a) / (b - a))
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+export const easeOut = (t: number) => 1 - (1 - t) ** 3
+
+export function clockAt(p: number): number {
+  let i = CLOCK.findIndex(([beat]) => beat > p)
+  if (i === 0) return CLOCK[0][1]
+  if (i < 0) return CLOCK[CLOCK.length - 1][1]
+  let [a, from] = CLOCK[i - 1]
+  let [b, to] = CLOCK[i]
+  return lerp(from, to, (p - a) / (b - a))
+}
+
+/** The step the agent is on, in the order it took them. */
+export function stepAt(steps: StoryData['steps'], seconds: number): number {
+  let i = steps.findIndex(([at]) => at > seconds)
+  return (i < 0 ? steps.length : i) - 1
+}
+
+export interface Still {
+  /** where it is in the film, s */
+  at: number
+  /** when it sets off from the film for the wall, and lands there, in beats */
+  leaves: number
+  lands: number
+}
+
+/** Every still it looked at, in that order. */
+export function stills({ batches }: StoryData): Still[] {
+  return batches.flatMap(({ from, every, count }, batch) =>
+    Array.from({ length: count }, (_, i) => {
+      let leaves = LOOKS[batch] + (i / count) * SPREAD
+      return { at: from + i * every, leaves, lands: leaves + FLIGHT }
+    }),
+  )
+}
+
+/** The biggest stills that let all `n` into a box, side by side. */
+export function wall(n: number, width: number, height: number) {
+  for (let cols = 1; ; cols++) {
+    let cell = width / cols
+    let rows = Math.ceil(n / cols)
+    if ((rows * cell) / ASPECT <= height || cell < 4) return { cols, rows, width: cell, height: cell / ASPECT }
+  }
+}
+
+/**
+ * Where the picture is next, on its way to where you've scrolled. Close by it
+ * keeps its own pace, so one flick of the wheel plays a beat out; the further
+ * behind it is, the more it hurries.
+ */
+export function chase(p: number, goal: number, seconds: number): number {
+  let gap = goal - p
+  let far = Math.abs(gap)
+  if (far < 0.002) return goal
+  let pace = Math.min(far * 7, 0.75 + Math.max(0, far - 0.7) * 3.5)
+  return p + Math.sign(gap) * Math.min(far, pace * seconds)
+}
