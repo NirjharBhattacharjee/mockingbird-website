@@ -4,23 +4,25 @@
 /* ---------- fonts (self-hosted: the site makes no third-party requests) ----------
    JetBrains Mono Nerd Font, split in two: the text faces, and the icons as
    their own family that the font stack falls back to for icon glyphs. */
+/* ?v= is a hash of the font, so browsers can keep it for good. Change a font and
+   the tests say what its new one is. */
 @font-face {
   font-family: "JetBrains Mono Nerd";
-  src: url("/fonts/jetbrains-mono-nerd-regular.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-regular.woff2?v=85f4f69a") format("woff2");
   font-weight: 400;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
 }
 @font-face {
   font-family: "JetBrains Mono Nerd";
-  src: url("/fonts/jetbrains-mono-nerd-bold.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-bold.woff2?v=54b042ca") format("woff2");
   font-weight: 700;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
 }
 @font-face {
   font-family: "JetBrains Mono Nerd";
-  src: url("/fonts/jetbrains-mono-nerd-extrabold.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-extrabold.woff2?v=a90c5ec5") format("woff2");
   font-weight: 800;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
@@ -28,7 +30,7 @@
 /* the Nerd Font icons, fetched only when a page shows one */
 @font-face {
   font-family: "JetBrains Mono Nerd Icons";
-  src: url("/fonts/jetbrains-mono-nerd-icons.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-icons.woff2?v=0b3d53e9") format("woff2");
   font-display: block;
   unicode-range: U+E0A0-E0D4, U+F000-F2E0, U+F400-F533;
 }
