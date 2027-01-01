@@ -1,0 +1,271 @@
+/* Films: app/ui/film.tsx. The frame, its mosaic and what sharpens it are
+   picture.css's; only what a film adds is here. */
+
+.film {
+  /* never taller than the screen, whatever its shape */
+  width: min(100%, max(16rem, (100svh - 14.5rem) * var(--ratio)));
+  margin-inline: auto;
+}
+.film-player {
+  background: var(--mantle);
+}
+.film-frame > picture {
+  position: absolute;
+  inset: 0;
+}
+.film-frame noscript {
+  display: contents;
+}
+.film-frame video {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+.film video::cue {
+  font-family: "JetBrains Mono Nerd", ui-monospace, monospace;
+}
+
+.film figcaption {
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: 14px;
+}
+.film-title {
+  color: var(--text);
+  font-weight: 700;
+}
+.film-length {
+  margin-left: 0.5ch;
+  font-variant-numeric: tabular-nums;
+}
+.film-credit {
+  display: block;
+  font-size: 13px;
+}
+.film-credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.film-credit a:hover {
+  color: var(--text);
+}
+.film details {
+  max-width: 65ch;
+}
+.film summary {
+  width: fit-content;
+  padding-block: 0.35rem;
+  cursor: pointer;
+}
+.film summary:hover {
+  color: var(--text);
+}
+.film details :where(p, ul) {
+  margin-block: 0.25rem 0.5rem;
+}
+.film details li {
+  padding-left: 1.5ch;
+}
+
+/* The button over the poster. All of the poster is the button; its face sits
+   in the corner, clear of what the poster shows. */
+.film-start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 1rem;
+  cursor: pointer;
+}
+.film-start-face {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--sky-ink);
+  color: var(--crust);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.5;
+  transition: background-color 0.15s;
+}
+.film-start:hover .film-start-face {
+  background: color-mix(in oklab, var(--sky-ink), white 18%);
+}
+.film-start:focus-visible {
+  outline-offset: -6px;
+}
+.film-player svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.film-player:not([data-state="poster"], [data-state="ended"], [data-state="loading"], [data-state="failed"]) .film-start {
+  visibility: hidden;
+}
+.film-player[data-state="loading"] .film-start svg {
+  animation: film-loading 0.9s steps(2, jump-none) infinite;
+}
+@keyframes film-loading {
+  to { opacity: 0.2; }
+}
+/* back to the poster at the end */
+.film-player[data-state="ended"] [data-film-video] {
+  opacity: 0;
+}
+
+/* ---------- the bar: a small timeline, drawn like the editor's ---------- */
+.film-bar {
+  container-type: inline-size;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--surface0);
+  border-top: 0;
+}
+.film-timeline {
+  position: relative;
+  height: 44px;
+}
+.film-clip {
+  position: absolute;
+  inset-block: 10px 6px;
+  border: 1px solid var(--blue);
+  border-right-width: 0;
+  background: color-mix(in oklab, var(--blue), var(--mantle) 72%);
+  box-shadow: inset 0 7px 0 color-mix(in oklab, var(--blue), var(--mantle) 50%);
+}
+.film-clip:nth-last-of-type(2) {
+  border-right-width: 1px;
+}
+.film-playhead {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: calc(var(--at, 0) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--red);
+  pointer-events: none;
+}
+.film-playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 12px;
+  height: 8px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 75% 50%, 75% 75%, 58% 75%, 58% 100%, 42% 100%, 42% 75%, 25% 75%, 25% 50%, 0 50%);
+}
+/* the real slider lies over it, unseen: it has the keyboard, touch and names */
+.film-timeline input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.film-timeline:has(input:focus-visible) {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+.film-buttons {
+  display: flex;
+  align-items: center;
+}
+.film-buttons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--subtext1);
+  cursor: pointer;
+}
+.film-buttons button:focus-visible {
+  outline-offset: -4px;
+}
+.film-buttons button:first-child {
+  margin-left: -0.6rem;
+}
+.film-buttons button:hover {
+  color: var(--text);
+}
+.film-buttons [aria-pressed="true"] {
+  color: var(--sky-ink);
+  box-shadow: inset 0 -3px 0 var(--sky-ink);
+}
+.film-time {
+  margin-right: auto;
+  padding-left: 0.25rem;
+  color: var(--subtext1);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* too narrow for both: the length is under the film too */
+@container (width < 270px) {
+  .film-time span {
+    display: none;
+  }
+}
+.film-time b {
+  color: var(--text);
+}
+.film-player:not([data-state="playing"], [data-state="loading"]) .when-playing,
+.film-player:is([data-state="playing"], [data-state="loading"]) .when-still,
+.film-player:not([data-muted]) .when-muted,
+.film-player[data-muted] .when-loud {
+  display: none;
+}
+
+/* ---------- full screen ---------- */
+.film-player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  clip-path: none;
+}
+.film-player:fullscreen .film-frame {
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+.film-player:fullscreen .film-frame img {
+  object-fit: contain;
+}
+
+/* ---------- a silent one that plays by itself: app/ui/loop.tsx ---------- */
+.loop {
+  width: 100%;
+}
+.loop-toggle {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: color-mix(in oklab, var(--crust), transparent 15%);
+  color: var(--text);
+  cursor: pointer;
+}
+.loop-toggle:hover {
+  background: var(--surface0);
+}
+.loop-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.loop-frame[data-playing] .loop-toggle svg:first-child,
+.loop-frame:not([data-playing]) .loop-toggle svg:last-child {
+  display: none;
+}
+.film-caption {
+  display: block;
+  max-width: 65ch;
+}
