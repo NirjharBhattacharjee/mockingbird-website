@@ -34,6 +34,14 @@ describe('repeat visits', () => {
     for (let [, path, version] of fonts) assert.equal(path + version, versioned(path))
   })
 
+  it('has every icon the pixels draw in its icon font', () => {
+    let css = readFileSync(new URL('./styles/app.css', import.meta.url), 'utf8')
+    let [, range] = css.match(/nerd-icons[^}]*unicode-range: ([^;]+);/)!
+    let drawn = readFileSync(new URL('./actions/public/lib/shapes.ts', import.meta.url), 'utf8').matchAll(/\\u([ef][0-9a-f]{3})/g)
+    // public/fonts/NOTICE.md says how to add one
+    assert.deepEqual(range.split(', ').sort(), [...drawn].map(([, code]) => `U+${code.toUpperCase()}`).sort())
+  })
+
   it('gives the page no script, style or font to ask about again', async () => {
     let html = await (await ask('/')).text()
     let files = [...html.matchAll(/<(?:link rel="(?:preload|modulepreload|icon)"[^>]* href|script [^>]*src)="([^"]+)"/g)].map(([, path]) => path)

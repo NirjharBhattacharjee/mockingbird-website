@@ -929,7 +929,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // With reduced motion nothing animates: the canvas redraws only when you
   // scroll, resize or change the flavor.
   function requestDraw() {
-    if (running || drawQueued) return
+    // a link to a section scrolls before there's anything to draw
+    if (running || drawQueued || !bootAt) return
     drawQueued = true
     requestAnimationFrame((now) => {
       drawQueued = false

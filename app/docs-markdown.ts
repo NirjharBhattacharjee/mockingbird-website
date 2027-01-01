@@ -67,5 +67,7 @@ export async function loadDoc(path: string): Promise<Doc | null> {
   if (at < 0) return null
   let page = pages[at]
   let drawn = await renderMarkdown(page.body, page.file)
-  return { ...page, ...drawn, problems: [...page.problems, ...drawn.problems], previous: pages[at - 1], next: pages[at + 1] }
+  // the page is for the person, so what an agent and a tool say to each other starts closed
+  let html = drawn.html.replace(/(<details class="fold [^"]*") open/g, '$1')
+  return { ...page, ...drawn, html, problems: [...page.problems, ...drawn.problems], previous: pages[at - 1], next: pages[at + 1] }
 }

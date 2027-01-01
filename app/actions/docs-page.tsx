@@ -61,6 +61,11 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
           <a href={plainHref(doc.href)} data-rmx-document="">
             Read it as Markdown
           </a>
+          {doc.html.includes('<details class="fold') && (
+            <button type="button" class="copy" data-folds="">
+              Show all the details
+            </button>
+          )}
         </p>
         {contents && (
           <details class="docs-contents-fold">
