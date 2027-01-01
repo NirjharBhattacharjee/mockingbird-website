@@ -4,6 +4,7 @@ description: Take the silences, false starts and "um"s out of a talk or tutorial
 group: make
 order: 40
 nav: Cut the pauses
+also: silence, silences, dead air, ums, uhs, filler words, jump cuts, remove silence, make it shorter, tighten
 ---
 
 Ask your agent to cut the pauses, and say how tight you want it. mockingbird listens for the silences, and your agent cuts them out and leaves a little air around every sentence, so it still sounds like a person talking.

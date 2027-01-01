@@ -4,6 +4,7 @@ description: Add word-by-word captions or plain subtitles to any video by asking
 group: make
 order: 30
 nav: Captions
+also: subtitles, srt, closed captions, captions, transcript on screen, burn in subtitles
 ---
 
 Give your agent the video and ask for captions. It turns the speech into text on your own computer, times every word, and draws them on the picture, with each word lit up as it's said.

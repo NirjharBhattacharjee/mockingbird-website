@@ -4,6 +4,7 @@ description: Ask for an animated title or opening in your own words, timed to yo
 group: make
 order: 80
 nav: A moving title
+also: title, titles, text on screen, intro, lower third, animation, text
 ---
 
 Say the words, the mood and what should move. Your agent writes the title as a small web page, and mockingbird draws it over your video frame by frame. There's no template, so it can look like anything.

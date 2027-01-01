@@ -4,6 +4,7 @@ description: Give mockingbird to Claude Code, Codex, Gemini CLI, OpenCode, Curso
 group: start
 order: 15
 nav: Connect your agent
+also: claude desktop, mcp, api key, agent
 ---
 
 mockingbird has no AI model of its own. The agent you already use does the thinking, and mockingbird gives it the tools to edit.

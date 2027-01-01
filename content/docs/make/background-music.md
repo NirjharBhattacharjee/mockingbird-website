@@ -4,6 +4,7 @@ description: Get background music made for your video on your own computer, with
 group: make
 order: 70
 nav: Background music
+also: music, song, royalty free, music copyright, copyright, soundtrack
 ---
 
 Ask your agent for music and say how it should feel. It writes the piece as code and mockingbird plays it into a file, so there are no samples in it and nothing to license. It's made to the length of your video.

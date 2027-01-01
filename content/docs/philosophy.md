@@ -4,6 +4,7 @@ description: Why mockingbird exists, what it will always be, and what it will ne
 group: help
 order: 30
 nav: Philosophy
+also: price, pricing, cost, paid, free, subscription, licence, commercial, commercial use, open source, sell, watermark
 ---
 
 You already have the computer, and you already pay for your agent. Charging you again for each minute of video, for work your own machine does, isn't something the software needs. It's a choice, and mockingbird makes the other one.

@@ -4,6 +4,7 @@ description: Cut the waiting out of a screen recording, zoom in on what matters,
 group: make
 order: 60
 nav: A product demo
+also: screen recording, product demo, tutorial, speed up, timelapse
 ---
 
 Give your agent the recording and say what the viewer should understand. It finds the moments when something happens, speeds through the rest, zooms in, and covers anything private.

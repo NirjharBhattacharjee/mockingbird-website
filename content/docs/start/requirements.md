@@ -4,6 +4,7 @@ description: The computer, the disk space and the other programs that mockingbir
 group: start
 order: 5
 nav: What you need
+also: requirements, system requirements, gpu, graphics card, disk space, storage, ram, memory, offline, mac intel, linux, windows, internet
 ---
 
 mockingbird runs on your own computer, so the computer matters a little. You don't need a graphics card, an account or a server.

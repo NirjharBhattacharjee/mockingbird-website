@@ -4,6 +4,7 @@ description: Install mockingbird on a Mac, Linux or Windows, connect it to your 
 group: start
 order: 10
 nav: Install
+also: download, upgrade, homebrew, latest version, set up
 ---
 
 You run one command, then tell mockingbird which agents may use it. Most of the wait is a download.

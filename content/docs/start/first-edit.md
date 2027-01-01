@@ -4,6 +4,7 @@ description: Ask your agent for an edit in your own words, see what it does, and
 group: start
 order: 20
 nav: First edit
+also: get started, getting started, tutorial for beginners, how it works, example
 ---
 
 You ask for an edit the way you'd brief a person. Your agent decides the cut, and mockingbird does the work on your computer.
