@@ -2,13 +2,13 @@ import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { timecode } from './lib/clock.ts'
 import { prefersReducedMotion } from './lib/events.ts'
-import { along, clipAt, cut, nextCut, readingTime, type Clip } from './lib/dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
 const COMES_UP = 0.3
 /** How far a pointer goes, in px, before a press is a drag. */
 const SLIP = 4
-/** How long the page glides to a cut, about, and how often a key that's held steps, in ms. */
+/** How long the page glides to a stop, about, and how often a key that's held steps, in ms. */
 const GLIDE = 800
 const REPEAT = 400
 /** What has arrow keys of its own. */
@@ -27,36 +27,37 @@ function run(dock: HTMLElement, signal: AbortSignal) {
   let root = document.documentElement
 
   let clips: Clip[] = []
+  /** where the arrow keys stop */
+  let places: number[] = []
   let end = 0
-  let seconds = 0
   let current = -1
   let frame = 0
 
   function measure() {
     let room = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
+    /** how far to scroll to bring it to its place under the nav, as the browser counts it */
+    let top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY - room - parseFloat(getComputedStyle(el).scrollMarginTop)
+    let screen = innerHeight - room - dock.offsetHeight
     end = root.scrollHeight - innerHeight
-    clips = cut(
-      sections.map((section) => section.getBoundingClientRect().top + scrollY - room - parseFloat(getComputedStyle(section).scrollMarginTop)),
-      end,
-    )
-    seconds = readingTime(document.querySelector('main')!.innerText)
+    clips = cut(sections.map(top), end, (i, px) => playingTime(sections[i].innerText, px / screen))
+    let marks = [...document.querySelectorAll<HTMLElement>('main [data-stop]')].filter((mark) => mark.getClientRects().length).map(top)
+    places = stops(clips, marks, end, screen)
     for (let [i, { from, to }] of clips.entries()) {
       links[i].style.left = `${along(from, end) * 100}%`
       links[i].style.width = `${along(to - from, end) * 100}%`
       // its name hangs over it from the side that has the room
       links[i].toggleAttribute('data-late', from > end / 2)
     }
-    total.textContent = timecode(seconds)
+    total.textContent = timecode(length(clips))
     show()
   }
 
   function show() {
     frame = 0
     let y = scrollY
-    let at = along(y, end)
     // it's as wide as the track, so its own percent are the track's
-    head.style.transform = `translateX(${at * 100}%)`
-    now.textContent = timecode(at * seconds)
+    head.style.transform = `translateX(${along(y, end) * 100}%)`
+    now.textContent = timecode(timeAt(clips, y))
     dock.toggleAttribute('data-up', y > innerHeight * COMES_UP)
     let clip = clipAt(clips, y)
     if (clip === current) return
@@ -114,8 +115,8 @@ function run(dock: HTMLElement, signal: AbortSignal) {
   // the browser would pick up the link instead
   track.addEventListener('dragstart', (e) => e.preventDefault(), { signal })
 
-  // The up and down arrow keys step from cut to cut. Press again on the way, and
-  // it goes on from where you were heading.
+  // The up and down arrow keys step from stop to stop. Press again on the way,
+  // and it goes on from where you were heading.
   let heading = { to: 0, at: -Infinity }
   window.addEventListener(
     'keydown',
@@ -124,7 +125,7 @@ function run(dock: HTMLElement, signal: AbortSignal) {
       if (!way || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
       if (e.target instanceof Element && e.target.closest(HAS_ARROWS)) return
       let since = performance.now() - heading.at
-      let to = nextCut(clips, end, since < GLIDE ? heading.to : scrollY, way)
+      let to = nextStop(places, since < GLIDE ? heading.to : scrollY, way)
       if (to === undefined) return
       e.preventDefault()
       if (e.repeat && since < REPEAT) return
@@ -138,9 +139,10 @@ function run(dock: HTMLElement, signal: AbortSignal) {
   // Play: the page rolls by in the time it says, like the credits of a film.
   let rolling = 0
   function play() {
-    if (prefersReducedMotion() || !seconds) return
+    if (prefersReducedMotion() || !end) return
     // at the end it plays again, from the top
     let y = scrollY >= end - 1 ? 0 : scrollY
+    let playhead = timeAt(clips, y)
     let began = performance.now()
     let before = began
     window.scrollTo({ top: y, behavior: 'instant' })
@@ -148,10 +150,10 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     toggle.setAttribute('aria-label', 'Pause')
     rolling = requestAnimationFrame(function roll(time) {
       // Moved by something else, such as the scrollbar: it's the visitor's again.
-      // At first it may be a glide to a cut, which takes a few frames to give up.
+      // At first it may be a glide to a stop, which takes a few frames to give up.
       if (Math.abs(scrollY - y) > 2 && time - began > GLIDE) return pause()
       // a tab you come back to goes on from where it was
-      y = Math.min(end, y + (end / seconds) * (Math.min(100, Math.max(0, time - before)) / 1000))
+      y = placeAt(clips, (playhead += Math.min(100, Math.max(0, time - before)) / 1000))
       before = time
       window.scrollTo({ top: y, behavior: 'instant' })
       if (y >= end) return pause()

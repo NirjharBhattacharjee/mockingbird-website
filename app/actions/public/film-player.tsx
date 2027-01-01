@@ -164,6 +164,19 @@ function run(player: HTMLElement, signal: AbortSignal) {
   become('poster')
 }
 
+// For a page drawn as plain HTML (the docs), where a film can't bring its own:
+// it runs every player there. A new path starts it again, as in pictures.tsx.
+export const FilmPlayers = clientEntry(import.meta.url, function FilmPlayers(handle: Handle<{ path: string }>) {
+  let start = (signal: AbortSignal) => {
+    for (let player of document.querySelectorAll<HTMLElement>('.film-player')) run(player, signal)
+  }
+  return () => (
+    <>
+      <span key={handle.props.path} hidden mix={ref((_node, signal) => start(signal))} />
+    </>
+  )
+})
+
 // Renders nothing itself: it runs the player it's put in.
 export const FilmPlayer = clientEntry(import.meta.url, function FilmPlayer(_handle: Handle) {
   return () => <span hidden mix={ref((node, signal) => run((node as HTMLElement).closest<HTMLElement>('.film-player')!, signal))} />

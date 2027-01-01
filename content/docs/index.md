@@ -1,12 +1,12 @@
 ---
-title: Docs
+title: How to use mockingbird
 description: Install mockingbird, make your first edit, find the words to ask for what you want, and look up any tool.
 group: start
 order: 0
 nav: Docs home
 ---
 
-mockingbird is a video editor you talk to. You tell your agent what you want, and it edits your footage on your own computer.
+mockingbird is a free video editor you talk to. You tell an AI agent, such as Claude Code or Codex, what you want, and it edits your footage on your own computer.
 
 ## New here
 
