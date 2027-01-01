@@ -64,6 +64,20 @@ export const SHARES = {
     credit: 'sintel',
     alt: 'Edit video with Claude Code, over the editor while the agent checks its own cut and lists three things to fix',
   },
+  agents: {
+    title: 'Bring your own agent',
+    line: 'Codex, Cursor, Gemini CLI or OpenCode',
+    picture: 'short',
+    credit: 'tears',
+    alt: 'Bring your own agent, beside a vertical short with big word-by-word captions in the editor',
+  },
+  mcp: {
+    title: 'Video tools over MCP',
+    line: 'Five real calls, shown',
+    picture: 'working',
+    credit: 'charge',
+    alt: 'Video tools over MCP, over the editor while an agent uses its tools for music, the edit and a draft',
+  },
 } satisfies Record<string, Share>
 
 export type ShareName = keyof typeof SHARES
