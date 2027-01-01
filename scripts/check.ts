@@ -129,6 +129,19 @@ async function visitMoved(chrome: Browser, site: string) {
 
 /** Uses the home page with motion on: the pixels, the flavour button, the bird, and a link that swaps the page in place. */
 async function useHome(chrome: Browser, site: string) {
+  doing = 'scrolling the home page while it loads'
+  let hurry = await chrome.newPage({ viewport: { width: 1440, height: 900 } })
+  hurry.on('pageerror', (error) => problem('scrolling / while it loads', `error: ${error.message}`))
+  await hurry.addInitScript(() => {
+    let scroll = setInterval(() => scrollTo({ top: 600 + 600 * Math.sin(performance.now() / 200), behavior: 'instant' }), 4)
+    setTimeout(() => clearInterval(scroll), 2500)
+  })
+  // on a slow connection: the background can't draw before it has the bird
+  await hurry.route('**/brand/logo*', (route) => setTimeout(() => route.continue(), 800))
+  await hurry.goto(site, { waitUntil: 'load' })
+  await hurry.waitForTimeout(1500)
+  await hurry.close()
+
   doing = 'opening the home page with motion on'
   let context = await chrome.newContext({ viewport: { width: 1440, height: 900 } })
   let page = await context.newPage()
