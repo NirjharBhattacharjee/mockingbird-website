@@ -1,4 +1,9 @@
-# Colour
+---
+title: "Colour"
+description: "Grading, matching a reference, LUTs and scopes."
+group: make
+order: 1
+---
 
 A clip's colour is one effect, `grade`, in its `effects` in `project.json`.
 The agent sets it with `edit` and the person with the workspace's colour tab,
@@ -158,7 +163,7 @@ A `hueLuma` bump of 0.4 stays over 1 at 33 points even 0.2 wide (1.18), so
 any hue curve takes the fine LUT. A log input is over 1 at every size: its
 decode is steep in the dark corner of the cube that random colours fill
 and footage rarely reaches. The old `slog3` grade alone is 5.89 at 33³. An HDR source
-is brought to SDR first ([MCP.md, HDR sources](./MCP.md#hdr-sources)), so grade it with
+is brought to SDR first ([MCP.md, HDR sources](./mcp.md#hdr-sources)), so grade it with
 `input: rec709`.
 
 ## 5. Who uses it
@@ -322,7 +327,7 @@ source's 8-bit banding. Check both by eye.
 
 ## 9. Scopes and match metrics
 
-Built in #564 ([COLOUR_PLAN.md F4](./COLOUR_PLAN.md#f4-scopes-and-match-metrics-564)).
+Built in #564 ([COLOUR_PLAN.md F4](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/COLOUR_PLAN.md#f4-scopes-and-match-metrics-564)).
 
 `read(samples)` and `compare(clip, reference, paired)` in
 `packages/grade/src/metrics.ts` measure in Oklab. Each set of samples is
@@ -396,7 +401,7 @@ costs 0.016 mean and 0.46 max on its own.
 
 ## 11. The colour tab
 
-Built in #566 ([COLOUR_PLAN.md F6](./COLOUR_PLAN.md#f6-colour-tab-566)): what
+Built in #566 ([COLOUR_PLAN.md F6](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/COLOUR_PLAN.md#f6-colour-tab-566)): what
 an agent does with the tools, a person does in the workspace's Colour tab,
 and both write the same flat `grade`.
 

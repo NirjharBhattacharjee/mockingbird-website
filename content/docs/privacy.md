@@ -1,4 +1,9 @@
-# mockingbird — security & privacy
+---
+title: "Security and privacy"
+description: "What mockingbird touches on your computer, and what it never does."
+group: help
+order: 1
+---
 
 > **Owner:** bhattacharjeenirjhar26@gmail.com
 > **Last updated:** 2026-12-15 (serving a render the last walk found, #582)
@@ -48,7 +53,7 @@ grants, dictation history) is in git: `git show v0.3.2:docs/SECURITY_PRIVACY.md`
 - **The agent you connect.** Whatever a tool returns (a transcript, still
   paths the agent then opens, file names) goes wherever that agent sends it.
   With a cloud-hosted model, that's its provider. That's your choice of
-  tool, and [MCP.md](./MCP.md#where-your-text-goes) says so where the
+  tool, and [MCP.md](./mcp.md#where-your-text-goes) says so where the
   server is set up.
 - **A device you gave the workspace's link to.** Remote access is the whole
   workspace: that device can read the project, see its stills and renders,
@@ -90,7 +95,7 @@ about recordings before deleting `~/.mockingbird`.
 
 ## 3. Network policy
 
-Enforced by [ARCHITECTURE.md §9](./ARCHITECTURE.md#9-everything-is-local):
+Enforced by [ARCHITECTURE.md §9](./architecture.md#9-everything-is-local):
 
 - **No cloud model in mockingbird.** whisper-server runs on `127.0.0.1`, on
   a free port, only for the length of a call.
@@ -102,7 +107,7 @@ Enforced by [ARCHITECTURE.md §9](./ARCHITECTURE.md#9-everything-is-local):
   models, and on Linux and Windows whisper.cpp's whisper-server build.
   `models pull chrome` fetches the headless Chrome that `motion`, `music`
   and captions render in, with the open-licensed fonts pages and captions
-  use, from google/fonts on GitHub ([NOTICE.md](../NOTICE.md)), checked
+  use, from google/fonts on GitHub ([NOTICE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/NOTICE.md)), checked
   the same way. `models pull modnet` fetches MODNet, the 26 MB model
   subject masks run, from a pinned Hugging Face commit, checked the same
   way. `mockingbird setup` runs
@@ -120,7 +125,7 @@ Enforced by [ARCHITECTURE.md §9](./ARCHITECTURE.md#9-everything-is-local):
   nothing else, and never checks for updates.
 - **The stack rule is a security control.** Every dependency is code in
   this repo or a program we spawn with arguments we control
-  ([ARCHITECTURE.md §3](./ARCHITECTURE.md#3-technology-stack)).
+  ([ARCHITECTURE.md §3](./architecture.md#3-technology-stack)).
 
 ## 4. macOS permissions
 
@@ -137,7 +142,7 @@ failing.
 ## 5. At-rest storage & retention
 
 - `data.db` is unencrypted SQLite holding the dictionary and settings
-  ([DATABASE.md](./DATABASE.md)). Nothing in it expires.
+  ([DATABASE.md](./database.md)). Nothing in it expires.
 - Stills go to `mkdtemp` folders under the system temp directory. The
   workspace's stills stay in `~/.mockingbird/cache/stills/` and `cache/frames/` until
   they're removed.
@@ -156,7 +161,7 @@ flowchart LR
     MS -->|spawn, pipe| CH["headless Chrome\n(HTML pages, music)"]
 ```
 
-- **`motion` runs a page the agent wrote** ([MCP.md](./MCP.md#motion-graphics)).
+- **`motion` runs a page the agent wrote** ([MCP.md](./mcp.md#motion-graphics)).
   Each call starts a new Bun process under `sandbox-exec` with every network
   operation denied, so the page, and the Chrome it runs in, can't reach the
   network. It can still read and write files as you, which is no more than
@@ -219,7 +224,7 @@ flowchart LR
 ### The workspace
 
 The workspace's server, page and desktop window are built
-([WORKSPACE.md](./WORKSPACE.md)); remote access isn't. The server's rules
+([WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md)); remote access isn't. The server's rules
 below are what the code does, each checked by
 `apps/daemon/test/workspace-server.test.ts`. Remote access is still a rule
 for code to land under.
@@ -453,16 +458,16 @@ flowchart LR
 ## 9. Hardening roadmap
 
 1. A compiled, signed engine binary (blocked on `onnxruntime-node`'s dylib,
-   [ARCHITECTURE.md §11](./ARCHITECTURE.md#11-packaging)).
+   [ARCHITECTURE.md §11](./architecture.md#11-packaging)).
 2. A CI check that runs every tool on fixtures with the network denied and
    fails on any non-loopback connection.
 3. Delete stills when the MCP session ends.
 4. whisper-server on a Unix socket instead of a loopback port.
-5. GitHub private vulnerability reporting, so [SECURITY.md](../SECURITY.md)
+5. GitHub private vulnerability reporting, so [SECURITY.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/SECURITY.md)
    is backed by Advisories.
 
 ## 10. Reporting a vulnerability
 
 Don't open a public issue. Report privately to
-bhattacharjeenirjhar26@gmail.com; [SECURITY.md](../SECURITY.md) has the
+bhattacharjeenirjhar26@gmail.com; [SECURITY.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/SECURITY.md) has the
 details.

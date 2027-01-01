@@ -1,4 +1,9 @@
-# Set up mockingbird with a coding agent
+---
+title: "Set up with an agent"
+description: "Let a coding agent install mockingbird and connect it for you."
+group: start
+order: 2
+---
 
 This page is written for an AI agent (Claude Code, Codex, Cursor, Gemini CLI,
 or any agent that can run shell commands) that a person has asked to set up
@@ -235,7 +240,7 @@ It adds the MCP server to each agent's config (Claude Code with `claude mcp
 add`; Cursor, Gemini CLI, VS Code and Codex in their config files, which it
 edits rather than replaces). If you're not in that list, the server is the
 `mockingbird` command with the argument `mcp`, over stdio, and
-[MCP.md](./MCP.md#register-it) has the JSON. Write the full path, because
+[MCP.md](./mcp.md#register-it) has the JSON. Write the full path, because
 JSON configs don't expand `~`:
 
 - macOS and Linux: `/home/<user>/.local/bin/mockingbird` on Linux, or
@@ -276,5 +281,5 @@ from ~/Movies/talk.mp4".
 | `edit` says the user's app cancelled mockingbird's question about the look, every time | The agent runs non-interactively (`claude -p`, a script or CI), which cancels every question the server asks. **(person)** Tell them; if they want the agent's word to settle the look there, they add `MOCKINGBIRD_LOOK_CONFIRM=off` to the env of the MCP config's mockingbird server. Don't set it yourself. |
 | The `status` tool isn't there after a restart | The MCP config has the wrong path, or wasn't reloaded. On Windows, check it runs `cmd /c`, as in step 4. |
 
-More detail for people: [the user guide](./README.md), especially
-[Troubleshooting](./README.md#troubleshooting).
+More detail for people: [the user guide](./index.md), especially
+[Troubleshooting](./index.md#troubleshooting).

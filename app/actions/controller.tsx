@@ -18,8 +18,8 @@ export default createController(routes, {
     home(context) {
       return context.render(<HomePage />)
     },
-    async docs(context) {
-      let doc = await loadDoc(context.params.slug ?? '')
+    docs(context) {
+      let doc = loadDoc(context.params.path ?? '')
       if (!doc) return context.render(<NotFoundPage />, { status: 404 })
       return context.render(<DocsPage doc={doc} />)
     },

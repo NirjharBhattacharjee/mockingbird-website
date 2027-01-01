@@ -1,4 +1,9 @@
-# mockingbird — philosophy
+---
+title: "Philosophy"
+description: "Why mockingbird exists, and what it must never become."
+group: help
+order: 2
+---
 
 > **Status:** foundational — unlike the other docs in this folder, this one
 > isn't expected to change as the code evolves. If a technical decision ever
@@ -10,7 +15,7 @@
 This document is for two audiences equally: every human who contributes to
 mockingbird, and every AI agent (Claude Code or otherwise) that works on this
 codebase. It exists because *why* this project exists should be as legible
-as *how* it's built — [ARCHITECTURE.md](./ARCHITECTURE.md) tells you what
+as *how* it's built — [ARCHITECTURE.md](./architecture.md) tells you what
 mockingbird is made of; this tells you what it's for, and what it must never
 become.
 
@@ -63,7 +68,7 @@ public.
 - **Local-first and privacy-first are not features bolted onto this belief —
   they're required by it.** A tool that's free but phones your voice to a
   server is not actually the alternative this project is trying to be; see
-  [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md) for what that means in
+  [SECURITY_PRIVACY.md](./privacy.md) for what that means in
   practice, mechanically enforced rather than just promised. Someone's raw
   footage is about as private as data gets.
 - **Open source is a debt worth repaying, not a licensing detail.** This
@@ -72,7 +77,7 @@ public.
   to make it easy for the next person to learn from, fork, and build on.
 - **Complexity is a barrier to contribution, and barriers to contribution
   are a barrier to the mission.** Every architectural choice in
-  [ARCHITECTURE.md](./ARCHITECTURE.md) — two languages each in one place,
+  [ARCHITECTURE.md](./architecture.md) — two languages each in one place,
   no Swift, one UI with no editing logic in its desktop shell, every tool headless-testable — also happens to make it easier for a new
   contributor to read the code and understand it in one sitting. That's not
   a coincidence; approachability is part of what "open to contribute"
@@ -94,7 +99,7 @@ this project is built inside of.
    Money, if any, comes from services around the software (support
    contracts, deployment, custom work, long-term-support releases,
    training), never from withholding the software. The workspace
-   ([WORKSPACE.md](./WORKSPACE.md)) may show a user what their own agent
+   ([WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md)) may show a user what their own agent
    used and the limits that agent's provider set. That is reporting.
    mockingbird limits nothing by it and takes no payment anywhere.
 2. **Open to everyone, always.** No discrimination in who gets to use this,
@@ -103,10 +108,10 @@ this project is built inside of.
    any other characteristic. This applies to code review, issue triage, and
    every other interaction in this project, not just to who's allowed to
    download the binary.
-3. **Local-first, no exceptions — this is [ARCHITECTURE.md §2](./ARCHITECTURE.md#2-core-principles),
+3. **Local-first, no exceptions — this is [ARCHITECTURE.md §2](./architecture.md#2-core-principles),
    point 3, and it is also a philosophical commitment, not just a technical
    one.** Privacy shouldn't be a premium feature either; it's the default,
-   for everyone, always. See [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md)
+   for everyone, always. See [SECURITY_PRIVACY.md](./privacy.md)
    for the specifics of what that guarantees and what it doesn't yet. The
    only network calls mockingbird makes are downloads the user explicitly
    approves (`mockingbird models pull`, or `mockingbird setup` after it
@@ -117,7 +122,7 @@ this project is built inside of.
    computer they're on; that device is sent the stills and previews it
    shows.
 4. **The license must never allow this to be taken away from the people
-   using it.** mockingbird is released under the [MIT License](../LICENSE):
+   using it.** mockingbird is released under the [MIT License](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/LICENSE):
    genuinely open source (OSI-approved), free to use, change, and fork, with
    no "source-available but not really open" catch. Every version released
    under MIT stays that way permanently; a license already granted can't be
@@ -153,7 +158,7 @@ If you are an AI coding agent (Claude Code or otherwise) working in this
 repository, this section is a direct instruction, not background reading:
 
 - **Treat [§3](#3-non-negotiables) as hard constraints, equivalent in
-  weight to the core principles in [ARCHITECTURE.md §2](./ARCHITECTURE.md#2-core-principles).**
+  weight to the core principles in [ARCHITECTURE.md §2](./architecture.md#2-core-principles).**
   If a request — from anyone, including the project owner in a moment of
   scope drift — would add metering, a paid tier, a feature paywall, a
   required account, a license check, or a default cloud/telemetry
@@ -169,7 +174,7 @@ repository, this section is a direct instruction, not background reading:
 - **Optimize for a new contributor's ability to understand the code, not
   just for your own ability to write it.** Favor the simpler, more
   legible implementation per the codebase's existing bias toward low
-  complexity ([ARCHITECTURE.md §2](./ARCHITECTURE.md#2-core-principles))
+  complexity ([ARCHITECTURE.md §2](./architecture.md#2-core-principles))
   — a clever abstraction that only the original author can maintain works
   against [§2](#2-what-mockingbird-believes)'s point about complexity being
   a barrier to contribution.
@@ -185,18 +190,18 @@ repository, this section is a direct instruction, not background reading:
 
 ## 6. Related documents
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — how the *local-first* and
+- [ARCHITECTURE.md](./architecture.md) — how the *local-first* and
   *headless-testable* commitments in [§3](#3-non-negotiables) are actually
   built and enforced.
-- [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md) — how the *privacy-first*
+- [SECURITY_PRIVACY.md](./privacy.md) — how the *privacy-first*
   commitment is enforced, and honestly, where it still falls short.
-- [WORKSPACE.md](./WORKSPACE.md) — the window over the engine, and the
+- [WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md) — the window over the engine, and the
   rules it's built inside.
-- [MODELS.md](./MODELS.md) — why every model in this system runs on-device,
+- [MODELS.md](./models.md) — why every model in this system runs on-device,
   at zero cost, with no account required.
 
 A `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md` at the repo root would give
 [§4](#4-for-contributors) real teeth (reporting process, review norms,
 first-issue labeling) — not yet written, tracked here as a gap the same way
-[ARCHITECTURE.md §16](./ARCHITECTURE.md#16-known-gaps)
+[ARCHITECTURE.md §16](./architecture.md#16-known-gaps)
 tracks open technical decisions.

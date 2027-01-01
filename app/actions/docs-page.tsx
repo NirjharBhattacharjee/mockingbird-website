@@ -1,6 +1,6 @@
 import { type Handle, unsafeHTML } from 'remix/component'
 
-import { DOCS, type Doc, docHref, docsBlob } from '../docs.ts'
+import { DOC_GROUPS, type Doc, docPages } from '../docs.ts'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { links } from '../ui/links.ts'
 import { cx } from './public/lib/events.ts'
@@ -11,49 +11,63 @@ const SITE_REPO = 'https://github.com/NirjharBhattacharjee/mockingbird-website'
 export function DocsPage(handle: Handle<{ doc: Doc }>) {
   return () => {
     let { doc } = handle.props
+    let pages = docPages()
     return (
-      <Document title={`${doc.title} — mockingbird docs`} description={doc.blurb} path={docHref(doc.slug)}>
-        <Nav current={docHref(doc.slug)} />
+      <Document title={`${doc.title} · mockingbird docs`} description={doc.description} path={doc.href}>
+        <Nav current={doc.href} />
         <div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-36 pb-24 md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_14rem]">
           <nav aria-label="Docs" class="md:sticky md:top-32 md:self-start">
-            <ul class="flex gap-x-4 gap-y-1 overflow-x-auto text-[15px] md:flex-col md:overflow-visible">
-              {DOCS.map((d) => (
-                <li class="shrink-0">
-                  <a
-                    href={docHref(d.slug)}
-                    aria-current={d.slug === doc.slug ? 'page' : undefined}
-                    class={cx(
-                      'block border-l-2 py-1 pl-3',
-                      d.slug === doc.slug ? 'border-sky font-bold text-text' : 'border-transparent text-soft hover:text-text',
-                    )}
-                  >
-                    {d.title}
-                  </a>
-                </li>
+            <div class="flex gap-x-8 overflow-x-auto text-[15px] md:flex-col md:gap-y-6 md:overflow-visible">
+              {Object.entries(DOC_GROUPS).map(([group, name]) => (
+                <div class="shrink-0">
+                  <p id={`docs-${group}`} class="mb-1 font-bold text-text">
+                    {name}
+                  </p>
+                  <ul aria-labelledby={`docs-${group}`}>
+                    {pages
+                      .filter((page) => page.group === group)
+                      .map((page) => (
+                        <li>
+                          <a
+                            href={page.href}
+                            aria-current={page.path === doc.path ? 'page' : undefined}
+                            class={cx(
+                              'block border-l-2 py-1 pl-3',
+                              page.path === doc.path ? 'border-sky font-bold text-text' : 'border-transparent text-soft hover:text-text',
+                            )}
+                          >
+                            {page.nav}
+                          </a>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </nav>
 
           <main class="min-w-0">
             <h1 class="text-[38px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text sm:text-[48px]">{doc.title}</h1>
-            <p class="mt-3 text-[17px] text-soft">{doc.blurb}</p>
+            <p class="mt-3 text-[17px] text-soft">{doc.description}</p>
             <article class="doc mt-8" innerHTML={unsafeHTML(doc.html)} />
-            <p class="mt-16 border-t border-surface0 pt-5 text-[14px] text-overlay">
-              {doc.site ? (
-                <>
-                  This page is written for this site: <code>content/docs/{doc.file}</code>.{' '}
-                  <a class="link" href={`${SITE_REPO}/blob/main/content/docs/${doc.file}`}>
-                    Edit it on GitHub
+            {(doc.previous || doc.next) && (
+              <nav aria-label="Previous and next page" class="mt-16 flex flex-wrap justify-between gap-4 border-t border-surface0 pt-5">
+                {doc.previous && (
+                  <a rel="prev" class="link" href={doc.previous.href}>
+                    Previous: {doc.previous.nav}
                   </a>
-                </>
-              ) : (
-                <>
-                  This page is <code>docs/{doc.file}</code> in the mockingbird repo.{' '}
-                  <a class="link" href={`${docsBlob}/docs/${doc.file}`}>
-                    Edit it on GitHub
+                )}
+                {doc.next && (
+                  <a rel="next" class="link ml-auto" href={doc.next.href}>
+                    Next: {doc.next.nav}
                   </a>
-                </>
-              )}
+                )}
+              </nav>
+            )}
+            <p class="mt-5 text-[14px]">
+              <a class="link" href={`${SITE_REPO}/edit/main/content/docs/${doc.file}`}>
+                Edit this page on GitHub
+              </a>
             </p>
           </main>
 

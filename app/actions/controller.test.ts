@@ -34,7 +34,7 @@ describe('root controller', () => {
     assert.match(body, /<html[^>]* data-rmx-preserve-attrs="class style data-flavor"/)
   })
 
-  it('GET /docs renders the user guide from the copied docs', async () => {
+  it('GET /docs renders the user guide from its file', async () => {
     let response = await get(routes.docs.href())
     let body = await response.text()
 
@@ -47,20 +47,20 @@ describe('root controller', () => {
   })
 
   it('GET /docs/philosophy keeps GitHub-style anchors', async () => {
-    let body = await (await get(routes.docs.href({ slug: 'philosophy' }))).text()
+    let body = await (await get(routes.docs.href({ path: 'philosophy' }))).text()
 
     assert.match(body, /id="1-why-this-exists"/)
     assert.match(body, /href="#1-why-this-exists"/)
   })
 
   it('GET /docs/models keeps the double dash GitHub makes for an em dash', async () => {
-    let body = await (await get(routes.docs.href({ slug: 'models' }))).text()
+    let body = await (await get(routes.docs.href({ path: 'models' }))).text()
 
     assert.match(body, /id="3-speech-to-text--whisper"/)
   })
 
   it('GET /docs/<unknown> is a 404', async () => {
-    let response = await get(routes.docs.href({ slug: 'nope' }))
+    let response = await get(routes.docs.href({ path: 'nope' }))
 
     assert.equal(response.status, 404)
   })

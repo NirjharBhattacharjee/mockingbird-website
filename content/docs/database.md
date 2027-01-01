@@ -1,4 +1,9 @@
-# mockingbird — database schema
+---
+title: "Database"
+description: "The SQLite files mockingbird keeps, in full."
+group: help
+order: 5
+---
 
 > **Owner:** bhattacharjeenirjhar26@gmail.com
 > **Last updated:** 2026-12-10 (`thread.opened_at` and deleting a thread, #410)
@@ -91,7 +96,7 @@ Nothing expires. `mockingbird dictionary remove` deletes a word;
 
 A second file beside `data.db`, opened by `openWorkspace`
 (`packages/store/src/workspace.ts`), for what the workspace
-([WORKSPACE.md](./WORKSPACE.md)) knows that isn't in a project's own folder.
+([WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md)) knows that isn't in a project's own folder.
 It's separate because its rows name folders on this computer, which
 `data.db`'s never do ([§1](#1-design-goals-for-this-schema)), so `data.db`
 can still be copied between machines and `workspace.db` isn't meant to be.
@@ -192,11 +197,11 @@ CREATE TABLE usage (
 
 An agent reports its session's totals, not what a turn used. `thread.usage`
 keeps the last totals, and what a row gets is the new totals less those
-([WORKSPACE.md §5](./WORKSPACE.md#what-the-agents-used)). The row and
+([WORKSPACE.md §5](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md#what-the-agents-used)). The row and
 `thread.usage` are written in one transaction, so a crash between them
 can't count anything twice. The day is worked out by the engine, not by
 SQLite, so it's the same day the page shows. Usage is reported, never used
-to limit anything ([PHILOSOPHY.md §3](./PHILOSOPHY.md#3-non-negotiables)).
+to limit anything ([PHILOSOPHY.md §3](./philosophy.md#3-non-negotiables)).
 
 The page's settings (theme, font, layout) are one row (#536), saved
 through `PUT /api/prefs`. The desktop app starts the engine on a new port

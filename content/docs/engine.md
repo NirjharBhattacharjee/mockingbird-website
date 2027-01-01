@@ -1,4 +1,9 @@
-# The engine
+---
+title: "The engine"
+description: "What your agent can do with mockingbird, in plain words."
+group: tools
+order: 1
+---
 
 The engine is the part of mockingbird that edits video. It's a set of tools that your AI agent can use, and it runs on your computer.
 
