@@ -1,36 +1,78 @@
-import { Section } from '../../ui/section.tsx'
+import type { Handle } from 'remix/component'
 
-const GROUPS: [string, [string, string][]][] = [
-  ['Watch and listen', [['transcribe', 'speech to words, each with its time'], ['frames', 'stills from any moment'], ['scenes', 'where the picture cuts'], ['pauses', 'the quiet parts'], ['audio_stats', 'the sound, measured'], ['measure', 'size, length and loudness']]],
-  ['Cut', [['edit', 'the timeline itself'], ['render', 'the finished video'], ['sync', 'line up cameras by their sound'], ['track', 'follow a face, a plate or a logo'], ['export', 'finish it in Resolve, Final Cut or Premiere']]],
-  ['Words', [['captions', 'each word as it’s said'], ['dictionary_add', 'teach it how a name is spelled'], ['dictionary_list', 'the names it knows']]],
-  ['Colour', [['color_read', 'every shot, seen and measured'], ['color_grade', 'grade a whole video'], ['color_match', 'take the look of a reference'], ['color_lut', 'bring in and save LUTs'], ['color_notes', 'what you liked last time'], ['scopes', 'the picture, measured']]],
-  ['Sound, motion and looks', [['music', 'a score, written as code'], ['motion', 'titles and graphics from code'], ['effects', 'every effect a clip can take'], ['look', 'a style board to say yes to'], ['guide', 'how to edit each kind of video'], ['status', 'is everything ready?']]],
-  ['Screen recordings', [['screen_frames', 'full-size stills of a screen'], ['screen_changes', 'when the screen changes'], ['screen_privacy', 'addresses and names to hide'], ['screen_watch', 'the whole recording on one sheet'], ['screen_render', 'zooms, spotlights and blurs'], ['screen_normalize', 'a steady frame rate']]],
+import { docPages } from '../../docs.ts'
+import { type ToolGroup, tools } from '../../tools.ts'
+import { Section } from '../../ui/section.tsx'
+import { CrewRing } from '../public/crew-ring.tsx'
+
+type Vars = Record<string, string>
+
+/** The four stages of the pixels' ring, in its order, and who works in each. */
+const PARTS: { name: string; hue: string; groups: ToolGroup[] }[] = [
+  { name: 'See', hue: 'teal', groups: ['Watch and listen', 'Screen recordings'] },
+  { name: 'Cut', hue: 'sky', groups: ['Cut', 'Sound'] },
+  { name: 'Draw', hue: 'mauve', groups: ['Words', 'Motion and looks'] },
+  { name: 'Grade', hue: 'peach', groups: ['Colour'] },
 ]
 
 export function Tools() {
+  // whatever isn't on the ring closes the credits
+  let rest = [...new Set(tools().map((tool) => tool.group))].filter((group) => !PARTS.some((part) => part.groups.includes(group)))
   return () => (
     <Section
       id="tools"
-      title="32 tools, and your agent knows them all"
-      lede="You never have to name one. Ask for a video, and the agent picks what it needs. This is what it has to work with."
+      title={`Your agent gets a crew of ${tools().length}`}
+      lede="Each is a tool with one job. You never have to name one: ask for a video, and your agent picks who it needs."
     >
-      <div class="grid gap-x-12 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-        {GROUPS.map(([group, tools]) => (
-          <section>
-            <h3 class="text-[20px] font-extrabold tracking-tight text-text">{group}</h3>
-            <dl class="mt-4 grid gap-2 text-[15px]">
-              {tools.map(([name, does]) => (
-                <div class="flex flex-wrap gap-x-3">
-                  <dt class="font-bold text-teal">{name}</dt>
-                  <dd class="text-soft">{does}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+      <fieldset class="crew-parts">
+        <legend class="sr-only">Show the tools that</legend>
+        {PARTS.map(({ name, hue }, i) => (
+          <label style={{ '--part': `var(--${hue}-ink)` } as Vars}>
+            <input type="radio" class="sr-only" name="tools" value={String(i)} checked={i === 0} />
+            {name}
+          </label>
         ))}
+      </fieldset>
+      <div class="crew">
+        {PARTS.map(({ hue, groups }) => (
+          <div class="crew-part" style={{ '--part': `var(--${hue}-ink)` } as Vars}>
+            <Credits groups={groups} />
+          </div>
+        ))}
+        <div class="crew-rest">
+          <Credits groups={rest} />
+        </div>
       </div>
+      <CrewRing />
     </Section>
   )
+}
+
+/** What each tool does on the left, its name on the right, like the end of a film. */
+function Credits(handle: Handle<{ groups: ToolGroup[] }>) {
+  return () => {
+    let pages = new Set(docPages().map((page) => page.href))
+    let page = (name: string) => {
+      let href = `/docs/tools/${name.replaceAll('_', '-')}`
+      return pages.has(href) ? href : '/docs/tools'
+    }
+    return handle.props.groups.map((group) => (
+      <section>
+        <h3>{group}</h3>
+        <dl>
+          {tools()
+            .filter((tool) => tool.group === group)
+            .map(({ name, summary, isNew }) => (
+              <div>
+                <dt>
+                  <a href={page(name)}>{name}</a>
+                  {isNew && <small> next release</small>}
+                </dt>
+                <dd>{summary}</dd>
+              </div>
+            ))}
+        </dl>
+      </section>
+    ))
+  }
 }
