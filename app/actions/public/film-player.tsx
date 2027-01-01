@@ -1,17 +1,24 @@
 import { clientEntry, ref, type Handle } from 'remix/component'
 
+import { createAlone } from './lib/alone.ts'
 import { clock, tenths, timecode } from './lib/clock.ts'
 
 /** How far an arrow key goes, in seconds. */
 const STEP = 5
 
-type State = 'poster' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed'
+type State = 'poster' | 'preview' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed'
 
-const START: Partial<Record<State, string>> = { loading: 'Loading', ended: 'Watch again', failed: "It didn't load. Try again" }
+/** The states it moves in. */
+const MOVING: State[] = ['preview', 'loading', 'playing']
+
+const START: Partial<Record<State, string>> = { preview: 'With sound', loading: 'Loading', ended: 'Watch again', failed: "It didn't load. Try again" }
 
 // Runs one film's controls (app/ui/film.tsx, or the app's window on the home
 // page, which has its play button and its slider twice). The server draws them;
 // this only sets what state they're in, and the styles do the rest.
+//
+// The window also has a light, silent copy of its film, the preview: it plays by
+// itself once the window's pixels have landed, until someone asks for the film.
 function run(player: HTMLElement, signal: AbortSignal) {
   let find = <T extends HTMLElement>(name: string) => player.querySelector<T>(`[data-film-${name}]`)
   let all = <T extends HTMLElement>(name: string) => [...player.querySelectorAll<T>(`[data-film-${name}]`)]
@@ -25,6 +32,8 @@ function run(player: HTMLElement, signal: AbortSignal) {
   let mute = find<HTMLButtonElement>('mute')!
   let captions = find<HTMLButtonElement>('captions')
   let full = find<HTMLButtonElement>('full')!
+  let preview = find<HTMLVideoElement>('preview')
+  let alone = preview && createAlone(preview, player, signal)
   let track = video.textTracks[0]
   let length = Number(scrubs[0].max)
   /** where the playhead stands while nothing plays, s */
@@ -37,7 +46,15 @@ function run(player: HTMLElement, signal: AbortSignal) {
     state = next
     player.dataset.state = next
     label.textContent = START[next] ?? 'Play'
-    for (let toggle of toggles) toggle.setAttribute('aria-label', next === 'playing' || next === 'loading' ? 'Pause' : 'Play')
+    for (let toggle of toggles) toggle.setAttribute('aria-label', MOVING.includes(next) ? 'Pause' : 'Play')
+    hush()
+  }
+
+  /** The sound's button says whether you hear anything. */
+  function hush() {
+    let silent = video.muted || state === 'preview'
+    player.toggleAttribute('data-muted', silent)
+    mute.setAttribute('aria-label', silent ? 'Turn the sound on' : 'Turn the sound off')
   }
 
   function show(time: number) {
@@ -51,8 +68,8 @@ function run(player: HTMLElement, signal: AbortSignal) {
   }
 
   function follow() {
-    if (signal.aborted || state !== 'playing') return
-    show(video.currentTime)
+    if (signal.aborted || (state !== 'playing' && state !== 'preview')) return
+    show(state === 'preview' ? preview!.currentTime : video.currentTime)
     frame = requestAnimationFrame(follow)
   }
 
@@ -62,6 +79,7 @@ function run(player: HTMLElement, signal: AbortSignal) {
       become('loading')
       show(video.currentTime)
     }
+    alone?.want(false)
     // the big button is about to go, and the focus with it
     if (document.activeElement === start) toggles[0].focus({ preventScroll: true })
     try {
@@ -72,7 +90,13 @@ function run(player: HTMLElement, signal: AbortSignal) {
     }
   }
 
-  const flip = () => (video.paused ? play() : video.pause())
+  function flip() {
+    if (state === 'preview') return alone!.want(false)
+    if (!video.paused) return video.pause()
+    // you stopped the preview: on from there, with sound
+    if (state === 'poster' && preview?.currentTime) return seek(preview.currentTime)
+    play()
+  }
 
   function seek(time: number) {
     video.currentTime = Math.max(0, Math.min(length, time))
@@ -90,6 +114,7 @@ function run(player: HTMLElement, signal: AbortSignal) {
   let filmOnly = full.dataset.filmFull === 'film'
   function fullScreen() {
     if (document.fullscreenElement) return document.exitFullscreen()
+    if (state === 'preview') seek(preview!.currentTime)
     let what = filmOnly ? video : player
     if (what.requestFullscreen) return what.requestFullscreen()
     // an iPhone only fills the screen with the film itself
@@ -105,7 +130,10 @@ function run(player: HTMLElement, signal: AbortSignal) {
   on(start, 'click', play)
   for (let toggle of toggles) on(toggle, 'click', flip)
   on(video, 'click', () => video.controls || flip())
-  on(mute, 'click', () => (video.muted = !video.muted))
+  on(mute, 'click', () => {
+    if (state === 'preview') seek(preview!.currentTime)
+    else video.muted = !video.muted
+  })
   on(full, 'click', fullScreen)
   if (captions) on(captions, 'click', () => captionsTo(track.mode !== 'showing'))
   for (let scrub of scrubs) on(scrub, 'input', () => seek(scrub.valueAsNumber))
@@ -127,10 +155,21 @@ function run(player: HTMLElement, signal: AbortSignal) {
   on(video, 'error', ({ target }) => {
     if (target === video || target === last) become('failed')
   }, true)
-  on(video, 'volumechange', () => {
-    player.toggleAttribute('data-muted', video.muted)
-    mute.setAttribute('aria-label', video.muted ? 'Turn the sound on' : 'Turn the sound off')
-  })
+  on(video, 'volumechange', hush)
+  if (preview && alone) {
+    on(preview, 'playing', () => {
+      if (state !== 'poster') return
+      become('preview')
+      follow()
+    })
+    on(preview, 'pause', () => state === 'preview' && become('poster'))
+    // it goes on from the frame in the window's picture
+    preview.currentTime = rest
+    if (alone.wanted) addEventListener('load', () => (preview.preload = 'auto'), { once: true, signal })
+    let landing = player.closest('.landing')
+    if (!landing || landing.hasAttribute('data-landed')) alone.begin()
+    else on(landing, 'landed', () => alone.begin())
+  }
   on(document, 'fullscreenchange', () => {
     let filled = document.fullscreenElement === (filmOnly ? video : player)
     full.setAttribute('aria-label', filled ? 'Leave full screen' : 'Full screen')

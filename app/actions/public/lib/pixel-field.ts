@@ -7,11 +7,12 @@
 // - The pointer lights nearby cells, a click sends out a square ripple.
 // - In the hero, a pool of pixels spells the "mockingbird" wordmark. It
 //   cycles color while idle, glitches when you hover it, and pixels shy away
-//   from the pointer. Scroll down and the same pixels pour into the app's
-//   window (landing.ts), then fly off and re-form into each scene's shape
-//   (the transition element), and back again.
-// - The pixel bird dives into that window when the wordmark lets go under it,
-//   and comes up in the nav as the home link. Back at the top it climbs out.
+//   from the pointer. Once it's spelled, copies of its pixels rain into the
+//   app's window and become a finished edit (landing.ts). Scroll down, and
+//   pixels fly out of that window and re-form into each scene's shape (the
+//   transition element), and back again.
+// - The pixel bird dives into that window as the wordmark slides under the nav,
+//   and comes up there as the home link. Back at the top it climbs out.
 //
 // Rendering: the background goes straight onto the canvas. Shapes, the
 // wordmark and the bird go onto their own layer, which is also drawn small and
@@ -22,7 +23,7 @@
 // (sizes snap to whole pixels, brightness drops in steps with depth), and a
 // shared wave field ripples them under the pointer.
 
-import { createAmbient } from './ambient.ts'
+import { type Ambient, createAmbient } from './ambient.ts'
 import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './events.ts'
 import { type Palette, type RGB, hex, mix, readPalette } from './palette.ts'
 import { createHeroBird } from './hero-bird.ts'
@@ -36,16 +37,18 @@ import { hash } from './noise.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
 import { createQuiet } from './quiet.ts'
 import { WORD, createGlitches, wordBands } from './word.ts'
-import { AT_REST, type Cell, type Life, type Part } from './shape-kit.ts'
-import { AMBIENT, type Ambient, MOTION, type Motion, RING, SHAPES, SOLID, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
+import type { Cell, Part } from './shape-kit.ts'
+import { MOTION, type Motion, RING, SHAPES, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
 
 const WORD_COLS = measure(WORD)
 const MORPH_MS = 900
-/** how far through the hero (0-1) you scroll before the wordmark lets go: as
- *  its letters reach the nav, with the bird's wings folded for the dive */
-const WORD_UNTIL = 0.3
+/** how far through the hero (0-1) you scroll before the bird dives: as the
+ *  word's letters reach the nav, with its wings folded */
+const DIVES_AT = 0.3
+/** ms until the word's first letters are in place, and start to rain */
+const SPELLED = 900
 /** the nav's height, px */
-const NAV = 96
+const NAV = 56
 interface FieldOptions {
   birdSrc?: string
   signal: AbortSignal
@@ -61,7 +64,7 @@ interface Formation {
   anchor: HTMLElement
   motion?: Motion
   /** what its parts are doing (shapes/), for the shapes that have any */
-  pose?: (life: Life) => Part[]
+  pose?: () => Part[]
   /** current turn around the vertical axis, radians */
   angle: number
   /** current turn of the ring cells around the middle, radians */
@@ -172,8 +175,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let shackleOpen = 0
   let shutAt = -1e9
   let clicked = true
-  /** when the shape on the screen was last pressed */
-  let pressedAt = -Infinity
 
   let formations = new Map<string, Formation>()
   let particles: Particle[] = []
@@ -208,7 +209,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let running = false
   let drawQueued = false
 
-  // the app's window in the hero, which the wordmark pours into (not with
+  // the app's window in the hero, which the wordmark rains into (not with
   // reduced motion: the window just shows the finished edit)
   let windowBox = document.getElementById('app')
   let landing = !reduced && windowBox && wordSlot ? createLanding(windowBox, layout(WORD), WORD_COLS, wordAt, signal) : null
@@ -225,7 +226,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (!hero || !wordSlot) return 1
     // the scroll that brings the letters' tops right under the nav
     let reach = Math.max(1, wordSlot.getBoundingClientRect().top + scrollY + 3 * WC - NAV)
-    return clamp01((scrollY / reach) * WORD_UNTIL)
+    return clamp01((scrollY / reach) * DIVES_AT)
   }
 
   /** The wordmark's top left corner on the screen, and its cells' size. */
@@ -240,8 +241,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let cells = layout(WORD).map((c) => ({ x: c.x, y: c.y, letter: c.letter, group: c.band, role: 'sky' as const }))
       formations.set('top', { cells, size: { w: WORD_COLS, h: FONT_ROWS }, cell: WC, gap: 0, anchor: wordSlot, angle: 0, orbit: 0 })
     }
-    // the window itself is a picture: here it's only a box that pixels go into
-    // and come out of
+    // the window itself is a picture: here it's only a box that pixels come out of
     if (landing && windowBox) {
       let { width, height } = windowBox.getBoundingClientRect()
       let cell = width / WORD_COLS
@@ -252,9 +252,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let shape = scene.dataset.shape
       let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
       let lit = hue.startsWith('#') ? hex(hue) : undefined
+      let world = scene.dataset.world as Ambient | undefined
       if (!stage || !shape) {
         // nothing to draw: its pixels are all over the screen, out of sight
-        if (scene !== hero) formations.set(scene.id, { cells: [], size: { w: cols, h: rows }, cell: C, gap: 0, anchor: canvas, angle: 0, orbit: 0, hue: lit })
+        if (scene !== hero) formations.set(scene.id, { cells: [], size: { w: cols, h: rows }, cell: C, gap: 0, anchor: canvas, angle: 0, orbit: 0, hue: lit, ambient: world })
         continue
       }
       let r = stage.getBoundingClientRect()
@@ -266,20 +267,19 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let size = Math.max(8, Math.floor(room / cell))
       let cells = buildShape(shape, size, logo)
       // shuffle, so a morph sends pixels criss-crossing like a flock
-      // (what lies on its front comes last, so it's drawn over the rest)
-      cells.sort((a, b) => Number(a.top ?? false) - Number(b.top ?? false) || (a.top ? 0 : hash(a.x, a.y, 11) - hash(b.x, b.y, 11)))
+      cells.sort((a, b) => hash(a.x, a.y, 11) - hash(b.x, b.y, 11))
       formations.set(scene.id, {
         cells,
         size: { w: size, h: size },
         cell,
         gap: cell >= 5 ? 1 : 0,
         anchor: stage,
-        motion: MOTION[shape] ?? (SHAPES[shape] ? SOLID : SWAY),
+        motion: MOTION[shape] ?? SWAY,
         pose: SHAPES[shape]?.pose,
         angle: 0,
         orbit: 0,
         hue: lit,
-        ambient: AMBIENT[shape],
+        ambient: world,
       })
     }
     let need = Math.max(0, ...[...formations.values()].map((f) => f.cells.length))
@@ -323,7 +323,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     spanL = new Int32Array(rows)
     spanR = new Int32Array(rows)
     Object.assign(air, { width: W, height: H })
-    if (landing?.moving) touchDown()
+    if (landing?.moving) settle()
     buildFormations()
     requestDraw()
   }
@@ -331,41 +331,34 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // ---------- morphing ----------
 
   /** Which formation the pixels should be in right now. */
-  function wanted(p: number) {
+  function wanted() {
     let i = currentSceneIndex(sceneList)
-    // a little slack on the way back, so it doesn't flicker on the edge
-    if (i === 0 && landing) return p >= WORD_UNTIL - (active === 'top' && landing.place === 'word' ? 0 : 0.04) ? 'app' : 'top'
+    // once the word is out of sight, they're the window's
+    if (i === 0 && landing && wordSlot!.getBoundingClientRect().bottom < 0) return 'app'
     return sceneList[i]?.id ?? 'top'
   }
 
   // ---------- the landing ----------
 
-  /** Ends a flight between the word and the window where it was going. */
-  function touchDown() {
-    landing!.rest(landing!.place)
+  /** The window shows its finished edit, and nothing falls any more. */
+  function settle() {
+    landing?.rest()
     air.remove()
-    active = landing!.place === 'window' ? 'app' : 'top'
   }
 
-  /** Moves the pixels between the word and the window, toward `key`. */
-  function land(key: string, now: number, dt: number) {
-    if (!landing) return
-    let to = key === 'app' ? ('window' as const) : ('word' as const)
-    if (!landing.moving && landing.place !== to) {
-      if (!landing.go(to)) return
+  /** Rains the word's pixels into the window, once, when it's been spelled. */
+  function rain(now: number, dt: number) {
+    if (!landing || landing.done) return
+    if (!landing.moving) {
+      if (now - bootAt < SPELLED || !landing.go()) return
       document.body.append(air)
-      // the word's cells are where they belong: the landing says which are there
-      active = 'top'
-      morphAt = -1e9
     }
-    if (!landing.moving) return
     ax.clearRect(0, 0, W, H)
     let wb = wordBands(palette, now, reduced)
     let hot = formations.get('top')!.cells.map((c) => wb[c.letter ?? 0][c.group ?? 0])
-    // changed your mind halfway: hurry it along
-    landing.step(landing.place === to ? dt : dt * 3, hot, (color, x, y, size) => paint(css(color), x, y, size))
+    landing.step(dt, hot, (color, x, y, size) => paint(css(color), x, y, size))
     flush(ax)
-    if (!landing.moving) touchDown()
+    if (landing.done) settle()
   }
 
   function morphTo(key: string, now: number) {
@@ -397,7 +390,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     })
     active = key
     morphAt = now
-    pressedAt = -Infinity
     // arriving at the lock: the shackle hangs open, then drops shut once
     // the pixels have settled
     if (key === 'local') {
@@ -407,7 +399,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     }
   }
 
-  // The wordmark's first appearance: pixels stream in from the upper right.
+  // The wordmark's first appearance: pixels stream in from the upper right, and
+  // the letters are spelled from the left at the pace they rain (landing.ts).
   function intro(now: number) {
     let f = formations.get('top')
     active = 'top'
@@ -421,7 +414,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       pt.sy = o.y + (c.y - 8 - hash(c.x, c.y, 1) * 30) * f.cell
       pt.fromSize = f.cell
       pt.from = palette.bg
-      pt.delay = 250 + c.x * 12 + hash(c.x, c.y, 5) * 200
+      pt.delay = 100 + c.x * 8 + hash(c.x, c.y, 5) * 150
     })
   }
 
@@ -452,7 +445,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   function overWord(x: number, y: number) {
     let f = formations.get('top')
-    if (active !== 'top' || !f || landing?.moving) return false
+    if (active !== 'top' || !f) return false
     let o = origin(f)
     return x >= o.x && y >= o.y && x < o.x + f.size.w * f.cell && y < o.y + f.size.h * f.cell
   }
@@ -509,8 +502,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           shutAt = now + 140
           clicked = false
         }
-        let shape = formations.get(active)
-        if (shape?.pose && hits(shape, e.clientX, e.clientY)) pressedAt = now
         if (overWord(e.clientX, e.clientY)) glitches.start(now, true)
       },
       { signal },
@@ -644,13 +635,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       clicked = true
       splash(Math.floor(cx / C), Math.floor(cy / C), 4)
     }
-    // the road's dashes run toward you as you scroll (and drift on their
-    // own); the heart beats once a second, a cell bigger on the beat
+    // the road's dashes run toward you as you scroll, and drift on their own
     let road = active === 'fly'
     roadAt += dt / (flight.on ? 300 : 2500)
     let drive = reduced && !flight.on ? 0 : scrollY / 240 + roadAt
-    let beat = !reduced && active === 'involved' && now % 1000 < 140 ? 1 / half : 0
-    bounded = road || active === 'involved'
+    bounded = road
     spanL.fill(cols)
     spanR.fill(-1)
     if (orbit) {
@@ -672,17 +661,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cover = panel ? Math.round(DIM_STEPS * clamp01((r.height * 0.85 - panel.top) / (r.height * 0.6))) : 0
     glitches.tidy(now)
 
-    let look = pointer ? { x: clamp((pointer.x - cx) / (half * cell * 2), 1), y: clamp((pointer.y - cy) / (half * cell * 2), 1) } : AT_REST.look
-    let parts = f.pose?.(reduced ? AT_REST : { now, pressed: now - pressedAt, look })
+    let parts = f.pose?.()
 
-    let flying = isWord && landing?.moving
     // no shape here: they go into the app's window, or scatter over the screen and go out
     let box = f.cells.length ? null : origin(f)
     let scatter = box && active !== 'app'
 
     particles.forEach((pt, i) => {
       let c = f.cells[i]
-      if (flying && c && !landing!.holds(i)) return
       if (!c && pt.spare && settled) return
       let k = reduced ? 1 : easeOut(clamp01((now - morphAt - pt.delay) / MORPH_MS))
       let tx = pt.sx
@@ -693,14 +679,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let part = c && parts?.[c.group]
       if (c) {
         // turn the cell around the shape's vertical axis, lean it, project
-        let u = (c.x - half) * (1 + beat)
-        let v = (c.y - f.size.h / 2) * (1 + beat) - (c.group === 1 ? lift : 0)
+        let u = c.x - half
+        let v = c.y - f.size.h / 2 - (c.group === 1 ? lift : 0)
         let z0 = c.z ?? 0
-        if (part) {
-          if (part.squash) v = (part.squash.at - 0.5) * f.size.h + (v - (part.squash.at - 0.5) * f.size.h) * part.squash.by
-          u += (part.dx ?? 0) * f.size.w
-          v += (part.dy ?? 0) * f.size.h
-        }
         let x1 = u * cos + z0 * sin
         let z1 = -u * sin + z0 * cos
         if (c.ring) {
@@ -726,6 +707,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[part?.role ?? c.role]
         if (highlight && c.group && orbit && c.group !== highlight) dim = DIM_STEPS
         if (!reduced && k === 1 && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) goal = palette.crest
+        let flare = (isWord && landing?.flare(i)) || 0
+        if (flare) goal = mix(goal, palette.crest, flare * 0.7)
         // a pulse runs round the orbit, see → cut → draw → grade, and each
         // stage flares as it passes
         if (c.ring && !reduced) {
@@ -783,7 +766,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       pt.size = size
       pt.spare = !c
       if (!size || (!c && k === 1)) return
-      if (part?.until !== undefined && c!.x > part.until * f.size.w) return
+      // the word goes out pixel by pixel as it nears the nav
+      if (isWord && c && ty < NAV + hash(c.x, c.y, 9) * 3 * cell) return
       // a dash is lit for half of each stretch of road; the stretches shrink
       // toward the horizon, 1 / distance
       if (c && road && c.group === 1 && k === 1) {
@@ -800,7 +784,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
       if (panel && x >= panel.left && x < panel.right && y >= panel.top && y < panel.bottom) dim = Math.max(dim, DIM_STEPS - 2)
-      ;(z > 0 || (c?.top && cos > 0) ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
+      ;(z > 0 ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
       // in flight, a short streak behind each pixel
       if (k > 0 && k < 1 && !reduced) {
         ink.rect(shade(color, 2, dim), lerp(x, lastX, 0.5), lerp(y, lastY, 0.5), size)
@@ -866,16 +850,20 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     lastFrame = now
     ink.clear()
     let p = heroProgress()
-    let key = wanted(p)
-    if (landing && (key === 'top' || key === 'app') && (active === 'top' || active === 'app')) land(key, now, dt)
-    else if (key !== active) {
-      if (landing?.moving) touchDown()
-      landing?.rest(key === 'top' ? 'word' : 'window')
+    let key = wanted()
+    let inHero = (at: string) => at === 'top' || at === 'app'
+    if (key !== active && inHero(key) && inHero(active)) {
+      // the word comes and goes at the top of the screen: nothing flies
+      active = key
+      morphAt = -1e9
+    } else if (key !== active) {
+      if (!inHero(key)) settle()
       morphTo(key, now)
     }
-    // the bird folds its wings as you scroll; once the word lets go under it,
+    rain(now, dt)
+    // the bird folds its wings as you scroll; once the word slides away under it,
     // it dives on its own, and climbs out again when the word is back
-    let goal = p < WORD_UNTIL || reduced ? p : 1
+    let goal = p < DIVES_AT || reduced ? p : 1
     birdP = reduced || !bootAt ? goal : goal > birdP ? Math.min(goal, birdP + dt * 0.0007) : Math.max(goal, birdP - dt * 0.0009)
 
     if (!reduced && active === 'top' && now - bootAt > 2000) glitches.idle(now)

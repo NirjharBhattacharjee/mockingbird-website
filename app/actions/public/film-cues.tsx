@@ -44,8 +44,9 @@ function run(root: HTMLElement, signal: AbortSignal) {
       // a new tab is still a new tab
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      // on a phone the film can be below the words
-      player.scrollIntoView({ block: 'nearest' })
+      // the page only moves if most of the film is out of sight, so what you pressed stays where it was
+      let { top, bottom, height } = video.getBoundingClientRect()
+      if (Math.min(bottom, innerHeight) - Math.max(top, 0) < height * 0.6) player.scrollIntoView({ block: 'nearest' })
       scrub.value = String(from)
       scrub.dispatchEvent(new Event('input', { bubbles: true }))
       if (video.paused && player.dataset.state === 'paused') video.play().catch(() => {})

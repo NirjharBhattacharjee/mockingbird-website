@@ -97,6 +97,9 @@
 }
 /* the wheel is drawn by the page's pixels */
 @media (scripting: none) {
+  .section-colour .compare figcaption {
+    padding-inline: 1rem;
+  }
   .grade-wheel {
     display: none;
   }

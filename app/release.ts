@@ -20,6 +20,11 @@ export const colourSoon = RELEASE.editor
   ? ''
   : `The tools that match shots and grade a whole video come with the next release. Version ${RELEASE.version} doesn’t have them yet.`
 
+/** The same beside the first screen's buttons, after "Version 1.0.0 is out". */
+export const outToday = RELEASE.editor
+  ? 'The editor you see here, and the tools it gives Claude Code, Codex and other agents.'
+  : `${RELEASE.tools} editing tools for Claude Code, Codex and other agents. The editor you see here comes next.`
+
 /** What someone who installs it today gets, in a sentence or two. */
 export const whatsOut = RELEASE.editor
   ? `Version ${RELEASE.version} is out, with the editor.`

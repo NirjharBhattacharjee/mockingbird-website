@@ -56,7 +56,8 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)
   - `lib/shapes.ts`: each scene's shape, drawn from Nerd Font icons or canvas paths
-    - `lib/shapes/`: one file for each shape whose parts move on their own; `lib/shape-kit.ts` is what they're made with
+    - `lib/shape-kit.ts`: what they're made with
+    - `lib/shapes/wheel.ts`: the colour wheel, out of the pixels of the two pictures in `#colour`. If those change, run `bun scripts/wheel.ts`
   - `lib/ground.ts`: the background's dots, ripples and level meter, for the home page and, calmer, the docs (`lib/docs-field.ts`)
   - `lib/pixel-font.ts`: the "mockingbird" pixel font
   - `lib/flight.ts`: the last scene's fly-the-bird mode: input, motion, the back-view sprites and notes

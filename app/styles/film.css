@@ -103,7 +103,7 @@ html:not(.js) .film-frame noscript {
   height: 24px;
   fill: currentColor;
 }
-.film-player:not([data-state="poster"], [data-state="ended"], [data-state="loading"], [data-state="failed"]) .film-start {
+.film-player:not([data-state="poster"], [data-state="preview"], [data-state="ended"], [data-state="loading"], [data-state="failed"]) .film-start {
   visibility: hidden;
 }
 .film-player[data-state="loading"] .film-start svg {
@@ -216,8 +216,8 @@ html:not(.js) .film-frame noscript {
 .film-time b {
   color: var(--text);
 }
-.film-player:not([data-state="playing"], [data-state="loading"]) .when-playing,
-.film-player:is([data-state="playing"], [data-state="loading"]) .when-still,
+.film-player:not([data-state="playing"], [data-state="loading"], [data-state="preview"]) .when-playing,
+.film-player:is([data-state="playing"], [data-state="loading"], [data-state="preview"]) .when-still,
 .film-player:not([data-muted]) .when-muted,
 .film-player[data-muted] .when-loud {
   display: none;

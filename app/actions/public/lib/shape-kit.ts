@@ -13,8 +13,6 @@ export interface Cell {
   z?: number
   /** how far into the distance, 1-3: darkens it like depth does */
   fade?: number
-  /** lies on the front of the shape: drawn over everything else */
-  top?: boolean
   /** on a ring around the middle: it orbits there, always facing you */
   ring?: { radius: number; angle: number }
 }
@@ -72,42 +70,14 @@ function edge(cells: Cell[]): Cell[] {
   return cells.filter((c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !filled.has(`${c.x + dx},${c.y + dy}`)))
 }
 
-/** What a shape's small life goes by. */
-export interface Life {
-  /** ms on the clock */
-  now: number
-  /** ms since it was last pressed, Infinity if it never was */
-  pressed: number
-  /** where the pointer is from the shape's middle, -1 to 1 each way */
-  look: { x: number; y: number }
-}
-
-/** Nothing going on: how a shape sits with reduced motion. */
-export const AT_REST: Life = { now: 0, pressed: Infinity, look: { x: 0, y: 0 } }
-
-/** What one part of a shape (the cells of one group) is doing. Lengths are shares of the shape's size. */
+/** What one part of a shape (the cells of one group) is now. */
 export interface Part {
-  dx?: number
-  dy?: number
   role?: Role
-  /** flattened toward the height `at`, down to `by` of its own */
-  squash?: { at: number; by: number }
-  /** only what's left of this shows */
-  until?: number
 }
 
 /** A shape in a file of its own (shapes/). */
 export interface Shape {
   build(size: number): Cell[]
-  /** What its parts are doing, by group. */
-  pose(life: Life): Part[]
+  /** What its parts are, by group. Asked for every frame. */
+  pose(): Part[]
 }
-
-/** A face with thickness, and details lying on its front. */
-export function solidShape(size: number, face: Layer[], details: Layer[] = []): Cell[] {
-  let depth = Math.max(4, Math.round(size * 0.08))
-  return [...extrude(rasterize(size, face), depth), ...rasterize(size, details).map((c) => ({ ...c, z: depth / 2 + 2, top: true }))]
-}
-
-/** 0 to 1 and back to 0 while `t` goes from 0 to 1, and 0 outside that. */
-export const hop = (t: number) => (t > 0 && t < 1 ? Math.sin(Math.PI * t) : 0)

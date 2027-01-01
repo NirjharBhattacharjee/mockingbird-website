@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { LISTENS, LOOKS, type StoryData, chase, clockAt, heard, nearest, sayings, sentences, stepAt, stills, typeset, wall } from './story.ts'
+import { BEATS, LISTENS, LOOKS, REACH, type StoryData, beatAt, chase, clockAt, heard, nearest, sayings, sentences, stepAt, stills, typeset, wall } from './story.ts'
 
 const data: StoryData = JSON.parse(readFileSync(new URL('../../../../public/media/story/story.json', import.meta.url), 'utf8'))
 const all = stills(data)
@@ -32,6 +32,16 @@ describe("the story's clock", () => {
     assert.equal(doing(0), 'You press send')
     assert.match(doing(3.1), /21 clips/)
     assert.equal(doing(6), 'The draft is ready')
+  })
+
+  it('says every step in one line, on a phone too', () => {
+    for (let [, text] of data.steps) assert.ok(text.length <= 36, text)
+  })
+
+  it('brings each beat’s words in their turn, and the second’s as it starts to listen', () => {
+    assert.equal(beatAt(0), 0)
+    assert.equal(beatAt(REACH), BEATS - 1)
+    assert.ok(beatAt(LISTENS[0]) === 1 && beatAt(LISTENS[0] - 0.05) === 0)
   })
 })
 

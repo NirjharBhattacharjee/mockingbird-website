@@ -1,15 +1,64 @@
-/* #motion: app/actions/home/motion.tsx. The agent's code beside the film it
-   draws. The piece that's being drawn is lit. */
+/* #motion: app/actions/home/motion.tsx. The title as wide as the screen, and
+   under it some of the agent's code. The piece that's being drawn is lit. */
+.section-motion {
+  /* 100vw has the scrollbar in it */
+  overflow-x: clip;
+}
+/* one line, with what it means beside it, so the title starts right under both */
+.section-motion .section-head .section-title {
+  max-width: none;
+}
+@media (min-width: 1024px) {
+  .section-motion .section-head .section-words.section-words {
+    grid-template-columns: max-content minmax(0, 52ch);
+    justify-content: space-between;
+  }
+  .section-motion .section-lede {
+    font-size: 1rem;
+  }
+}
 .motion-pair {
   display: grid;
   gap: 1.5rem;
 }
+.motion-pair > .film {
+  display: contents;
+}
+.motion-pair .film figcaption {
+  margin-top: 0;
+}
+.motion-pair .film-player {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  clip-path: none;
+}
+/* never taller than the screen: it loses a little of its top and bottom instead */
+.motion-pair .film-player:not(:fullscreen) .film-frame {
+  max-height: max(20rem, 100svh - 15.5rem);
+  width: 100%;
+}
+.motion-pair .film-player:not(:fullscreen) video {
+  object-fit: cover;
+}
+.motion-pair .film-bar {
+  padding-inline: max(1rem, 50% - 660px);
+  border-inline: 0;
+}
+.motion-says {
+  color: var(--subtext1);
+}
+.motion-says a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .motion-code {
   display: grid;
-  /* keeps the pixels behind the page from speckling small type */
-  background: color-mix(in oklab, var(--crust), transparent 25%);
+  gap: 1rem;
 }
 .motion-code li {
+  /* keeps the pixels behind the page from speckling small type */
+  background: color-mix(in oklab, var(--crust), transparent 25%);
   position: relative;
   padding: 0.85rem 0.75rem 0.85rem 1.25rem;
   transition: opacity 0.2s;
@@ -79,34 +128,36 @@
   border: 1px solid var(--surface2);
   vertical-align: -0.05em;
 }
-.motion-rest {
-  max-width: 60ch;
-  color: var(--subtext1);
-}
-
-/* narrow: the film stays in sight while you go through the code */
+/* narrow: the film stays in sight while you press the code */
 @media (max-width: 1023px) {
-  .motion-pair > .film {
-    display: contents;
+  .motion-pair {
+    display: flex;
+    flex-direction: column;
   }
   .motion-pair .film-player {
     position: sticky;
     z-index: 2;
     top: var(--nav-height, 5.6rem);
-    order: -1;
   }
 }
+/* under the code: whose film it is, and where the rest of the code is */
+.motion-pair .film figcaption {
+  order: 1;
+}
+.motion-says {
+  order: 2;
+}
 @media (min-width: 1024px) {
-  .motion-pair {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto 1fr;
-    gap: 2rem clamp(2rem, 4vw, 4rem);
-  }
   .motion-code {
-    grid-row: 1 / 3;
-    align-content: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
   }
-  .motion-pair > .film {
-    width: 100%;
+  .motion-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+  }
+  .motion-pair .film-player,
+  .motion-code {
+    grid-column: 1 / -1;
   }
 }

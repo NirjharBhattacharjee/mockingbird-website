@@ -147,14 +147,17 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
   function ceiling(p: number) {
     // the wall hangs still from when it goes up until it has been picked from
     let tops = [words[0], Math.max(words[1], words[2]), Math.max(words[1], words[2]), words[3], words[4], words[4]]
-    return tops.reduce((top, next, beat) => (beat ? lerp(top, next, easeInOut(span(p, beat, beat + 0.14))) : top), tops[0])
+    return tops.reduce((top, next, beat) => {
+      let from = beat === 1 ? LISTENS[0] - 0.02 : beat
+      return beat ? lerp(top, next, easeInOut(span(p, from, from + 0.14))) : top
+    }, tops[0])
   }
 
-  /** The film: most of the picture at first, then a strip along its top. */
+  /** The film: most of the picture at first, then a strip along its top, out of the way just as the first words fall. */
   function strip(p: number): Box {
     let y = ceiling(p) + ruler()
     let tall = Math.max(60, height - words[0] - ruler() - 34 - foot())
-    return { x: 0, y, w: width, h: lerp(tall, small ? 30 : 46, easeInOut(span(p, 0.5, 0.95))) }
+    return { x: 0, y, w: width, h: lerp(tall, small ? 30 : 46, easeInOut(span(p, 0.72, 0.98))) }
   }
   /** How much of the film is still to be seen: it goes at the end, and sooner where the words leave no room for it. */
   function filmLeft(p: number) {
@@ -175,6 +178,12 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
     let box = wallBox()
     let drop = small ? 6 : 14
     return { ...box, y: box.y + drop, h: box.h - drop - (small ? 10 : 24) }
+  }
+  /** How far down the wall has come: a row of stills takes its place as the first of them lands. */
+  function wallFront(p: number) {
+    let rows = 0
+    for (let i = 0; i < all.length; i += grid.cols) rows += span(p, all[i].leaves + 0.02, all[i].lands)
+    return wallBox().y + rows * grid.height
   }
   function cellBox(i: number): Box {
     let gap = small ? 1 : 2
@@ -316,7 +325,7 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
       ctx.imageSmoothingEnabled = false
       ctx.drawImage(sprites.film, 0, 0, sprites.film.naturalWidth, sprites.film.naturalHeight, 0, box.y, width, box.h)
       let note = small ? 'The whole film. Tap it to look inside.' : 'The whole film, 14 minutes and 48 seconds of it. Each column of pixels is three seconds: point at one to look inside.'
-      faint(1 - span(p, 0.42, 0.55), () => say(note, 0, box.y + box.h + 18, colors.soft))
+      faint(1 - span(p, 0.62, 0.72), () => say(note, 0, box.y + box.h + 18, colors.soft))
 
       // where it heard words
       let here = span(p, LISTENS[0], LISTENS[1]) * width
@@ -350,9 +359,10 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
 
   /** What it heard: a pixel falls out of the film for each word, and opens into it where it lands. */
   function drawSpeech(p: number) {
-    // gone by the time the first stills are down
-    let gone = span(p, LOOKS[0] + 0.02, LOOKS[0] + 0.12)
-    if (p <= LISTENS[0] || gone >= 1) return
+    // it steps back for the stills, which cover it line by line, and the last of it goes with the last of them
+    let left = (1 - 0.6 * span(p, LOOKS[0], LOOKS[0] + 0.08)) * (1 - span(p, LOOKS[LOOKS.length - 1], LOOKS[LOOKS.length - 1] + 0.1))
+    if (p <= LISTENS[0] || left <= 0) return
+    let front = wallFront(p)
     let film = strip(p)
     let box = speechBox()
     let dot = small ? 3 : 5
@@ -366,16 +376,17 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
         let { row, col } = type.places[i]
         let x = box.x + col * type.wide
         let y = box.y + (row + 0.5) * type.tall
+        let covered = p < LOOKS[0] ? 0 : span(front, y - type.tall * 0.6, y + type.tall * 0.2)
         let fall = span(t, 0, 0.72)
         let opens = span(t, 0.72, 1)
         if (opens < 1) {
           let w = lerp(dot, text.length * type.wide, easeOut(opens))
           let h = lerp(dot, type.size * 0.8, easeOut(opens))
-          let left = lerp(inFilm(at), x, easeOut(fall))
+          let from = lerp(inFilm(at), x, easeOut(fall))
           let middle = lerp(film.y + film.h + 8, y, fall * fall)
-          faint(1 - opens, () => fill(colors.light ? colors.tealInk : colors.teal, whole({ x: left, y: middle - h / 2, w, h })))
+          faint(1 - opens, () => fill(colors.light ? colors.tealInk : colors.teal, whole({ x: from, y: middle - h / 2, w, h })))
         }
-        faint(opens * (1 - gone), () => {
+        faint(opens * left * (1 - covered), () => {
           ctx.fillStyle = rgb(time ? colors.tealInk : colors.text)
           ctx.fillText(text, x, y)
         })

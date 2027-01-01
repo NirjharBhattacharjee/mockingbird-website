@@ -28,8 +28,8 @@ function NavLink(handle: Handle<{ shortcut: string; href: string; current?: bool
   }
 }
 
-// The strip over the nav on every page: what's out today. One short line on
-// phones, so it never wraps at 320px.
+// The strip over the nav: what's out today. The home page says it beside its
+// buttons instead. One short line on phones, so it never wraps at 320px.
 function ReleaseStrip() {
   return () => (
     <a
@@ -57,7 +57,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
         <a href="#main" class="skip">
           Skip to the page
         </a>
-        <ReleaseStrip />
+        {!home && <ReleaseStrip />}
         <nav aria-label="Main" class="flex h-14 items-center gap-3 px-4">
           <a
             id="home-slot"

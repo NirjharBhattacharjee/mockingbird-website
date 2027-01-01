@@ -14,9 +14,9 @@ const TALL = 0.27
 
 const known = new Map<string, Promise<Levels>>()
 
-/** The levels of a film or a sound, by the address of its file. */
-function levelsFor(src: string): Promise<Levels> {
-  let url = src.replace(/\.((av1|h264)\.mp4|m4a)/, '.levels')
+/** The levels of a film or a sound: beside its file, unless it says where. */
+function levelsFor({ currentSrc, dataset }: HTMLMediaElement): Promise<Levels> {
+  let url = dataset.levels ?? currentSrc.replace(/\.((av1|h264)\.mp4|m4a)/, '.levels')
   let found = known.get(url)
   if (!found) {
     found = fetch(url).then(async (response) => {
@@ -43,12 +43,12 @@ export function createMeter(signal: AbortSignal) {
 
   document.addEventListener('playing', async ({ target }) => {
     // with reduced motion it stays as it is; and the site's loops are silent
-    if (prefersReducedMotion() || !(target instanceof HTMLMediaElement) || !target.matches('[data-film-video], audio')) return
+    if (prefersReducedMotion() || !(target instanceof HTMLMediaElement) || !target.matches('[data-film-video], [data-levels], audio')) return
     if (target !== video) levels = null
     video = target
     cuts = target.dataset.cuts?.split(' ').map(Number) ?? []
     was = target.currentTime
-    let its = await levelsFor(target.currentSrc).catch(() => null)
+    let its = await levelsFor(target).catch(() => null)
     if (video === target) levels = its
   }, { capture: true, signal })
 
