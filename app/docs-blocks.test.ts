@@ -2,7 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { tidy } from './docs-blocks.tsx'
-import { renderMarkdown } from './docs-markdown.ts'
+import { loadDoc, renderMarkdown } from './docs-markdown.ts'
 import { toolAsk } from './docs.ts'
 import { listedTools } from './tools.ts'
 
@@ -28,12 +28,19 @@ describe('blocks on a docs page', () => {
     let { html, problems } = await block('call', '{"pauses":{"path":"<talk>.mp4","minPause":0.8}}')
 
     assert.deepEqual(problems, [])
-    assert.match(html, /Your agent uses <code>pauses<\/code>/)
+    assert.match(html, /<summary>What your agent sends to <code>pauses<\/code><\/summary>/)
     assert.match(html, /&lt;talk&gt;/)
     assert.match(await problem('```call\n{"pause":{}}\n```'), /no tool called pause$/)
     assert.match(await problem('```call\n{"pauses":{"path":"a","min":1}}\n```'), /pauses has no option called min/)
     assert.match(await problem('```call\n{"pauses":{}}\n```'), /pauses needs path/)
     assert.match(await problem('```call\npauses talk.mp4\n```'), /has to be JSON/)
+  })
+
+  it('closes what a tool and an agent say to each other, on a docs page', async () => {
+    let { html } = (await loadDoc('tools/pauses'))!
+    assert.match(html, /<details class="fold call"><summary>/)
+    assert.match(html, /<details class="fold result"><summary>What comes back<\/summary>/)
+    assert.doesNotMatch(html, /<details[^>]* open/)
   })
 
   it('keeps what fits of a call on one line', () => {
