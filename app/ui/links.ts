@@ -22,8 +22,8 @@ export const links = {
   manualInstall: `${REPO}/blob/staging/docs/README.md#manual-install`,
   privacy: '/docs/help/privacy',
   philosophy: '/docs/philosophy',
-  /** Its maker's page, which says how to get it. */
-  claudeCode: 'https://claude.com/claude-code',
+  /** For someone who has no agent yet. */
+  getAgent: '/docs/start/claude-code',
 }
 
 const DOWNLOAD = `${REPO}/releases/latest/download`
