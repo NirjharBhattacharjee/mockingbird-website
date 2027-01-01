@@ -12,6 +12,8 @@ Use this to check what you've taught it.
 Which names do you know how to spell?
 ```
 
+We had taught it two by then. It answers with both: "Catppuccin", with a note that it's a colour theme, and "Tom", which it writes as "Thom".
+
 ```call
 { "dictionary_list": {} }
 ```
@@ -21,7 +23,10 @@ Catppuccin (a colour theme)
 Tom => Thom
 ```
 
-The second line means: when it hears Tom, it writes Thom. The list starts empty, and this tool has no settings.
+## Good to know
+
+- The list starts empty, and this tool has no settings.
+- To take a name off it, [type a line in a terminal](dictionary_add.md#good-to-know).
 
 ## Next
 
