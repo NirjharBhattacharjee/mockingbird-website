@@ -1,10 +1,12 @@
 // Reads the active Catppuccin flavor from CSS custom properties and derives
 // the ramp the pixel canvas draws with: dim → mid → lit → crest.
 
+import { COLOURS } from './shapes/valley.ts'
+
 export type RGB = [number, number, number]
 
-/** Colors a shape's cells can take. */
-export type Role = 'sky' | 'teal' | 'tealDeep' | 'blue' | 'mauve' | 'lavender' | 'peach' | 'green' | 'yellow' | 'red' | 'mid' | 'crest'
+/** Colors a shape's cells can take. `shot0` and on are the valley's own, the same in every flavour (shapes/valley.ts). */
+export type Role = 'sky' | 'teal' | 'tealDeep' | 'blue' | 'mauve' | 'lavender' | 'peach' | 'green' | 'yellow' | 'red' | 'rosewater' | 'coffee' | 'mid' | 'crest' | `shot${number}`
 
 export interface Palette extends Record<Role, RGB> {
   light: boolean
@@ -21,7 +23,8 @@ export function hex(value: string): RGB {
 }
 
 export function mix(a: RGB, b: RGB, t: number): RGB {
-  return a.map((v, i) => Math.round(v + (b[i] - v) * t)) as RGB
+  // written out: it runs for every pixel of a flight
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]
 }
 
 export function rgb([r, g, b]: RGB): string {
@@ -34,6 +37,11 @@ export function bands(p: Palette, accent: RGB): [RGB, RGB, RGB, RGB] {
   return [crest, mix(crest, accent, 0.5), accent, mix(accent, p.bg, 0.42)]
 }
 
+const SHOT = Object.fromEntries(COLOURS.map((colour, i) => [`shot${i}`, colour]))
+
+/** How much milk is in each flavour's coffee. */
+const MILK: Record<string, number> = { mocha: 0, macchiato: 0.25, frappe: 0.5, latte: 0.3 }
+
 export function readPalette(): Palette {
   let styles = getComputedStyle(document.documentElement)
   let get = (name: string) => hex(styles.getPropertyValue(name))
@@ -42,7 +50,11 @@ export function readPalette(): Palette {
   let teal = get('--teal')
   let text = get('--text')
   let light = bg[0] + bg[1] + bg[2] > 384
+  let peach = get('--peach')
+  let rosewater = get('--rosewater')
+  let coffee = mix(mix(peach, light ? text : bg, light ? 0.5 : 0.35), rosewater, MILK[document.documentElement.dataset.flavor ?? 'mocha'] ?? 0)
   return {
+    ...SHOT,
     light,
     bg,
     text,
@@ -56,7 +68,9 @@ export function readPalette(): Palette {
     blue: get('--blue'),
     mauve: get('--mauve'),
     lavender: get('--lavender'),
-    peach: get('--peach'),
+    peach,
+    rosewater,
+    coffee,
     green: get('--green'),
     yellow: get('--yellow'),
     red: get('--red'),

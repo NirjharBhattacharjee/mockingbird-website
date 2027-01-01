@@ -1,0 +1,16 @@
+{
+  "alt": "A battery in the corner counts up from empty. With each step a letter of CHARGE lights up in front of a masked android, until the battery is full and the whole title glows beside its face. Music, no speech.",
+  "width": 1920,
+  "height": 804,
+  "widths": [
+    640,
+    1280,
+    1600
+  ],
+  "folder": "films",
+  "version": "4d77c9b7",
+  "credit": "charge",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABwBACdASogAA0APt1apkyopSOiMAgBEBuJbACdMoAlwRfhCvysSm6EROTOUAD+8NrKF5RKvkgH4XgSwXmCuXvp/PiAmEVcGM/YRTGRA4Mhf0g9dKSgvNg0QXH4lKA8Nycj6lThOqTaGkKNtUy3h7C1jxpAVJg7+JeZvsRRT8MBIQeqEDANLRpgS/0dF3hdSplDlJIH1f22QL8gmnUkhqmbRR3EWGW2aDWq/G8kAAA="
+  }
+}

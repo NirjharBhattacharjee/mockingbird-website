@@ -1,0 +1,23 @@
+{
+  "alt": "The Finish page: sliders for grain, halation, bloom, diffusion, vignette and sharpening, with the grain's size and colour, and a waveform",
+  "width": 2624,
+  "height": 664,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "7d60f230",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAABwAwCdASogAAgAPt1kqU2opaQiMAgBEBuJZQAAW+qhIn12gAAA/u7WOg4kng5mKJtdDx4wPlBboLEKIdFDub7EzoSs6MjviFLyeCl6CpWbWIWlYYHXZ+3vycQC4IRYwh/CAA==",
+    "latte": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASogAAgAPt1cp0yopSOiMAgBEBuJZwDImGlPLsINoJEgAP75upbdJzlNnWoOyErnRRHr+wA43zrFKfd3b7CQKQggGMkqP3RVhKPdXmzBC+kBKkEZBVxgAA=="
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "alt": "The agent asks before it makes the final video: Use the titles and graphics you've seen in Sintel? with No and Yes buttons",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "858ebadf",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADwBACdASogABQAPt1UqUyopCQiMBgMARAbiWUAyrQ1f5yRAkg/NOsdl341SsIZFCAA/uwyL0p8zJtr1wXnz1b/4+OZGMYOVwJSH4cuzdydF846my/cbgpph8UwHSM+Xy3ippsbSfIOVnvdMWqGd7HqYYSvgYGQar9wGsu6EgAAAA==",
+    "latte": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBACdASogABQAPt1mq1EopSOiqAgBEBuJYwDH5Fn+NObiVfkoNXBsg+AAAP7zrpcB+0ohbIJhW7q5zZGeaVdbTDY+mfyOz6aBMzlEmgCQzm8AS7pZTl+qfU+qBulGIFvbiJS+aFVZ4hZai3cxL6DBICVJhJZ3l/VLejRdH3i+kvWzFyQwXvteLUTxN35Pn3AAAA=="
+  }
+}

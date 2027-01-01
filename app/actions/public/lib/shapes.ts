@@ -1,24 +1,14 @@
 // The shapes the pixel field's "transition element" re-forms into, one per
 // scene. Each is drawn once on a tiny offscreen canvas, one canvas pixel per
-// grid cell, and read back as cells. Most are Nerd Font icons.
+// grid cell, and read back as cells. Some are Nerd Font icons, and those with
+// a life of their own have a file each in shapes/.
 
 import type { Role } from './palette.ts'
+import { type Cell, FONT, type Layer, type Shape, extrude, glyph, rasterize } from './shape-kit.ts'
+import { wheel } from './shapes/wheel.ts'
 
-export interface Cell {
-  x: number
-  y: number
-  role: Role
-  /** shapes with parts number them from 1 (the engine's four stages) */
-  group: number
-  /** depth in cells, toward the viewer; flat shapes leave it out */
-  z?: number
-  /** how far into the distance, 1-3: darkens it like depth does */
-  fade?: number
-  /** on a ring around the middle: it orbits there, always facing you */
-  ring?: { radius: number; angle: number }
-}
-
-export const FONT = '"JetBrains Mono Nerd", "JetBrains Mono Nerd Icons"'
+/** The shapes with a file of their own. */
+export const SHAPES: Record<string, Shape> = { wheel }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -26,51 +16,12 @@ const ICON = {
   scissors: '\uf0c4',
   magic: '\uf0d0',
   eyedropper: '\uf1fb',
-  terminal: '\uf489',
   film: '\uf008',
 }
 
 /** Resolves once the shapes' glyphs can be drawn on a canvas. */
 export function loadShapeFonts(): Promise<unknown> {
-  return document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')).catch(() => {})
-}
-
-type Draw = (ctx: CanvasRenderingContext2D, size: number) => void
-interface Layer {
-  role: Role
-  group?: number
-  draw: Draw
-}
-
-function rasterize(size: number, layers: Layer[]): Cell[] {
-  let canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  let ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  let cells = new Map<number, Cell>()
-  for (let layer of layers) {
-    ctx.clearRect(0, 0, size, size)
-    ctx.fillStyle = ctx.strokeStyle = '#fff'
-    layer.draw(ctx, size)
-    let alpha = ctx.getImageData(0, 0, size, size).data
-    for (let i = 0; i < size * size; i++) {
-      if (alpha[i * 4 + 3] > 110) cells.set(i, { x: i % size, y: Math.floor(i / size), role: layer.role, group: layer.group ?? 0 })
-    }
-  }
-  return [...cells.values()]
-}
-
-/** Draws `text` with its ink centered on (cx, cy), scaled to fit a `box`-sized square. */
-function glyph(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, box: number, weight = 400) {
-  ctx.font = `${weight} 100px ${FONT}`
-  let m = ctx.measureText(text)
-  let w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight
-  let h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
-  let s = box / Math.max(w, h, 1)
-  ctx.save()
-  ctx.translate(cx, cy)
-  ctx.scale(s, s)
-  ctx.fillText(text, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
-  ctx.restore()
+  return Promise.all([document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')), document.fonts.load(`800 40px ${FONT}`, '{}?')]).catch(() => {})
 }
 
 const icon = (code: string, role: Role, scale = 0.86): Layer => ({
@@ -116,12 +67,11 @@ export function sampleLogo(img: HTMLImageElement, w: number): { w: number; h: nu
 
 /**
  * How a scene's shape moves in 3D: `sway` turns it back and forth around its
- * vertical axis (radians), `spin` turns it continuously (radians a second),
- * and `holdOnTouch` eases it to face you while the pointer is over it.
+ * vertical axis (radians), and `holdOnTouch` eases it to face you while the
+ * pointer is over it. None goes all the way round: edge-on it's only a line.
  */
 export interface Motion {
   sway?: number
-  spin?: number
   holdOnTouch?: boolean
   /** a fixed lean toward you around the horizontal axis, radians */
   tilt?: number
@@ -136,53 +86,19 @@ export const SWAY: Motion = { sway: 0.22, holdOnTouch: true }
 export const MOTION: Record<string, Motion> = {
   // the bird in the middle sways; the four stages orbit it once every 24s
   pipeline: { sway: 0.6, tilt: 0.55, orbit: (2 * Math.PI) / 24 },
-  // the lock turns on its own, leans so you see its top, and holds still
-  // facing you while you touch it
-  lock: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
+  // the lock swings far enough to show its side, leans so you see its top, and
+  // holds still facing you while you touch it
+  lock: { sway: 0.75, tilt: 0.26, holdOnTouch: true },
   // the road stays put: you're driving down it
   road: {},
-  // the editor's window swings gently, like a screen on a desk
-  window: { sway: 0.32, tilt: 0.18, holdOnTouch: true },
-  // the film strip and the colour wheel turn like the lock
-  film: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
-  wheel: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
-}
-
-/**
- * Each section's world, by its shape: how its ambient pixels move.
- * flock drifts across in formation, rise floats up (dust, embers), orbit
- * circles the middle, fall rains down like a scrolling log, motes drift out
- * and get pulled back (nothing leaves), rush streams out to the sides.
- */
-export type Ambient = 'flock' | 'rise' | 'orbit' | 'fall' | 'motes' | 'rush'
-
-export const AMBIENT: Record<string, Ambient> = {
-  bird: 'flock',
-  pipeline: 'orbit',
-  window: 'motes',
-  wheel: 'rise',
-  film: 'rush',
-  terminal: 'fall',
-  lock: 'motes',
-  road: 'rush',
-  heart: 'rise',
+  // the film strip swings like the lock
+  film: { sway: 0.75, tilt: 0.26, holdOnTouch: true },
+  // the colour wheel only sways: you're reading it
+  wheel: { sway: 0.3, tilt: 0.16, holdOnTouch: true },
 }
 
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
 export const RING = 0.62
-
-/** Gives a flat shape thickness: its face in front, its border repeated back as walls. */
-export function extrude(face: Cell[], depth: number, step = 2): Cell[] {
-  let cells: Cell[] = face.map((c) => ({ ...c, z: depth / 2 }))
-  for (let z = -depth / 2; z < depth / 2; z += step) for (let c of edge(face)) cells.push({ ...c, z })
-  return cells
-}
-
-/** The cells on a shape's own border: the ones with an empty neighbor. */
-function edge(cells: Cell[]): Cell[] {
-  let filled = new Set(cells.map((c) => `${c.x},${c.y}`))
-  return cells.filter((c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !filled.has(`${c.x + dx},${c.y + dy}`)))
-}
 
 /** The one-cell ring around a shape: every empty cell touching it, diagonals included. */
 export function outline(cells: { x: number; y: number }[]): { x: number; y: number }[] {
@@ -202,14 +118,8 @@ export function outline(cells: { x: number; y: number }[]): { x: number; y: numb
 
 /** Cells of the shape called `name`, fitted to a `size`-cell square. */
 export function buildShape(name: string, size: number, logo: HTMLImageElement | null): Cell[] {
+  if (SHAPES[name]) return SHAPES[name].build(size)
   switch (name) {
-    case 'bird': {
-      if (!logo) return []
-      let s = sampleLogo(logo, Math.round(size * 0.68))
-      let ox = Math.round((size - s.w) / 2)
-      let oy = Math.round((size - s.h) / 2)
-      return s.cells.map((c) => ({ ...c, x: c.x + ox, y: c.y + oy }))
-    }
     case 'pipeline': {
       // The engine: a solid pixel mockingbird in the middle, and see → cut →
       // draw → grade on a ring around it, joined by a dotted orbit.
@@ -243,80 +153,8 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
       }))
       return [...bird, ...icons, ...path]
     }
-    case 'terminal':
-      return rasterize(size, [icon(ICON.terminal, 'green')])
     case 'film':
       return extrude(rasterize(size, [icon(ICON.film, 'sky', 0.98)]), Math.max(4, Math.round(size * 0.08)))
-    case 'wheel': {
-      // A colour wheel like a grade's: six hues round a ring, and the
-      // balance point in the middle.
-      let hues: Role[] = ['red', 'peach', 'yellow', 'green', 'sky', 'mauve']
-      let face = rasterize(size, [
-        ...hues.map((role, i): Layer => ({
-          role,
-          draw: (ctx, s) => {
-            let a = (i * Math.PI) / 3 - Math.PI / 2
-            ctx.beginPath()
-            ctx.arc(s / 2, s / 2, s * 0.44, a + 0.04, a + Math.PI / 3 - 0.04)
-            ctx.arc(s / 2, s / 2, s * 0.26, a + Math.PI / 3 - 0.06, a + 0.06, true)
-            ctx.fill()
-          },
-        })),
-        { role: 'lavender', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s / 2, s / 2, s * 0.08, 0, Math.PI * 2), ctx.fill()) },
-      ])
-      return extrude(face, Math.max(4, Math.round(size * 0.08)))
-    }
-    case 'window': {
-      // The editor: a window with three lights, the project list down the
-      // left, the video with a play button, and clips along the timeline.
-      let face = rasterize(size, [
-        {
-          role: 'lavender',
-          draw: (ctx, s) => {
-            ctx.lineWidth = Math.max(2, Math.round(s * 0.03))
-            ctx.beginPath()
-            ctx.roundRect(s * 0.06, s * 0.17, s * 0.88, s * 0.66, s * 0.03)
-            ctx.stroke()
-            ctx.fillRect(s * 0.06, s * 0.17, s * 0.88, s * 0.07)
-            // the list's edge
-            ctx.fillRect(s * 0.27, s * 0.24, Math.max(1, s * 0.012), s * 0.59)
-          },
-        },
-        { role: 'red', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s * 0.11, s * 0.205, s * 0.016, 0, Math.PI * 2), ctx.fill()) },
-        { role: 'yellow', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s * 0.155, s * 0.205, s * 0.016, 0, Math.PI * 2), ctx.fill()) },
-        { role: 'green', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s * 0.2, s * 0.205, s * 0.016, 0, Math.PI * 2), ctx.fill()) },
-        {
-          role: 'mid',
-          draw: (ctx, s) => {
-            for (let i = 0; i < 5; i++) ctx.fillRect(s * 0.1, s * (0.3 + i * 0.07), s * (i % 2 ? 0.1 : 0.13), s * 0.025)
-          },
-        },
-        {
-          role: 'sky',
-          draw: (ctx, s) => {
-            ctx.beginPath()
-            ctx.roundRect(s * 0.33, s * 0.29, s * 0.55, s * 0.3, s * 0.02)
-            ctx.fill()
-            // the play button, cut out of the video
-            ctx.globalCompositeOperation = 'destination-out'
-            ctx.beginPath()
-            ctx.moveTo(s * 0.575, s * 0.37)
-            ctx.lineTo(s * 0.575, s * 0.51)
-            ctx.lineTo(s * 0.67, s * 0.44)
-            ctx.fill()
-            ctx.globalCompositeOperation = 'source-over'
-          },
-        },
-        {
-          role: 'peach',
-          draw: (ctx, s) => {
-            for (let [x, w] of [[0.33, 0.16], [0.51, 0.22], [0.75, 0.13]]) ctx.fillRect(s * x, s * 0.66, s * w, s * 0.05)
-          },
-        },
-        { role: 'mauve', draw: (ctx, s) => ctx.fillRect(s * 0.42, s * 0.735, s * 0.3, s * 0.035) },
-      ])
-      return extrude(face, Math.max(4, Math.round(size * 0.06)))
-    }
     case 'lock': {
       // A padlock: a riveted body with a keyhole shaped like the bird, and a
       // shackle (group 1, so it can lift) with a peach highlight down one side.
@@ -397,25 +235,6 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
           else if (d < line * 0.7) cells.push({ x, y, role: 'yellow', group: 1, fade })
           else if (d > half + line && Math.random() < (0.06 + 0.5 * q) * edge)
             cells.push({ x, y, role: 'green', group: 0, fade })
-        }
-      }
-      return cells
-    }
-    case 'heart': {
-      // The classic heart curve, (x² + y² − 1)³ ≤ x²y³, shaded as if lit from
-      // the upper left: a glossy highlight on the left lobe, the lower right
-      // falling into shadow.
-      let cells: Cell[] = []
-      let k = size * 0.42
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          let hx = (x + 0.5 - size / 2) / k
-          let hy = (size * 0.555 - y - 0.5) / k
-          if ((hx * hx + hy * hy - 1) ** 3 > hx * hx * hy ** 3) continue
-          // shading bands curve round the light, so the surface reads as round
-          let gloss = Math.hypot((hx + 0.6) * 0.8, (hy - 0.65) * 1.5) < 0.16
-          let dark = Math.hypot(hx + 0.5, hy - 0.6)
-          cells.push({ x, y, role: gloss ? 'crest' : 'red', group: 0, fade: dark > 1.55 ? 2 : dark > 1.2 ? 1 : undefined })
         }
       }
       return cells

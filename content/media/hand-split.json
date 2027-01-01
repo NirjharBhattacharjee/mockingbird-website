@@ -1,0 +1,22 @@
+{
+  "alt": "The Split button above the timeline, and the playhead in the middle of the first clip, where it would be cut",
+  "width": 1800,
+  "height": 396,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "7ef65bcf",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "tears",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASogAAcAPt1eqU2opSQiMAgBEBuJYwCdACIChqguykQmwAD+7on/BlrgNo5pRxoZKuPv3hR87oGrRktDNYvFN2XyU/T6iK0kgCo8APnff5MxcAAA",
+    "latte": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQBACdASogAAcAPt1apkyopSOiMAgBEBuJYgCdMoGv/gOetnlBfWQFgAD+79cp7XRdaPh9ZhZkJcOEF5L06vmA+4/xsrKFidI9qmUgQaKEN+tow22iU8AA"
+  }
+}

@@ -1,95 +1,97 @@
 import { type Handle, unsafeHTML } from 'remix/component'
 
-import { DOCS, type Doc, docHref, docsBlob } from '../docs.ts'
-import { Footer, Nav } from '../ui/layout.tsx'
-import { links } from '../ui/links.ts'
-import { cx } from './public/lib/events.ts'
-import { Document } from './document.tsx'
+import type { DocPage } from '../docs.ts'
+import type { Doc } from '../docs-markdown.ts'
+import { plainHref } from '../docs-plain.ts'
+import { DocsFrame } from '../ui/docs-frame.tsx'
+import { JsonLd, filmObject } from '../ui/json-ld.tsx'
+import { FilmPlayers } from './public/film-player.tsx'
 
 const SITE_REPO = 'https://github.com/NirjharBhattacharjee/mockingbird-website'
 
-export function DocsPage(handle: Handle<{ doc: Doc }>) {
+function Contents(handle: Handle<{ toc: Doc['toc'] }>) {
+  return () => (
+    <ul>
+      {handle.props.toc.map((heading) => (
+        <li>
+          <a href={`#${heading.id}`}>{heading.text}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Step(handle: Handle<{ to?: DocPage; rel: 'prev' | 'next' }>) {
   return () => {
-    let { doc } = handle.props
+    let { to, rel } = handle.props
+    if (!to) return <span />
     return (
-      <Document title={`${doc.title} — mockingbird docs`} description={doc.blurb} path={docHref(doc.slug)}>
-        <Nav current={docHref(doc.slug)} />
-        <div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-36 pb-24 md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_14rem]">
-          <nav aria-label="Docs" class="md:sticky md:top-32 md:self-start">
-            <ul class="flex gap-x-4 gap-y-1 overflow-x-auto text-[15px] md:flex-col md:overflow-visible">
-              {DOCS.map((d) => (
-                <li class="shrink-0">
-                  <a
-                    href={docHref(d.slug)}
-                    aria-current={d.slug === doc.slug ? 'page' : undefined}
-                    class={cx(
-                      'block border-l-2 py-1 pl-3',
-                      d.slug === doc.slug ? 'border-sky font-bold text-text' : 'border-transparent text-soft hover:text-text',
-                    )}
-                  >
-                    {d.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <main class="min-w-0">
-            <h1 class="text-[38px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text sm:text-[48px]">{doc.title}</h1>
-            <p class="mt-3 text-[17px] text-soft">{doc.blurb}</p>
-            <article class="doc mt-8" innerHTML={unsafeHTML(doc.html)} />
-            <p class="mt-16 border-t border-surface0 pt-5 text-[14px] text-overlay">
-              {doc.site ? (
-                <>
-                  This page is written for this site: <code>content/docs/{doc.file}</code>.{' '}
-                  <a class="link" href={`${SITE_REPO}/blob/main/content/docs/${doc.file}`}>
-                    Edit it on GitHub
-                  </a>
-                </>
-              ) : (
-                <>
-                  This page is <code>docs/{doc.file}</code> in the mockingbird repo.{' '}
-                  <a class="link" href={`${docsBlob}/docs/${doc.file}`}>
-                    Edit it on GitHub
-                  </a>
-                </>
-              )}
-            </p>
-          </main>
-
-          {doc.toc.length > 1 && (
-            <nav aria-label="On this page" class="hidden xl:sticky xl:top-32 xl:block xl:self-start">
-              <p class="mb-2 text-[14px] font-bold text-text">On this page</p>
-              <ul class="space-y-1.5 text-[14px]">
-                {doc.toc.map((h) => (
-                  <li>
-                    <a href={`#${h.id}`} class="text-overlay hover:text-text">
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-        </div>
-        <Footer />
-      </Document>
+      <a href={to.href} rel={rel} class={`docs-step docs-step-${rel}`}>
+        <span>{rel === 'prev' ? 'Before this' : 'Next'}</span>
+        <strong>{to.title}</strong>
+      </a>
     )
   }
 }
 
-export function NotFoundPage() {
-  return () => (
-    <Document title="Not found — mockingbird">
-      <Nav />
-      <main class="mx-auto max-w-[1200px] px-4 pt-40 pb-40">
-        <h1 class="text-[38px] font-extrabold tracking-[-0.035em] text-text">There's no page here</h1>
-        <p class="mt-3 text-[17px] text-soft">
-          Check the address, or start from the <a class="link" href={links.docs}>user guide</a> or the{' '}
-          <a class="link" href="/">home page</a>.
+export function DocsPage(handle: Handle<{ doc: Doc }>) {
+  return () => {
+    let { doc } = handle.props
+    let contents = doc.toc.length > 1
+    let films = [...doc.html.matchAll(/ data-film="([^"]+)"/g)].map(([, name]) => name)
+    return (
+      <DocsFrame
+        page={doc}
+        title={`${doc.title} · mockingbird docs`}
+        aside={
+          <nav aria-label="On this page" class="docs-contents">
+            {contents && (
+              <>
+                <p>On this page</p>
+                <Contents toc={doc.toc} />
+              </>
+            )}
+          </nav>
+        }
+      >
+        <h1 class="docs-title">{doc.title}</h1>
+        <p class="docs-lede">{doc.description}</p>
+        <p class="docs-for-agents">
+          <button type="button" class="copy" data-copy={plainHref(doc.href)}>
+            <span aria-live="polite">Copy page</span>
+          </button>
+          <a href={plainHref(doc.href)} data-rmx-document="">
+            Read it as Markdown
+          </a>
+          {doc.html.includes('<details class="fold') && (
+            <button type="button" class="copy" data-folds="">
+              Show all the details
+            </button>
+          )}
         </p>
-      </main>
-      <Footer />
-    </Document>
-  )
+        {contents && (
+          <details class="docs-contents-fold">
+            <summary>On this page</summary>
+            <Contents toc={doc.toc} />
+          </details>
+        )}
+        <article class="doc" innerHTML={unsafeHTML(doc.html)} />
+        {films.length > 0 && (
+          <>
+            <JsonLd data={films.map((name) => filmObject(name))} />
+            <FilmPlayers path={doc.path} />
+          </>
+        )}
+        <nav aria-label="Previous and next page" class="docs-steps">
+          <Step to={doc.previous} rel="prev" />
+          <Step to={doc.next} rel="next" />
+        </nav>
+        <p class="docs-edit mt-6 text-[0.875rem]">
+          <a class="link" href={`${SITE_REPO}/edit/main/content/docs/${doc.file}`}>
+            Edit this page on GitHub
+          </a>
+        </p>
+      </DocsFrame>
+    )
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "alt": "The Changes tab lists what the agent did, with a picture of each clip it added, and a button that says Keep this version",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "e551a025",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAwBACdASogABQAPt1WpUyopKOiN/VYARAbiWUAzFhHcHUv0htE7b4jQAAA/u7t58D5kWpLX1kra2NAEcOLde4ZBJyVK88ZneQiVe95L7RSqA0QW+0Yy8VoIZJTemaFY1mzY4CYcV6nXaqHslkS+gzgDD48yuAhWx7wAAAA",
+    "latte": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBACdASogABQAPt1orFEopaQiqAgBEBuJZQDKtFnl3fU76XXqDjj3q5YAAP71BrlefNtuKfvVQEF6sccTol+AIo24/CJ0onGtZe6bXAvDnEhONDP/FnclHAtU20jOE3Ku7zTvp09AFO6TiVQNTPwT6x2Tl8vWB0cpcKYaSH6Ngi1GF/gyzbCe2kVnDZ5BnOgAAA=="
+  }
+}

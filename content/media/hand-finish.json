@@ -1,0 +1,20 @@
+{
+  "alt": "On the Finish page somebody drags Bloom up, and the bright parts of the film glow. Then they drag Vignette to the left, and the corners get darker.",
+  "width": 1760,
+  "height": 910,
+  "widths": [
+    1000,
+    1600
+  ],
+  "folder": "hands",
+  "version": "eeca8777",
+  "flavours": [
+    "mocha",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACQBACdASogABEAPt1kqU+opaOiKAqpEBuJQBjP74Am9rrITM6w6Ao/G14W3FAA/vaGP/rq9rQTt+EVqyt95LohptFpRTF21EqbCI73YpRucN8gt5Dg3uBDrYLmlhyvtUNRi5ljQtGsKCYjfgJdtNyBuYjGa6voazUE/y+qF8QxNgQuH05MxSJuAAA=",
+    "latte": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABwBACdASogABEAPt1kqk+opaOiKAqpEBuJQBerZYBUIgb4hyfpB3kaV3FHAAD+9+bX/PrdfqEbHb9+mYl/ZvPA6xYVByvqWeBNZ4zJZrG0798evGV8KSlOHsrzuh4HbN5Ir/dn6IDeftIzJwCYajkZPIWCU4WaLtTEISq8OAv8w3qloDGkQB6MzeNqe9V2XMewAA=="
+  }
+}

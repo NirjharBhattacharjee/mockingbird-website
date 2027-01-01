@@ -1,0 +1,22 @@
+{
+  "alt": "Every word of the captions in a list: Why don't you just admit that you're freaked out by my robot hand? The app says: Select a word that was heard wrong to fix it",
+  "width": 1800,
+  "height": 396,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "9544cf68",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "tears",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAAcAPt1apkyopSOiMAgBEBuJZwAAex1kSgAA/u+Ca+iGC2/I4hyTgDEDpzaAgAA=",
+    "latte": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAgCdASogAAcAPt1cpkyopSOiMAgBEBuJaR9AAAU4gAD+8E7DVhE/YrfPev/GL9xFvq15gegAAA=="
+  }
+}

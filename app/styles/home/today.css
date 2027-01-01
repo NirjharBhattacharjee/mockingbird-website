@@ -1,0 +1,227 @@
+/* #today: app/actions/home/today.tsx. A real terminal, the folder beside it, and
+   the film that came out. public/replay.tsx plays it back. */
+.today {
+  display: grid;
+  gap: 2rem;
+}
+.today-left {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.term {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--crust);
+}
+.term-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem 0.5rem 1.5rem;
+  background: var(--surface0);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.term-top button {
+  cursor: pointer;
+  padding: 0.35rem 0.75rem;
+  background: var(--crust);
+  color: var(--text);
+  font: inherit;
+}
+.term-top button:hover {
+  background: var(--text);
+  color: var(--crust);
+}
+.term-screen {
+  position: relative;
+  flex: none;
+  height: min(28rem, 62svh);
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  padding: 1.25rem 1.5rem;
+  color: var(--subtext1);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  scrollbar-color: var(--surface2) transparent;
+  scrollbar-width: thin;
+}
+.term-turn {
+  position: relative;
+}
+.term-turn + .term-turn {
+  margin-top: 1.5rem;
+}
+.term-you {
+  position: relative;
+  padding: 0.35rem 1rem 0.35rem 2.25rem;
+  margin-inline: -0.75rem;
+  background: var(--surface0);
+  color: var(--text);
+  font-weight: 700;
+}
+.term-you::before {
+  content: "❯";
+  content: "❯" / "";
+  position: absolute;
+  left: 0.75rem;
+  color: var(--hue-ink);
+}
+.term-you[data-typing]::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 1px;
+  background: var(--hue-ink);
+  vertical-align: -0.2em;
+}
+.term-answer {
+  padding: 1rem 0 0 1.5rem;
+}
+.term-did {
+  color: var(--subtle-ink);
+}
+.term-did span {
+  display: block;
+  color: var(--teal-ink);
+}
+.term-did span::before {
+  content: "⎿ ";
+  content: "⎿ " / "";
+  color: var(--subtle-ink);
+}
+.term-says {
+  position: relative;
+  color: var(--text);
+}
+.term-did + .term-says {
+  margin-top: 0.75rem;
+}
+/* the dot Claude Code puts before what it says */
+.term-says::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: -1.35rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.term-says > * + * {
+  margin-top: 0.75rem;
+}
+.term-says p:has(> strong:only-child) + ul {
+  margin-top: 0;
+}
+.term-says li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.term-says li::before {
+  content: "-";
+  content: "-" / "";
+  position: absolute;
+  left: 0;
+}
+.term-says code {
+  color: var(--lavender-ink);
+  overflow-wrap: anywhere;
+}
+.term-done {
+  margin-top: 1rem;
+  color: var(--subtle-ink);
+}
+.term-done::before {
+  content: "✻ ";
+  content: "✻ " / "";
+}
+.term-doing {
+  position: absolute;
+  left: 0;
+  padding-top: 1rem;
+  color: var(--peach-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* what hasn't come yet keeps its place, and a screen reader can already read it */
+[data-replay] [data-coming] {
+  opacity: 0;
+}
+
+.today-files p {
+  color: var(--text);
+  font-weight: 800;
+}
+.today-files li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  border-top: 1px solid var(--surface1);
+  padding-block: 0.45rem;
+  color: var(--subtext1);
+}
+.today-files ul {
+  margin-top: 0.5rem;
+}
+.today-files code {
+  color: var(--text);
+}
+/* a file that has just come */
+@media (prefers-reduced-motion: no-preference) {
+  [data-replaying] .today-files li[data-came]:not([data-coming]) {
+    animation: file-came 1.4s ease-out;
+  }
+}
+@keyframes file-came {
+  from { background: color-mix(in oklab, var(--hue), transparent 55%); }
+}
+.today-after {
+  max-width: 65ch;
+  margin-top: 1.5rem;
+  color: var(--subtext1);
+}
+
+@media (min-width: 640px) {
+  .today-files code {
+    flex: none;
+    width: 23ch;
+  }
+}
+@media (min-width: 900px) {
+  .today {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+  .today-left {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  /* as tall as the film beside it, whatever is in it */
+  .term-screen {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    contain: size;
+  }
+}
+/* a phone: the film is as big as a phone shows it beside its words */
+@media (max-width: 899px) {
+  .today .film {
+    width: min(100%, 17rem);
+    margin-inline: auto;
+  }
+  .term-screen {
+    padding: 1rem;
+    font-size: 0.8125rem;
+  }
+}
+/* there's nothing to replay with */
+@media (scripting: none) {
+  .term-top button {
+    display: none;
+  }
+}

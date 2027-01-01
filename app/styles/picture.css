@@ -1,0 +1,65 @@
+/* Pictures: app/ui/picture.tsx, and public/pictures.tsx for what moves. */
+
+/* Corners cut in steps, like pixel art. --px-step is one pixel of them. */
+@utility px-corners {
+  --px-step: 4px;
+  clip-path: polygon(
+    0 calc(var(--px-step) * 3), var(--px-step) calc(var(--px-step) * 3), var(--px-step) calc(var(--px-step) * 2),
+    calc(var(--px-step) * 2) calc(var(--px-step) * 2), calc(var(--px-step) * 2) var(--px-step), calc(var(--px-step) * 3) var(--px-step),
+    calc(var(--px-step) * 3) 0, calc(100% - var(--px-step) * 3) 0, calc(100% - var(--px-step) * 3) var(--px-step),
+    calc(100% - var(--px-step) * 2) var(--px-step), calc(100% - var(--px-step) * 2) calc(var(--px-step) * 2),
+    calc(100% - var(--px-step)) calc(var(--px-step) * 2), calc(100% - var(--px-step)) calc(var(--px-step) * 3), 100% calc(var(--px-step) * 3),
+    100% calc(100% - var(--px-step) * 3), calc(100% - var(--px-step)) calc(100% - var(--px-step) * 3),
+    calc(100% - var(--px-step)) calc(100% - var(--px-step) * 2), calc(100% - var(--px-step) * 2) calc(100% - var(--px-step) * 2),
+    calc(100% - var(--px-step) * 2) calc(100% - var(--px-step)), calc(100% - var(--px-step) * 3) calc(100% - var(--px-step)),
+    calc(100% - var(--px-step) * 3) 100%, calc(var(--px-step) * 3) 100%, calc(var(--px-step) * 3) calc(100% - var(--px-step)),
+    calc(var(--px-step) * 2) calc(100% - var(--px-step)), calc(var(--px-step) * 2) calc(100% - var(--px-step) * 2),
+    var(--px-step) calc(100% - var(--px-step) * 2), var(--px-step) calc(100% - var(--px-step) * 3), 0 calc(100% - var(--px-step) * 3)
+  );
+}
+
+.picture-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--mantle) var(--mosaic-any, var(--mosaic-mocha)) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+[data-flavor="latte"] .picture-frame { background-image: var(--mosaic-any, var(--mosaic-latte, var(--mosaic-mocha))); }
+/* a phone has a picture of its own here, in its own shape */
+@media (max-width: 767px) {
+  .picture-frame[data-narrow] {
+    aspect-ratio: var(--narrow) !important;
+    background-image: none;
+  }
+}
+
+.picture-frame :where(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+.picture-frame img {
+  object-fit: cover;
+  /* the alt text, while it loads or if it can't */
+  color: var(--subtext1);
+  font-size: 0.875rem;
+}
+/* waiting to come on screen: only its mosaic shows */
+.picture-frame[data-waiting] img {
+  opacity: 0;
+}
+/* the cells it sharpens out of, drawn one canvas pixel each */
+.picture-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.picture figcaption {
+  margin-top: 0.75rem;
+  max-width: 65ch;
+  color: var(--subtext1);
+  font-size: 0.875rem;
+}

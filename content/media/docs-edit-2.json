@@ -1,0 +1,22 @@
+{
+  "alt": "The same timeline, a little shorter: the second clip now ends sooner",
+  "width": 1624,
+  "height": 378,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "22abafcc",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABwAwCdASogAAcAPt1qqU4opqQiMAgBEBuJZQABHusn7we0eAAA/vt2TgJJk0Z/LkJPE0lAxI6da4wjLI9mFvIBXTIrKyd3NABQHxWFDirTDNStuoeQx1Jn2N6svhwAAAA=",
+    "latte": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwAwCdASogAAcAPt0+s1SooiWjmAEQG4llAABTpEMM/tHgAP7wCjT98Obb9elvmsJntGy42++4HNCrleOneXCZ7DlcXXjfQz4VdzT4Gxsgu95ickA9ccNggAA="
+  }
+}

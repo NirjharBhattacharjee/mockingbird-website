@@ -1,0 +1,163 @@
+/* #motion: app/actions/home/motion.tsx. The title as wide as the screen, and
+   under it some of the agent's code. The piece that's being drawn is lit. */
+.section-motion {
+  /* 100vw has the scrollbar in it */
+  overflow-x: clip;
+}
+/* one line, with what it means beside it, so the title starts right under both */
+.section-motion .section-head .section-title {
+  max-width: none;
+}
+@media (min-width: 1024px) {
+  .section-motion .section-head .section-words.section-words {
+    grid-template-columns: max-content minmax(0, 52ch);
+    justify-content: space-between;
+  }
+  .section-motion .section-lede {
+    font-size: 1rem;
+  }
+}
+.motion-pair {
+  display: grid;
+  gap: 1.5rem;
+}
+.motion-pair > .film {
+  display: contents;
+}
+.motion-pair .film figcaption {
+  margin-top: 0;
+}
+.motion-pair .film-player {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  clip-path: none;
+}
+/* never taller than the screen: it loses a little of its top and bottom instead */
+.motion-pair .film-player:not(:fullscreen) .film-frame {
+  max-height: max(20rem, 100svh - 15.5rem);
+  width: 100%;
+}
+.motion-pair .film-player:not(:fullscreen) video {
+  object-fit: cover;
+}
+.motion-pair .film-bar {
+  padding-inline: max(1rem, 50% - 660px);
+  border-inline: 0;
+}
+.motion-says {
+  color: var(--subtext1);
+}
+.motion-says a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.motion-code {
+  display: grid;
+  gap: 1rem;
+}
+.motion-code li {
+  /* keeps the pixels behind the page from speckling small type */
+  background: color-mix(in oklab, var(--crust), transparent 25%);
+  position: relative;
+  padding: 0.85rem 0.75rem 0.85rem 1.25rem;
+  transition: opacity 0.2s;
+}
+/* how far this piece of the film has played */
+.motion-code li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(var(--red) calc(var(--done, 0) * 100%), var(--surface1) 0);
+}
+.motion-code li:not([data-now])::before {
+  background: var(--surface0);
+}
+.motion-code li:hover:not([data-now])::before {
+  background: var(--red);
+}
+[data-lit] > .motion-code li:not([data-now], :hover, :focus-within) {
+  opacity: 0.55;
+}
+.motion-code a {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+/* all of a piece is its link */
+.motion-code a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.motion-code a:focus-visible {
+  outline: 0;
+}
+.motion-code a:focus-visible::after {
+  outline: 2px solid var(--sky);
+}
+.motion-code li:is([data-now], :hover) a {
+  color: var(--red-ink);
+}
+.motion-code pre {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  margin-top: 0.25rem;
+  color: var(--subtext1);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.motion-line {
+  color: var(--overlay-ink);
+  user-select: none;
+}
+.code-note { color: var(--subtle-ink); }
+.code-key { color: var(--mauve-ink); }
+.code-word { color: var(--green-ink); }
+.code-number { color: var(--peach-ink); }
+.code-dab {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35ch;
+  border: 1px solid var(--surface2);
+  vertical-align: -0.05em;
+}
+/* narrow: the film stays in sight while you press the code */
+@media (max-width: 1023px) {
+  .motion-pair {
+    display: flex;
+    flex-direction: column;
+  }
+  .motion-pair .film-player {
+    position: sticky;
+    z-index: 2;
+    top: var(--nav);
+  }
+}
+/* under the code: whose film it is, and where the rest of the code is */
+.motion-pair .film figcaption {
+  order: 1;
+}
+.motion-says {
+  order: 2;
+}
+@media (min-width: 1024px) {
+  .motion-code {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .motion-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+  }
+  .motion-pair .film-player,
+  .motion-code {
+    grid-column: 1 / -1;
+  }
+}

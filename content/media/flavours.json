@@ -1,0 +1,23 @@
+{
+  "alt": "The app with a finished trailer: the conversation, the film beside it with the caption Scales!, and 21 clips with their voices and music on the timeline",
+  "width": 3440,
+  "height": 1480,
+  "widths": [
+    1600,
+    2400,
+    3440
+  ],
+  "folder": "shots",
+  "version": "33a4ad31",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABQBACdASogAA4APt1cpkyopSOiMAgBEBuJZQC7AGlfZgMe5+2GT3ZXm3YAAP79JLgX3Uq3BQMe29YyD6UM+hXgz8LogthGKWxd0XKvS1TD0RGyn/BA5HhXAEKtaloZOZ7CgASEGIXTR5bD95weBaxQ+uAAAA==",
+    "latte": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASogAA4APt1cpkyopSOiMAgBEBuJZQC2yGlfBv8yoFwDhl2/hGAA/v0wfqCQ0oCnUU+ZntI4y6CUN+hUN4hjgb3ADBIV7uKUnCKKq+QyXhEIh3IyMpyguNfr4/DQ8/W+KOIImrCdlDV7tubPIGQtkC7boAA="
+  }
+}

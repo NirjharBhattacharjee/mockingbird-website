@@ -1,0 +1,110 @@
+/* A page that answers one question: app/actions/guide-page.tsx. The headings
+   stand in a column of their own, so you can read down them to what you want. */
+.guide {
+  padding-block: 9.5rem clamp(5rem, 14vh, 9rem);
+}
+.guide-head h1 {
+  max-width: 17ch;
+  color: var(--text);
+  font-size: clamp(2.25rem, 6.4vw, 5.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.guide-answer {
+  max-width: 54ch;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  color: var(--text);
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.guide-checked {
+  margin-top: 1.25rem;
+  color: var(--subtle-ink);
+  font-size: 0.875rem;
+}
+.guide-checked a {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+.guide-checked a:hover {
+  color: var(--text);
+}
+.guide-section {
+  margin-top: clamp(4rem, 11vh, 7rem);
+}
+.guide-head + .guide-section {
+  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+.guide .doc {
+  margin-top: 0;
+}
+.guide-heading h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.guide-text > :first-child {
+  margin-top: 0;
+}
+.guide-film {
+  grid-column: 1 / -1;
+}
+.guide-text + .guide-film,
+.guide-film + .guide-text {
+  margin-top: 2.5rem;
+}
+/* on a phone each row is a few lines: the name with what's beside it, then the rest */
+@media (max-width: 639px) {
+  .guide :where(table, thead, tbody) {
+    display: block;
+  }
+  .guide tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 0.25rem 1.25rem;
+    border-top: 1px solid var(--surface0);
+    padding-block: 0.875rem;
+  }
+  .guide tbody tr:last-child {
+    border-bottom: 1px solid var(--surface0);
+  }
+  .guide :where(th, td) {
+    border: 0;
+    padding: 0;
+  }
+  .guide th {
+    background: none;
+    color: var(--subtle-ink);
+    font-weight: 400;
+  }
+  .guide td:first-child {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .guide :is(th, td):nth-child(2) {
+    max-width: 20ch;
+    text-align: right;
+  }
+  .guide :is(th, td):nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .guide-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 52rem);
+    column-gap: 4rem;
+  }
+  .guide-heading h2 {
+    position: sticky;
+    top: 8rem;
+  }
+  .guide-text {
+    grid-column: 2;
+  }
+}

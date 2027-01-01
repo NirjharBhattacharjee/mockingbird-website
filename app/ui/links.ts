@@ -1,26 +1,29 @@
+import { RELEASE } from '../release.ts'
+
 const REPO = 'https://github.com/NirjharBhattacharjee/mockingbird'
 
 export const links = {
   repo: REPO,
   releases: `${REPO}/releases`,
-  v1: `${REPO}/releases/tag/v1.0.0`,
+  release: `${REPO}/releases/tag/v${RELEASE.version}`,
   issues: `${REPO}/issues`,
   newIssue: `${REPO}/issues/new/choose`,
-  issue: (n: number) => `${REPO}/issues/${n}`,
   license: `${REPO}/blob/main/LICENSE`,
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
-  // the docs live on this site, rendered from the repo's docs/
   docs: '/docs',
-  start: '/docs/start',
+  start: '/docs/start/install',
+  firstEdit: '/docs/start/first-edit',
   editor: '/docs/editor',
-  engine: '/docs/engine',
-  troubleshooting: '/docs#troubleshooting',
-  manualInstall: '/docs#manual-install',
-  architecture: '/docs/architecture',
-  models: '/docs/models',
-  privacy: '/docs/privacy',
-  mcp: '/docs/mcp',
+  make: '/docs/make',
+  tools: '/docs/tools',
+  engine: '/docs/tools',
+  mcp: '/docs/tools',
+  troubleshooting: '/docs/help/troubleshooting',
+  manualInstall: `${REPO}/blob/staging/docs/README.md#manual-install`,
+  privacy: '/docs/help/privacy',
   philosophy: '/docs/philosophy',
+  /** For someone who has no agent yet. */
+  getAgent: '/docs/start/claude-code',
 }
 
 const DOWNLOAD = `${REPO}/releases/latest/download`

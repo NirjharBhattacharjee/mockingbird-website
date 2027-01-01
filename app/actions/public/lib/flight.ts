@@ -1,6 +1,5 @@
 // The last scene: fly the pixel bird yourself, seen from behind, over the
-// road. Nothing is captured until you take off (the button, or Space/Enter
-// with the scene in view). Esc, scrolling up or the land button give the page
+// road. Nothing is captured until you take off with the button. Esc, scrolling up or the land button give the page
 // back.
 //
 // This file owns the input and the motion; the pixel field draws it.
@@ -145,11 +144,6 @@ export function createFlight(onChange: (on: boolean) => void, signal: AbortSigna
     if (out) out.textContent = String(flight.count)
   }
 
-  function inView() {
-    let r = section?.getBoundingClientRect()
-    return Boolean(r && r.top < innerHeight * 0.45 && r.bottom > innerHeight * 0.55)
-  }
-
   function step(now: number, dt: number, w: number, h: number) {
     let f = dt / 16
     if (target) {
@@ -185,15 +179,8 @@ export function createFlight(onChange: (on: boolean) => void, signal: AbortSigna
   window.addEventListener(
     'keydown',
     (e) => {
+      if (!flight.on) return
       let key = e.key.toLowerCase()
-      if (!flight.on) {
-        // Space or Enter take off, unless they belong to a focused control
-        if ((key === ' ' || key === 'enter') && inView() && !(e.target instanceof Element && e.target.closest('a, button, input, select, textarea'))) {
-          e.preventDefault()
-          start()
-        }
-        return
-      }
       if (e.metaKey || e.ctrlKey || e.altKey) return
       let dir = STEER.get(key)
       if (key === 'escape') stop()
@@ -202,7 +189,7 @@ export function createFlight(onChange: (on: boolean) => void, signal: AbortSigna
       } else if (dir) {
         held.add(dir)
         target = null
-      } else return
+      } else if (key !== 'tab' && key.length > 1) return // "Land" is all there is to go to
       // the page's own arrow-key and letter shortcuts wait until you land
       e.preventDefault()
       e.stopImmediatePropagation()

@@ -1,41 +1,54 @@
 // The pixel field: one fixed canvas behind the whole home page, on a grid of
 // square cells.
 //
-// - Background dots twinkle. The bottom edge is a level meter that idles in
-//   the hero.
+// - Background dots twinkle, and keep clear of the page's words (quiet.ts). The
+//   bottom edge is a level meter that idles in the hero, and plays along with
+//   a film that's playing (meter.ts).
 // - The pointer lights nearby cells, a click sends out a square ripple.
 // - In the hero, a pool of pixels spells the "mockingbird" wordmark. It
 //   cycles color while idle, glitches when you hover it, and pixels shy away
-//   from the pointer. Scroll down and the same pixels fly off and re-form
-//   into each scene's shape (the transition element), and back again.
-// - The pixel bird flies up into the nav as you scroll and becomes the home
-//   link, then flies back down when you return to the top.
+//   from the pointer. Once it's spelled, copies of its pixels rain into the
+//   app's window and become a finished edit (landing.ts). Scroll down, and
+//   pixels fly out of that window and re-form into each scene's shape (the
+//   transition element), and back again.
+// - The pixel bird dives into that window as the wordmark slides under the nav,
+//   and comes up there as the home link. Back at the top it climbs out.
 //
 // Rendering: the background goes straight onto the canvas. Shapes, the
 // wordmark and the bird go onto their own layer, which is also drawn small and
 // blurred underneath them as a neon glow (added light in the dark flavors, a
-// tinted shadow in Latte). Pixels are batched by color, one fill per color.
+// tinted shadow in Latte). The background's pixels are batched by color, one
+// fill per color; the shapes' are written straight into an image (ink.ts).
 // Shapes are dense (cells about 0.6 of the grid), turn in 3D with perspective
 // (sizes snap to whole pixels, brightness drops in steps with depth), and a
 // shared wave field ripples them under the pointer.
 
+import { type Ambient, createAmbient } from './ambient.ts'
 import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './events.ts'
-import { type Palette, type RGB, type Role, bands, hex, mix, readPalette, rgb } from './palette.ts'
-import { FLAP, LIFT, type BirdCell, divePose, flapFrame, turnBird } from './bird.ts'
+import { type Palette, type RGB, hex, mix, readPalette } from './palette.ts'
+import { createHeroBird } from './hero-bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
+import { createGlow } from './glow.ts'
+import { cellSize, createGround } from './ground.ts'
+import { createInk, solid } from './ink.ts'
+import { createLanding } from './landing.ts'
+import { createPen } from './pen.ts'
+import { hash } from './noise.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
-import { AMBIENT, type Ambient, type Cell, MOTION, type Motion, RING, SWAY, buildShape, loadShapeFonts, outline, sampleLogo } from './shapes.ts'
+import { createQuiet } from './quiet.ts'
+import { WORD, createGlitches, wordBands } from './word.ts'
+import type { Cell, Part } from './shape-kit.ts'
+import { MOTION, type Motion, RING, SHAPES, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
 
-const WORD = 'mockingbird'
 const WORD_COLS = measure(WORD)
 const MORPH_MS = 900
-/** how far through the hero (0-1) you scroll before the wordmark lets go:
- *  as the bird starts its dive, so the letters are swept along with it */
-const WORD_UNTIL = 0.3
-/** the wordmark cycles through the bird's own colors, ordered so neighbors blend */
-const ACCENTS = ['sky', 'teal', 'blue', 'lavender', 'mauve'] as const
-const ACCENT_MS = 2600
-
+/** how far through the hero (0-1) you scroll before the bird dives: as the
+ *  word's letters reach the nav, with its wings folded */
+const DIVES_AT = 0.3
+/** ms until the word's first letters are in place, and start to rain */
+const SPELLED = 900
+/** the nav's height, px */
+const NAV = 56
 interface FieldOptions {
   birdSrc?: string
   signal: AbortSignal
@@ -50,6 +63,8 @@ interface Formation {
   gap: number
   anchor: HTMLElement
   motion?: Motion
+  /** what its parts are doing (shapes/), for the shapes that have any */
+  pose?: () => Part[]
   /** current turn around the vertical axis, radians */
   angle: number
   /** current turn of the ring cells around the middle, radians */
@@ -57,14 +72,6 @@ interface Formation {
   /** the section's world: its hue and how its ambient pixels move */
   hue?: RGB
   ambient?: Ambient
-}
-
-interface Mote {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  kind?: Ambient
 }
 
 /** how far toward the background each depth step pulls a pixel's color */
@@ -95,41 +102,22 @@ interface Particle {
   size: number
 }
 
-interface Glitch {
-  until: number
-  mode: 'dither' | 'shift'
-  dx: number
-  row: number
-}
-
-// Stable per-cell noise in [0, 1).
-function hash(x: number, y: number, seed = 0): number {
-  let h = (x * 374761393 + y * 668265263 + seed * 2147483647) | 0
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
-
 const easeOut = (t: number) => 1 - (1 - t) ** 3
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 const clamp = (t: number, max: number) => Math.min(max, Math.max(-max, t))
 /** an angle folded into -π..π, for turning the short way round */
 const wrap = (a: number) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-/** Grid cell size in px, chosen so the wordmark fits the viewport. */
-function cellSize(): number {
-  let vw = Math.min(window.innerWidth, 1280)
-  return Math.max(4, Math.min(10, Math.floor((vw - 40) / (WORD_COLS + 4))))
-}
-
 /**
- * The wordmark's own cell size: it spans about 88% of the width, so it's the
+ * The wordmark's own cell size: it fills the page's column (.page), so it's the
  * first thing you see, while the background grid stays fine. Same formula
  * as --wpx in public/theme-init.js.
  */
 function wordCellSize(): number {
-  return Math.max(4, Math.floor((Math.min(window.innerWidth, 1600) * 0.88) / WORD_COLS))
+  // room for a scrollbar where there may be one
+  let margins = window.innerWidth > 800 ? 48 : 32
+  return Math.max(3, Math.floor(Math.min(window.innerWidth - margins, 1320) / WORD_COLS))
 }
 
 export function createPixelField({ birdSrc, signal }: FieldOptions) {
@@ -142,11 +130,15 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   document.body.prepend(canvas)
   signal.addEventListener('abort', () => canvas.remove())
   let ctx = canvas.getContext('2d')!
-  // the shape layer, and its small blurred copy (the glow)
+  // the shape layer, and its glow
   let fg = document.createElement('canvas')
   let fx = fg.getContext('2d')!
-  let glow = document.createElement('canvas')
-  let gx = glow.getContext('2d')!
+  let ink = createInk()
+  let pen = createPen()
+  let { css, paint, flush } = pen
+  let ground = createGround(pen, signal)
+  let sheet: ImageData | null = null
+  let glow = createGlow()
   let glowOn = true
   // 1 normally; drops to 0.6 (bigger, fewer pixels) if frames run slow
   let density = 1
@@ -156,8 +148,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   let hero = document.getElementById('top')
   let wordSlot = document.getElementById('wordmark-slot')
-  let birdSlot = document.getElementById('bird-slot')
-  let home = document.getElementById('home-slot')
   let sceneList = scenes()
 
   let W = 0
@@ -169,22 +159,15 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let rows = 0
   let palette: Palette = readPalette()
   let logo: HTMLImageElement | null = null
-  let bird: ReturnType<typeof sampleLogo> | null = null
-  // the flap: one set of cells per frame, and the Latte ring around each
-  let birdFrames: BirdCell<Role>[][] = []
-  let birdRings: { x: number; y: number }[][] = []
-  let flutterAt = -1e9
-  let birdBox: { x: number; y: number; w: number; h: number } | null = null
-  let feathers: { x: number; y: number; vx: number; vy: number; life: number; role: Role }[] = []
-  // dive frames by wing angle and pitch (5 degree steps), and the last
-  // progress seen, to know when the bird hits the next section
+  let heroBird: ReturnType<typeof createHeroBird> | null = null
   // the current world's background tint (eases between worlds) and its
   // ambient pixels
   let tint: RGB | null = null
-  let motes: Mote[] = Array.from({ length: 240 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }))
-  let diveFrames = new Map<string, BirdCell<Role>[]>()
-  let lastP = 0
-  // when an engine tab was picked, and where each stage is on screen
+  let ambient = createAmbient()
+  // how far through its dive the bird is: it follows your scroll on the perch,
+  // and its own clock once it has let go
+  let birdP = 0
+  // when a tab of the ring was picked, and where each stage is on screen
   let pickedAt = -1e9
   let stageAt: { x: number; y: number; r: number }[] = []
   // the lock's shackle: how far it's open (a share of the lock's height)
@@ -197,11 +180,18 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let particles: Particle[] = []
   let active = ''
   let morphAt = 0
-  // the engine stage its tabs point at (the first starts checked)
-  let highlight = 1
+  // where the middle of the shape was when it was last drawn, px down the screen
+  let drawnAt = 0
+  // the stage of the ring its tabs point at, if the section has them (the
+  // first starts checked)
+  let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
   let pointer: { x: number; y: number } | null = null
 
-  let heat = new Float32Array(0)
+  // the cells with words over them
+  let main = document.querySelector('main')
+  let wordsAt = main && createQuiet(main, signal)
+  let words: Uint8Array | null = null
+
   // the wave field: two height buffers, stepped with a damped wave equation
   let wave = new Float32Array(0)
   let wavePrev = new Float32Array(0)
@@ -213,20 +203,36 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let bounded = false
   // how far down the road you've come, in dash lengths
   let roadAt = 0
-  let ripples: { x: number; y: number; at: number }[] = []
-  let glitches = new Map<number, Glitch>()
+  let glitches = createGlitches()
   let bootAt = 0
   let lastHover = 0
-  let nextAutoGlitch = 0
   let running = false
   let drawQueued = false
+
+  // the app's window in the hero, which the wordmark rains into (not with
+  // reduced motion: the window just shows the finished edit)
+  let windowBox = document.getElementById('app')
+  let landing = !reduced && windowBox && wordSlot ? createLanding(windowBox, layout(WORD), WORD_COLS, wordAt, signal) : null
+  // what's in the air flies over the page, on a canvas of its own
+  let air = document.createElement('canvas')
+  air.className = 'pixel-air'
+  air.setAttribute('aria-hidden', 'true')
+  let ax = air.getContext('2d')!
+  signal.addEventListener('abort', () => air.remove())
 
   // ---------- layout ----------
 
   function heroProgress() {
-    if (!hero) return 1
-    let r = hero.getBoundingClientRect()
-    return clamp01(-r.top / (r.height * 0.55))
+    if (!hero || !wordSlot) return 1
+    // the scroll that brings the letters' tops right under the nav
+    let reach = Math.max(1, wordSlot.getBoundingClientRect().top + scrollY + 3 * WC - NAV)
+    return clamp01((scrollY / reach) * DIVES_AT)
+  }
+
+  /** The wordmark's top left corner on the screen, and its cells' size. */
+  function wordAt() {
+    let f = formations.get('top')!
+    return { ...origin(f), cell: f.cell }
   }
 
   function buildFormations() {
@@ -235,23 +241,33 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let cells = layout(WORD).map((c) => ({ x: c.x, y: c.y, letter: c.letter, group: c.band, role: 'sky' as const }))
       formations.set('top', { cells, size: { w: WORD_COLS, h: FONT_ROWS }, cell: WC, gap: 0, anchor: wordSlot, angle: 0, orbit: 0 })
     }
+    // the window itself is a picture: here it's only a box that pixels come out of
+    if (landing && windowBox) {
+      let { width, height } = windowBox.getBoundingClientRect()
+      let cell = width / WORD_COLS
+      formations.set('app', { cells: [], size: { w: WORD_COLS, h: height / cell }, cell, gap: 0, anchor: windowBox, angle: 0, orbit: 0 })
+    }
     for (let scene of sceneList) {
       let stage = scene.querySelector<HTMLElement>('[data-stage]')
       let shape = scene.dataset.shape
-      if (!stage || !shape) continue
+      let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
+      let lit = hue.startsWith('#') ? hex(hue) : undefined
+      let world = scene.dataset.world as Ambient | undefined
+      if (!stage || !shape) {
+        // nothing to draw: its pixels are all over the screen, out of sight
+        if (scene !== hero) formations.set(scene.id, { cells: [], size: { w: cols, h: rows }, cell: C, gap: 0, anchor: canvas, angle: 0, orbit: 0, hue: lit, ambient: world })
+        continue
+      }
       let r = stage.getBoundingClientRect()
-      // dense: cells about 0.6 of the grid, so a shape has thousands of
-      // pixels; the road and heart are finer still
-      let fine = shape === 'road' || shape === 'heart' ? 0.45 : 0.6
-      let cell = Math.max(3, Math.round((C * fine) / density))
-      // fits the screen above the panel that peeks in at the bottom; the
-      // road is a landscape that runs on under it
-      let fit = shape === 'road' ? 1.05 : 0.66
-      let size = Math.max(8, Math.floor(Math.min(r.width * 0.88, r.height * fit) / cell))
+      // dense: cells about 0.45 of the grid, so a shape has thousands of pixels
+      let cell = Math.max(3, Math.round((C * 0.45) / density))
+      // it fills the box beside its heading; the road is a landscape that runs
+      // on past the bottom of the screen
+      let room = shape === 'road' ? Math.min(r.width * 0.88, r.height * 1.05) : Math.min(r.width, r.height) * 0.96
+      let size = Math.max(8, Math.floor(room / cell))
       let cells = buildShape(shape, size, logo)
       // shuffle, so a morph sends pixels criss-crossing like a flock
       cells.sort((a, b) => hash(a.x, a.y, 11) - hash(b.x, b.y, 11))
-      let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
       formations.set(scene.id, {
         cells,
         size: { w: size, h: size },
@@ -259,10 +275,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         gap: cell >= 5 ? 1 : 0,
         anchor: stage,
         motion: MOTION[shape] ?? SWAY,
+        pose: SHAPES[shape]?.pose,
         angle: 0,
         orbit: 0,
-        hue: hue.startsWith('#') ? hex(hue) : undefined,
-        ambient: AMBIENT[shape],
+        hue: lit,
+        ambient: world,
       })
     }
     let need = Math.max(0, ...[...formations.values()].map((f) => f.cells.length))
@@ -293,18 +310,20 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     canvas.style.width = `${W}px`
     canvas.style.height = `${H}px`
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    fg.width = W * dpr
-    fg.height = H * dpr
-    fx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    glow.width = Math.ceil(W / 4)
-    glow.height = Math.ceil(H / 4)
-    gx.filter = 'blur(3px)'
-    heat = new Float32Array(cols * rows)
+    // one pixel per CSS pixel: everything on it is on whole ones
+    fg.width = W
+    fg.height = H
+    ink.resize(W, H)
+    sheet = new ImageData(new Uint8ClampedArray(ink.pixels.buffer), W, H)
+    glow.resize(W, H)
+    ground.resize(cols, rows, C, gap)
     wave = new Float32Array(cols * rows)
     wavePrev = new Float32Array(cols * rows)
     inside = new Uint8Array(cols * rows)
     spanL = new Int32Array(rows)
     spanR = new Int32Array(rows)
+    Object.assign(air, { width: W, height: H })
+    if (landing?.moving) settle()
     buildFormations()
     requestDraw()
   }
@@ -312,25 +331,61 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // ---------- morphing ----------
 
   /** Which formation the pixels should be in right now. */
-  function wanted(p: number) {
+  function wanted() {
     let i = currentSceneIndex(sceneList)
-    if (i === 0 && p >= WORD_UNTIL) i = 1
+    // once the word is out of sight, they're the window's
+    if (i === 0 && landing && wordSlot!.getBoundingClientRect().bottom < 0) return 'app'
     return sceneList[i]?.id ?? 'top'
+  }
+
+  // ---------- the landing ----------
+
+  /** The window shows its finished edit, and nothing falls any more. */
+  function settle() {
+    landing?.rest()
+    air.remove()
+  }
+
+  /** Rains the word's pixels into the window, once, when it's been spelled. */
+  function rain(now: number, dt: number) {
+    if (!landing || landing.done) return
+    if (!landing.moving) {
+      if (now - bootAt < SPELLED || !landing.go()) return
+      document.body.append(air)
+    }
+    ax.clearRect(0, 0, W, H)
+    let wb = wordBands(palette, now, reduced)
+    let hot = formations.get('top')!.cells.map((c) => wb[c.letter ?? 0][c.group ?? 0])
+    landing.step(dt, hot, (color, x, y, size) => paint(css(color), x, y, size))
+    flush(ax)
+    if (landing.done) settle()
   }
 
   function morphTo(key: string, now: number) {
     // spare pixels set off from somewhere inside the shape they leave
     let old = formations.get(active)
+    let next = formations.get(key)
     let o = old && origin(old)
+    let fromWindow = active === 'app'
+    // it may have scrolled on since its pixels were last drawn
+    let box = old?.anchor.getBoundingClientRect()
+    let moved = box && !fromWindow ? box.top + box.height / 2 - drawnAt : 0
     particles.forEach((pt, i) => {
-      if (pt.spare && old && o) {
+      pt.y += moved
+      if ((pt.spare || fromWindow) && old && o) {
         pt.x = o.x + hash(i, 3) * old.size.w * old.cell
         pt.y = o.y + hash(i, 4) * old.size.h * old.cell
+        // out of the window they come in the picture's own colors
+        if (fromWindow) pt.color = landing?.color(hash(i, 3), hash(i, 4)) ?? pt.color
       }
       pt.sx = pt.x
       pt.sy = pt.y
-      pt.from = pt.color
-      pt.fromSize = pt.size
+      // one that wasn't in the old shape grows from nothing, in its new color:
+      // it has no color of its own, and thousands of them make a dark square
+      let c = next?.cells[i]
+      let fresh = pt.spare && !fromWindow && c
+      pt.from = fresh ? palette[c!.role] : pt.color
+      pt.fromSize = fresh ? 0 : pt.size
       pt.delay = reduced ? 0 : hash(i, 7) * 280
     })
     active = key
@@ -344,7 +399,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     }
   }
 
-  // The wordmark's first appearance: pixels stream in from the upper right.
+  // The wordmark's first appearance: pixels stream in from the upper right, and
+  // the letters are spelled from the left at the pace they rain (landing.ts).
   function intro(now: number) {
     let f = formations.get('top')
     active = 'top'
@@ -358,41 +414,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       pt.sy = o.y + (c.y - 8 - hash(c.x, c.y, 1) * 30) * f.cell
       pt.fromSize = f.cell
       pt.from = palette.bg
-      pt.delay = 250 + c.x * 12 + hash(c.x, c.y, 5) * 200
+      pt.delay = 100 + c.x * 8 + hash(c.x, c.y, 5) * 150
     })
   }
 
   // ---------- interaction ----------
-
-  function warm(cx: number, cy: number, radius: number, strength: number) {
-    for (let y = cy - radius; y <= cy + radius; y++) {
-      for (let x = cx - radius; x <= cx + radius; x++) {
-        if (x < 0 || y < 0 || x >= cols || y >= rows) continue
-        let d = Math.hypot(x - cx, y - cy) / radius
-        if (d > 1 || Math.random() > (1 - d) * strength) continue
-        let i = y * cols + x
-        heat[i] = Math.max(heat[i], 0.55 + 0.45 * (1 - d))
-      }
-    }
-  }
-
-  // A click on the bird: a burst of fast wingbeats, a hop, a flash along the
-  // wings, and a few feathers drifting down.
-  function flutter(now: number) {
-    flutterAt = now
-    let b = birdBox
-    if (!b || !bird) return
-    for (let i = 0; i < 4; i++) {
-      feathers.push({
-        x: b.x + b.w * (0.2 + Math.random() * 0.4),
-        y: b.y + b.h * (0.15 + Math.random() * 0.2),
-        vx: (Math.random() - 0.5) * 1.2,
-        vy: 0.4 + Math.random() * 0.6,
-        life: 70 + Math.random() * 30,
-        role: Math.random() < 0.5 ? 'mauve' : 'sky',
-      })
-    }
-  }
 
   /** Drops `strength` into the wave field around a grid cell. */
   function splash(x: number, y: number, strength: number) {
@@ -417,17 +443,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     ;[wave, wavePrev] = [wavePrev, wave]
   }
 
-  function startGlitch(now: number, strong = false) {
-    for (let k = 0; k < (strong ? 3 : 1); k++) {
-      glitches.set(Math.floor(Math.random() * WORD.length), {
-        until: now + 90 + Math.random() * 120,
-        mode: Math.random() < 0.5 ? 'dither' : 'shift',
-        dx: Math.random() < 0.5 ? -1 : 1,
-        row: 3 + Math.floor(Math.random() * 7),
-      })
-    }
-  }
-
   function overWord(x: number, y: number) {
     let f = formations.get('top')
     if (active !== 'top' || !f) return false
@@ -450,14 +465,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         let now = performance.now()
         if (overWord(e.clientX, e.clientY)) {
           if (now - lastHover > 70) {
-            startGlitch(now)
+            glitches.start(now)
             lastHover = now
           }
           return
         }
         let cx = Math.floor(e.clientX / C)
         let cy = Math.floor(e.clientY / C)
-        warm(cx, cy, Math.max(4, Math.round(56 / C)), 0.6)
+        ground.warm(cx, cy, Math.max(4, Math.round(56 / C)), 0.6)
         splash(cx, cy, 0.5)
       },
       { signal },
@@ -476,10 +491,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         let now = performance.now()
         let x = Math.floor(e.clientX / C)
         let y = Math.floor(e.clientY / C)
-        ripples.push({ x, y, at: now }, { x, y, at: now + 140 })
+        ground.ripple(x, y, now)
+        ground.ripple(x, y, now + 140)
         splash(x, y, 3)
-        let b = birdBox
-        if (b && e.clientX >= b.x && e.clientX < b.x + b.w && e.clientY >= b.y && e.clientY < b.y + b.h) flutter(now)
+        heroBird?.press(e.clientX, e.clientY, now)
         // pressing the lock lifts the shackle and snaps it shut again
         let lock = formations.get('local')
         if (active === 'local' && lock && now > shutAt && hits(lock, e.clientX, e.clientY)) {
@@ -487,31 +502,31 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           shutAt = now + 140
           clicked = false
         }
-        if (overWord(e.clientX, e.clientY)) startGlitch(now, true)
+        if (overWord(e.clientX, e.clientY)) glitches.start(now, true)
       },
       { signal },
     )
   }
 
-  // Touching an engine stage picks its tab. That's an interaction, not an
+  // Touching a stage of the ring picks its tab. That's an interaction, not an
   // animation, so it works with reduced motion too.
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (active !== 'engine') return
+      if (active !== 'tools') return
       if (e.target instanceof Element && e.target.closest('a, button, input, label, .panel')) return
       let hit = stageAt.findIndex((st) => Math.hypot(e.clientX - st.x, e.clientY - st.y) < st.r)
-      if (hit >= 0) document.querySelectorAll<HTMLInputElement>('#engine input[name="engine"]')[hit]?.click()
+      if (hit >= 0) document.querySelectorAll<HTMLInputElement>('#tools input[name="tools"]')[hit]?.click()
     },
     { signal },
   )
 
-  // The engine's tabs light up their stage of the ring.
+  // The tools' tabs light up their stage of the ring.
   document.addEventListener(
     'change',
     (e) => {
       let input = e.target as HTMLInputElement
-      if (input.name !== 'engine') return
+      if (input.name !== 'tools') return
       highlight = Number(input.value) + 1
       pickedAt = performance.now()
       requestDraw()
@@ -530,73 +545,18 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   // ---------- drawing ----------
 
-  // Color strings are cached (by packed rgb, and by rgb + depth + dimmed),
-  // and pixels are batched by color: one path and one fill per color.
-  let strings = new Map<number, string>()
-  let shades = new Map<number, string>()
-  const pack = (c: RGB) => (c[0] << 16) | (c[1] << 8) | c[2]
-  function css(c: RGB) {
-    let k = pack(c)
-    let str = strings.get(k)
-    if (!str) {
-      if (strings.size > 4096) strings.clear()
-      strings.set(k, (str = rgb(c)))
-    }
-    return str
-  }
-  /** `c` pushed back `depth` steps, and dimmed `dim` of DIM_STEPS steps as the text panel covers it. */
+  /** `c` pushed back `depth` steps, and dimmed `dim` of DIM_STEPS steps as the text panel covers it, as ink. */
   function shade(c: RGB, depth: number, dim: number) {
-    let k = pack(c) * 32 + depth * 8 + dim
-    let str = shades.get(k)
-    if (!str) {
-      if (shades.size > 8192) shades.clear()
-      shades.set(k, (str = css(mix(c, palette.bg, 1 - (1 - DEPTH[depth]) * (1 - 0.6 * (dim / DIM_STEPS))))))
-    }
-    return str
+    let t = 1 - (1 - DEPTH[depth]) * (1 - 0.6 * (dim / DIM_STEPS))
+    let { bg } = palette
+    return solid(Math.round(c[0] + (bg[0] - c[0]) * t), Math.round(c[1] + (bg[1] - c[1]) * t), Math.round(c[2] + (bg[2] - c[2]) * t))
   }
-  let batch = new Map<string, number[]>()
-  function paint(color: string, x: number, y: number, size: number, height = size) {
-    let b = batch.get(color)
-    if (!b) batch.set(color, (b = []))
-    // whole pixels, so edges stay crisp (no antialiasing)
-    b.push(Math.round(x), Math.round(y), size, height)
-  }
-  function flush(pen: CanvasRenderingContext2D) {
-    for (let [color, b] of batch) {
-      if (!b.length) continue
-      pen.fillStyle = color
-      pen.beginPath()
-      for (let i = 0; i < b.length; i += 4) pen.rect(b[i], b[i + 1], b[i + 2], b[i + 3])
-      pen.fill()
-      b.length = 0
-    }
-  }
+  /** Whether there are words over this point of the screen. */
+  const underWords = (x: number, y: number) =>
+    words !== null && x >= 0 && y >= 0 && x < W && y < H && words[Math.floor(y / C) * cols + Math.floor(x / C)] === 1
 
-  function square(x: number, y: number, color: string) {
-    paint(color, x * C, y * C, C - gap)
-  }
-
-  function meterHeight(x: number, t: number, show: number) {
-    // two slow waves, breathing
-    let idle = 0.45 + 0.3 * Math.sin(x * 0.11 + t * 0.6) * Math.sin(x * 0.037 - t * 0.35)
-    let envelope = Math.sin((Math.PI * (x + 0.5)) / cols) ** 0.6
-    return rows * 0.22 * envelope * idle * show
-  }
-
-  // Each section's world: the background takes a faint tint of its hue,
-  // and its ambient pixels move its own way (AMBIENT in shapes.ts).
-  function respawn(m: Mote, kind: Ambient, cx: number, cy: number) {
-    let r = Math.random
-    let span = Math.min(W, H)
-    m.kind = kind
-    if (kind === 'rise') Object.assign(m, { x: r() * W, y: H + r() * H * 0.4, vx: 0, vy: -(0.3 + r() * 0.7) })
-    else if (kind === 'fall') Object.assign(m, { x: Math.floor(r() * cols) * C, y: -r() * H, vx: 0, vy: 1.5 + r() * 2.5 })
-    else if (kind === 'orbit') Object.assign(m, { x: r() * Math.PI * 2, y: span * (0.25 + r() * 0.22), vx: 0.002 + r() * 0.004, vy: 0 })
-    else if (kind === 'motes') Object.assign(m, { x: cx + (r() - 0.5) * 40, y: cy + (r() - 0.5) * 40, vx: (r() - 0.5) * 3, vy: (r() - 0.5) * 3 })
-    else if (kind === 'rush') Object.assign(m, { x: cx, y: H * (0.55 + r() * 0.45), vx: (r() < 0.5 ? -1 : 1) * (1 + r() * 2), vy: 0 })
-    else Object.assign(m, { x: -r() * W * 0.5, y: H * (0.15 + r() * 0.5), vx: 0.8 + r() * 0.5, vy: r() * Math.PI * 2 })
-  }
-
+  // Each section's world: the background takes a faint tint of its hue, and
+  // pixels drift across it in their own way (ambient.ts).
   function drawWorld(now: number) {
     let f = formations.get(active)
     let goal = f?.hue ? mix(palette.bg, f.hue, palette.light ? 0.1 : 0.07) : palette.bg
@@ -608,113 +568,20 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let r = f.anchor.getBoundingClientRect()
     let cx = r.left + r.width / 2
     let cy = r.top + r.height / 2
-    let color = css(mix(f.hue, palette.bg, 0.4))
-    let size = Math.max(2, Math.round(C * 0.5))
-    for (let m of motes) {
-      if (m.kind !== kind) respawn(m, kind, cx, cy)
-      if (kind === 'orbit') {
-        m.x += m.vx
-        paint(color, cx + Math.cos(m.x) * m.y, cy + Math.sin(m.x) * m.y * 0.45, size)
-        continue
-      }
-      if (kind === 'motes') {
-        // pulled back toward the middle: nothing leaves the frame
-        m.vx += (cx - m.x) * 0.0006
-        m.vy += (cy - m.y) * 0.0006
-      }
-      if (kind === 'rush') m.vx *= 1.03
-      m.x += m.vx
-      m.y += kind === 'flock' ? Math.sin(now / 700 + m.vy) * 0.4 : m.vy
-      if (m.x < -60 || m.x > W + 60 || m.y < -H || m.y > H + H * 0.5) respawn(m, kind, cx, cy)
-      paint(color, m.x, m.y, size, kind === 'fall' ? size * 3 : size)
-    }
-  }
-
-  function drawBackground(now: number, p: number) {
-    let t = reduced ? 0 : now / 1000
-    let dim = rgb(palette.dim)
-    let mid = rgb(palette.mid)
-    let lit = rgb(palette.lit)
-    let crest = rgb(palette.crest)
-    let show = 1 - clamp01(p * 1.6)
-    // while the bird drops, the stars stretch into vertical streaks
-    let streak = reduced ? 0 : Math.max(0, Math.sin((Math.PI * (p - 0.15)) / 0.4)) * (p > 0.15 && p < 0.55 ? 1 : 0)
-
-    for (let x = 0; x < cols; x++) {
-      let mh = meterHeight(x, t, show)
-      for (let y = 0; y < rows; y++) {
-        let r = hash(x, y)
-        let depth = rows - y
-        let on = false
-        let tone = 0
-        if (depth <= mh + 1 && mh > 0.5) {
-          let q = 1 - (depth - 1) / Math.max(mh, 1)
-          on = r < 0.18 + 0.78 * q
-          tone = q > 0.75 ? 1 : 0
-        } else {
-          on = r < 0.018
-          if (on && !reduced && hash(x, y, 3) < 0.25) on = Math.sin(t * (0.4 + hash(x, y, 4)) + r * 40) > -0.3
-          tone = hash(x, y, 2) > 0.92 ? 1 : 0
-        }
-        if (!on) continue
-        let color = tone === 1 ? mid : dim
-        if (streak && depth > mh + 1) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
-        else square(x, y, color)
-      }
-    }
-
-    if (reduced) return flush(ctx)
-    // ripples: expanding square rings, dithered
-    for (let rp of ripples) {
-      let radius = Math.floor((now - rp.at) / 38)
-      if (radius < 0) continue
-      for (let y = rp.y - radius; y <= rp.y + radius; y++) {
-        for (let x = rp.x - radius; x <= rp.x + radius; x++) {
-          if (Math.max(Math.abs(x - rp.x), Math.abs(y - rp.y)) !== radius) continue
-          if (x < 0 || y < 0 || x >= cols || y >= rows || (x + y) % 2) continue
-          heat[y * cols + x] = Math.max(heat[y * cols + x], 0.95 - radius * 0.035)
-        }
-      }
-    }
-    ripples = ripples.filter((rp) => now - rp.at < 38 * 22)
-
-    for (let i = 0; i < heat.length; i++) {
-      let h = heat[i]
-      if (h < 0.1) continue
-      square(i % cols, Math.floor(i / cols), h > 0.85 ? crest : h > 0.6 ? lit : h > 0.35 ? mid : dim)
-      heat[i] = h * 0.93
-    }
-    flush(ctx)
+    // they fade in with the section
+    let color = css(mix(tint, mix(f.hue, palette.bg, 0.4), clamp01((now - morphAt) / MORPH_MS)))
+    ambient(kind, { W, H, cell: C, cx, cy, pointer, words: underWords }, now, (x, y, w, h) => paint(color, x, y, w, h))
   }
 
   /** The shape's turn around its vertical axis this frame. */
-  function turn(f: Formation, now: number, dt: number, half: number, cx: number, cy: number) {
+  function turn(f: Formation, now: number, half: number, cx: number, cy: number) {
     let m = f.motion
     if (reduced || !m) return 0
     let held =
       m.holdOnTouch && pointer && Math.abs(pointer.x - cx) < half * f.cell && Math.abs(pointer.y - cy) < (f.size.h / 2) * f.cell
-    let goal = held
-      ? Math.round(f.angle / (2 * Math.PI)) * 2 * Math.PI
-      : m.spin
-        ? f.angle + m.spin * (dt / 1000)
-        : (m.sway ?? 0) * Math.sin(now / 1400)
-    f.angle += (goal - f.angle) * (m.spin && !held ? 1 : 0.08)
+    let goal = held ? 0 : (m.sway ?? 0) * Math.sin(now / 1400)
+    f.angle += (goal - f.angle) * 0.08
     return f.angle
-  }
-
-  /**
-   * Each letter's band colors right now. The accent cycles while idle, and
-   * each new color passes through the word left to right, like a voice.
-   */
-  function wordBands(now: number) {
-    if (reduced) return Array.from(WORD, () => bands(palette, palette.sky))
-    let phase = now / ACCENT_MS
-    let i = Math.floor(phase)
-    let a = palette[ACCENTS[i % ACCENTS.length]]
-    let b = palette[ACCENTS[(i + 1) % ACCENTS.length]]
-    // the pass takes the last quarter of each cycle: letters start 0.012
-    // apart and take 0.125 each, so the last one (0.87) lands by 0.995
-    return Array.from(WORD, (_, letter) => bands(palette, mix(a, b, clamp01((phase - i - 0.75 - letter * 0.012) * 8))))
   }
 
   function drawParticles(now: number, dt: number) {
@@ -724,11 +591,19 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cx = r.left + r.width / 2
     let cy = r.top + r.height / 2
     let isWord = active === 'top'
-    let wb = isWord ? wordBands(now) : null
+    let settled = now - morphAt > MORPH_MS + 280
+    // scrolled right off the screen: nothing to draw
+    let reach = f.size.h * f.cell * 0.75 + 100
+    if (settled && !isWord && (cy < -reach || cy > H + reach)) {
+      stageAt = []
+      return
+    }
+    drawnAt = cy
+    let wb = isWord ? wordBands(palette, now, reduced) : null
     let cell = f.cell
     let target = cell - f.gap
     let half = f.size.w / 2
-    let a = turn(f, now, dt, half, cx, cy)
+    let a = turn(f, now, half, cx, cy)
     let cos = Math.cos(a)
     let sin = Math.sin(a)
     let tilt = f.motion?.tilt ?? 0
@@ -740,7 +615,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     // front (angle π/2, nearest you) the short way round and holds it 4s.
     // With reduced motion the picked stage just sits in front.
     let orbit = f.motion?.orbit
-    let front = Math.PI / 2 - ((highlight - 1) * Math.PI) / 2
+    let front = Math.PI / 2 - ((Math.max(highlight, 1) - 1) * Math.PI) / 2
     if (orbit && reduced) f.orbit = front
     else if (orbit) {
       if (now - pickedAt < 4000) f.orbit += wrap(front - f.orbit) * 0.08
@@ -756,13 +631,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       clicked = true
       splash(Math.floor(cx / C), Math.floor(cy / C), 4)
     }
-    // the road's dashes run toward you as you scroll (and drift on their
-    // own); the heart beats once a second, a cell bigger on the beat
+    // the road's dashes run toward you as you scroll, and drift on their own
     let road = active === 'fly'
     roadAt += dt / (flight.on ? 300 : 2500)
     let drive = reduced && !flight.on ? 0 : scrollY / 240 + roadAt
-    let beat = !reduced && active === 'involved' && now % 1000 < 140 ? 1 / half : 0
-    bounded = road || active === 'involved'
+    bounded = road
     spanL.fill(cols)
     spanR.fill(-1)
     if (orbit) {
@@ -776,29 +649,34 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         return { x: cx + Math.cos(ra) * r0 * k0 * cell, y: cy - Math.sin(ra) * r0 * ts * k0 * cell, r }
       })
     }
-    // pixels in front of the middle are drawn after those behind it, so a
-    // shape with depth never shows through itself
-    let near: [string, number, number, number][] = []
     let push = 6 * C
     // the shape dims as the scene's text panel rises over it, and the pixels
     // right behind the panel dim a little sooner, so the text stays readable
     // (not while flying: the panel is hidden then)
     let panel = flight.on ? undefined : f.anchor.parentElement?.querySelector('.panel')?.getBoundingClientRect()
     let cover = panel ? Math.round(DIM_STEPS * clamp01((r.height * 0.85 - panel.top) / (r.height * 0.6))) : 0
-    for (let [letter, g] of glitches) if (g.until < now) glitches.delete(letter)
+    glitches.tidy(now)
+
+    let parts = f.pose?.()
+
+    // no shape here: they go into the app's window, or scatter over the screen and go out
+    let box = f.cells.length ? null : origin(f)
+    let scatter = box && active !== 'app'
 
     particles.forEach((pt, i) => {
       let c = f.cells[i]
+      if (!c && pt.spare && settled) return
       let k = reduced ? 1 : easeOut(clamp01((now - morphAt - pt.delay) / MORPH_MS))
       let tx = pt.sx
       let ty = pt.sy
       let scale = 1
       let depth = 0
       let z = 0
+      let part = c && parts?.[c.group]
       if (c) {
         // turn the cell around the shape's vertical axis, lean it, project
-        let u = (c.x - half) * (1 + beat)
-        let v = (c.y - f.size.h / 2) * (1 + beat) - (c.group === 1 ? lift : 0)
+        let u = c.x - half
+        let v = c.y - f.size.h / 2 - (c.group === 1 ? lift : 0)
         let z0 = c.z ?? 0
         let x1 = u * cos + z0 * sin
         let z1 = -u * sin + z0 * cos
@@ -814,13 +692,19 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         tx = cx + x1 * scale * cell
         ty = cy + y2 * scale * cell
         depth = Math.max(c.fade ?? 0, z < -half * 0.45 ? 3 : z < -half * 0.25 ? 2 : z < -half * 0.08 ? 1 : 0)
+      } else if (box) {
+        // the window is in front of this canvas, so they slip behind it
+        tx = box.x + hash(i, 5) * f.size.w * cell
+        ty = box.y + hash(i, 6) * f.size.h * cell
       }
-      let goal: RGB = palette.bg
+      let goal: RGB = scatter ? pt.from : palette.bg
       let dim = cover
       if (c) {
-        goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[c.role]
-        if (highlight && c.group && f.anchor.closest('#engine') && c.group !== highlight) dim = DIM_STEPS
+        goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[part?.role ?? c.role]
+        if (highlight && c.group && orbit && c.group !== highlight) dim = DIM_STEPS
         if (!reduced && k === 1 && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) goal = palette.crest
+        let flare = (isWord && landing?.flare(i)) || 0
+        if (flare) goal = mix(goal, palette.crest, flare * 0.7)
         // a pulse runs round the orbit, see → cut → draw → grade, and each
         // stage flares as it passes
         if (c.ring && !reduced) {
@@ -848,7 +732,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         if (pointer && c) {
           let dx = x - pointer.x
           let dy = y - pointer.y
-          let d = Math.hypot(dx, dy)
+          let d = Math.abs(dx) < push && Math.abs(dy) < push ? Math.hypot(dx, dy) : push
           if (d < push && d > 0) {
             ax = (dx / d) * (push - d) * 0.5
             ay = (dy / d) * (push - d) * 0.5
@@ -870,13 +754,16 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
 
-      let size = Math.max(1, Math.round(lerp(pt.fromSize, target * scale, k)))
+      // what the new shape has no place for shrinks away
+      let size = c || (box && !scatter) ? Math.max(pt.fromSize ? 1 : 0, Math.round(lerp(pt.fromSize, target * scale, k))) : Math.round(pt.fromSize * (1 - (scatter ? k ** 5 : k)))
       pt.x = x
       pt.y = y
       pt.color = color
       pt.size = size
       pt.spare = !c
-      if (!c && k === 1) return
+      if (!size || (!c && k === 1)) return
+      // the word goes out pixel by pixel as it nears the nav
+      if (isWord && c && ty < NAV + hash(c.x, c.y, 9) * 3 * cell) return
       // a dash is lit for half of each stretch of road; the stretches shrink
       // toward the horizon, 1 / distance
       if (c && road && c.group === 1 && k === 1) {
@@ -885,37 +772,36 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
 
       if (c && 'letter' in c && c.letter !== undefined) {
-        let g = glitches.get(c.letter)
-        if (g && k === 1) {
-          if (g.mode === 'dither' && (c.x + c.y) % 2) return
-          if (g.mode === 'shift' && c.y >= g.row) x += g.dx * cell
+        let moved = k === 1 ? glitches.shift(c.letter, c.x, c.y) : undefined
+        if (moved === null) return
+        if (moved !== undefined) {
+          x += moved * cell
           color = mix(color, palette.crest, 0.4)
         }
       }
       if (panel && x >= panel.left && x < panel.right && y >= panel.top && y < panel.bottom) dim = Math.max(dim, DIM_STEPS - 2)
-      if (z > 0) near.push([shade(color, depth, dim), x, y, size])
-      else paint(shade(color, depth, dim), x, y, size)
+      ;(z > 0 ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
       // in flight, a short streak behind each pixel
       if (k > 0 && k < 1 && !reduced) {
-        paint(shade(color, 2, dim), Math.round(lerp(x, lastX, 0.5)), Math.round(lerp(y, lastY, 0.5)), size)
-        paint(shade(color, 3, dim), Math.round(lastX), Math.round(lastY), size)
+        ink.rect(shade(color, 2, dim), lerp(x, lastX, 0.5), lerp(y, lastY, 0.5), size)
+        ink.rect(shade(color, 3, dim), lastX, lastY, size)
       }
     })
     let ring = (since - 90) / 700
     if (active === 'local' && !reduced && ring >= 0 && ring < 1) {
       let radius = Math.round(((half * cell) / C) * (0.5 + ring))
-      let color = css(mix(palette.yellow, palette.bg, ring))
+      let color = solid(...mix(palette.yellow, palette.bg, ring))
+      let dot = (x: number, y: number) => ink.rect(color, x * C, y * C, C - gap)
       let gx = Math.round(cx / C)
       let gy = Math.round(cy / C)
       for (let i = -radius; i <= radius; i += 2) {
-        square(gx + i, gy - radius, color)
-        square(gx + i, gy + radius, color)
-        square(gx - radius, gy + i, color)
-        square(gx + radius, gy + i, color)
+        dot(gx + i, gy - radius)
+        dot(gx + i, gy + radius)
+        dot(gx - radius, gy + i)
+        dot(gx + radius, gy + i)
       }
     }
-    flush(fx)
-    for (let [color, nx, ny, size] of near) paint(color, nx, ny, size)
+    ink.settle()
     if (bounded) {
       inside.fill(0)
       for (let y = 0; y < rows; y++) if (spanR[y] >= spanL[y]) inside.fill(1, y * cols + spanL[y], y * cols + spanR[y] + 1)
@@ -934,7 +820,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (flight.on) flight.step(now, dt, W, H)
     let x = flight.on ? flight.x : r.left + r.width / 2
     let y = flight.on ? flight.y : r.top + r.height * 0.82
-    if (flight.on) flight.trail.forEach((t, i) => paint(css(mix(palette.mauve, palette.bg, i / 16)), Math.round(t.x - s / 2), Math.round(t.y + 3 * s), s - pad))
+    if (flight.on) flight.trail.forEach((t, i) => ink.rect(solid(...mix(palette.mauve, palette.bg, i / 16)), Math.round(t.x - s / 2), Math.round(t.y + 3 * s), s - pad))
     if (flight.on && !reduced && y > H * 0.72 && Math.random() < 0.3) splash(Math.floor(x / C), Math.floor((y + 4 * s) / C), 1.2)
     for (let n of flight.on ? flight.notes : []) {
       // a caught note flashes in the wordmark's color, then it's gone
@@ -943,179 +829,71 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let ns = Math.max(2, Math.round(s * (0.3 + 0.7 * n.p)))
       let nx = W / 2 + n.nx * (W / 2) * n.p
       let ny = H * 0.4 + (n.ny * H - H * 0.4) * n.p
-      let color = css(caught < 300 ? palette.crest : mix(palette.sky, palette.bg, 0.6 * (1 - n.p)))
-      for (let c of NOTE) paint(color, Math.round(nx + (c.x - 2) * ns), Math.round(ny + (c.y - 3) * ns), ns - pad)
+      let color = solid(...(caught < 300 ? palette.crest : mix(palette.sky, palette.bg, 0.6 * (1 - n.p))))
+      for (let c of NOTE) ink.rect(color, Math.round(nx + (c.x - 2) * ns), Math.round(ny + (c.y - 3) * ns), ns - pad)
     }
     let since = now - flight.flapAt
     let pose = reduced ? 1 : since < 280 ? [2, 1, 0, 1][Math.floor(since / 70) % 4] : [0, 1, 2, 1][Math.floor(now / 180) % 4]
     // banking into a turn tips the wings
     let bank = Math.max(-1, Math.min(1, flight.vx / 12))
     for (let c of BACK_FRAMES[pose]) {
-      paint(css(palette[c.role]), Math.round(x + c.x * s), Math.round(y + (c.y + Math.round(c.x * bank * 0.35)) * s), s - pad)
+      ink.rect(solid(...palette[c.role]), Math.round(x + c.x * s), Math.round(y + (c.y + Math.round(c.x * bank * 0.35)) * s), s - pad)
     }
-  }
-
-  // The bird sits above the wordmark in the hero. Scroll, and it lifts,
-  // folds its wings and dives into the next section, where its pixels become
-  // that section's shape; scroll back and it climbs out again (divePose in
-  // bird.ts is a pure function of progress). The nav's own bird fades in
-  // once the hero is mostly gone. With reduced motion there is no dive: the
-  // hero bird fades out as the nav bird fades in, as far as you've scrolled.
-  function drawBird(now: number, p: number) {
-    if (!bird || !birdSlot || !home) return
-    let fade = reduced ? clamp01((p - 0.4) / 0.2) : 0
-    home.style.opacity = reduced ? String(fade) : p >= 0.4 ? '1' : '0'
-    let pose = divePose(reduced ? 0 : p)
-    if (fade === 1) return
-    let s = C / 2
-    let a = birdSlot.getBoundingClientRect()
-    let stage = sceneList[1]?.querySelector('[data-stage]')?.getBoundingClientRect()
-    // where the dive starts (the perch, kept clear of the top edge as the
-    // hero scrolls away) and ends (the next section's stage)
-    let at = (q: ReturnType<typeof divePose>) => {
-      let x0 = a.left + (a.width - bird!.w * s) / 2
-      let y0 = Math.max(a.top + (a.height - bird!.h * s) / 2, 80) + q.lift * s
-      let x1 = stage ? stage.left + stage.width / 2 - (bird!.w * s) / 2 : x0
-      let y1 = stage ? stage.top + stage.height * 0.3 : y0 + H
-      return [lerp(x0, x1, q.travel), lerp(y0, y1, q.travel)]
-    }
-    // the impact: a ripple where it plunges in, once per pass
-    if (!reduced && lastP < 0.62 && p >= 0.62) {
-      let [ix, iy] = at(divePose(0.62))
-      ripples.push({ x: Math.floor(ix / C) + 2, y: Math.floor(iy / C) + 2, at: now })
-      splash(Math.floor(ix / C) + 2, Math.floor(iy / C) + 2, 6)
-    }
-    lastP = p
-    if (!pose.visible) return
-
-    let [x, y] = at(pose)
-    let g = s >= 3 ? gap / 2 : 0
-    let intro = reduced ? 99 : (now - bootAt) / 1000
-
-    // a neon trail: the same dive, a little earlier
-    if (pose.travel > 0.02) {
-      for (let i = 1; i <= 10; i++) {
-        let [tx, ty] = at(divePose(p - i * 0.012))
-        paint(css(mix(palette.sky, palette.bg, i / 11)), tx + bird.w * s * 0.5, ty + bird.h * s * 0.4, Math.round(s * 1.6))
-      }
-    }
-
-    // Wings: hold the logo's pose half a second, then one beat (four frames).
-    // A click flutters: beats four times faster for 0.6s, with a hop. In the
-    // dive the wings fold and the bird tips nose-down. Reduced motion holds
-    // still, mid-beat.
-    let since = now - flutterAt
-    let diving = pose.wings > 0
-    let frame = reduced ? 1 : since < 600 ? Math.floor(since / 50) % 4 : now % 1000 < 500 ? 0 : Math.floor((now % 500) / 125)
-    let cells = birdFrames[frame] ?? bird.cells
-    if (diving) {
-      let wings = Math.round(pose.wings / 5) * 5
-      let pitch = Math.round(pose.pitch / 5) * 5
-      let key = `${wings}|${pitch}`
-      cells = diveFrames.get(key) ?? diveFrames.set(key, turnBird(flapFrame(bird.cells, wings, 0.85), pitch)).get(key)!
-      frame = 0
-    }
-    y += (diving ? 0 : LIFT[frame] * s) - (since < 600 ? Math.sin((Math.PI * since) / 600) * 6 * s : 0)
-    let flash = !reduced && since < 350
-    birdBox = { x, y, w: bird.w * s, h: bird.h * s }
-
-    // It notices you: the head tilts toward the pointer, and feathers near
-    // it scatter and settle back.
-    let headX = x + 31 * s
-    let headY = y + 12 * s
-    let near = !reduced && intro >= 1.6 && !diving && pointer && Math.hypot(pointer.x - headX, pointer.y - headY) < 320
-    let hdx = near && pointer!.x > headX + 30 ? 1 : 0
-    let hdy = near ? (pointer!.y < headY - 30 ? -1 : pointer!.y > headY + 30 ? 1 : 0) : 0
-    let reach = 9 * s
-    let nudge = (c: { x: number; y: number }, at: [number, number]): [number, number] => {
-      let head = c.x >= 25 && c.y <= 16
-      let px = at[0] + (head ? hdx * s : 0)
-      let py = at[1] + (head ? hdy * s : 0)
-      if (!near || !pointer) return [px, py]
-      let dx = px - pointer.x
-      let dy = py - pointer.y
-      let d = Math.hypot(dx, dy)
-      if (d >= reach || d === 0) return [px, py]
-      let push = (1 - d / reach) * 2.5 * s * (0.6 + hash(c.x, c.y, 12))
-      return [px + (dx / d) * push, py + (dy / d) * push]
-    }
-
-    // Where a bird pixel is drawn, streaming in from the upper right on load.
-    let place = (c: { x: number; y: number }): [number, number] | null => {
-      if (intro >= 1.6) return [x + c.x * s, y + c.y * s]
-      let wait = c.x * 0.006 + hash(c.x, c.y, 7) * 0.25
-      let q = easeOut(clamp01((intro - wait) / 0.7))
-      if (q <= 0) return null
-      return [x + (c.x + (1 - q) * (30 + hash(c.x, c.y, 8) * 70)) * s, y + (c.y - (1 - q) * (20 + hash(c.x, c.y, 9) * 50)) * s]
-    }
-
-    // In Latte the light facets vanish into the background, so a dark
-    // one-pixel ring goes down first (issue #3), once the bird has streamed
-    // in, so it never scatters away from it. Dark flavors don't need it.
-    if (palette.light && intro >= 1.6) {
-      let ring = css(mix(palette.text, palette.bg, 0.1))
-      for (let c of diving ? outline(cells) : (birdRings[frame] ?? [])) {
-        let at = place(c)
-        if (at) {
-          let [px, py] = nudge(c, at)
-          paint(fade ? css(mix(mix(palette.text, palette.bg, 0.1), palette.bg, fade)) : ring, px, py, s)
-        }
-      }
-    }
-    for (let c of cells) {
-      let at = place(c)
-      if (!at) continue
-      let [px, py] = nudge(c, at)
-      let color = palette[c.role]
-      if (flash && c.wing) color = palette.crest
-      else if (!reduced && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) color = palette.crest
-      paint(css(fade ? mix(color, palette.bg, fade) : color), px, py, s - g)
-    }
-
-    // feathers from a flutter, drawn on the glowing layer
-    for (let fe of feathers) {
-      fe.x += fe.vx + Math.sin(fe.life / 6) * 0.6
-      fe.y += fe.vy
-      fe.life--
-      paint(css(mix(palette[fe.role], palette.bg, 1 - fe.life / 100)), fe.x, fe.y, s)
-    }
-    feathers = feathers.filter((fe) => fe.life > 0)
   }
 
   function draw(now: number) {
     let dt = lastFrame ? Math.min(now - lastFrame, 100) : 16
     lastFrame = now
-    fx.clearRect(0, 0, W, H)
+    ink.clear()
     let p = heroProgress()
-    let key = wanted(p)
-    if (key !== active) morphTo(key, now)
-
-    if (!reduced && active === 'top' && now - bootAt > 2000 && now > nextAutoGlitch) {
-      startGlitch(now)
-      nextAutoGlitch = now + 3500 + Math.random() * 4000
+    let key = wanted()
+    let inHero = (at: string) => at === 'top' || at === 'app'
+    if (key !== active && inHero(key) && inHero(active)) {
+      // the word comes and goes at the top of the screen: nothing flies
+      active = key
+      morphAt = -1e9
+    } else if (key !== active) {
+      if (!inHero(key)) settle()
+      morphTo(key, now)
     }
+    rain(now, dt)
+    // the bird folds its wings as you scroll; once the word slides away under it,
+    // it dives on its own, and climbs out again when the word is back
+    let goal = p < DIVES_AT || reduced ? p : 1
+    birdP = reduced || !bootAt ? goal : goal > birdP ? Math.min(goal, birdP + dt * 0.0007) : Math.max(goal, birdP - dt * 0.0009)
+
+    if (!reduced && active === 'top' && now - bootAt > 2000) glitches.idle(now)
+    words = wordsAt ? wordsAt(cols, rows, C) : null
     drawWorld(now)
-    drawBackground(now, p)
+    // while the bird drops, the stars stretch into vertical streaks
+    let streak = reduced || birdP <= 0.3 || birdP >= 0.65 ? 0 : Math.max(0, Math.sin((Math.PI * (birdP - 0.3)) / 0.35))
+    ground.draw(ctx, { now, dt, still: reduced, palette, bg: tint ?? palette.bg, hue: formations.get(active)?.hue ?? palette.sky, words, idle: 1 - clamp01(p * 1.6), streak })
     drawParticles(now, dt)
     drawFlight(now, dt)
     // after the shapes, so a bounded shape's waves use this frame's outline
     if (!reduced) stepWave()
-    drawBird(now, p)
-    flush(fx)
+    heroBird?.draw({ now, p: birdP, palette, C, H, gap, pointer })
+    let part = ink.changed()
+    if (part && sheet) fx.putImageData(sheet, 0, 0, part.x, part.y, part.w, part.h)
+    if (ink.blank) return
     if (glowOn) {
-      gx.clearRect(0, 0, glow.width, glow.height)
-      gx.drawImage(fg, 0, 0, glow.width, glow.height)
+      let light = glow.draw(fg)
       ctx.save()
       ctx.globalCompositeOperation = palette.light ? 'multiply' : 'lighter'
       ctx.globalAlpha = palette.light ? 0.45 : 0.9
-      ctx.drawImage(glow, 0, 0, W, H)
+      ctx.drawImage(light, 0, 0, W, H)
       ctx.restore()
     }
+    // whole pixels stay sharp on a screen with more of them
+    ctx.imageSmoothingEnabled = false
     ctx.drawImage(fg, 0, 0, W, H)
+    ctx.imageSmoothingEnabled = true
   }
 
-  function frame(now: number) {
+  function frame() {
     if (!running || signal.aborted) return
+    // not the time the browser gives the frame: that can be before the press it answers
+    let now = performance.now()
     // If frames run slow for ~1.5s, drop the glow; if still slow, use fewer pixels.
     // clamped, so the gap after a hidden tab comes back is not a slow frame
     if (lastFrame) frameMs = frameMs * 0.95 + Math.min(now - lastFrame, 50) * 0.05
@@ -1135,7 +913,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // With reduced motion nothing animates: the canvas redraws only when you
   // scroll, resize or change the flavor.
   function requestDraw() {
-    if (running || drawQueued) return
+    // a link to a section scrolls before there's anything to draw
+    if (running || drawQueued || !bootAt) return
     drawQueued = true
     requestAnimationFrame((now) => {
       drawQueued = false
@@ -1149,8 +928,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   onTheme(() => {
     palette = readPalette()
-    strings.clear()
-    shades.clear()
     // each world's hue follows the new flavor
     for (let scene of sceneList) {
       let w = formations.get(scene.id)
@@ -1164,12 +941,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     await loadShapeFonts()
     if (signal.aborted) return
     if (logo) {
-      bird = sampleLogo(logo, 40)
-      birdFrames = FLAP.map((deg, i) => flapFrame(bird!.cells, deg, i === 2 ? 0.9 : 1))
-      birdRings = birdFrames.map((cells) => outline(cells))
+      heroBird = createHeroBird(logo, reduced, ink, (x, y, now) => {
+        ground.ripple(x, y, now)
+        splash(x, y, 6)
+      })
     }
     resize()
     bootAt = performance.now()
+    heroBird?.arrive(bootAt)
     if (reduced) return requestDraw()
     intro(bootAt)
     running = true

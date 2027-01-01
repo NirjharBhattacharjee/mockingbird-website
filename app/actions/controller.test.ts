@@ -1,8 +1,12 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
+import { movedPaths } from '../docs-moved.ts'
+import { outToday, RELEASE, whatsOut } from '../release.ts'
 import { router } from '../router.ts'
 import { routes } from '../routes.ts'
+import { tools } from '../tools.ts'
+import { SECTIONS } from './home/sections.ts'
 
 const get = (path: string) => router.fetch(new URL(path, 'http://localhost'))
 
@@ -14,15 +18,25 @@ describe('root controller', () => {
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
     let body = await response.text()
     assert.match(body, /<html[\s>]/)
-    // the engine, the editor and the install scenes
-    for (let id of ['engine', 'editor', 'install']) assert.match(body, new RegExp(`data-scene="${id}"`))
+    // every section, in order
+    assert.deepEqual([...body.matchAll(/data-scene="([^"]+)"/g)].map((m) => m[1]), SECTIONS.map((s) => s.id))
+    assert.equal(body.match(/<h1[\s>]/g)?.length, 1)
   })
 
-  it('puts the release strip on every page', async () => {
-    for (let path of [routes.home.href(), routes.docs.href()]) {
+  it('links every tool to its own page', async () => {
+    let body = await (await get(routes.home.href())).text()
+    let crew = body.slice(body.indexOf('id="tools"'), body.indexOf('id="local"'))
+    let linked = [...crew.matchAll(/href="(\/docs\/tools\/[^"]+)"[^>]*>([^<]+)</g)].map(([, href, job]) => `${job} ${href}`)
+    assert.deepEqual(linked.sort(), tools().map(({ job, name }) => `${job} /docs/tools/${name}`).sort())
+    for (let { name } of tools()) assert.equal((await get(`/docs/tools/${name}`)).status, 200, name)
+  })
+
+  it('says what is out on every page, and never a date for what is not', async () => {
+    // the home page says it under its buttons, every other page in the strip on top
+    for (let [path, says] of [[routes.home.href(), outToday], [routes.docs.href(), whatsOut]]) {
       let body = await (await get(path)).text()
-      assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/releases\/tag\/v1\.0\.0"/)
-      assert.match(body, /1 January 2027/)
+      assert.ok(body.includes(`/releases/tag/v${RELEASE.version}"`), path)
+      assert.ok(body.includes(says), path)
     }
   })
 
@@ -34,33 +48,38 @@ describe('root controller', () => {
     assert.match(body, /<html[^>]* data-rmx-preserve-attrs="class style data-flavor"/)
   })
 
-  it('GET /docs renders the user guide from the copied docs', async () => {
+  it('GET /docs renders the docs\' own first page', async () => {
     let response = await get(routes.docs.href())
     let body = await response.text()
 
     assert.equal(response.status, 200)
-    assert.match(body, /<h1[^>]*>User guide<\/h1>/)
-    assert.match(body, /id="quick-start"/)
-    // links between docs stay on the site, links into the repo go to GitHub
-    assert.match(body, /href="\/docs\/philosophy"/)
-    assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/staging\/scripts\/install\.sh"/)
+    assert.match(body, /<h1[^>]*>What do you want to do\?<\/h1>/)
+    assert.match(body, /href="\/docs\/start\/install"/)
   })
 
-  it('GET /docs/philosophy keeps GitHub-style anchors', async () => {
-    let body = await (await get(routes.docs.href({ slug: 'philosophy' }))).text()
+  it('sends every old docs address to what replaced it', async () => {
+    for (let path of movedPaths()) {
+      let response = await router.fetch(new URL(routes.docs.href({ path }), 'http://localhost'), { redirect: 'manual' })
+      let to = response.headers.get('Location') ?? ''
 
-    assert.match(body, /id="1-why-this-exists"/)
-    assert.match(body, /href="#1-why-this-exists"/)
+      assert.equal(response.status, 301, path)
+      if (to.startsWith('https://github.com/')) continue
+      let [page, id] = to.split('#')
+      let body = await (await get(page)).text()
+      assert.ok(!id || body.includes(`id="${id}"`), `${path} goes to ${to}, which isn't there`)
+      assert.match(body, /<article/, `${path} goes to ${to}, which isn't a page`)
+    }
   })
 
-  it('GET /docs/models keeps the double dash GitHub makes for an em dash', async () => {
-    let body = await (await get(routes.docs.href({ slug: 'models' }))).text()
+  it('GET /docs/philosophy has an anchor for each heading', async () => {
+    let body = await (await get(routes.docs.href({ path: 'philosophy' }))).text()
 
-    assert.match(body, /id="3-speech-to-text--whisper"/)
+    assert.match(body, /id="where-it-came-from"/)
+    assert.match(body, /href="#where-it-came-from"/)
   })
 
   it('GET /docs/<unknown> is a 404', async () => {
-    let response = await get(routes.docs.href({ slug: 'nope' }))
+    let response = await get(routes.docs.href({ path: 'nope' }))
 
     assert.equal(response.status, 404)
   })

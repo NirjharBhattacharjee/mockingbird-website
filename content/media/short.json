@@ -1,0 +1,23 @@
+{
+  "alt": "The editor with a finished vertical short: the request in the chat, the video beside it with the caption YOU'RE FREAKED OUT, and every clip on the timeline",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "d85352ad",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "tears",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBACdASogABQAPt1kqE+opaOiKAqpEBuJZQAAkuEKBMTRdqpP7bMZoEvgAP7sMeqb5nqOHJwo2mq/iRWmUa9H9iIsbiyA2vtlTkpn30FN9vPcrZvp10fFFI8CwrgS0+0a8kh9+1mVx6zlga2Bu0nG4Gy1ntZyLrsQvfj6VhDRs5QAAAA=",
+    "latte": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABwBACdASogABQAPt1kqU+opaOiKAqpEBuJQBjPhr+7OCXKpwipWcxPmOop8AD+8BPRC7fAMdmP9XSh4R5XYWVr6DtmpxJaDlGNyi4CpW4Tnjgft6I6pmckasQJvOYe31dFtJaRj5bUjOZKK+D/PbeWwLV85QvVXusd4zNQvgleA3d8DxVsAmeymiK+h0PtOQAAAA=="
+  }
+}

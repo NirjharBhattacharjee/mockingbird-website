@@ -1,0 +1,15 @@
+{
+  "alt": "The same 25 seconds of Tears of Steel as the short, in the film's own wide frame: a woman with a robot arm and a man on a bridge over a canal, then two glowing wireframe figures.",
+  "width": 1920,
+  "height": 800,
+  "widths": [
+    640,
+    1280
+  ],
+  "folder": "films",
+  "version": "f6d20bc1",
+  "credit": "tears",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAAAwBACdASogAA0APt1eqU2opSQiMAgBEBuJZACsBrLS07ibnOhYY3v07gAA/j2Y9k0yo+MzQ2bvhM6j5wFpimJZ/KUaiHPjOHb77llhhVdXMk/uNRt7Kme+Qb2sduN7E+fk3BBtVcnWXSyXnECmf/dtZFQH4/P+RqnXuu+HG/F/UGKai++92ba0soEryTp2GPtPkSLWx7d45BpMsDqcH6M4SCcVDjEhGh+Q+YAA"
+  }
+}

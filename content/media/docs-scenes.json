@@ -1,0 +1,15 @@
+{
+  "alt": "Twelve stills from Tears of Steel, one from each shot: a bridge, two people arguing, a city, a control room, a man with a brain on a plate, the film's title, rooftops",
+  "width": 2584,
+  "height": 814,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "523a45bb",
+  "credit": "tears",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABwBACdASogAAoAPt0+s1SooiWjmAEQG4lkAKkjABV/7tsd4Nvb8+KcdVLIAAD+iUI8PQrBOF9tlEVENFhCvbOmzWcgHo5q8TDewRFZqJ9EWQLUz5ASFq7TB7fnZSdTqb7vhJFl0xeU4DIKAVv2f1bKKeofQGcgx2tkf3nl20AtEDK4q1ePYJFeph2gsCNnVGi6qhXe7YBPsqXAlXgAAA=="
+  }
+}

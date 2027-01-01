@@ -1,0 +1,15 @@
+{
+  "alt": "The same frame of a rocket taking off twice. The caption on the left says TOM, and on the right THOM.",
+  "width": 1936,
+  "height": 800,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "9e0ebb20",
+  "credit": "tears",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAQBACdASogAA0ALqVut1ujKKioiICkSygABe6AkFxczb+XSilDGA7KgAD+ZMSkr+4i7evwCPHfDuw1nWDChmYsbHgSISx1JfsxI5WErP3d5odlM31WPeKToPnuN1lsUWQCUTpNXVtX3lepCf6nt78TZqJFIYaVDtejE6z7y0wAAA=="
+  }
+}

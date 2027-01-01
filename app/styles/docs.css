@@ -1,0 +1,984 @@
+/* The docs: what's around a page (app/ui/docs-frame.tsx), its first page
+   (app/actions/docs-home.tsx), its text, and the blocks in it (app/docs-blocks.tsx). */
+
+/* ---------- around a page ---------- */
+.docs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-block: 8.5rem 6rem;
+}
+.docs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.docs-menu {
+  inset: 7rem 1rem auto;
+  width: auto;
+  max-width: 24rem;
+  max-height: calc(100dvh - 9rem);
+  overflow-y: auto;
+  border: 1px solid var(--surface1);
+  background: var(--mantle);
+  padding: 1rem;
+  color: var(--text);
+}
+.docs-menu::backdrop {
+  background: color-mix(in oklab, var(--crust), transparent 25%);
+}
+@media (min-width: 1024px) {
+  .docs {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+  .docs-menu-button {
+    display: none;
+  }
+  /* beside the page instead of over it */
+  .docs-side {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+    max-height: calc(100dvh - 6.5rem);
+    margin: -2rem 0 0 -0.75rem;
+    padding-top: 2rem;
+  }
+  .docs-search-button {
+    flex: 1;
+    margin-right: 1rem;
+  }
+  .docs-menu {
+    display: block;
+    position: static;
+    min-height: 0;
+    max-height: none;
+    border: 0;
+    background: none;
+    padding: 1.25rem 0.5rem 2rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface1) transparent;
+  }
+}
+@media (min-width: 1280px) {
+  .docs-with-aside {
+    grid-template-columns: 15rem minmax(0, 1fr) 14rem;
+  }
+}
+
+html:not(.js) .docs-search-button {
+  display: none;
+}
+
+/* ---------- search ---------- */
+.docs-search {
+  width: min(44rem, 100vw - 2rem);
+  max-width: none;
+  margin: 6rem auto auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+}
+.docs-search::backdrop {
+  background: color-mix(in oklab, var(--crust), transparent 20%);
+}
+.docs-search-box {
+  @apply px-corners;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 8rem);
+  background: var(--base);
+  padding: 1.25rem;
+}
+.docs-search-top {
+  display: flex;
+  gap: 0.75rem;
+}
+.docs-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--surface2);
+  background: var(--crust);
+  padding: 0.625rem 0.875rem;
+  /* phones zoom in on anything smaller */
+  font-size: 1.0625rem;
+}
+.docs-search input::placeholder {
+  color: var(--subtle-ink);
+  opacity: 1;
+}
+.docs-search [role="status"] {
+  margin: 0.75rem 0 0;
+  color: var(--subtext1);
+  font-size: 0.875rem;
+}
+.docs-search ul {
+  overflow-y: auto;
+  margin-top: 0.5rem;
+}
+.docs-search li a {
+  display: block;
+  padding: 0.625rem 0.875rem;
+  outline-offset: -3px;
+}
+.docs-search li a:is(:hover, :focus),
+/* what Enter opens while you're typing */
+.docs-search-top:focus-within ~ ul li:first-child a {
+  background: var(--crust);
+}
+.docs-search-where {
+  margin-left: 0.75rem;
+  color: var(--subtext1);
+  font-size: 0.8125rem;
+}
+.docs-search-line {
+  display: block;
+  color: var(--subtext1);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.docs-search mark {
+  background: none;
+  color: var(--sky-ink);
+  font-weight: 700;
+}
+@media (max-width: 639px) {
+  .docs-search {
+    width: 100vw;
+    margin-top: 0;
+  }
+  .docs-search-box {
+    max-height: 100dvh;
+    padding: 1rem;
+    clip-path: none;
+  }
+}
+
+.docs-menu details + details {
+  margin-top: 0.5rem;
+}
+.docs-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.75rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.docs-menu summary::-webkit-details-marker {
+  display: none;
+}
+/* one pixel, lit while the group is open */
+.docs-menu summary::before {
+  width: 8px;
+  height: 8px;
+  background: var(--surface2);
+  content: "";
+}
+.docs-menu [open] > summary::before {
+  background: var(--sky);
+}
+.docs-menu details > p {
+  margin: 0.75rem 0 0.25rem 2rem;
+  color: var(--subtle-ink);
+  font-size: 0.8125rem;
+}
+.docs-menu li a {
+  display: block;
+  padding: 0.3rem 0.75rem 0.3rem 2rem;
+  color: var(--subtext1);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.docs-menu li a:hover {
+  color: var(--text);
+}
+.docs-menu li a[aria-current] {
+  background: var(--surface0);
+  color: var(--text);
+  font-weight: 700;
+  @apply px-corners;
+  --px-step: 2px;
+}
+
+.docs-title {
+  color: var(--text);
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.docs-lede {
+  max-width: 56ch;
+  margin-top: 1rem;
+  color: var(--subtext1);
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+/* the page for an agent: to paste, or to read */
+.docs-for-agents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+}
+.docs-for-agents a {
+  color: var(--subtle-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.docs-for-agents a:hover {
+  color: var(--text);
+}
+
+.docs-contents {
+  display: none;
+  font-size: 0.875rem;
+}
+.docs-contents > p {
+  margin-bottom: 0.5rem;
+  color: var(--text);
+  font-weight: 800;
+}
+/* room for the pixel beside the heading you're reading */
+.docs-contents > p,
+.docs-contents a {
+  padding-left: 1rem;
+}
+:where(.docs-contents, .docs-contents-fold) a {
+  display: block;
+  padding-block: 0.25rem;
+  color: var(--subtle-ink);
+  line-height: 1.45;
+}
+:where(.docs-contents, .docs-contents-fold) a:hover,
+.docs-contents a[aria-current] {
+  color: var(--text);
+}
+.docs-contents a[aria-current] {
+  background: linear-gradient(var(--sky) 0 0) 0 0.6em / 8px 8px no-repeat;
+}
+.docs-contents-fold {
+  margin-top: 1.5rem;
+  border-block: 1px solid var(--surface0);
+  padding: 0.75rem 0;
+}
+.docs-contents-fold summary {
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+.docs-contents-fold ul {
+  padding: 0.5rem 0 0 1.125rem;
+}
+@media (min-width: 1280px) {
+  .docs-contents {
+    display: block;
+    position: sticky;
+    top: 8.5rem;
+    align-self: start;
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
+  }
+  .docs-contents-fold {
+    display: none;
+  }
+}
+
+/* previous and next */
+.docs-steps {
+  display: grid;
+  gap: 1rem 2rem;
+  margin-top: 4rem;
+  border-top: 1px solid var(--surface1);
+  padding-top: 1.25rem;
+}
+@media (min-width: 640px) {
+  .docs-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.docs-step {
+  display: block;
+}
+.docs-step:hover strong {
+  color: var(--sky-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.docs-step span {
+  display: block;
+  color: var(--subtle-ink);
+  font-size: 0.875rem;
+}
+.docs-step strong {
+  color: var(--text);
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+.docs-step-next {
+  text-align: right;
+}
+
+/* ---------- the first page ---------- */
+.docs main > section {
+  margin-top: 4.5rem;
+}
+.docs section > h2,
+.docs-home-start h2 {
+  color: var(--text);
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.docs-home-start {
+  display: grid;
+  gap: 2rem 3rem;
+  color: var(--subtext1);
+}
+.docs main > .docs-home-start {
+  margin-top: 3rem;
+}
+.docs-home-start p {
+  max-width: 44ch;
+  margin-top: 0.5rem;
+}
+.docs-home-start ol {
+  margin-top: 1rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+.docs-home-start li {
+  margin: 0.5rem 0;
+}
+.docs-home-start li a,
+.docs-home-help a {
+  @apply link;
+}
+@media (min-width: 768px) {
+  .docs-home-start {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+/* what came of it: the trailer big, the short as tall as it is, two wide ones under the trailer */
+.docs-home-make > p {
+  max-width: 65ch;
+  margin-top: 0.5rem;
+  color: var(--subtext1);
+}
+.docs-made {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 1.25rem 1rem;
+  margin-top: 1.5rem;
+}
+.docs-made .picture {
+  position: relative;
+}
+.docs-made .picture:first-child {
+  grid-column: 1 / -1;
+}
+.docs-made .picture:nth-child(2) {
+  grid-row: 2 / 4;
+}
+.docs-made figcaption {
+  margin-top: 0.5rem;
+}
+.docs-made a {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.docs-made .picture:hover a {
+  color: var(--sky-ink);
+}
+/* the picture opens it too */
+.docs-made a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.docs-home-make .docs-made-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  max-width: none;
+  margin-top: 1rem;
+}
+@media (min-width: 768px) {
+  .docs-made {
+    /* the short is as tall as the trailer and what's under it */
+    grid-template-columns: 1fr 1fr 0.94fr;
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem 1.5rem;
+  }
+  .docs-made .picture:first-child {
+    grid-column: 1 / 3;
+  }
+  .docs-made .picture:nth-child(2) {
+    grid-area: 1 / 3 / 3;
+  }
+}
+
+/* and the rest, as a list to read down */
+.docs-home-make ul {
+  margin-top: 1rem;
+}
+.docs-home-make li {
+  display: grid;
+  gap: 0.25rem 2rem;
+  position: relative;
+  border-top: 1px solid var(--surface0);
+  padding: 1rem 0;
+  color: var(--subtext1);
+}
+.docs-home-make li a {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+/* the whole row opens it */
+.docs-home-make li a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.docs-home-make li:hover a {
+  color: var(--sky-ink);
+}
+@media (min-width: 768px) {
+  .docs-home-make li {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: baseline;
+  }
+}
+
+/* every tool on one screen: what it's for on the left, names on the right */
+.docs-home-tools dl {
+  margin-top: 1rem;
+}
+.docs-home-tools dl > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding: 0.5rem 0;
+}
+.docs-home-tools dt {
+  color: var(--text);
+  font-weight: 700;
+}
+.docs-home-tools dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.docs-home-tools dd a {
+  color: var(--peach-ink);
+}
+.docs-home-tools dd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 640px) {
+  .docs-home-tools dl > div {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+}
+.docs-home-help ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 1rem;
+}
+
+/* ---------- a page's text ---------- */
+.doc {
+  margin-top: 2rem;
+  color: var(--subtext1);
+  /* a long path or address wraps rather than widening the page */
+  overflow-wrap: break-word;
+}
+.doc :where(h2, h3, h4) {
+  position: relative;
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  scroll-margin-top: 7rem;
+}
+.doc h2 {
+  margin: 3rem 0 1rem;
+  font-size: 1.5625rem;
+}
+.doc h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.1875rem;
+}
+.doc h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+.doc .anchor {
+  position: absolute;
+  left: -1.1em;
+  color: var(--surface2);
+  text-decoration: none;
+  opacity: 0;
+}
+.doc :where(h2, h3, h4):hover .anchor {
+  opacity: 1;
+}
+.doc :where(p, ul, ol, table, pre, blockquote, details) {
+  margin: 1rem 0;
+}
+/* text stays short enough to read; pictures, code and tables fill the column */
+.doc > :where(p, ul, ol, h2, h3, h4) {
+  max-width: 65ch;
+}
+.doc :where(ul, ol) {
+  padding-left: 1.4rem;
+}
+.doc ul {
+  list-style: square;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li {
+  margin: 0.35rem 0;
+}
+.doc li::marker {
+  color: var(--surface2);
+}
+.doc .task-list-item {
+  list-style: none;
+}
+.doc .task-list-item input {
+  margin-right: 0.5rem;
+  accent-color: var(--green);
+}
+.doc a {
+  color: var(--sky-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.doc a:hover {
+  text-decoration-thickness: 2px;
+}
+/* one that says what a word means (app/words.ts): there if you need it */
+.doc .word {
+  color: inherit;
+  text-decoration-style: dotted;
+}
+.doc .word:hover {
+  color: var(--sky-ink);
+}
+.doc strong {
+  color: var(--text);
+}
+.doc em {
+  color: var(--text);
+}
+.doc code {
+  color: var(--peach-ink);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.doc pre {
+  overflow-x: auto;
+  background: var(--mantle);
+  padding: 1rem 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.doc pre code {
+  color: var(--text);
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+.doc blockquote {
+  border-left: 3px solid var(--mauve);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--subtle-ink);
+}
+.doc table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.doc :where(th, td) {
+  border: 1px solid var(--surface0);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.doc th {
+  color: var(--text);
+  background: var(--mantle);
+}
+.doc hr {
+  margin: 2.5rem 0;
+  border-color: var(--surface0);
+}
+.doc details {
+  border: 1px solid var(--surface0);
+  padding: 0.5rem 1rem;
+}
+.doc .film details {
+  margin: 0.25rem 0 0;
+  border: 0;
+  padding: 0;
+}
+.doc summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+/* ---------- what it can show besides text ---------- */
+
+.doc :where(.ask, .reply, .call, .result, .code, .note, .picture, .film, .sound, .options) {
+  margin-block: 1.5rem;
+}
+.doc :where(.ask, .reply, .call, .result, .code, .note) > :where(p, pre, ul, ol) {
+  margin: 0;
+}
+
+.copy {
+  border: 1px solid var(--surface1);
+  background: var(--base);
+  padding: 0.25rem 0.625rem;
+  color: var(--subtext1);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.copy:hover {
+  border-color: var(--surface2);
+  color: var(--text);
+}
+html:not(.js) .copy {
+  display: none;
+}
+
+/* The blocks below are a docs page's own. `:where` keeps them to `.doc` without
+   changing what beats what, so a class like `ask` means nothing elsewhere. */
+
+/* the name over an answer */
+:where(.doc) .block-name {
+  color: var(--subtle-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* what you say, as the app draws it: a bubble on the right */
+:where(.doc) .ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.doc .ask-text {
+  @apply px-corners;
+  max-width: min(100%, 36rem);
+  background: var(--mauve-ink);
+  padding: 1rem 1.25rem;
+  color: var(--crust);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* what the agent says back: on the left, straight on the page */
+:where(.doc) .reply {
+  max-width: 65ch;
+  border-left: 4px solid var(--mauve);
+  padding-left: 1.25rem;
+}
+:where(.doc) .reply > * + * {
+  margin-top: 0.75rem !important;
+}
+
+/* a tool call, and what it gives back under it: a line each, until you open one */
+.doc .fold {
+  border: 0;
+  padding: 0;
+}
+.doc .fold > summary {
+  padding: 0.5rem 1.1rem;
+  color: var(--subtle-ink);
+  font-size: 0.875rem;
+}
+.doc .fold > summary:hover {
+  color: var(--text);
+}
+.doc .fold > summary:focus-visible {
+  outline-offset: -3px;
+}
+.doc .fold > p {
+  margin: 0;
+  padding: 0 1.1rem 1rem;
+  font-size: 0.875rem;
+}
+.doc :where(.call, .result, .code) {
+  @apply px-corners;
+  background: var(--mantle);
+}
+/* the corners would cut an outline off */
+.doc pre:focus-visible {
+  outline-offset: -3px;
+}
+.doc :where(.call, .result) pre {
+  margin: 0;
+  padding-top: 0.25rem;
+}
+:where(.doc) .call pre {
+  white-space: pre-wrap;
+}
+.doc .call + .result {
+  margin-top: -1.25rem;
+}
+:where(.doc) .json-key { color: var(--sky-ink); }
+:where(.doc) .json-text { color: var(--green-ink); }
+:where(.doc) .json-other { color: var(--peach-ink); }
+
+/* a command or a file, with its copy button beside it, never over it */
+:where(.doc) .code {
+  display: flex;
+  align-items: flex-start;
+}
+:where(.doc) .code > pre {
+  flex: 1;
+  min-width: 0;
+}
+:where(.doc) .code > .copy {
+  margin: 0.55rem 0.55rem 0 0;
+}
+
+/* too narrow for a long command: it wraps, with its button under it */
+@media (max-width: 639px) {
+  .doc :where(.code, .result) pre {
+    white-space: pre-wrap;
+  }
+  .doc :where(.code, .result) pre code {
+    overflow-wrap: anywhere;
+  }
+  :where(.doc) .code {
+    flex-direction: column;
+  }
+  :where(.doc) .code > pre {
+    align-self: stretch;
+  }
+  :where(.doc) .code > pre:not(:last-child) {
+    padding-bottom: 0.25rem;
+  }
+  :where(.doc) .code > .copy {
+    align-self: flex-end;
+    margin: 0 0.55rem 0.55rem;
+  }
+}
+
+.doc .note {
+  max-width: 68ch;
+  border-left: 4px solid var(--note);
+  background: color-mix(in oklab, var(--note), var(--mantle) 88%);
+  padding: 0.875rem 1.25rem;
+  --note: var(--sky);
+  --note-ink: var(--sky-ink);
+}
+.doc .note-tip { --note: var(--green); --note-ink: var(--green-ink); }
+.doc .note-warning { --note: var(--peach); --note-ink: var(--peach-ink); }
+:where(.doc) .note-name {
+  color: var(--note-ink);
+  font-weight: 700;
+}
+.doc .note > p + p:not(:nth-child(2)) {
+  margin-top: 0.75rem;
+}
+
+/* a name in a table stays whole: the table scrolls */
+.doc td code {
+  overflow-wrap: normal;
+}
+
+/* the browser's own player, in the page's light or dark */
+:where(.doc) .sound audio {
+  display: block;
+  width: 100%;
+}
+:where(.doc) .sound figcaption {
+  margin-top: 0.75rem;
+  max-width: 65ch;
+  font-size: 0.875rem;
+}
+
+.doc :where(.picture, .sound) .credit {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+/* every setting: a heading that opens them, with how many there are */
+.doc .settings {
+  margin: 3rem 0 1rem;
+}
+.doc .settings > summary {
+  padding: 0.25rem 0;
+  color: var(--text);
+  font-size: 1.5625rem;
+}
+.doc .settings h2 {
+  display: inline;
+  margin: 0;
+}
+.doc .settings > summary > span {
+  margin-left: 0.5ch;
+  color: var(--subtle-ink);
+  font-size: 1rem;
+}
+
+/* a tool's options: a list, so it reads the same on a phone */
+:where(.doc) .option {
+  border-top: 1px solid var(--surface0);
+  padding: 0.875rem 0;
+  scroll-margin-top: 7rem;
+}
+:where(.doc) .option:last-child {
+  border-bottom: 1px solid var(--surface0);
+}
+:where(.doc) .option > dt code {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+:where(.doc) .option-needed {
+  margin-left: 0.75rem;
+  background: var(--surface0);
+  padding: 0.125rem 0.5rem;
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+:where(.doc) .option > dd {
+  margin-top: 0.25rem;
+}
+:where(.doc) .option-facts {
+  color: var(--subtle-ink);
+  font-size: 0.875rem;
+}
+.doc .option details {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+}
+.doc .option .options {
+  margin: 0.5rem 0;
+}
+
+/* every tool, a line each */
+:where(.doc) .tool-list > div {
+  display: grid;
+  gap: 0 1.5rem;
+  padding: 0.625rem 0;
+  scroll-margin-top: 7rem;
+}
+:where(.doc) .tool-list small {
+  margin-left: 0.5ch;
+  color: var(--subtle-ink);
+  font-size: 0.8125rem;
+}
+@media (min-width: 640px) {
+  :where(.doc) .tool-list > div {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+  }
+  :where(.doc) .tool-say {
+    grid-column: 2;
+  }
+}
+/* what to say: all of it is the button that copies it */
+:where(.doc) .tool-say button {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  @apply px-corners;
+  --px-step: 2px;
+  background: color-mix(in oklab, var(--mauve), var(--crust) 86%);
+  padding: 0.375rem 0.75rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html:not(.js) :where(.doc) .tool-say button {
+  cursor: auto;
+}
+html:not(.js) :where(.doc) .tool-say-copy {
+  display: none;
+}
+:where(.doc) .tool-say button:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--mauve), var(--crust) 80%);
+  outline-offset: -2px;
+}
+:where(.doc) .tool-say-copy {
+  flex: none;
+  font-size: 0.8125rem;
+}
+/* the one a link led to */
+.doc :where(.tool-list > div, .option):target {
+  background: var(--surface0);
+}
+
+/* ---------- on paper ----------
+   Just the page: black on white, commands whole, nothing to press. */
+@media print {
+  html[data-flavor]:has(.docs) {
+    --text: #000; --subtext1: #222; --subtle-ink: #444;
+    --sky-ink: #00507a; --peach-ink: #8a2200; --green-ink: #0e5600; --mauve-ink: #eee;
+    --crust: #fff; --mantle: #fff; --base: #fff;
+    --surface0: #ccc; --surface1: #aaa; --surface2: #888;
+  }
+  body:has(.docs) > :not(.docs),
+  .docs :is(.docs-side, .docs-contents, .docs-contents-fold, .docs-for-agents, .docs-steps, .docs-edit, .copy, .tool-say-copy, .film-bar, .film-start) {
+    display: none;
+  }
+  .docs {
+    display: block;
+    padding: 0;
+  }
+  .doc pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .doc .ask-text {
+    border-left: 4px solid #888;
+    clip-path: none;
+    color: #000;
+  }
+  /* one still on its way on screen would print as its mosaic */
+  .docs .picture-frame[data-waiting] img {
+    opacity: 1;
+  }
+  .docs :is(figure, .ask, .option, tr) {
+    break-inside: avoid;
+  }
+  .docs :is(h2, h3) {
+    break-after: avoid;
+  }
+}

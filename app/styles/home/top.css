@@ -1,0 +1,184 @@
+/* #top: app/actions/home/top.tsx */
+
+/* The wordmark is as wide as the page's column, so the words under it and the
+   app start on its left edge. The bird sits in the gap over the "moc", where no
+   letter reaches up: that saves a laptop's first screen enough room to show the
+   app. Sizes are in --wpx, the wordmark's own pixel, and --px, the background's. */
+.section-top {
+  --bird: calc(var(--px) * 16);
+  position: relative;
+  /* the nav's links, then the bird */
+  padding-top: calc(4rem + var(--bird) * 1.275 - var(--wpx) * 3);
+}
+.top-word {
+  position: relative;
+  width: calc(var(--wpx) * 82);
+  height: calc(var(--wpx) * 12);
+}
+#bird-slot {
+  position: absolute;
+  bottom: calc(var(--wpx) * 9);
+  left: calc(var(--wpx) * 17);
+  width: var(--bird);
+  aspect-ratio: 40 / 51;
+  translate: -50%;
+}
+#wordmark-slot {
+  display: grid;
+  height: 100%;
+  align-items: center;
+  color: var(--sky);
+  font-size: clamp(2.5rem, 12vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+/* the film comes first on a phone, and what it's about after it */
+.top-grid {
+  display: grid;
+}
+.top-grid > h1 {
+  margin-block: 1rem 1.25rem;
+  color: var(--text);
+  font-size: clamp(1.875rem, 3.2vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.top-say {
+  order: 1;
+  max-width: 66ch;
+  margin-top: 1.5rem;
+  color: var(--subtext1);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.top-get {
+  order: 1;
+  margin-top: 1.5rem;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.top-get p,
+.top-caption {
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.top-caption strong {
+  color: var(--text);
+}
+.top-get a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.top-get a:not([class]):hover {
+  color: var(--text);
+}
+
+/* wide enough for the bird to fly beside the nav's links, not under them */
+@media (min-width: 768px) {
+  .section-top {
+    padding-top: calc(0.75rem + var(--bird) * 1.275 - var(--wpx) * 3);
+  }
+  .top-say,
+  .top-get {
+    order: 0;
+    margin-top: 0;
+  }
+  .top-grid > h1 {
+    margin-bottom: 0.75rem;
+  }
+  .top-get {
+    margin-block: 1.25rem 1.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .top-grid {
+    grid-template-columns: minmax(0, 1fr) 24.5rem;
+    column-gap: 3rem;
+  }
+  .top-grid > :is(.top-word, .landing, .top-caption) {
+    grid-column: 1 / -1;
+  }
+  .top-get {
+    grid-row: 2 / 4;
+    grid-column: 2;
+    align-self: end;
+    margin-top: 1rem;
+  }
+  .top-say {
+    margin-bottom: 1.75rem;
+  }
+}
+/* a laptop's screen, with a browser round it: a smaller bird leaves the film in view */
+@media (min-width: 768px) and (max-height: 860px) {
+  .section-top {
+    --bird: calc(var(--px) * 12);
+  }
+}
+
+/* Without JavaScript nothing has measured the wordmark's pixels: the name is
+   text, and the nav is a bar it has to start under. */
+html:not(.js) .section-top {
+  padding-top: calc(var(--nav) + 1.5rem);
+}
+html:not(.js) .top-word {
+  width: auto;
+  height: auto;
+}
+
+/* the drops fall in front of the window, and behind the words */
+.top-grid > :is(h1, .top-say, .top-get) {
+  position: relative;
+  z-index: 21;
+}
+
+/* The window the wordmark rains into. Without JavaScript, or with reduced motion,
+   it's simply the finished edit. */
+.landing {
+  position: relative;
+  z-index: 10;
+  scroll-margin-top: 6rem;
+}
+.landing-before {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .landing-before {
+    display: block;
+    position: absolute;
+    inset: 0;
+    /* whatever happens, the finished edit shows */
+    animation: landing-over 0s 8s forwards;
+  }
+  @keyframes landing-over {
+    to { visibility: hidden; }
+  }
+  html.js .landing[data-landed] .landing-before {
+    visibility: hidden;
+  }
+}
+/* the pixels that have landed, one canvas pixel each */
+.landing > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* the ones in the air, over the page and under the nav */
+.pixel-air {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}

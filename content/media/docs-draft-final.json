@@ -1,0 +1,15 @@
+{
+  "alt": "The same part of one frame, in the draft and in the finished video. The draft is softer",
+  "width": 1600,
+  "height": 600,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "26aae593",
+  "credit": "sintel",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABwAwCdASogAAwAPt1epkyopSOiMAgBEBuJYwCdMoAEZw76LgAA/vAfraQCcxlMfH7yS20hIjZTBf8Z5JDXCxTadrLqrRUjVBH7J8MtUlGEqnbJPcUPXCdYIl0Bsa4EyfBHTsG9tDvnBQJvfyvQrdGAAAA="
+  }
+}

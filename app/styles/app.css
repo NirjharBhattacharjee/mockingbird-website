@@ -1,35 +1,47 @@
 @import "tailwindcss";
+@import "./footer.css";
+@import "./nav.css";
+@import "./picture.css";
+@import "./docs.css";
+@import "./film.css";
+@import "./dock.css";
+@import "./section.css";
+@import "./low.css";
+@import "./guide.css";
+@import "./contrast.css";
 
 /* ---------- fonts (self-hosted: the site makes no third-party requests) ----------
    JetBrains Mono Nerd Font, split in two: the text faces, and the icons as
    their own family that the font stack falls back to for icon glyphs. */
+/* ?v= is a hash of the font, so browsers can keep it for good. Change a font and
+   the tests say what its new one is. */
 @font-face {
   font-family: "JetBrains Mono Nerd";
-  src: url("/fonts/jetbrains-mono-nerd-regular.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-regular.woff2?v=85f4f69a") format("woff2");
   font-weight: 400;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
 }
 @font-face {
   font-family: "JetBrains Mono Nerd";
-  src: url("/fonts/jetbrains-mono-nerd-bold.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-bold.woff2?v=54b042ca") format("woff2");
   font-weight: 700;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
 }
 @font-face {
   font-family: "JetBrains Mono Nerd";
-  src: url("/fonts/jetbrains-mono-nerd-extrabold.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-extrabold.woff2?v=a90c5ec5") format("woff2");
   font-weight: 800;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
 }
-/* the Nerd Font icons, fetched only when a page shows one */
+/* the five icons the pixels draw. public/fonts/NOTICE.md says how to add one. */
 @font-face {
   font-family: "JetBrains Mono Nerd Icons";
-  src: url("/fonts/jetbrains-mono-nerd-icons.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-icons.woff2?v=974f5f9c") format("woff2");
   font-display: block;
-  unicode-range: U+E0A0-E0D4, U+F000-F2E0, U+F400-F533;
+  unicode-range: U+F008, U+F06E, U+F0C4, U+F0D0, U+F1FB;
 }
 
 /* ---------- Catppuccin flavors (press T to cycle) ---------- */
@@ -66,18 +78,21 @@
   --green: #40a02b; --peach: #fe640b; --yellow: #df8e1d; --red: #d20f39; --rosewater: #dc8a78;
   color-scheme: light;
 }
-/* Halloween: pumpkin, candlelight and witch purple on a moonless night.
-   Seasonal, offered through October 31 (see flavor-button.tsx); delete it
-   and the bats below after. */
-[data-flavor="halloween"] {
-  --crust: #0c090e; --mantle: #130e16; --base: #1a1320;
-  --surface0: #2b2032; --surface1: #3d2d46; --surface2: #54405e;
-  --overlay1: #8f7f93; --subtext0: #b9aab4; --subtext1: #cdc0c6; --text: #efe3da;
-  --sky: #ff8c1a; --teal: #ffb347; --blue: #ff6a3d; --mauve: #a855f7; --lavender: #c38bff;
-  --green: #8ee34f; --peach: #ff7a2e; --yellow: #ffd23f; --red: #e5304a; --rosewater: #f2d6c4;
-  color-scheme: dark;
+/* Ink: the accents and the quiet greys as text. On the dark flavours they're
+   the colours themselves. Latte's are too light to read on its own paper, so
+   there each is darkened until it passes 4.5:1. The quietest grey is a little
+   lighter than overlay1, which is 4.1:1 on Frappé's panels. */
+:root,
+[data-flavor] {
+  --sky-ink: var(--sky); --teal-ink: var(--teal); --blue-ink: var(--blue); --mauve-ink: var(--mauve); --lavender-ink: var(--lavender);
+  --green-ink: var(--green); --peach-ink: var(--peach); --yellow-ink: var(--yellow); --red-ink: var(--red); --rosewater-ink: var(--rosewater);
+  --overlay-ink: color-mix(in oklab, var(--overlay1), var(--subtext0)); --subtle-ink: var(--subtext0);
 }
-
+[data-flavor="latte"] {
+  --sky-ink: #00679d; --teal-ink: #006d74; --blue-ink: #0f56e0; --mauve-ink: #802fe3; --lavender-ink: #4a58c0;
+  --green-ink: #137200; --peach-ink: #b72e00; --yellow-ink: #945100; --red-ink: #c50031; --rosewater-ink: #934f41;
+  --overlay-ink: #5f6171; --subtle-ink: #5e6176;
+}
 @theme inline {
   --color-crust: var(--crust);
   --color-mantle: var(--mantle);
@@ -101,6 +116,19 @@
   --color-rosewater: var(--rosewater);
   --color-ink: var(--crust);
 
+  --text-color-sky: var(--sky-ink);
+  --text-color-teal: var(--teal-ink);
+  --text-color-blue: var(--blue-ink);
+  --text-color-mauve: var(--mauve-ink);
+  --text-color-lavender: var(--lavender-ink);
+  --text-color-green: var(--green-ink);
+  --text-color-peach: var(--peach-ink);
+  --text-color-yellow: var(--yellow-ink);
+  --text-color-red: var(--red-ink);
+  --text-color-rosewater: var(--rosewater-ink);
+  --text-color-overlay: var(--overlay-ink);
+  --text-color-subtle: var(--subtle-ink);
+
   --font-mono: "JetBrains Mono Nerd", "JetBrains Mono Nerd Icons", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: var(--font-mono);
 }
@@ -110,11 +138,19 @@
     background: var(--crust);
     color: var(--text);
     scroll-behavior: smooth;
-    scroll-padding-top: 7rem;
+    /* the bar with the strip over it, and where a link stops under it */
+    --nav: 5.5rem;
+    --nav-room: 7rem;
+    scroll-padding-top: var(--nav-room);
     -webkit-font-smoothing: antialiased;
   }
+  /* the home page has no strip */
+  html:has(.section-top) {
+    --nav: 3.5rem;
+    --nav-room: 5rem;
+  }
   body {
-    @apply font-mono text-[16px] leading-[1.65];
+    @apply font-mono text-[1rem] leading-[1.65];
   }
   ::selection {
     background: var(--surface1);
@@ -127,40 +163,23 @@
 
 /* ---------- components ---------- */
 @utility btn {
-  @apply inline-flex items-center gap-2 px-4 py-2.5 text-[15px] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
+  @apply inline-flex items-center gap-2 px-4 py-2.5 text-[0.9375rem] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
 }
 @utility btn-primary {
-  @apply btn bg-sky text-ink hover:bg-[color-mix(in_oklab,var(--sky),white_18%)];
+  @apply btn bg-[var(--sky-ink)] text-ink hover:bg-[color-mix(in_oklab,var(--sky-ink),white_18%)];
 }
 @utility btn-ghost {
   @apply btn bg-surface0 text-text hover:bg-surface1;
-}
-@utility card {
-  @apply border border-surface0 bg-[color-mix(in_oklab,var(--base),var(--mantle)_50%)];
-}
-/* see-through enough for the scene's shape to read around it (the field
-   dims pixels behind it); the top edge and glow pick up the scene's hue */
-@utility panel {
-  @apply border border-surface0 bg-[color-mix(in_oklab,var(--mantle),transparent_40%)] p-6 backdrop-blur-md sm:p-8;
-  border-top-color: var(--hue, var(--surface0));
-  box-shadow: 0 0 48px -12px color-mix(in oklab, var(--hue, transparent), transparent 70%);
-  /* the faintest text tier drops under 4.5:1 over the pixels; lift it */
-  & .text-overlay {
-    color: var(--subtext1);
-  }
-}
-@utility scene-title {
-  @apply text-[34px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text sm:text-[46px];
 }
 @utility link {
   @apply text-sky underline decoration-1 underline-offset-4 hover:decoration-2;
 }
 @utility kbd {
-  @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[13px] font-bold text-text;
+  @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[0.8125rem] font-bold text-text;
 }
-/* nav shortcuts: "[g] guide" */
+/* a small button with its key: "[t] Mocha" */
 @utility chip {
-  @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[15px] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
+  @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[0.9375rem] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
 }
 
 /* ---------- tabs: radio inputs, so they work without JavaScript ----------
@@ -179,7 +198,7 @@
   cursor: pointer;
   border: 1px solid var(--surface1);
   padding: 0.3rem 0.75rem;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--subtext1);
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
@@ -189,8 +208,8 @@
 }
 .tablist label:has(input:checked) {
   color: var(--crust);
-  background: var(--tab, var(--sky));
-  border-color: var(--tab, var(--sky));
+  background: var(--tab, var(--sky-ink));
+  border-color: var(--tab, var(--sky-ink));
 }
 .tablist label:has(input:focus-visible) {
   outline: 2px solid var(--sky);
@@ -208,192 +227,7 @@
   display: block;
 }
 
-/* ---------- docs ---------- */
-.doc {
-  max-width: 74ch;
-  color: var(--subtext1);
-}
-.doc :where(h1, h2, h3, h4) {
-  position: relative;
-  color: var(--text);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  scroll-margin-top: 7rem;
-}
-.doc h1 {
-  margin: 3.5rem 0 1rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--surface0);
-  font-size: 30px;
-}
-.doc h2 {
-  margin: 3rem 0 1rem;
-  font-size: 25px;
-}
-.doc h3 {
-  margin: 2rem 0 0.75rem;
-  font-size: 19px;
-}
-.doc h4 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 16px;
-}
-.doc .anchor {
-  position: absolute;
-  left: -1.1em;
-  color: var(--surface2);
-  text-decoration: none;
-  opacity: 0;
-}
-.doc :where(h1, h2, h3, h4):hover .anchor {
-  opacity: 1;
-}
-.doc :where(p, ul, ol, table, pre, blockquote, details) {
-  margin: 1rem 0;
-}
-.doc :where(ul, ol) {
-  padding-left: 1.4rem;
-}
-.doc ul {
-  list-style: square;
-}
-.doc ol {
-  list-style: decimal;
-}
-.doc li {
-  margin: 0.35rem 0;
-}
-.doc li::marker {
-  color: var(--surface2);
-}
-.doc .task-list-item {
-  list-style: none;
-}
-.doc .task-list-item input {
-  margin-right: 0.5rem;
-  accent-color: var(--green);
-}
-.doc a {
-  color: var(--sky);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
-}
-.doc a:hover {
-  text-decoration-thickness: 2px;
-}
-.doc strong {
-  color: var(--text);
-}
-.doc em {
-  color: var(--text);
-}
-.doc code {
-  color: var(--peach);
-  font-size: 0.92em;
-}
-.doc pre {
-  overflow-x: auto;
-  border: 1px solid var(--surface0);
-  background: var(--mantle);
-  padding: 1rem 1.1rem;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.doc pre code {
-  color: var(--text);
-  font-size: inherit;
-}
-.doc pre code.language-mermaid {
-  color: var(--subtext0);
-}
-.doc blockquote {
-  border-left: 3px solid var(--mauve);
-  padding: 0.25rem 0 0.25rem 1rem;
-  color: var(--subtext0);
-}
-.doc table {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.doc :where(th, td) {
-  border: 1px solid var(--surface0);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-.doc th {
-  color: var(--text);
-  background: var(--mantle);
-}
-.doc hr {
-  margin: 2.5rem 0;
-  border-color: var(--surface0);
-}
-.doc details {
-  border: 1px solid var(--surface0);
-  padding: 0.5rem 1rem;
-}
-.doc summary {
-  cursor: pointer;
-  color: var(--text);
-}
-
 /* ---------- motion ---------- */
-
-/* hero copy rises in, staggered */
-@keyframes hero-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.rise {
-  animation: hero-rise 0.55s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 900ms);
-}
-
-/* block caret, like a terminal */
-@keyframes caret-blink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
-}
-.caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.15em;
-  background: var(--sky);
-  animation: caret-blink 1.06s step-end infinite;
-}
-.caret-thin {
-  width: 2px;
-}
-
-/* scene panels fade up as they scroll in (no JS) */
-@supports (animation-timeline: view()) {
-  @keyframes reveal {
-    from { opacity: 0; transform: translateY(24px) scale(0.96); }
-    to { opacity: 1; transform: none; }
-  }
-  .reveal {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-}
-
-/* the scroll hint's arrow nudges down */
-@keyframes nudge {
-  0%, 100% { transform: none; }
-  50% { transform: translateY(4px); }
-}
-.nudge {
-  display: inline-block;
-  animation: nudge 1.6s steps(3) infinite;
-}
 
 /* flavor switch: a quick diagonal wipe (View Transitions) */
 ::view-transition-old(root),
@@ -419,51 +253,12 @@
   image-rendering: pixelated;
 }
 
-/* Halloween: two pixel bats flap across the home page (box-shadow pixel art,
-   3px a pixel). With reduced motion they hang still in the corners. */
-[data-flavor="halloween"] body:has([data-scene])::before,
-[data-flavor="halloween"] body:has([data-scene])::after {
-  content: "";
-  position: fixed;
-  top: 16vh;
-  left: 6vw;
-  z-index: 1;
-  width: 3px;
-  height: 3px;
-  pointer-events: none;
-  color: color-mix(in oklab, var(--mauve), var(--crust) 35%);
-  box-shadow:
-    0 0, 30px 0,
-    0 3px, 3px 3px, 12px 3px, 18px 3px, 27px 3px, 30px 3px,
-    3px 6px, 6px 6px, 9px 6px, 12px 6px, 15px 6px, 18px 6px, 21px 6px, 24px 6px, 27px 6px,
-    6px 9px, 9px 9px, 15px 9px, 21px 9px, 24px 9px,
-    15px 12px;
-  animation: bat-cross 19s linear infinite, bat-flap 0.36s steps(1) infinite;
-}
-[data-flavor="halloween"] body:has([data-scene])::after {
-  top: 9vh;
-  left: 84vw;
-  animation-name: bat-cross-back, bat-flap;
-  animation-duration: 27s, 0.3s;
-  animation-delay: -11s, 0s;
-}
-@keyframes bat-cross {
-  from { translate: -20vw 30vh; }
-  35% { translate: 30vw 8vh; }
-  70% { translate: 70vw 24vh; }
-  to { translate: 120vw 4vh; }
-}
-@keyframes bat-cross-back {
-  from { translate: 30vw 6vh; }
-  50% { translate: -40vw 26vh; }
-  to { translate: -110vw 12vh; }
-}
-@keyframes bat-flap {
-  50% { scale: 1 0.35; }
-}
-
 /* without JS, show a text wordmark in place of the canvas one */
 html.js .no-js-only {
+  display: none;
+}
+/* and leave out the buttons that only a script can answer, and the flight */
+html:not(.js) :is(.needs-js, .nav button, .live-button, .section-fly) {
   display: none;
 }
 /* In Latte the logo's light facets need a dark edge to read (issue #3):
@@ -478,15 +273,10 @@ html.js [data-flies] {
   opacity: 0;
 }
 
-/* flying (public/lib/flight.ts): the page holds still and the panel steps aside */
+/* flying (public/lib/flight.ts): the page holds still */
 html[data-flying] {
   overflow: hidden;
   touch-action: none;
-}
-/* visibility, not opacity: the reveal animation holds the panel's opacity */
-html[data-flying] #fly .panel,
-html[data-flying] aside[aria-label="Sections"] {
-  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -501,17 +291,8 @@ html[data-flying] aside[aria-label="Sections"] {
   }
   /* chips and buttons sink or lift a pixel on hover; hold them still */
   .chip,
-  .btn,
   .btn-primary,
   .btn-ghost {
     translate: none !important;
   }
-}
-
-.doc img {
-  max-width: 100%;
-  height: auto;
-  margin: 1.25rem 0;
-  border: 1px solid var(--surface0);
-  border-radius: 0.75rem;
 }

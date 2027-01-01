@@ -25,6 +25,11 @@ jobs:
       - run: bun run typecheck
       - run: bun run css
       - run: bun run test
+      # every page in the runner's own Chrome: links, console, sideways scroll, axe
+      - run: bun run check
+      # the whole site as plain files: fails when a page asks for what isn't there
+      - run: bun run export
+      - run: bun run check --dist
 
   docker:
     runs-on: ubuntu-latest

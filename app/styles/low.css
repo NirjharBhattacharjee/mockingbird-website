@@ -1,0 +1,30 @@
+/* A screen with little height: a page zoomed in to 300% or more, or a phone on
+   its side. The bar and the timeline would take half of it, so the bar scrolls
+   away with the page and the timeline isn't there. */
+@media (max-height: 480px) {
+  html:root {
+    --nav-room: 1rem;
+  }
+  html:has(.dock) {
+    --dock: 0px;
+  }
+  .nav {
+    position: absolute;
+  }
+  html .dock {
+    display: none;
+  }
+  /* the film stays where it is, and leaves the room to the code */
+  html .motion-pair .film-player {
+    position: static;
+  }
+}
+/* and a section's words come before its picture, or a link to it shows neither */
+@media (max-height: 480px) and (max-width: 767px) {
+  .section {
+    padding-top: 2rem;
+  }
+  html .section-stage {
+    order: 1;
+  }
+}

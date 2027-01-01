@@ -1,0 +1,107 @@
+/* #agents: app/actions/home/agents.tsx. What to do without an agent, and what to
+   type for the one you have. Radio buttons, so it works without JavaScript. */
+.agents-two {
+  display: grid;
+  gap: 3rem clamp(3rem, 7vw, 7rem);
+}
+.agents-two h3 {
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.agents-none p {
+  margin-bottom: 1rem;
+  max-width: 62ch;
+  color: var(--subtext1);
+}
+.agents {
+  display: grid;
+  min-width: 0;
+}
+.agent-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0 0 1.5rem;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.agent-names label {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  cursor: pointer;
+  padding-block: 0.3rem;
+  color: var(--subtle-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  transition: color 0.15s;
+}
+.agent-names label:hover {
+  color: var(--text);
+}
+.agent-names label:has(:checked) {
+  color: var(--hue-ink);
+}
+.agent-names label:has(:focus-visible) {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+.agent-logo {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+}
+.agent-names label:not(:has(:checked), :hover) .agent-logo {
+  opacity: 0.55;
+}
+
+/* all in one place, so the page below doesn't jump from one to the next */
+.agent {
+  min-width: 0;
+  visibility: hidden;
+}
+.agents:has(label:nth-of-type(1) :checked) > .agent:nth-of-type(1),
+.agents:has(label:nth-of-type(2) :checked) > .agent:nth-of-type(2),
+.agents:has(label:nth-of-type(3) :checked) > .agent:nth-of-type(3),
+.agents:has(label:nth-of-type(4) :checked) > .agent:nth-of-type(4),
+.agents:has(label:nth-of-type(5) :checked) > .agent:nth-of-type(5),
+.agents:has(label:nth-of-type(6) :checked) > .agent:nth-of-type(6),
+.agents:has(label:nth-of-type(7) :checked) > .agent:nth-of-type(7) {
+  visibility: visible;
+}
+.agent {
+  grid-area: 3 / 1;
+}
+.agent p {
+  margin-bottom: 1rem;
+  max-width: 56ch;
+  color: var(--subtext1);
+}
+.agent code {
+  color: var(--text);
+}
+.agent summary {
+  width: fit-content;
+  margin-top: 1.5rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.agent details > p {
+  margin-top: 1rem;
+}
+.agent .agent-editor {
+  margin: 1.5rem 0 0;
+}
+@media (min-width: 1024px) {
+  .agents-two {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
