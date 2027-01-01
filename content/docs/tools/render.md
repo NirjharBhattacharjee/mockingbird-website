@@ -25,7 +25,7 @@ Let me hear just the sound. I want to check the music.
 
 ## A real run
 
-This is the 23-second scene built on [the `edit` page](edit.md): three clips, captions and music.
+This is the 23-second scene built on [the `edit` page](edit.md): three clips, captions and music. First, the preview:
 
 ```call
 { "render": { "project": "~/Movies/fireside/project.json", "draft": true } }
@@ -38,7 +38,7 @@ picture; ducked under the speech at threshold 0.04, ratio 8, attack
 100 ms, release 500 ms; 24 frames a second (shortened)
 ```
 
-It says where the file is, how long it is and how loud it came out. Then the real one:
+Your agent is told where the file is, how long it is and how loud it came out. Then the full video:
 
 ```call
 { "render": { "project": "~/Movies/fireside/project.json" } }
@@ -71,22 +71,9 @@ To finish in another editor, [take the timeline](export.md) and not this file.
 - **Only the sound.** "Just the sound" is the quickest way to check music and voices (`soundOnly`).
 - **How loud.** Videos come out near -14 LUFS, the level YouTube, Shorts, Reels and TikTok play at. "Make it -23 for TV" changes that. It's kept with the edit.
 
-Everything else, such as captions, crops, music and effects, belongs to [the edit](edit.md). The options below also let your agent make a video from one recording in a single go, without a project.
+Everything else, such as captions, crops, music and effects, belongs to [the edit](edit.md). Your agent can also make a video from one recording in a single go, without an edit. Most of the settings below are for that.
 
-<!-- options: render
-soundOnly: The sound by itself, to check the mix without waiting for the picture.
-sound: The old name for `soundOnly`.
-draft: A quick preview at half the size, to check the cut first.
-project: The edit to make a video of, a project file from `edit`. With it, only `out`, `draft`, `soundOnly` and `captions` can be given as well.
-captions: Captions as SRT text, with times in the finished video. A project makes its own.
-clips: The stretches of one recording to keep, in order, when there's no project.
-split: Two parts of one recording, one above the other in a vertical video, such as a screen and a webcam.
-adjust: Effects on everything under the text, for a few seconds.
-audio: Music and sound effects to mix under the speech.
-ducking: How far and how fast music is turned down under speech.
-out: Where to save the MP4. Beside the recording or the project if you don't say.
-captionStyle: How the captions and titles look. One of four styles, or your own font, colours and outline.
--->
+<!-- options: render -->
 
 ## Good to know
 

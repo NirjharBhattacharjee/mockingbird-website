@@ -31,7 +31,7 @@ Hear the first four sentences, before and after. Both are set to about the same 
 
 ![After: the same sentences, closer together](sound:make-pauses-after)
 
-First your agent asks where the silences are:
+First your agent asks where the silences are. There were 33.
 
 ```call
 { "pauses": { "path": "talk.mp4" } }

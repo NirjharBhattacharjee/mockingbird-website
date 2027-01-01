@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { SUMMARIES, listedTools, options, tool, tools } from './tools.ts'
+import { SUMMARIES, listedTools, options, settings, settingsToFix, tool, tools } from './tools.ts'
 
 describe('the tools', () => {
   let described = Object.values(SUMMARIES).flatMap((group) => Object.entries(group))
@@ -25,6 +25,25 @@ describe('the tools', () => {
       tools().filter((one) => one.isNew).map((one) => one.name).sort(),
       ['color_grade', 'color_lut', 'color_match', 'color_notes', 'color_read'],
     )
+  })
+})
+
+describe('content/tools/settings.yaml', () => {
+  it('has words for every setting, and only for those', () => {
+    let { unsaid, gone } = settingsToFix()
+    assert.deepEqual(gone, [], `the app no longer has these, so take them out: ${gone.join(', ')}`)
+    assert.deepEqual(unsaid, [], `say what these do for the video: ${unsaid.join(', ')}`)
+  })
+
+  it('puts our words in place of the app\'s, inside a setting too', () => {
+    let render = settings(tool('render')!)
+    assert.match(render.find((one) => one.name === 'clips')!.inside[0].words, /^Where the part starts/)
+    assert.equal(render.find((one) => one.name === 'ducking')!.inside[0].default, '0.04')
+  })
+
+  it('talks to a person, not to an AI', () => {
+    let all = tools().flatMap((one) => JSON.stringify(settings(one).map(({ words, inside }) => [words, inside.map((more) => more.words)])))
+    for (let words of all) assert.doesNotMatch(words, /\bthe user|shell|absolute path|deprecated|—|!/i)
   })
 })
 

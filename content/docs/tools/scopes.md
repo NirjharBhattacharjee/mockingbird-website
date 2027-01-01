@@ -6,7 +6,7 @@ order: 45
 nav: scopes
 ---
 
-Use this to check a grade. Your eyes get used to a picture, and your agent only sees stills. Numbers don't drift.
+Use this to check a grade. Your eyes get used to a picture, and your agent only sees stills. It's named after the scopes that colourists use, which draw how bright and how colourful a picture is.
 
 ## Say
 
@@ -26,25 +26,27 @@ We measured one shot from Tears of Steel as the camera recorded it, then again t
 { "scopes": { "path": "~/Movies/celia.mp4", "targets": true, "images": true } }
 ```
 
-The first answer, shortened. Luma is how bright the picture is, from 0 to 1, and saturation is how strong its colours are:
+| | Before | After |
+|---|---|---|
+| Average brightness, from 0 to 1 | 0.38 | 0.45 |
+| Darkest to brightest parts | 0.19 to 0.56 | 0.12 to 0.73 |
+| Strength of the colours | 0.10 | 0.11 |
+| Skin, too red by | 7.3° | 0.2° |
+
+Before, nothing was really dark or really bright, and her skin was too red. After, the picture uses more of the range from black to white, and her skin is right. The strength of the colours was fine: finished films are usually between 0.07 and 0.22.
 
 ```result
 luma: mean 0.38, 5th to 95th percentile 0.19 to 0.56
 crushed blacks 0.0%, clipped whites 0.0% of pixels (aim: each under 1%)
 saturation: mean 0.10 (aim: 0.07 to 0.22 in finished films)
 skin: its hue 7.3° toward red of the skin-tone line (aim: from 5° toward red to 9° toward yellow)
-```
 
-And through the grade:
-
-```result
+(then through the grade)
 luma: mean 0.45, 5th to 95th percentile 0.12 to 0.73
 crushed blacks 0.1%, clipped whites 0.0% of pixels
 saturation: mean 0.11
 skin: its hue 0.2° toward red of the skin-tone line
 ```
-
-Before, nothing was really dark or really bright, and her skin was too red. After, the picture uses more of the range and the skin sits on the line.
 
 It can draw that too. This is the waveform. Left to right is the shot from left to right, and higher is brighter:
 
@@ -63,8 +65,6 @@ How does this compare with a normal talking video?
 ```ask
 Compare shot 2 with shot 1, and tell me what to change so they match.
 ```
-
-## Every setting
 
 <!-- options: scopes -->
 

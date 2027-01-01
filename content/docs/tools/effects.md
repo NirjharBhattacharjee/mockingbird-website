@@ -25,7 +25,7 @@ There's a hum under my voice. Get rid of it.
 
 ## A real run
 
-Your agent asks for the list, which also gives it every setting. Then it puts what it picked on a clip:
+Your agent reads the list, picks an effect and sets how strong it is. For the warmer clip below it raised the light a little and made its colour warmer.
 
 ```call
 { "edit": { "project": "~/Movies/valley/project.json", "ops": [
@@ -54,7 +54,7 @@ For the picture:
 | The edges cut off | `crop` |
 | A frozen picture while the sound goes on | `freeze` |
 | Smooth slow motion | `interpolate` |
-| The clip backwards, sound too | `reverse` |
+| The clip played backwards, sound too | `reverse` |
 
 For film looks and grading a whole video, there's [`color_grade`](color_grade.md).
 

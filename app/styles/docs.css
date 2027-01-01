@@ -582,6 +582,14 @@ html:not(.js) .docs-search-button {
 .doc a:hover {
   text-decoration-thickness: 2px;
 }
+/* one that says what a word means (app/words.ts): there if you need it */
+.doc .word {
+  color: inherit;
+  text-decoration-style: dotted;
+}
+.doc .word:hover {
+  color: var(--sky-ink);
+}
 .doc strong {
   color: var(--text);
 }
@@ -820,6 +828,25 @@ html:not(.js) .copy {
 .doc :where(.picture, .sound) .credit {
   display: block;
   font-size: 0.8125rem;
+}
+
+/* every setting: a heading that opens them, with how many there are */
+.doc .settings {
+  margin: 3rem 0 1rem;
+}
+.doc .settings > summary {
+  padding: 0.25rem 0;
+  color: var(--text);
+  font-size: 1.5625rem;
+}
+.doc .settings h2 {
+  display: inline;
+  margin: 0;
+}
+.doc .settings > summary > span {
+  margin-left: 0.5ch;
+  color: var(--subtle-ink);
+  font-size: 1rem;
 }
 
 /* a tool's options: a list, so it reads the same on a phone */
