@@ -29,9 +29,11 @@ import { type Palette, type RGB, hex, mix, readPalette } from './palette.ts'
 import { createHeroBird } from './hero-bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
 import { createGlow } from './glow.ts'
+import { fit } from './fit.ts'
 import { cellSize, createGround } from './ground.ts'
 import { createInk, solid } from './ink.ts'
 import { createLanding } from './landing.ts'
+import { createPace, ease } from './pace.ts'
 import { createPen } from './pen.ts'
 import { hash } from './noise.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
@@ -142,8 +144,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let glowOn = true
   // 1 normally; drops to 0.6 (bigger, fewer pixels) if frames run slow
   let density = 1
-  let slowFrames = 0
-  let frameMs = 16
+  let pace = createPace()
   let lastFrame = 0
 
   let hero = document.getElementById('top')
@@ -163,6 +164,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // the current world's background tint (eases between worlds) and its
   // ambient pixels
   let tint: RGB | null = null
+  let tintAt: RGB = [0, 0, 0]
   let ambient = createAmbient()
   // how far through its dive the bird is: it follows your scroll on the perch,
   // and its own clock once it has let go
@@ -295,7 +297,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   }
 
   function resize() {
-    let dpr = Math.min(window.devicePixelRatio || 1, 2)
     C = cellSize()
     WC = wordCellSize()
     root.style.setProperty('--wpx', `${WC}px`)
@@ -305,11 +306,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     H = window.innerHeight
     cols = Math.ceil(W / C)
     rows = Math.ceil(H / C)
-    canvas.width = W * dpr
-    canvas.height = H * dpr
-    canvas.style.width = `${W}px`
-    canvas.style.height = `${H}px`
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    fit(ctx, W, H)
     // one pixel per CSS pixel: everything on it is on whole ones
     fg.width = W
     fg.height = H
@@ -390,6 +387,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     })
     active = key
     morphAt = now
+    pace.stir(now)
     // arriving at the lock: the shackle hangs open, then drops shut once
     // the pixels have settled
     if (key === 'local') {
@@ -422,6 +420,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   /** Drops `strength` into the wave field around a grid cell. */
   function splash(x: number, y: number, strength: number) {
+    pace.stir(performance.now())
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         let gx = x + dx
@@ -463,6 +462,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       (e) => {
         pointer = { x: e.clientX, y: e.clientY }
         let now = performance.now()
+        pace.stir(now)
         if (overWord(e.clientX, e.clientY)) {
           if (now - lastHover > 70) {
             glitches.start(now)
@@ -529,6 +529,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       if (input.name !== 'tools') return
       highlight = Number(input.value) + 1
       pickedAt = performance.now()
+      pace.stir(pickedAt)
       requestDraw()
     },
     { signal },
@@ -557,10 +558,13 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   // Each section's world: the background takes a faint tint of its hue, and
   // pixels drift across it in their own way (ambient.ts).
-  function drawWorld(now: number) {
+  function drawWorld(now: number, dt: number) {
     let f = formations.get(active)
     let goal = f?.hue ? mix(palette.bg, f.hue, palette.light ? 0.1 : 0.07) : palette.bg
-    tint = !tint || reduced ? goal : mix(tint, goal, 0.06)
+    let share = !tint || reduced ? 1 : ease(0.06, dt)
+    // kept in fractions: rounded every frame, it would stop short of its color
+    tintAt = tintAt.map((was, i) => lerp(was, goal[i], share)) as RGB
+    tint = tintAt.map(Math.round) as RGB
     ctx.fillStyle = css(tint)
     ctx.fillRect(0, 0, W, H)
     let kind = f?.ambient
@@ -574,13 +578,13 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   }
 
   /** The shape's turn around its vertical axis this frame. */
-  function turn(f: Formation, now: number, half: number, cx: number, cy: number) {
+  function turn(f: Formation, now: number, dt: number, half: number, cx: number, cy: number) {
     let m = f.motion
     if (reduced || !m) return 0
     let held =
       m.holdOnTouch && pointer && Math.abs(pointer.x - cx) < half * f.cell && Math.abs(pointer.y - cy) < (f.size.h / 2) * f.cell
     let goal = held ? 0 : (m.sway ?? 0) * Math.sin(now / 1400)
-    f.angle += (goal - f.angle) * 0.08
+    f.angle += (goal - f.angle) * ease(0.08, dt)
     return f.angle
   }
 
@@ -603,7 +607,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cell = f.cell
     let target = cell - f.gap
     let half = f.size.w / 2
-    let a = turn(f, now, half, cx, cy)
+    let a = turn(f, now, dt, half, cx, cy)
     let cos = Math.cos(a)
     let sin = Math.sin(a)
     let tilt = f.motion?.tilt ?? 0
@@ -618,7 +622,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let front = Math.PI / 2 - ((Math.max(highlight, 1) - 1) * Math.PI) / 2
     if (orbit && reduced) f.orbit = front
     else if (orbit) {
-      if (now - pickedAt < 4000) f.orbit += wrap(front - f.orbit) * 0.08
+      if (now - pickedAt < 4000) f.orbit += wrap(front - f.orbit) * ease(0.08, dt)
       else f.orbit += orbit * (dt / 1000)
     }
     let pulse = (now / 1000) * 1.2
@@ -650,6 +654,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       })
     }
     let push = 6 * C
+    let give = ease(0.2, dt)
     // the shape dims as the scene's text panel rises over it, and the pixels
     // right behind the panel dim a little sooner, so the text stays readable
     // (not while flying: the panel is hidden then)
@@ -738,8 +743,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
             ay = (dy / d) * (push - d) * 0.5
           }
         }
-        pt.px += (ax - pt.px) * 0.2
-        pt.py += (ay - pt.py) * 0.2
+        pt.px += (ax - pt.px) * give
+        pt.py += (ay - pt.py) * give
         x += pt.px
         y += pt.py
         // ride the wave field: slope moves the pixel, crests catch the light
@@ -866,14 +871,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
     if (!reduced && active === 'top' && now - bootAt > 2000) glitches.idle(now)
     words = wordsAt ? wordsAt(cols, rows, C) : null
-    drawWorld(now)
+    drawWorld(now, dt)
     // while the bird drops, the stars stretch into vertical streaks
     let streak = reduced || birdP <= 0.3 || birdP >= 0.65 ? 0 : Math.max(0, Math.sin((Math.PI * (birdP - 0.3)) / 0.35))
     ground.draw(ctx, { now, dt, still: reduced, palette, bg: tint ?? palette.bg, hue: formations.get(active)?.hue ?? palette.sky, words, idle: 1 - clamp01(p * 1.6), streak })
     drawParticles(now, dt)
     drawFlight(now, dt)
     // after the shapes, so a bounded shape's waves use this frame's outline
-    if (!reduced) stepWave()
+    if (!reduced) for (let steps = Math.max(1, Math.round((dt * 60) / 1000)); steps > 0; steps--) stepWave()
     heroBird?.draw({ now, p: birdP, palette, C, H, gap, pointer })
     let part = ink.changed()
     if (part && sheet) fx.putImageData(sheet, 0, 0, part.x, part.y, part.w, part.h)
@@ -892,23 +897,20 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     ctx.imageSmoothingEnabled = true
   }
 
-  function frame() {
+  function frame(at: number) {
     if (!running || signal.aborted) return
-    // not the time the browser gives the frame: that can be before the press it answers
-    let now = performance.now()
-    // If frames run slow for ~1.5s, drop the glow; if still slow, use fewer pixels.
-    // clamped, so the gap after a hidden tab comes back is not a slow frame
-    if (lastFrame) frameMs = frameMs * 0.95 + Math.min(now - lastFrame, 50) * 0.05
-    slowFrames = frameMs > 22 ? slowFrames + 1 : 0
-    if (slowFrames > 90 && glowOn) {
-      glowOn = false
-      slowFrames = 0
-    } else if (slowFrames > 90 && density === 1) {
-      density = 0.6
-      slowFrames = 0
-      buildFormations()
+    if (pace.due(at, flight.on || landing?.moving)) {
+      // If frames run slow for ~1.5s, drop the glow; if still slow, use fewer pixels.
+      if (pace.struggles()) {
+        if (glowOn) glowOn = false
+        else if (density === 1) {
+          density = 0.6
+          buildFormations()
+        }
+      }
+      // not the time the browser gives the frame: that can be before the press it answers
+      draw(performance.now())
     }
-    draw(now)
     requestAnimationFrame(frame)
   }
 
@@ -924,7 +926,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     })
   }
 
-  window.addEventListener('scroll', requestDraw, { passive: true, signal })
+  window.addEventListener('scroll', () => {
+    pace.stir(performance.now())
+    requestDraw()
+  }, { passive: true, signal })
   window.addEventListener('resize', resize, { signal })
   signal.addEventListener('abort', () => (running = false))
 
@@ -953,6 +958,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     heroBird?.arrive(bootAt)
     if (reduced) return requestDraw()
     intro(bootAt)
+    pace.stir(bootAt)
     running = true
     requestAnimationFrame(frame)
   }
