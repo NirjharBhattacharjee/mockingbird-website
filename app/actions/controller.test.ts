@@ -4,6 +4,7 @@ import { describe, it } from 'remix/test'
 import { movedPaths } from '../docs-moved.ts'
 import { router } from '../router.ts'
 import { routes } from '../routes.ts'
+import { SECTIONS } from './home/sections.ts'
 
 const get = (path: string) => router.fetch(new URL(path, 'http://localhost'))
 
@@ -15,8 +16,9 @@ describe('root controller', () => {
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
     let body = await response.text()
     assert.match(body, /<html[\s>]/)
-    // the engine, the editor and the install scenes
-    for (let id of ['engine', 'editor', 'install']) assert.match(body, new RegExp(`data-scene="${id}"`))
+    // every section, in order
+    assert.deepEqual([...body.matchAll(/data-scene="([^"]+)"/g)].map((m) => m[1]), SECTIONS.map((s) => s.id))
+    assert.equal(body.match(/<h1[\s>]/g)?.length, 1)
   })
 
   it('puts the release strip on every page', async () => {

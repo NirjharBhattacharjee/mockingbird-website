@@ -102,34 +102,6 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
   }
 }
 
-// One section of the home page. It opens on its stage: a sticky,
-// full-screen area where the pixel field draws this scene's shape, clear of
-// text so you can touch it, with the text panel peeking in at the bottom.
-// Scrolling on, the panel rises over the shape, which dims as it's covered.
-export function Scene(handle: Handle<{ id: string; shape: string; hue: string; children?: RemixNode }>) {
-  return () => {
-    let { id, shape, hue, children } = handle.props
-    return (
-      <section id={id} data-scene={id} data-shape={shape} class="relative z-10" style={{ '--hue': hue } as Vars}>
-        <div data-stage aria-hidden="true" class="sticky top-0 h-[100svh]" />
-        {/* tall enough that even a short panel rises over the whole shape */}
-        <div class="relative -mt-[22svh] flex min-h-[85svh] items-start justify-center px-4 pb-[18svh]">
-          <div class="reveal panel w-full max-w-[46rem]">{children}</div>
-        </div>
-      </section>
-    )
-  }
-}
-
-export function SceneHead(handle: Handle<{ title: RemixNode; lede?: RemixNode }>) {
-  return () => (
-    <div class="mb-7">
-      <h2 class="scene-title">{handle.props.title}</h2>
-      {handle.props.lede && <p class="mt-4 max-w-[46ch] text-[17px] text-soft">{handle.props.lede}</p>}
-    </div>
-  )
-}
-
 export interface Tab {
   label: string
   color?: string
@@ -158,14 +130,6 @@ export function Tabs(handle: Handle<{ name: string; label: string; tabs: Tab[] }
       </div>
     )
   }
-}
-
-export function ArrowLink(handle: Handle<{ href: string; children?: RemixNode }>) {
-  return () => (
-    <a href={handle.props.href} class="link text-[15px]">
-      {handle.props.children} →
-    </a>
-  )
 }
 
 export function Footer() {
