@@ -35,14 +35,22 @@ export function FilmStart(handle: Handle<{ title: string }>) {
   )
 }
 
+export interface FilmBarProps {
+  seconds: number
+  cuts?: number[]
+  captions?: 'track' | 'drawn'
+  /** What full screen fills the screen with: the film and its bar, or just the film. */
+  full?: '' | 'film'
+}
+
 /**
  * The bar under a film, like the editor's timeline: its own clips with a red
  * playhead over them, then play, the time, sound, captions and full screen.
  * public/film-player.tsx runs it.
  */
-export function FilmBar(handle: Handle<{ seconds: number; cuts?: number[]; captions?: 'track' | 'drawn' }>) {
+export function FilmBar(handle: Handle<FilmBarProps>) {
   return () => {
-    let { seconds, cuts = [0], captions } = handle.props
+    let { seconds, cuts = [0], captions, full = '' } = handle.props
     let part = (time: number) => `${((time / seconds) * 100).toFixed(2)}%`
     return (
       <div class="film-bar">
@@ -71,7 +79,7 @@ export function FilmBar(handle: Handle<{ seconds: number; cuts?: number[]; capti
               <Icon name="captions" />
             </button>
           )}
-          <button type="button" data-film-full="" aria-label="Full screen" aria-keyshortcuts="f">
+          <button type="button" data-film-full={full} aria-label="Full screen" aria-keyshortcuts="f">
             <Icon name="full" />
           </button>
         </div>
