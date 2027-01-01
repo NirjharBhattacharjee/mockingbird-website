@@ -24,12 +24,15 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/actions/document.tsx`: the `<html>` shell (fonts, `/styles.css`, `/theme-init.js`, import map)
 - `app/actions/home/`: the home page, one file per section. `sections.ts` is their order, names, colours and pixel shapes, `page.tsx` puts them together, and `app/ui/section.tsx` is the layout they share
 - `app/actions/docs-page.tsx`, `app/docs.ts`, `app/docs-markdown.ts`: the `/docs` pages, rendered with `Bun.markdown`
+- `app/docs-blocks.tsx`: what a docs page can show besides text (`ask`, `reply`, `call` and `result` blocks, pictures by name, notes, a tool's options). The top of the file lists them. A name that doesn't exist fails a test, never a page
 - `content/docs/`: one Markdown file per page. `start/install.md` is served at `/docs/start/install`, and a folder's `index.md` at the folder. The front matter (`title`, `description`, `group`, `order`, optional `nav`, explained at the top of `app/docs.ts`) puts the page in the sidebar; there's no list to add it to. Don't write the title again as a heading. Link to another page by its file (`../tools/edit.md`), so the link works on GitHub too. `bun run test` says what's wrong with a page
 - `content/tools/tools.json`, `app/tools.ts`: the tools the app gives an agent, exactly as the app lists them, and our group and summary for each. `bun run tools:sync` refreshes the list from an installed mockingbird
 - `app/pages.ts`: every page of the site, for `/sitemap.xml`, breadcrumbs and share pictures. `app/share.ts` says what the share pictures show, and `bun run share` draws them
 - `app/versioned.ts`: gives a file in `public/` its `?v=`. Files asked for with one are kept by browsers for a year, so link to them with `versioned('/path')`
 - `app/ui/json-ld.tsx`: structured data for search engines. It may only say what the page shows
 - `bun run indexnow` tells search engines which pages changed. It only shows what it would send, until you add `--send`
+- `scripts/export.ts`: `bun run export` writes the whole site to `dist/` as plain files, by asking the app for its pages and following what they load. A new page needs nothing there
+- `app/films.ts`, `content/films/`: the finished videos, made with `bun scripts/film.ts`. `<Film name />` (`app/ui/film.tsx`) plays one with sound, `<Loop name />` (`app/ui/loop.tsx`) plays a silent one by itself. A page that shows either needs `<Pictures />` too
 - `app/ui/`: server-only pieces (nav, section, picture, command, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)

@@ -1,0 +1,23 @@
+{
+  "alt": "The menu under the video: the final video, and the preview before it",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "b46952da",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAACQBACdASogABQAPsVSoEynpSMiN+gA8BiJZQDIXDVtXqfFJGZY7fdFCRxkA4AA/ulX9ZTt2Wl2Camcq+KtJBfNyqF8DQwBgalcTwcIf8Hy76yFQn29aXd/Plu+zuebHAiHNeIBXjU5BTx5PCeg6lU2VKJAAA==",
+    "latte": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABwBACdASogABQAPt1mq1EopSOiqAgBEBuJZQDLpFnl3ovrjhtz7sQyWn+7AAD+9Qa5Xnzbbg50atikBVy5MTzvgCKN52hsL7icbJZPLIK7OF0+vyR5UPPdhLaRtd49QWgPTAMTBoDeHyMc4ej6+BWB0coRdQsQriabt9Vt7e7eX5MyHqsKJ6miAAA="
+  }
+}

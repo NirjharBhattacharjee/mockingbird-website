@@ -27,6 +27,8 @@ jobs:
       - run: bun run test
       # every page in the runner's own Chrome: links, console, sideways scroll, axe
       - run: bun run check
+      # the whole site as plain files: fails when a page asks for what isn't there
+      - run: bun run export
 
   docker:
     runs-on: ubuntu-latest

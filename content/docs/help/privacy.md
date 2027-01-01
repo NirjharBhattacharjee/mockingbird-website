@@ -30,7 +30,8 @@ Titles, graphics and music are code your agent writes. They run with the network
 - **Names you taught it, and what you said about colour**, are kept until you remove them.
 - **Conversations in the editor** are kept on your computer until you delete the thread.
 
-These files aren't encrypted, so anyone who can use your account on this computer can read them.
+> [!WARNING]
+> These files aren't encrypted, so anyone who can use your account on this computer can read them.
 
 ## The editor
 

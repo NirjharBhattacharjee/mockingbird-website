@@ -1,0 +1,16 @@
+{
+  "alt": "The same moment, graded. The sky is soft and warm, the mountains are a quiet grey-blue, and there is light in the valley.",
+  "width": 2048,
+  "height": 858,
+  "widths": [
+    800,
+    1600,
+    2048
+  ],
+  "folder": "stills",
+  "version": "252face6",
+  "credit": "spring",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAwBACdASogAA0APt1cp00opSOiMAgBEBuJQBOmUABHeaS4Dj/dU0PMVkAA/mFREWvBVWgwe66dInC+Nav+SgCc+OsmlSHNLFYfwNjQhVLlpWORuKPfZiexb1z6syHHKRgMeC10lLuzjXyyu+iP01PGSBF194FB+jcnicrJ4JfJfTkDoy7g+OUrACC9gJZiwAA="
+  }
+}

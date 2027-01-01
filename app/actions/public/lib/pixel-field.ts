@@ -124,12 +124,14 @@ function cellSize(): number {
 }
 
 /**
- * The wordmark's own cell size: it spans about 88% of the width, so it's the
+ * The wordmark's own cell size: it fills the page's column (.page), so it's the
  * first thing you see, while the background grid stays fine. Same formula
  * as --wpx in public/theme-init.js.
  */
 function wordCellSize(): number {
-  return Math.max(4, Math.floor((Math.min(window.innerWidth, 1600) * 0.88) / WORD_COLS))
+  // room for a scrollbar where there may be one
+  let margins = window.innerWidth > 800 ? 48 : 32
+  return Math.max(3, Math.floor(Math.min(window.innerWidth - margins, 1320) / WORD_COLS))
 }
 
 export function createPixelField({ birdSrc, signal }: FieldOptions) {
@@ -966,14 +968,16 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     home.style.opacity = reduced ? String(fade) : p >= 0.4 ? '1' : '0'
     let pose = divePose(reduced ? 0 : p)
     if (fade === 1) return
-    let s = C / 2
     let a = birdSlot.getBoundingClientRect()
+    // whole pixels, 40 of them across its slot
+    let s = Math.max(2, Math.round(a.width / 40))
     let stage = sceneList[1]?.querySelector('[data-stage]')?.getBoundingClientRect()
     // where the dive starts (the perch, kept clear of the top edge as the
     // hero scrolls away) and ends (the next section's stage)
+    let perch = a.top + (a.height - bird.h * s) / 2
     let at = (q: ReturnType<typeof divePose>) => {
       let x0 = a.left + (a.width - bird!.w * s) / 2
-      let y0 = Math.max(a.top + (a.height - bird!.h * s) / 2, 80) + q.lift * s
+      let y0 = Math.max(perch, Math.min(80, perch + scrollY)) + q.lift * s
       let x1 = stage ? stage.left + stage.width / 2 - (bird!.w * s) / 2 : x0
       let y1 = stage ? stage.top + stage.height * 0.3 : y0 + H
       return [lerp(x0, x1, q.travel), lerp(y0, y1, q.travel)]

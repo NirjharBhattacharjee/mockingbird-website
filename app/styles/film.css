@@ -236,3 +236,36 @@
 .film-player:fullscreen .film-frame img {
   object-fit: contain;
 }
+
+/* ---------- a silent one that plays by itself: app/ui/loop.tsx ---------- */
+.loop {
+  width: 100%;
+}
+.loop-toggle {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: color-mix(in oklab, var(--crust), transparent 15%);
+  color: var(--text);
+  cursor: pointer;
+}
+.loop-toggle:hover {
+  background: var(--surface0);
+}
+.loop-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.loop-frame[data-playing] .loop-toggle svg:first-child,
+.loop-frame:not([data-playing]) .loop-toggle svg:last-child {
+  display: none;
+}
+.film-caption {
+  display: block;
+  max-width: 65ch;
+}

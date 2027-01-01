@@ -6,5 +6,6 @@ export const routes = route({
   robots: get('/robots.txt'),
   sitemap: get('/sitemap.xml'),
   home: '/',
+  search: get('/search.json'),
   docs: get('/docs(/*path)'),
 })
