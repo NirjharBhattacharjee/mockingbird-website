@@ -5,8 +5,7 @@ import { Picture } from '../../ui/picture.tsx'
 import { AppWindow } from './window.tsx'
 
 // The first screen: the bird on the wordmark (the pixel field draws both, over
-// their slots), what this is, and the app itself. A phone shows the app right
-// after the heading, and the rest under it (top.css).
+// their slots), what this is, and the app itself.
 export function Top() {
   return () => (
     <section id="top" data-scene="top" class="section-top">
@@ -34,9 +33,10 @@ export function Top() {
             </a>
           </div>
           <p>
-            <a href={links.release}>Version {RELEASE.version} is out</a>: {outToday} <a href="#today">See it at work</a>
+            <a href={links.release}>Version {RELEASE.version} is out</a>: <a href="#today">{outToday}</a>.
           </p>
         </div>
+        {windowSoon && <p class="top-soon">{windowSoon}</p>}
         {/* the request on top, the finished edit under it: the wordmark's pixels
             land in between (public/lib/landing.ts) */}
         <div id="app" class="landing px-corners" data-stop="">
@@ -46,11 +46,6 @@ export function Top() {
           </div>
         </div>
         <p class="top-caption">
-          {windowSoon && (
-            <>
-              <strong>{windowSoon}</strong>{' '}
-            </>
-          )}
           Everything on its timeline came from one request. Press play, or drag through it.
           <MadeFrom id="sintel" />
         </p>
