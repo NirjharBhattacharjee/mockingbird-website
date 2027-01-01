@@ -39,7 +39,7 @@ The second came from this:
 lofi.wav (00:30, 48 kHz stereo, -14.0 LUFS), made in 4.9 s
 ```
 
-`energy` is the build you asked for: how busy the music is, second by second.
+The build you asked for is in there: how busy the music is, second by second.
 
 ## Under a voice
 
