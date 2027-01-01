@@ -9,6 +9,7 @@ import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
 import { whatsOut } from './release.ts'
+import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, tools } from './tools.ts'
 
 /** A page's address as Markdown: /docs/tools → /docs/tools.md, and #every-tool stays on the end. */
@@ -36,13 +37,18 @@ const everyTool = () =>
     return `### ${group}\n\n${rows.map((one) => `- [\`${one.name}\`](${pageUrl(plainHref(toolHref(one.name)))}): ${one.summary}`).join('\n')}`
   }).join('\n\n')
 
+function credited(words: string, from?: string): string {
+  let film = credit(from ?? '')
+  return film ? `${words.replace(/[^.!?]$/, '$&.')} From [${film.title}](${film.href}), © ${film.by}, [${film.licence}](${film.licenceHref}).` : words
+}
+
 function picture(words: string, name: string): string {
   if (!pictureNames().includes(name)) return words
   let shown = media(name)
-  let film = credit(shown.credit ?? '')
-  let from = film ? ` From [${film.title}](${film.href}), © ${film.by}, [${film.licence}](${film.licenceHref}).` : ''
-  return `![${shown.alt}](${pageUrl(mediaUrl(name, webpWidth(shown), 'webp'))})\n\n${film ? words.replace(/[^.!?]$/, '$&.') : words}${from}`
+  return `![${shown.alt}](${pageUrl(mediaUrl(name, webpWidth(shown), 'webp'))})\n\n${credited(words, shown.credit)}`
 }
+
+const player = (words: string, name: string) => `[Listen](${pageUrl(soundUrl(name))}): ${credited(words, sound(name)?.credit)}`
 
 function block(language: string, text: string): string {
   if (language === 'ask') return `You say:\n\n${quote(text)}`
@@ -57,6 +63,7 @@ const text = (markdown: string, file: string) =>
   markdown
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionLines(toolOptions(name, say, ignore) ?? []) || 'It has no options.')
     .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
+    .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
     .replace(/^> \[!(\w+)\]\s*\n> ?/gm, (_, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}:** `)
     .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => {

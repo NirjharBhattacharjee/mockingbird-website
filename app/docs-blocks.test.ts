@@ -50,6 +50,17 @@ describe('blocks on a docs page', () => {
     assert.match(await problem('Look: ![Hi](shot:editor)'), /paragraph of its own/)
   })
 
+  it('plays a sound, with what you hear in words', async () => {
+    let { html, problems } = await renderMarkdown('![A quiet evening tune](sound:music-evening)')
+
+    assert.deepEqual(problems, [])
+    assert.match(html, /<audio controls[^>]* src="\/media\/sounds\/music-evening\.m4a\?v=\w{8}"[^>]* aria-label="A quiet evening tune"/)
+    assert.match(html, /<figcaption>A quiet evening tune \(19 seconds\)/)
+    assert.match(await problem('![Hi](sound:nope)'), /no sound called nope/)
+    assert.match(await problem('![](sound:music-evening)'), /needs words/)
+    assert.match(await problem('Listen: ![Hi](sound:music-evening)'), /paragraph of its own/)
+  })
+
   it('draws notes', async () => {
     let { html } = await renderMarkdown('> [!TIP]\n> Say it **once**.')
 

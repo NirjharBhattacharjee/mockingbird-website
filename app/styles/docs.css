@@ -576,7 +576,7 @@ html:not(.js) .docs-search-button {
 
 /* ---------- what it can show besides text ---------- */
 
-.doc :where(.ask, .reply, .call, .result, .code, .note, .picture, .options) {
+.doc :where(.ask, .reply, .call, .result, .code, .note, .picture, .sound, .options) {
   margin: 1.5rem 0;
 }
 .doc :where(.ask, .reply, .call, .result, .code, .note) > :where(p, pre, ul, ol) {
@@ -690,7 +690,18 @@ html:not(.js) .copy {
   margin-top: 0.75rem;
 }
 
-.doc .picture .credit {
+/* the browser's own player, in the page's light or dark */
+.sound audio {
+  display: block;
+  width: 100%;
+}
+.sound figcaption {
+  margin-top: 0.75rem;
+  max-width: 65ch;
+  font-size: 14px;
+}
+
+.doc :where(.picture, .sound) .credit {
   display: block;
   font-size: 13px;
 }

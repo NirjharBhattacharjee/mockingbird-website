@@ -17,6 +17,7 @@ describe('the docs for agents', () => {
         '```reply\nDone.\n```',
         '```call\n{ "pauses": { "path": "talk.mp4" } }\n```',
         '```result\n3 pauses\n```',
+        '![A quiet tune](sound:music-evening)',
         '> [!TIP]\n> Say how tight.',
         '<!-- options: pauses\npath: The video to listen to.\n-->',
         '<!-- tools -->',
@@ -26,6 +27,7 @@ describe('the docs for agents', () => {
     assert.ok(text.includes('Your agent says:\n\n> Done.\n'))
     assert.ok(text.includes('Your agent uses `pauses`:\n\n```json\n{ "path": "talk.mp4" }\n```'))
     assert.ok(text.includes('What comes back:\n\n```\n3 pauses\n```'))
+    assert.match(text, /\[Listen\]\(https:\/\/\S+\/media\/sounds\/music-evening\.m4a\?v=\w+\): A quiet tune/)
     assert.ok(text.includes('> **Tip:** Say how tight.'))
     assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
     assert.match(text, /- \[`render`\]\(https:\/\/\S+\): /)
@@ -45,7 +47,7 @@ describe('the docs for agents', () => {
       let text = await response.text()
       assert.equal(response.status, 200, page.href)
       assert.match(response.headers.get('Content-Type') ?? '', /^text\/markdown/)
-      assert.doesNotMatch(text, /<!--|\]\(shot:|```(ask|reply|call|result)|\]\((?!https?:|#|mailto:)/, page.file)
+      assert.doesNotMatch(text, /<!--|\]\((shot|sound):|```(ask|reply|call|result)|\]\((?!https?:|#|mailto:)/, page.file)
       assert.ok(list.includes(`${page.href}.md): ${page.description}`), page.href)
       assert.ok(full.includes(text), page.href)
     }

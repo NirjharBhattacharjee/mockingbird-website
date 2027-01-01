@@ -6,6 +6,7 @@
 //   ```call                      a tool it uses: { "pauses": { "path": "talk.mp4" } }
 //   ```result                    what the tool gives back
 //   ![caption](shot:editor)      a picture from content/media
+//   ![caption](sound:music-evening)   a sound to play, from content/sounds
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
 //   <!-- tools -->               every tool, group by group
@@ -20,6 +21,7 @@ import { type Credit, credit } from './credits.ts'
 import { toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
 import { media, pictureNames } from './media.ts'
+import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
 import { Picture } from './ui/picture.tsx'
 
@@ -149,24 +151,39 @@ const Credited = ({ title, by, href, licence, licenceHref }: Credit) => (
   </span>
 )
 
+/** What a picture or a sound says under it, with the credit of the film it's from. */
+const captioned = (words: string, from?: string) => {
+  let film = credit(from ?? '')
+  return (
+    <>
+      {words} {film && Credited(film)}
+    </>
+  )
+}
+
+async function player(name: string, words: string, problem: Problem): Promise<string> {
+  let it = sound(name)
+  if (!it) problem(`there's no sound called ${name} in content/sounds`)
+  else if (!words) problem(`the sound ${name} needs words that say what you hear: ![words](sound:${name})`)
+  else {
+    return renderToString(
+      <figure class="sound">
+        <audio controls preload="none" src={soundUrl(name)} aria-label={words} />
+        <figcaption>{captioned(`${words} (${Math.round(it.seconds)} seconds)`, it.credit)}</figcaption>
+      </figure>,
+    )
+  }
+  return ''
+}
+
 async function picture(src: string, words: string, problem: Problem): Promise<string> {
+  if (src.startsWith('sound:')) return player(src.slice(6), words, problem)
   let name = src.replace(/^shot:/, '')
   if (name === src) problem(`a picture is written ![caption](shot:name), not ${src}`)
   else if (!pictureNames().includes(name)) problem(`there's no picture called ${name} in content/media`)
   else {
     if (!words) problem(`the picture ${name} needs a caption: ![caption](shot:${name})`)
-    let film = credit(media(name).credit ?? '')
-    return renderToString(
-      <Picture
-        name={name}
-        sizes={DOC_SIZES}
-        caption={
-          <>
-            {words} {film && Credited(film)}
-          </>
-        }
-      />,
-    )
+    return renderToString(<Picture name={name} sizes={DOC_SIZES} caption={captioned(words, media(name).credit)} />)
   }
   return ''
 }
@@ -201,6 +218,6 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
     parts[i + 1] = ''
   }
   html = parts.join('')
-  if (html.includes('<img src="shot:')) problem('give a picture a paragraph of its own')
+  if (/<img src="(shot|sound):/.test(html)) problem('give a picture or a sound a paragraph of its own')
   return { html, problems }
 }
