@@ -1,0 +1,27 @@
+{
+  "loop": true,
+  "title": "The wide shots the short was cut from",
+  "alt": "The same 25 seconds of Tears of Steel as the short, in the film's own wide frame: a woman with a robot arm and a man on a bridge over a canal, then two glowing wireframe figures.",
+  "width": 860,
+  "height": 358,
+  "seconds": 25,
+  "codecs": {
+    "av1": "av01.0.04M.10",
+    "h264": "avc1.64001e"
+  },
+  "cuts": [
+    0,
+    4,
+    4.75,
+    7.92,
+    10.17,
+    14.17,
+    15.88,
+    16.63,
+    17.92,
+    19.67,
+    20.46
+  ],
+  "credit": "tears",
+  "version": "44dd793b"
+}

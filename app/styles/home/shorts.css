@@ -1,1 +1,53 @@
-/* #shorts: app/actions/home/shorts.tsx */
+/* #shorts: app/actions/home/shorts.tsx. The wide film with the edit's window
+   on it, and the short that window made. */
+.short-pair {
+  display: grid;
+  gap: 1.5rem;
+}
+.short-pair .film {
+  width: min(100%, 15rem);
+}
+.short-wide figcaption {
+  max-width: 65ch;
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: 14px;
+}
+.short-window {
+  position: absolute;
+  outline: 3px solid var(--mauve);
+  /* everything the edit left out */
+  box-shadow: 0 0 0 100vmax color-mix(in oklab, #11111b, transparent 38%);
+  pointer-events: none;
+}
+.short-captions {
+  max-width: 30ch;
+  color: var(--text);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.short-captions mark {
+  padding-inline: 0.25ch;
+  background: var(--yellow-ink);
+  color: var(--crust);
+}
+
+@media (max-width: 767px) {
+  .short-captions {
+    order: 1;
+  }
+}
+@media (min-width: 768px) {
+  .short-pair {
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 23vw, 19rem);
+    grid-template-rows: auto 1fr;
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+  }
+  .short-pair .film {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 100%;
+  }
+}
