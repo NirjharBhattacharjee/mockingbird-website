@@ -43,7 +43,7 @@ describe('nothing left behind', () => {
     let owned = new Set([
       ...pictureNames().flatMap(filesOf),
       ...filmNames().flatMap((name) => ['av1.mp4', 'h264.mp4', 'vtt', 'levels'].map((type) => `/media/films/${name}.${type}`)),
-      ...soundNames().map((name) => `/media/sounds/${name}.m4a`),
+      ...soundNames().flatMap((name) => [`/media/sounds/${name}.m4a`, `/media/sounds/${name}.levels`]),
     ])
     let files = [...new Bun.Glob('**/*').scanSync(new URL('../public/media', import.meta.url).pathname)]
 
