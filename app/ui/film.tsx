@@ -104,7 +104,7 @@ export function Film(handle: Handle<FilmProps>) {
             </video>
             <FilmStart title={it.title} />
             <noscript>
-              <style>{'[data-film-video], .film-start, .film-bar { display: none !important }'}</style>
+              <style>{'html:not(.js) :is([data-film-video], .film-start, .film-bar) { display: none !important }'}</style>
               <video controls poster={posterUrl(name)} {...shared}>
                 {inside}
               </video>
