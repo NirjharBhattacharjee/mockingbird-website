@@ -11,7 +11,7 @@
   max-width: 65ch;
   margin-top: 0.75rem;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .short-window {
   position: absolute;

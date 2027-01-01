@@ -44,7 +44,7 @@
 .plug-place {
   margin-bottom: 1rem;
   color: var(--subtext1);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .plug-jobs {
   color: var(--hue-ink);
@@ -136,7 +136,7 @@
 }
 .local-facts h3 {
   color: var(--text);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
