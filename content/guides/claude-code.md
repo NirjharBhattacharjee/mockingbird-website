@@ -58,7 +58,7 @@ These give it the words, the stills and the checks. All three are open source:
 
 ## Set it up with mockingbird
 
-[Install mockingbird](/docs/start/install) with one line in a terminal. It needs about 3 GB, most of it for hearing speech.
+[Install mockingbird](/docs/start/install) with one line in a terminal. It needs about 3 GB of space.
 
 <!-- agent: Claude Code -->
 
