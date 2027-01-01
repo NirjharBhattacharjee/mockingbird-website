@@ -61,6 +61,20 @@ describe('blocks on a docs page', () => {
     assert.match(await problem('Listen: ![Hi](sound:music-evening)'), /paragraph of its own/)
   })
 
+  it('plays a film, with its credit, and leaves running it to the page', async () => {
+    let { html, problems } = await renderMarkdown('![A calm piece](film:spring-calm)')
+
+    assert.deepEqual(problems, [])
+    assert.match(html, /<figure [^>]*data-film="spring-calm"/)
+    assert.match(html, /A calm piece.*© 2019 Blender Studio.*CC BY 4\.0/s)
+    for (let [tag] of html.matchAll(/<video[^>]*>/g)) assert.match(tag, / preload="none"/)
+    // what remix would run a component by: it can't from here, and it names a file on this computer
+    assert.doesNotMatch(html, /rmx|file:/)
+    assert.match(await problem('![Hi](film:nope)'), /no film called nope/)
+    assert.match(await problem('![](film:spring-calm)'), /needs a caption/)
+    assert.match(await problem('Watch: ![Hi](film:spring-calm)'), /paragraph of its own/)
+  })
+
   it('draws notes', async () => {
     let { html } = await renderMarkdown('> [!TIP]\n> Say it **once**.')
 

@@ -7,6 +7,7 @@
 //   ```result                    what the tool gives back
 //   ![caption](shot:editor)      a picture from content/media
 //   ![caption](sound:music-evening)   a sound to play, from content/sounds
+//   ![caption](film:sintel-trailer)   a film to play, from content/films, with its credit
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
 //   <!-- tools -->               every tool, group by group
@@ -21,10 +22,12 @@ import { renderToString } from 'remix/component/server'
 import { type Credit, credit } from './credits.ts'
 import { toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
+import { film, filmNames } from './films.ts'
 import { media, pictureNames } from './media.ts'
 import { editorSoon } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
+import { Film } from './ui/film.tsx'
 import { Picture } from './ui/picture.tsx'
 
 /** Told what's wrong with a page. */
@@ -155,10 +158,10 @@ const Credited = ({ title, by, href, licence, licenceHref }: Credit) => (
 
 /** What a picture or a sound says under it, with the credit of the film it's from. */
 const captioned = (words: string, from?: string) => {
-  let film = credit(from ?? '')
+  let whose = credit(from ?? '')
   return (
     <>
-      {words} {film && Credited(film)}
+      {words} {whose && Credited(whose)}
     </>
   )
 }
@@ -178,8 +181,17 @@ async function player(name: string, words: string, problem: Problem): Promise<st
   return ''
 }
 
+async function watch(name: string, words: string, problem: Problem): Promise<string> {
+  if (!filmNames().includes(name)) problem(`there's no film called ${name} in content/films`)
+  else if (!words) problem(`the film ${name} needs a caption: ![caption](film:${name})`)
+  // a tall one is narrower than the page, and knows its own sizes
+  else return renderToString(<Film name={name} caption={words} sizes={film(name).height > film(name).width ? undefined : DOC_SIZES} asText />)
+  return ''
+}
+
 async function picture(src: string, words: string, problem: Problem): Promise<string> {
   if (src.startsWith('sound:')) return player(src.slice(6), words, problem)
+  if (src.startsWith('film:')) return watch(src.slice(5), words, problem)
   let name = src.replace(/^shot:/, '')
   if (name === src) problem(`a picture is written ![caption](shot:name), not ${src}`)
   else if (!pictureNames().includes(name)) problem(`there's no picture called ${name} in content/media`)
@@ -224,6 +236,6 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
     parts[i + 1] = ''
   }
   html = parts.join('')
-  if (/<img src="(shot|sound):/.test(html)) problem('give a picture or a sound a paragraph of its own')
+  if (/<img src="(shot|sound|film):/.test(html)) problem('give a picture, a sound or a film a paragraph of its own')
   return { html, problems }
 }

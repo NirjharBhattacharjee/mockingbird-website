@@ -22,7 +22,9 @@ The shots in this video don't match. Even them out, then make the whole thing a 
 
 ## What you get
 
-This is the last shot of that piece, before and after:
+![The finished piece, eight shots long](film:spring-calm)
+
+This is its last shot, before and after:
 
 ![As it came: blue and dark](shot:spring-as-shot)
 
