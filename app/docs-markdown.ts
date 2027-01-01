@@ -1,11 +1,19 @@
 // Turns a docs page's Markdown into HTML with Bun's built-in parser.
 
 import { drawBlocks } from './docs-blocks.tsx'
+import { type DocPage, docPages } from './docs.ts'
 import { textOf } from './html.ts'
 
 export interface TocEntry {
   id: string
   text: string
+}
+
+export interface Doc extends DocPage {
+  html: string
+  toc: TocEntry[]
+  previous?: DocPage
+  next?: DocPage
 }
 
 // GitHub's heading anchors, so links written for GitHub keep working:
@@ -50,4 +58,14 @@ export async function renderMarkdown(markdown: string, file?: string): Promise<{
     // a table's empty corner cell isn't a heading of anything
     .replace(/<th([^>]*)><\/th>/g, '<td$1></td>')
   return { html, toc, problems: drawn.problems }
+}
+
+// Rendering takes a few milliseconds, so there's no cache to go stale.
+export async function loadDoc(path: string): Promise<Doc | null> {
+  let pages = docPages()
+  let at = pages.findIndex((page) => page.path === path)
+  if (at < 0) return null
+  let page = pages[at]
+  let drawn = await renderMarkdown(page.body, page.file)
+  return { ...page, ...drawn, problems: [...page.problems, ...drawn.problems], previous: pages[at - 1], next: pages[at + 1] }
 }

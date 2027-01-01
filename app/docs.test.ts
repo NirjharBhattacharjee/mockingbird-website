@@ -1,8 +1,8 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { DOC_GROUPS, docPages, loadDoc, parsePage } from './docs.ts'
-import { renderMarkdown, rewriteHref } from './docs-markdown.ts'
+import { DOC_GROUPS, docPages, parsePage } from './docs.ts'
+import { loadDoc, renderMarkdown, rewriteHref } from './docs-markdown.ts'
 
 const front = (lines: string) => parsePage('make/pauses.md', `---\n${lines}\n---\n\nText.\n`)
 const GOOD = 'title: Cut the pauses\ndescription: Find the gaps and take them out.\ngroup: make\norder: 20'
