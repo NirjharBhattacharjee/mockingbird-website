@@ -58,7 +58,7 @@ describe('crawling', () => {
   it('sends every other address of a page to its one address, for good', async () => {
     let moves = {
       '/docs/': 'http://localhost/docs',
-      '/docs/start/?a=1': 'http://localhost/docs/start?a=1',
+      '/docs/tools/?a=1': 'http://localhost/docs/tools?a=1',
       'http://localhost//elsewhere.com/': 'http://localhost/elsewhere.com',
       'https://www.mockingbirdvoice.org/docs/': `${SITE_URL}/docs`,
       'https://www.mockingbirdvoice.org/': `${SITE_URL}/`,

@@ -49,6 +49,8 @@ export interface Doc extends DocPage {
   next?: DocPage
 }
 
+// what a search result has room for, with the site's name after the title
+export const TITLE_MAX = 40
 export const DESCRIPTION_MAX = 155
 const KEYS = ['title', 'description', 'group', 'order', 'nav']
 
@@ -75,6 +77,7 @@ export function parsePage(file: string, source: string): DocPage {
   }
   let path = file.replace(/\.md$/, '').replace(/(^|\/)index$/, '')
   let title = words('title') ?? path
+  if (title.length > TITLE_MAX) problems.push(`its title has ${title.length} characters: keep it to ${TITLE_MAX}`)
   let description = words('description') ?? ''
   if (description.length >= DESCRIPTION_MAX) problems.push(`its description has ${description.length} characters: keep it under ${DESCRIPTION_MAX}`)
   let group = given.group as DocGroup
