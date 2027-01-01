@@ -1,4 +1,4 @@
-// The calm half of the home page's background, for the docs: a few dots that
+// The calm half of the home page's background, for pages you read: a few dots that
 // twinkle slowly and keep clear of the words, the warmth under the pointer, the
 // ripple of a click, and the level meter while a film plays. It draws only when
 // something changes, and at most 30 times a second.
@@ -15,7 +15,7 @@ const FRAME = 30
 const TOGETHER = 120
 
 export function createDocsField(signal: AbortSignal) {
-  let main = document.querySelector<HTMLElement>('.docs main')
+  let main = document.querySelector<HTMLElement>('.docs main, main.guide')
   if (!main) return
   let still = prefersReducedMotion()
   let canvas = document.createElement('canvas')
