@@ -4,6 +4,7 @@ description: mockingbird won't install, your agent can't find it, a long video s
 group: help
 order: 10
 nav: Troubleshooting
+also: error, not working, crash, stuck, timeout, timed out, antivirus, permission denied, blocked, bug, not responding
 ---
 
 If something is broken, type this in a [terminal](../start/install.md#1-install-it). It checks every part, and says how to fix what's wrong:

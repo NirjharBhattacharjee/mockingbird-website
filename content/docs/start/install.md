@@ -4,6 +4,7 @@ description: Install the free mockingbird video editor on a Mac, Linux or Window
 group: start
 order: 10
 nav: Install
+also: download, upgrade, homebrew, latest version, set up
 ---
 
 You paste one command, then tell mockingbird which agents may use it. It usually takes a few minutes, most of it downloading.

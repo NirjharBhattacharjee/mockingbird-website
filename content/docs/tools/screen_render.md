@@ -4,6 +4,7 @@ description: Make a screen recording easy to follow with zooms, boxes, a spotlig
 group: tools
 order: 660
 nav: screen_render
+also: zoom in, highlight, arrow, mouse, click, zoom
 ---
 
 A whole screen is hard to read in a small video. This moves a camera over your recording, so it's close when something happens, and marks what to look at.

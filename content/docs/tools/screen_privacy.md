@@ -4,6 +4,7 @@ description: Look through a screen recording for email addresses, file paths and
 group: tools
 order: 640
 nav: screen_privacy
+also: email address, password, hide text, redact
 ---
 
 Before you share a screen recording, have your agent read it for email addresses, file paths and any names you give it. It gets back the time and the place of each one, which is what it needs to cover them.

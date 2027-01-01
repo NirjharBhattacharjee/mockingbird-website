@@ -4,6 +4,7 @@ description: Get every word in a recording with the time it's said, so your agen
 group: tools
 order: 10
 nav: transcribe
+also: language, languages, hindi, bangla, accent, transcript, speech to text
 ---
 
 Nearly every edit with talking in it starts here. Your agent can't listen, so mockingbird writes down what's said and when. It all happens on your computer.
