@@ -1,5 +1,5 @@
 ---
-title: Save exact frames from a recording
+title: Save a full-size still from a recording
 description: Take full-size pictures from a screen recording at the times you name, sharp enough to read the text in them.
 group: tools
 order: 630

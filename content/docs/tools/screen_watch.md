@@ -1,5 +1,5 @@
 ---
-title: See a whole recording on one sheet
+title: See a screen recording on one sheet
 description: Put timed stills from a screen recording on one picture, with how loud each part is, so you know where to cut.
 group: tools
 order: 610
@@ -26,7 +26,7 @@ We recorded mockingbird's own editor while an agent cut a trailer in it: 3 minut
 { "screen_watch": { "path": "screen-recording.mp4", "out": "sheet.png", "every": 20 } }
 ```
 
-![One still every 20 seconds: the timeline is full by 0:20, and the draft shows at 1:40](shot:doc-screen-sheet)
+![One still every 20 seconds: the timeline is full by 0:20, and the preview shows at 1:40](shot:doc-screen-sheet)
 
 The sheet took under a second. Along with it, your agent gets the exact time of each still and a line on the sound of each part. This recording had none:
 

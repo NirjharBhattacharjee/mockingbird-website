@@ -43,7 +43,7 @@ It took under a second.
 
 ## Change how it works
 
-**How small a change counts.** This is the one that matters. Left at its usual 5%, it found nothing at all in this recording: the window is dark, so even a full timeline changes the picture by only 2.3%. "Pick up smaller changes" lowers it. At 0.3% it found 16 moments, and the finished draft appearing was one of them.
+**How small a change counts.** This is the one that matters. Left at its usual 5%, it found nothing at all in this recording: the window is dark, so even a full timeline changes the picture by only 2.3%. "Pick up smaller changes" lowers it. At 0.3% it found 16 moments, and the finished preview appearing was one of them.
 
 **How often it looks.** "Check every second" gives closer times. It looks every 5 seconds if you don't say.
 

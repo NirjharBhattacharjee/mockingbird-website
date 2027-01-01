@@ -1,5 +1,5 @@
 ---
-title: Steady an uneven recording
+title: Fix a jumpy screen recording
 description: Turn a screen recording with a jumpy frame rate into a steady one that cuts cleanly, and speed it up if you like.
 group: tools
 order: 650
