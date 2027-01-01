@@ -37,8 +37,8 @@ import { hash } from './noise.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
 import { createQuiet } from './quiet.ts'
 import { WORD, createGlitches, wordBands } from './word.ts'
-import { AT_REST, type Cell, type Life, type Part } from './shape-kit.ts'
-import { AMBIENT, type Ambient, MOTION, type Motion, RING, SHAPES, SOLID, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
+import type { Cell, Part } from './shape-kit.ts'
+import { AMBIENT, type Ambient, MOTION, type Motion, RING, SHAPES, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
 
 const WORD_COLS = measure(WORD)
 const MORPH_MS = 900
@@ -64,7 +64,7 @@ interface Formation {
   anchor: HTMLElement
   motion?: Motion
   /** what its parts are doing (shapes/), for the shapes that have any */
-  pose?: (life: Life) => Part[]
+  pose?: () => Part[]
   /** current turn around the vertical axis, radians */
   angle: number
   /** current turn of the ring cells around the middle, radians */
@@ -175,8 +175,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let shackleOpen = 0
   let shutAt = -1e9
   let clicked = true
-  /** when the shape on the screen was last pressed */
-  let pressedAt = -Infinity
 
   let formations = new Map<string, Formation>()
   let particles: Particle[] = []
@@ -268,15 +266,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let size = Math.max(8, Math.floor(room / cell))
       let cells = buildShape(shape, size, logo)
       // shuffle, so a morph sends pixels criss-crossing like a flock
-      // (what lies on its front comes last, so it's drawn over the rest)
-      cells.sort((a, b) => Number(a.top ?? false) - Number(b.top ?? false) || (a.top ? 0 : hash(a.x, a.y, 11) - hash(b.x, b.y, 11)))
+      cells.sort((a, b) => hash(a.x, a.y, 11) - hash(b.x, b.y, 11))
       formations.set(scene.id, {
         cells,
         size: { w: size, h: size },
         cell,
         gap: cell >= 5 ? 1 : 0,
         anchor: stage,
-        motion: MOTION[shape] ?? (SHAPES[shape] ? SOLID : SWAY),
+        motion: MOTION[shape] ?? SWAY,
         pose: SHAPES[shape]?.pose,
         angle: 0,
         orbit: 0,
@@ -392,7 +389,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     })
     active = key
     morphAt = now
-    pressedAt = -Infinity
     // arriving at the lock: the shackle hangs open, then drops shut once
     // the pixels have settled
     if (key === 'local') {
@@ -505,8 +501,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           shutAt = now + 140
           clicked = false
         }
-        let shape = formations.get(active)
-        if (shape?.pose && hits(shape, e.clientX, e.clientY)) pressedAt = now
         if (overWord(e.clientX, e.clientY)) glitches.start(now, true)
       },
       { signal },
@@ -640,13 +634,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       clicked = true
       splash(Math.floor(cx / C), Math.floor(cy / C), 4)
     }
-    // the road's dashes run toward you as you scroll (and drift on their
-    // own); the heart beats once a second, a cell bigger on the beat
+    // the road's dashes run toward you as you scroll, and drift on their own
     let road = active === 'fly'
     roadAt += dt / (flight.on ? 300 : 2500)
     let drive = reduced && !flight.on ? 0 : scrollY / 240 + roadAt
-    let beat = !reduced && active === 'involved' && now % 1000 < 140 ? 1 / half : 0
-    bounded = road || active === 'involved'
+    bounded = road
     spanL.fill(cols)
     spanR.fill(-1)
     if (orbit) {
@@ -668,8 +660,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cover = panel ? Math.round(DIM_STEPS * clamp01((r.height * 0.85 - panel.top) / (r.height * 0.6))) : 0
     glitches.tidy(now)
 
-    let look = pointer ? { x: clamp((pointer.x - cx) / (half * cell * 2), 1), y: clamp((pointer.y - cy) / (half * cell * 2), 1) } : AT_REST.look
-    let parts = f.pose?.(reduced ? AT_REST : { now, pressed: now - pressedAt, look })
+    let parts = f.pose?.()
 
     // no shape here: they go into the app's window, or scatter over the screen and go out
     let box = f.cells.length ? null : origin(f)
@@ -687,14 +678,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let part = c && parts?.[c.group]
       if (c) {
         // turn the cell around the shape's vertical axis, lean it, project
-        let u = (c.x - half) * (1 + beat)
-        let v = (c.y - f.size.h / 2) * (1 + beat) - (c.group === 1 ? lift : 0)
+        let u = c.x - half
+        let v = c.y - f.size.h / 2 - (c.group === 1 ? lift : 0)
         let z0 = c.z ?? 0
-        if (part) {
-          if (part.squash) v = (part.squash.at - 0.5) * f.size.h + (v - (part.squash.at - 0.5) * f.size.h) * part.squash.by
-          u += (part.dx ?? 0) * f.size.w
-          v += (part.dy ?? 0) * f.size.h
-        }
         let x1 = u * cos + z0 * sin
         let z1 = -u * sin + z0 * cos
         if (c.ring) {
@@ -781,7 +767,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       if (!size || (!c && k === 1)) return
       // the word goes out pixel by pixel as it nears the nav
       if (isWord && c && ty < NAV + hash(c.x, c.y, 9) * 3 * cell) return
-      if (part?.until !== undefined && c!.x > part.until * f.size.w) return
       // a dash is lit for half of each stretch of road; the stretches shrink
       // toward the horizon, 1 / distance
       if (c && road && c.group === 1 && k === 1) {
@@ -798,7 +783,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
       if (panel && x >= panel.left && x < panel.right && y >= panel.top && y < panel.bottom) dim = Math.max(dim, DIM_STEPS - 2)
-      ;(z > 0 || (c?.top && cos > 0) ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
+      ;(z > 0 ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
       // in flight, a short streak behind each pixel
       if (k > 0 && k < 1 && !reduced) {
         ink.rect(shade(color, 2, dim), lerp(x, lastX, 0.5), lerp(y, lastY, 0.5), size)

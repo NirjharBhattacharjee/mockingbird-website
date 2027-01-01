@@ -5,17 +5,10 @@
 
 import type { Role } from './palette.ts'
 import { type Cell, FONT, type Layer, type Shape, extrude, glyph, rasterize } from './shape-kit.ts'
-import { agents } from './shapes/agents.ts'
-import { ask } from './shapes/ask.ts'
-import { flavours } from './shapes/flavours.ts'
-import { hands } from './shapes/hands.ts'
-import { motion } from './shapes/motion.ts'
-import { questions } from './shapes/questions.ts'
-import { shorts } from './shapes/shorts.ts'
 import { wheel } from './shapes/wheel.ts'
 
 /** The shapes with a file of their own. */
-export const SHAPES: Record<string, Shape> = { agents, ask, flavours, hands, motion, questions, shorts, wheel }
+export const SHAPES: Record<string, Shape> = { wheel }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -23,7 +16,6 @@ const ICON = {
   scissors: '\uf0c4',
   magic: '\uf0d0',
   eyedropper: '\uf1fb',
-  terminal: '\uf489',
   film: '\uf008',
 }
 
@@ -91,9 +83,6 @@ export interface Motion {
 /** What a shape does unless MOTION says otherwise: sway, and face you when touched. */
 export const SWAY: Motion = { sway: 0.22, holdOnTouch: true }
 
-/** The shapes with a file of their own are solid: they turn further, and lean so you see their tops. */
-export const SOLID: Motion = { sway: 0.45, tilt: 0.16, holdOnTouch: true }
-
 /** Each shape's own motion, set as the sections get their redesigns. */
 export const MOTION: Record<string, Motion> = {
   // the bird in the middle sways; the four stages orbit it once every 24s
@@ -121,17 +110,8 @@ export const AMBIENT: Record<string, Ambient> = {
   pipeline: 'orbit',
   wheel: 'rise',
   film: 'rush',
-  terminal: 'fall',
   lock: 'motes',
   road: 'rush',
-  heart: 'rise',
-  ask: 'flock',
-  hands: 'rush',
-  shorts: 'rush',
-  motion: 'rush',
-  agents: 'orbit',
-  flavours: 'rise',
-  questions: 'flock',
 }
 
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
@@ -190,8 +170,6 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
       }))
       return [...bird, ...icons, ...path]
     }
-    case 'terminal':
-      return rasterize(size, [icon(ICON.terminal, 'green')])
     case 'film':
       return extrude(rasterize(size, [icon(ICON.film, 'sky', 0.98)]), Math.max(4, Math.round(size * 0.08)))
     case 'lock': {
@@ -274,25 +252,6 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
           else if (d < line * 0.7) cells.push({ x, y, role: 'yellow', group: 1, fade })
           else if (d > half + line && Math.random() < (0.06 + 0.5 * q) * edge)
             cells.push({ x, y, role: 'green', group: 0, fade })
-        }
-      }
-      return cells
-    }
-    case 'heart': {
-      // The classic heart curve, (x² + y² − 1)³ ≤ x²y³, shaded as if lit from
-      // the upper left: a glossy highlight on the left lobe, the lower right
-      // falling into shadow.
-      let cells: Cell[] = []
-      let k = size * 0.42
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          let hx = (x + 0.5 - size / 2) / k
-          let hy = (size * 0.555 - y - 0.5) / k
-          if ((hx * hx + hy * hy - 1) ** 3 > hx * hx * hy ** 3) continue
-          // shading bands curve round the light, so the surface reads as round
-          let gloss = Math.hypot((hx + 0.6) * 0.8, (hy - 0.65) * 1.5) < 0.16
-          let dark = Math.hypot(hx + 0.5, hy - 0.6)
-          cells.push({ x, y, role: gloss ? 'crest' : 'red', group: 0, fade: dark > 1.55 ? 2 : dark > 1.2 ? 1 : undefined })
         }
       }
       return cells

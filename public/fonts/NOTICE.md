@@ -10,5 +10,5 @@ To add an icon, make that file again from the release's `JetBrainsMonoNerdFont-R
 
 ```
 uvx --from 'fonttools[woff]' pyftsubset JetBrainsMonoNerdFont-Regular.ttf --flavor=woff2 --layout-features='' \
-  --unicodes=f008,f06e,f0c4,f0d0,f1fb,f489 --output-file=public/fonts/jetbrains-mono-nerd-icons.woff2
+  --unicodes=f008,f06e,f0c4,f0d0,f1fb --output-file=public/fonts/jetbrains-mono-nerd-icons.woff2
 ```
