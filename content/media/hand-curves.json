@@ -1,0 +1,20 @@
+{
+  "alt": "On the Curves page somebody pulls the right half of the line up and the left half down. In the film the sun gets brighter and the roofs under it darker.",
+  "width": 1760,
+  "height": 910,
+  "widths": [
+    1000,
+    1600
+  ],
+  "folder": "hands",
+  "version": "3c0e4ff4",
+  "flavours": [
+    "mocha",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACwBACdASogABEAPt1iq08opSQpqAqpMBuJYwC/OywComHSCxx4BUAlUeZBPdjgAP71bRCZyZK+AeZ1mAzoJ88GBLh4i2RSbFW6OERUPDPBhm8/cyxGoyw2YTgEnvxAXFT5sYp9ngMnPtb0VUcVohHD1ioVJZQ4V2jtVEu3+puTtqDHRfE995msCllgDrgA",
+    "latte": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAACQBACdASogABEAPt1iq08opaQiKAqpEBuJZQDB7SAErg9u8+QoGx1N2NxZuQAA/vcGyz9S1Fuf6k0o0dJX65c10TwH4vadjzIT7423GdHTrW/xmhdcdgVTN306UjAtE5S1HHlV22QhrsEQmoggR5aZMKoMgP8ExwIwvw6wDUhdW2UXzvla9kxyseNJtuFgVgAAAA=="
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "alt": "On the Basic page somebody drags Exposure up. The dark tent in the film gets lighter, and the wave in the scope climbs. Then they press the look called Teal & orange, and the shadows turn blue.",
+  "width": 800,
+  "height": 816,
+  "widths": [
+    800
+  ],
+  "folder": "hands",
+  "version": "f7d060bc",
+  "flavours": [
+    "mocha",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAACwBQCdASogACEAPt1YpU0opKOiMBqqqRAbiUAYG4LRAALRxECs/Ada8XoU/W/x4Otd3IKCqAAA/ujkSMBlOb8kj8EX0GxcpCiD5wHL4OGG6TmtzPxphdgSEt34xZuLTAkmXuLtYuZfq1a6YR7+qV/Yd6crd+KMZS9PxI+II1DPddaNjOCFjGiVQcUr7o9WTSqhbztIS/BaJVdaD2gY/KwcRVSx3CcTnPxGdwvu1cLVgBDwAenDa4BbmwzJieuJtesXV/22gAAAAA==",
+    "latte": "data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAACwBQCdASogACEAPtFeokyoJaMiNVv4AQAaCUAZsIQw1NOTGpXoh4EFzR73OpAWwFPUi9caGgAA/ujkSMEPXV1fonVZcaUnIVBCGuFk4wMvvEgw7HZP1cGwXa9TYLsZXsaMildEbWb9SpxoB+uve2BpAxGt9PvowxVFfpaIFRXJwmNTR9nX8hFXnOu95SII0nUPUFkg7kGhJ32WheZGBFkZ5MXbUh2aFaw6UePE2itmFBC0uegca/76+6Up5s4oDaJnJNt0P+NAJPbrIJbBGffyy1VNVsZVO+9Nfa46aOIzGu/WtnWEDT8F1ZqBcZyHYwAAAA=="
+  }
+}

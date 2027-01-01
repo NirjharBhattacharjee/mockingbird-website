@@ -1,0 +1,19 @@
+{
+  "alt": "On the Timeline page somebody drags a clip's end to the left, and every clip after it moves up. They go somewhere else, press S, and the clip there is two. Then they pick the word Tom in the list of captions, make it Thom, and the caption in the film changes.",
+  "width": 800,
+  "height": 1128,
+  "widths": [
+    800
+  ],
+  "folder": "hands",
+  "version": "b29f66a0",
+  "flavours": [
+    "mocha",
+    "latte"
+  ],
+  "credit": "tears",
+  "mosaic": {
+    "latte": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAACwBQCdASogAC0APt1iqk+opSOiKqgBEBuJQAFgpOAPwf3bGN99cmRv6rZxNnxgbIh3x0crIAAA/vjCpJtj5OrdozfbITM2Wb9KYB9hV6NSKbVfzihOCFfNZ98XnevnlOA7JAlB93NzKw0xmrtQvlpt7thoecMiiK7gHP3es3096yrF6GzX+SjUomAZS88kYyA15Ry6FNoGcmjT6qGVHLa/Zpu+1jagQABPCsg324dCZzzOMJWwH+xxr9nHXTi4TedKwmr/3SftoYAAAAA=",
+    "mocha": "data:image/webp;base64,UklGRt4AAABXRUJQVlA4INIAAAAQBgCdASogAC0APt1iqk+opSOiKqgBEBuJQBntAQO13Y1c9A5eJQmtqjoVuC9guw6iXCaD1oARFQAA/vd+K2TvMl+koR6malhJsmstLNTMQq9GpFMSerqcAhG80/NTgz23IQjrmIySIPkZ0RVfehxz0obcwUmTjEjmm/RLZJLCJdiIkBrdLSrsqMQE3VKz/+krfNA1swaRm6+LN66BspeSspqKcu94G4bGMJlNBbST7q0uxxP0ODVuNyniVhnNGy5XmkaWpgQqu/XcR46lO0vAAAA="
+  }
+}
