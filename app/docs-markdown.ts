@@ -3,6 +3,7 @@
 import { drawBlocks } from './docs-blocks.tsx'
 import { type DocPage, docPages } from './docs.ts'
 import { textOf } from './html.ts'
+import { linkWords } from './words.ts'
 
 export interface TocEntry {
   id: string
@@ -71,5 +72,6 @@ export async function loadDoc(path: string): Promise<Doc | null> {
   let drawn = await renderMarkdown(page.body, page.file)
   // the page is for the person, so what an agent and a tool say to each other starts closed
   let html = drawn.html.replace(/(<details class="fold [^"]*") open/g, '$1')
+  if (page.path !== 'help/words') html = linkWords(html)
   return { ...page, ...drawn, html, problems: [...page.problems, ...drawn.problems], previous: pages[at - 1], next: pages[at + 1] }
 }
