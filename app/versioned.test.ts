@@ -18,8 +18,8 @@ describe('repeat visits', () => {
     assert.notEqual(await caching('/media/nope.avif?v=1'), FOR_GOOD)
   })
 
-  it('still sends part of a film, and a 304', async () => {
-    let part = await ask('/media/engine-short.mp4?v=1', { headers: { Range: 'bytes=0-99' } })
+  it('still sends part of a file, which films need to seek, and a 304', async () => {
+    let part = await ask('/brand/icon-512.png?v=1', { headers: { Range: 'bytes=0-99' } })
     assert.equal(part.status, 206)
     assert.equal(part.headers.get('Content-Range')?.split('/')[0], 'bytes 0-99')
     assert.equal((await part.arrayBuffer()).byteLength, 100)
