@@ -180,10 +180,6 @@
 @keyframes file-came {
   from { background: color-mix(in oklab, var(--hue), transparent 55%); }
 }
-/* the way in keeps clear of the captions at the bottom */
-.today .film-start {
-  align-items: flex-start;
-}
 .today-after {
   max-width: 65ch;
   margin-top: 1.5rem;

@@ -15,7 +15,7 @@ mockingbird doctor
 
 A `✓` is fine. A `✗` has to be fixed before you can edit. A `!` means one thing won't work, and the rest will. Under each problem there's a line that starts with `fix:`.
 
-If you have a message on your screen, look for it below. If it all works but you don't like the video, [say what to change](../start/first-edit.md#when-it-isnt-what-you-wanted).
+If you have a message on your screen, look for it below. If it all works but you don't like the video, [say what to change](../start/first-edit.md#say-what-to-change).
 
 ## Installing
 

@@ -38,7 +38,7 @@ An agent making a product demo can read just the part about framing. Among other
 (shortened)
 ```
 
-In the [trailer we cut from Sintel](../start/first-edit.md#a-real-one), the agent opened the notes on music and captions in its first 15 seconds.
+In the [trailer we cut from Sintel](../make/trailer.md), the agent opened the notes on music and captions in its first 15 seconds.
 
 ## What there is to read
 
