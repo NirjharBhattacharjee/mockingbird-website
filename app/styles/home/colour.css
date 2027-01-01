@@ -1,1 +1,76 @@
 /* #colour: app/actions/home/colour.tsx */
+@import "../compare.css";
+
+/* a phone would show a strip: fill its width, and keep the girl and the dog */
+@media (max-width: 767px) {
+  .section-colour .compare {
+    margin-inline: -1rem;
+  }
+  .section-colour .compare .picture-frame {
+    aspect-ratio: 4 / 3 !important;
+  }
+  html.js .section-colour .compare figcaption {
+    top: auto;
+    bottom: 1rem;
+  }
+  .section-colour .compare img {
+    object-position: 50%;
+  }
+}
+
+/* what the agent said and did, with its settings beside it */
+.grade-notes {
+  display: grid;
+  gap: 2rem 4rem;
+  margin-top: 2rem;
+}
+.grade-quote {
+  max-width: 30ch;
+  color: var(--text);
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.grade-words {
+  max-width: 56ch;
+  margin-block: 1rem 0.75rem;
+  color: var(--subtext1);
+  text-wrap: pretty;
+}
+.section-colour .film-credit {
+  color: var(--subtext1);
+}
+.grade-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.35rem 2rem;
+  align-content: start;
+  font-size: 14px;
+}
+.grade-settings > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.grade-settings dt { color: var(--subtext1); }
+.grade-settings dd {
+  color: var(--text);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.grade-swatches {
+  display: flex;
+  align-items: center;
+}
+.grade-swatches span:not(.sr-only) {
+  width: 1.75rem;
+  height: 1rem;
+}
+@media (min-width: 1024px) {
+  .grade-notes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.grade-pages { margin-top: clamp(4rem, 10vh, 6rem); }
