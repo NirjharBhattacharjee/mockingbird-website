@@ -21,11 +21,24 @@ describe('search', () => {
     for (let typed of ['color_grade', 'Color Grade', 'colour grade', 'grade col', ' colour ']) assert.equal(first(typed), '/t#color_grade')
   })
 
-  it('wants every word, and nothing finds nothing', () => {
+  it('wants every word, or else shows what has the most of them', () => {
     assert.equal(first('pauses settings'), '/a#settings')
-    assert.deepEqual(find(entries, 'render zebra'), [])
+    assert.equal(find(entries, 'pauses settings')[0].partly, false)
+    assert.deepEqual(find(entries, 'render zebra').map((one) => [one.href, one.partly]), [['/t#render', true], ['/a', true]])
+    assert.deepEqual(find(entries, 'zebra'), [])
     assert.deepEqual(find(entries, '  '), [])
     assert.deepEqual(find(entries, '(['), [])
+  })
+
+  it('puts what a page says people call it before a word in the text', () => {
+    let all = [...entries, { href: '/b', title: 'Captions', text: 'Words on the picture.', also: 'subtitles, video srt' }, { href: '/c', title: 'Sound', text: 'No subtitles here.' }]
+    assert.deepEqual(find(all, 'subtitle').map((one) => one.href), ['/b', '/c'])
+    assert.equal(find(all, 'how do I add a video srt?')[0].href, '/b')
+  })
+
+  it("doesn't find a short word inside another", () => {
+    assert.deepEqual(find(entries, 'eep'), [])
+    assert.equal(first('inished'), '/t#render')
   })
 
   it('shows a line around the match, with the match marked', () => {

@@ -9,6 +9,7 @@
 //   group: make          (start, editor, make, tools or help)
 //   order: 20            (its place in the group)
 //   nav: Pauses          (optional: a shorter name for the sidebar)
+//   also: silence, gaps  (optional: what else people type when they look for it)
 //   ---
 //
 // <!-- agent: Codex --> in a page becomes the steps to connect that agent (app/agents.ts).
@@ -40,6 +41,8 @@ export interface DocPage {
   order: number
   /** What the sidebar calls it. */
   nav: string
+  /** What else people type in search when they want this page, with a comma between each. */
+  also?: string
   /** Its Markdown, without the front matter. */
   body: string
   /** What's wrong with it. A test fails on these; the page still shows. */
@@ -49,7 +52,7 @@ export interface DocPage {
 // what a search result has room for, with the site's name after the title
 export const TITLE_MAX = 40
 export const DESCRIPTION_MAX = 155
-const KEYS = ['title', 'description', 'group', 'order', 'nav']
+const KEYS = ['title', 'description', 'group', 'order', 'nav', 'also']
 
 export const docHref = (path: string) => (path ? `/docs/${path}` : '/docs')
 
@@ -90,12 +93,13 @@ export function parsePage(file: string, source: string): DocPage {
   // said for every tool that isn't out yet, so no page can forget to
   if (toolSoon && tool(path.replace(/^tools\//, ''))?.isNew) body = `> [!NOTE]\n> ${toolSoon}\n\n${body}`
   let nav = given.nav === undefined ? title : (words('nav') ?? title)
+  let also = given.also === undefined ? undefined : words('also')
   body = body.replace(/<!--\s*agent:\s*(.+?)\s*-->/g, (_, name: string) => {
     let steps = agentSteps(name)
     if (!steps) problems.push(`there's no agent called "${name}" in app/agents.ts`)
     return steps ?? ''
   })
-  return { path, href: docHref(path), file, title, description, group, order: order as number, nav, body, problems }
+  return { path, href: docHref(path), file, title, description, group, order: order as number, nav, also, body, problems }
 }
 
 const folder = new URL('../content/docs/', import.meta.url)
@@ -118,6 +122,12 @@ export function toolHref(name: string): string {
   let path = `tools/${name}`
   return docPages().some((page) => page.path === path) ? docHref(path) : `${docHref('tools')}#${name}`
 }
+
+/** Something to say that makes your agent use a tool: the first thing its own page says to ask for. */
+export const toolAsk = (name: string) =>
+  docPages()
+    .find((page) => page.path === `tools/${name}`)
+    ?.body.match(/^```ask\n([\s\S]*?)\n```$/m)?.[1]
 
 /** The group of tools a page belongs under in the sidebar, when it's a tool's page. */
 export const toolGroupOf = (page: DocPage) => tool(page.path.replace(/^tools\//, ''))?.group

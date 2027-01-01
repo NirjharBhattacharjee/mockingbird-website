@@ -4,6 +4,7 @@ description: Read a video's size, length and loudness, to check your own before 
 group: tools
 order: 40
 nav: measure
+also: ready to upload, check before posting
 ---
 
 Use it just before you post, to be sure a video has the right shape, length and loudness. Or point it at a video you like, and ask for yours to match.

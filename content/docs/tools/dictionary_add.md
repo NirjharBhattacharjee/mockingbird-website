@@ -4,6 +4,7 @@ description: Tell your agent how a name or a word is spelled, and every later tr
 group: tools
 order: 31
 nav: dictionary_add
+also: misspelled, misspelled name, wrong name, spelling, wrong word, names
 ---
 
 Use this when it keeps writing a name the wrong way: yours, a guest's, a product's.
@@ -58,5 +59,5 @@ mockingbird dictionary remove Thom
 
 ## Next
 
-- [See the words it knows](index.md#dictionary_list)
+- [See the words it knows](dictionary_list.md)
 - [Captions that light up word by word](captions.md)

@@ -4,6 +4,7 @@ description: "Turn an edit into an MP4: a quick draft to check, then the full-qu
 group: tools
 order: 100
 nav: render
+also: 4k, resolution, mp4, save video, save, aspect ratio, 1080p, quality, square, blurry
 ---
 
 Nothing is a video until it's rendered. Your agent makes a quick draft first, checks it, and makes the full-quality one when you're happy.
