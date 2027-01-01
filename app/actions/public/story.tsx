@@ -168,7 +168,10 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     { signal, passive: true },
   )
   stage.addEventListener('pointerleave', (event) => event.pointerType !== 'touch' && point(null), { signal })
-  stage.addEventListener('click', (event) => (event as PointerEvent).pointerType === 'touch' && point(event), { signal })
+  // Safari's click doesn't say what it was made with, but the press before it does
+  let touch = false
+  stage.addEventListener('pointerdown', (event) => (touch = event.pointerType === 'touch'), { signal })
+  stage.addEventListener('click', (event) => touch && point(event), { signal })
 
   // the last beat: the question, and the trailer
   let video = answer.querySelector<HTMLVideoElement>('[data-film-video]')!
