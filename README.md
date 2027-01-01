@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/palette/macchiato.png" width="400" alt="">
+  <img src=".github/assets/opening.gif" width="960" alt="The home page opening: the wordmark is spelled in pixels, they rain down into the editor's window, and a finished trailer plays in it"><br>
+  <sub>The trailer is cut from <a href="https://durian.blender.org">Sintel</a>, © 2010 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</sub>
 </p>
 
 The site explains mockingbird: an MCP server your agent drives to edit real
