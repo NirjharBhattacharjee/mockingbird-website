@@ -1,6 +1,7 @@
 import type { Handle, RemixNode } from 'remix/component'
 
 import { cx } from '../actions/public/lib/events.ts'
+import { DocsField } from '../actions/public/docs-field.tsx'
 import { DocsActions } from '../actions/public/docs-actions.tsx'
 import { DocsSearch } from '../actions/public/docs-search.tsx'
 import { Pictures } from '../actions/public/pictures.tsx'
@@ -82,6 +83,7 @@ export function DocsFrame(handle: Handle<{ page: DocPage; title: string; aside?:
         <Footer />
         <DocsActions path={page.path} />
         <Pictures path={page.path} />
+        <DocsField path={page.path} />
       </Document>
     )
   }

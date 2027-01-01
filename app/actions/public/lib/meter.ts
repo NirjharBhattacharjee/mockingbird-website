@@ -53,6 +53,8 @@ export function createMeter(signal: AbortSignal) {
   }, { capture: true, signal })
 
   return {
+    /** Whether it's moving, or about to. */
+    busy: () => on > 0 || (video !== null && !video.paused && !video.ended),
     /** The film's frame on the page, in the frame where the film cuts to its next clip. */
     cut(): DOMRect | null {
       if (!video || video.paused) return null

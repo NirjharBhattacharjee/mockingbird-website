@@ -4,7 +4,7 @@
 export type RGB = [number, number, number]
 
 /** Colors a shape's cells can take. */
-export type Role = 'sky' | 'teal' | 'tealDeep' | 'blue' | 'mauve' | 'lavender' | 'peach' | 'green' | 'yellow' | 'red' | 'mid' | 'crest'
+export type Role = 'sky' | 'teal' | 'tealDeep' | 'blue' | 'mauve' | 'lavender' | 'peach' | 'green' | 'yellow' | 'red' | 'rosewater' | 'coffee' | 'mid' | 'crest'
 
 export interface Palette extends Record<Role, RGB> {
   light: boolean
@@ -35,6 +35,9 @@ export function bands(p: Palette, accent: RGB): [RGB, RGB, RGB, RGB] {
   return [crest, mix(crest, accent, 0.5), accent, mix(accent, p.bg, 0.42)]
 }
 
+/** How much milk is in each flavour's coffee. */
+const MILK: Record<string, number> = { mocha: 0, macchiato: 0.25, frappe: 0.5, latte: 0.3 }
+
 export function readPalette(): Palette {
   let styles = getComputedStyle(document.documentElement)
   let get = (name: string) => hex(styles.getPropertyValue(name))
@@ -43,6 +46,9 @@ export function readPalette(): Palette {
   let teal = get('--teal')
   let text = get('--text')
   let light = bg[0] + bg[1] + bg[2] > 384
+  let peach = get('--peach')
+  let rosewater = get('--rosewater')
+  let coffee = mix(mix(peach, light ? text : bg, light ? 0.5 : 0.35), rosewater, MILK[document.documentElement.dataset.flavor ?? 'mocha'] ?? 0)
   return {
     light,
     bg,
@@ -57,7 +63,9 @@ export function readPalette(): Palette {
     blue: get('--blue'),
     mauve: get('--mauve'),
     lavender: get('--lavender'),
-    peach: get('--peach'),
+    peach,
+    rosewater,
+    coffee,
     green: get('--green'),
     yellow: get('--yellow'),
     red: get('--red'),
