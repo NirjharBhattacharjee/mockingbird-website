@@ -138,9 +138,7 @@ html[data-flying] .dock {
   z-index: 1;
 }
 /* the name of the one you point at, over it, and of the one you drag through */
-.dock-clip:is(:focus-visible, .dock[data-dragging] [aria-current])::after,
-.dock:not([data-dragging]) .dock-clip:hover::after {
-  content: attr(data-name) / "";
+.dock-clip::after {
   width: max-content;
   position: absolute;
   bottom: calc(100% + 14px);
@@ -151,6 +149,10 @@ html[data-flying] .dock {
   background: var(--crust);
   white-space: nowrap;
   pointer-events: none;
+}
+.dock-clip:is(:focus-visible, .dock[data-dragging] [aria-current])::after,
+.dock:not([data-dragging]) .dock-clip:hover::after {
+  content: attr(data-name) / "";
 }
 .dock-clip[data-late]::after {
   right: 0;
