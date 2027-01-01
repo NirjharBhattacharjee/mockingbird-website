@@ -1,0 +1,94 @@
+// The docs for agents: every page as plain Markdown at its address plus .md,
+// a list of them at /llms.txt, and all of them in one file at /llms-full.txt.
+// What a page draws (app/docs-blocks.tsx) is written out here as text.
+
+import { credit } from './credits.ts'
+import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
+import { rewriteHref } from './docs-markdown.ts'
+import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
+import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
+import { pageUrl } from './pages.ts'
+import { whatsOut } from './release.ts'
+import { TOOL_GROUPS, type ToolOption, tools } from './tools.ts'
+
+/** A page's address as Markdown: /docs/tools → /docs/tools.md, and #every-tool stays on the end. */
+export const plainHref = (href: string) => href.replace(/^(\/docs[^#]*)/, '$1.md')
+
+// a page's own test reports these (app/docs.test.ts)
+const ignore: Problem = () => {}
+
+const quote = (text: string) => text.replace(/^/gm, '> ').replace(/ +$/gm, '')
+const fence = (language: string, text: string) => `\`\`\`${language}\n${text}\n\`\`\``
+
+const optionLines = (all: ToolOption[], indent = ''): string =>
+  all
+    .map((one) => {
+      let choices = one.choices.map((choice) => `\`${choice}\``).join(', ')
+      let facts = [one.needed && 'needed', choices ? `${one.type.toLowerCase()}: ${choices}` : one.type.toLowerCase(), one.limits, one.default && `default: ${one.default}`]
+      let line = `${indent}- \`${one.name}\` (${facts.filter(Boolean).join('; ')})${one.words && `: ${one.words.replace(/\s+/g, ' ')}`}`
+      return one.inside.length ? `${line}\n${optionLines(one.inside, `${indent}  `)}` : line
+    })
+    .join('\n')
+
+const everyTool = () =>
+  TOOL_GROUPS.map((group) => {
+    let rows = tools().filter((one) => one.group === group)
+    return `### ${group}\n\n${rows.map((one) => `- [\`${one.name}\`](${pageUrl(plainHref(toolHref(one.name)))}): ${one.summary}`).join('\n')}`
+  }).join('\n\n')
+
+function picture(words: string, name: string): string {
+  if (!pictureNames().includes(name)) return words
+  let shown = media(name)
+  let film = credit(shown.credit ?? '')
+  let from = film ? ` From [${film.title}](${film.href}), © ${film.by}, [${film.licence}](${film.licenceHref}).` : ''
+  return `![${shown.alt}](${pageUrl(mediaUrl(name, webpWidth(shown), 'webp'))})\n\n${film ? words.replace(/[^.!?]$/, '$&.') : words}${from}`
+}
+
+function block(language: string, text: string): string {
+  if (language === 'ask') return `You say:\n\n${quote(text)}`
+  if (language === 'reply') return `Your agent says:\n\n${quote(text)}`
+  if (language === 'result') return `What comes back:\n\n${fence('', text)}`
+  let call = language === 'call' && callOf(text)
+  if (call) return `Your agent uses \`${call.name}\`:\n\n${fence('json', tidy(call.given))}`
+  return fence(language, text)
+}
+
+const text = (markdown: string, file: string) =>
+  markdown
+    .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionLines(toolOptions(name, say, ignore) ?? []) || 'It has no options.')
+    .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
+    .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/^> \[!(\w+)\]\s*\n> ?/gm, (_, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}:** `)
+    .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => {
+      let to = rewriteHref(href, file)
+      return to.startsWith('/') ? `](${pageUrl(to === href ? to : plainHref(to))})` : all
+    })
+
+/** A page as Markdown that reads well on its own, with full addresses. */
+export function plainPage({ title, description, body, file }: DocPage): string {
+  // a block between ``` is taken as it is, and nothing in it is changed
+  let parts = body.split(/^```([^\n`]*)\n([\s\S]*?)\n```$/m)
+  let out = ''
+  for (let i = 0; i < parts.length; i += 3) out += text(parts[i], file) + (i + 1 < parts.length ? block(parts[i + 1].trim(), parts[i + 2]) : '')
+  return `# ${title}\n\n> ${description}\n\n${out.trim()}\n`
+}
+
+const about = () => `# mockingbird
+
+> A free video editor you talk to. You tell your agent what you want, and it edits your footage on your own computer.
+
+${whatsOut}
+`
+
+/** /llms.txt: what's here, and where each page is (llmstxt.org). */
+export function llms(): string {
+  let groups = Object.entries(DOC_GROUPS).map(([group, name]) => {
+    let pages = docPages().filter((page) => page.group === group)
+    return `## ${name}\n\n${pages.map((page) => `- [${page.title}](${pageUrl(plainHref(page.href))}): ${page.description}`).join('\n')}\n`
+  })
+  return [about(), `All of these pages in one file: ${pageUrl('/llms-full.txt')}\n`, ...groups].join('\n')
+}
+
+/** /llms-full.txt: every page, one after another. */
+export const llmsFull = () =>
+  [about(), ...docPages().map((page) => `Address: ${pageUrl(page.href)}\n\n${plainPage(page)}`)].join('\n---\n\n')

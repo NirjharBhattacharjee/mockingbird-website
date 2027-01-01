@@ -223,6 +223,24 @@ html:not(.js) .docs-search-button {
   text-wrap: pretty;
 }
 
+/* the page for an agent: to paste, or to read */
+.docs-for-agents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+  font-size: 14px;
+}
+.docs-for-agents a {
+  color: var(--subtle-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.docs-for-agents a:hover {
+  color: var(--text);
+}
+
 .docs-contents {
   display: none;
   font-size: 14px;

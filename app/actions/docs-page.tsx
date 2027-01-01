@@ -2,6 +2,7 @@ import { type Handle, unsafeHTML } from 'remix/component'
 
 import type { DocPage } from '../docs.ts'
 import type { Doc } from '../docs-markdown.ts'
+import { plainHref } from '../docs-plain.ts'
 import { DocsFrame } from '../ui/docs-frame.tsx'
 
 const SITE_REPO = 'https://github.com/NirjharBhattacharjee/mockingbird-website'
@@ -52,6 +53,14 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
       >
         <h1 class="docs-title">{doc.title}</h1>
         <p class="docs-lede">{doc.description}</p>
+        <p class="docs-for-agents">
+          <button type="button" class="copy" data-copy={plainHref(doc.href)}>
+            <span aria-live="polite">Copy page</span>
+          </button>
+          <a href={plainHref(doc.href)} data-rmx-document="">
+            Read it as Markdown
+          </a>
+        </p>
         {contents && (
           <details class="docs-contents-fold">
             <summary>On this page</summary>

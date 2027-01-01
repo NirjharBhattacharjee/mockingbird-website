@@ -2,18 +2,31 @@ import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { wait } from './lib/events.ts'
 
+/** What a copy button copies: the page at the address it has, or the text beside it. */
+async function textFor(button: HTMLElement): Promise<Blob> {
+  let text = button.parentElement?.querySelector('[data-text]')?.textContent ?? ''
+  if (button.dataset.copy) {
+    let response = await fetch(button.dataset.copy)
+    if (!response.ok) throw new Error(String(response.status))
+    text = await response.text()
+  }
+  return new Blob([text], { type: 'text/plain' })
+}
+
 async function copy(button: HTMLElement) {
   let label = button.querySelector('span')
-  let text = button.parentElement?.querySelector('[data-text]')?.textContent
-  if (!label || !text) return
+  if (!label || button.dataset.said) return
+  button.dataset.said = label.textContent
   try {
-    await navigator.clipboard.writeText(text)
+    // handed over before the text is here, or Safari says it wasn't you who asked
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textFor(button) })])
     label.textContent = 'Copied'
   } catch {
     label.textContent = 'Copy failed'
   }
   await wait(1500)
-  label.textContent = 'Copy'
+  label.textContent = button.dataset.said
+  delete button.dataset.said
 }
 
 /** Marks the heading you're reading in "On this page". */
@@ -30,8 +43,16 @@ function follow(signal: AbortSignal) {
 }
 
 function listen(signal: AbortSignal) {
+  let menu = document.getElementById('docs-menu')
   // the page you picked in the menu is here, so the menu can go
-  document.getElementById('docs-menu')?.hidePopover?.()
+  menu?.hidePopover?.()
+  // beside the page it stays, with the page you're on in sight
+  let here = menu?.querySelector('[aria-current]')
+  if (menu && here) {
+    let { top, bottom } = menu.getBoundingClientRect()
+    let at = here.getBoundingClientRect()
+    if (at.top < top || at.bottom > bottom) menu.scrollTop += at.top - (top + bottom) / 2
+  }
   follow(signal)
   document.addEventListener(
     'click',
