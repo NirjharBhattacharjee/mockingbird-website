@@ -19,6 +19,7 @@ describe('the docs for agents', () => {
         '```call\n{ "pauses": { "path": "talk.mp4" } }\n```',
         '```result\n3 pauses\n```',
         '![A quiet tune](sound:music-evening)',
+        '![A calm piece](film:spring-calm)',
         '> [!TIP]\n> Say how tight.',
         '<!-- options: pauses\npath: The video to listen to.\n-->',
         '<!-- tools -->',
@@ -30,10 +31,11 @@ describe('the docs for agents', () => {
     assert.ok(text.includes('Your agent uses `pauses`:\n\n```json\n{ "path": "talk.mp4" }\n```'))
     assert.ok(text.includes('What comes back:\n\n```\n3 pauses\n```'))
     assert.match(text, /\[Listen\]\(https:\/\/\S+\/media\/sounds\/music-evening\.m4a\?v=\w+\): A quiet tune/)
+    assert.match(text, /\[Watch\]\(https:\/\/\S+\/media\/films\/spring-calm\.h264\.mp4\?v=\w+\): A calm piece \(30 seconds\)\. From \[Spring\].*CC BY 4\.0.*\n\nWhat happens in it: Mist/)
     assert.ok(text.includes('> **Tip:** Say how tight.'))
     assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
     assert.equal(text.includes('comes with the next release'), !RELEASE.editor)
-    assert.match(text, /- \[`render`\]\(https:\/\/\S+\): /)
+    assert.match(text, /- \[`render`\]\(https:\/\/\S+\): .*\. Say: "Show me a draft\."/)
   })
 
   it('gives links a full address, and leaves code alone', () => {
@@ -50,7 +52,7 @@ describe('the docs for agents', () => {
       let text = await response.text()
       assert.equal(response.status, 200, page.href)
       assert.match(response.headers.get('Content-Type') ?? '', /^text\/markdown/)
-      assert.doesNotMatch(text, /<!--|\]\((shot|sound):|```(ask|reply|call|result)|\]\((?!https?:|#|mailto:)/, page.file)
+      assert.doesNotMatch(text, /<!--|\]\((shot|sound|film):|```(ask|reply|call|result)|\]\((?!https?:|#|mailto:)/, page.file)
       assert.ok(list.includes(`${page.href}.md): ${page.description}`), page.href)
       assert.ok(full.includes(text), page.href)
     }
