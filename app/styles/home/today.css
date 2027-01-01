@@ -29,12 +29,13 @@
 .term-top button {
   cursor: pointer;
   padding: 0.35rem 0.75rem;
-  color: var(--hue-ink);
+  background: var(--crust);
+  color: var(--text);
   font: inherit;
 }
 .term-top button:hover {
-  background: var(--surface1);
-  color: var(--text);
+  background: var(--text);
+  color: var(--crust);
 }
 .term-screen {
   position: relative;
