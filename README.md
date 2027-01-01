@@ -76,6 +76,7 @@ From mockingbird's [philosophy](https://github.com/NirjharBhattacharjee/mockingb
 
 - [AGENTS.md](AGENTS.md): project layout and how Remix 3 works here
 - [CONTRIBUTING.md](CONTRIBUTING.md): checks to run, and how deploys work
+- [HOSTING.md](HOSTING.md): moving the site to GitHub Pages, step by step
 - [design/MOTION.md](design/MOTION.md): motion notes
 
 Every merge to `main` deploys to [mockingbirdvoice.org](https://mockingbirdvoice.org) on Render, once CI passes on that commit.
