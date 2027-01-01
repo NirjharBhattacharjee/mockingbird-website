@@ -35,7 +35,7 @@ describe('the docs for agents', () => {
     assert.ok(text.includes('> **Tip:** Say how tight.'))
     assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
     assert.equal(text.includes('comes with the next release'), !RELEASE.editor)
-    assert.match(text, /- \[`render`\]\(https:\/\/\S+\): /)
+    assert.match(text, /- \[`render`\]\(https:\/\/\S+\): .*\. Say: "Show me a draft\."/)
   })
 
   it('gives links a full address, and leaves code alone', () => {

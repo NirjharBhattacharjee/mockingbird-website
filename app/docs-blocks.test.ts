@@ -3,6 +3,8 @@ import { describe, it } from 'remix/test'
 
 import { tidy } from './docs-blocks.tsx'
 import { renderMarkdown } from './docs-markdown.ts'
+import { toolAsk } from './docs.ts'
+import { listedTools } from './tools.ts'
 
 const block = (kind: string, text: string) => renderMarkdown(`\`\`\`${kind}\n${text}\n\`\`\``)
 const problem = async (markdown: string) => (await renderMarkdown(markdown)).problems[0] ?? ''
@@ -75,6 +77,12 @@ describe('blocks on a docs page', () => {
     assert.match(await problem('Watch: ![Hi](film:spring-calm)'), /paragraph of its own/)
   })
 
+  it('lists every tool with something to say, from its own page', async () => {
+    let { html } = await renderMarkdown('<!-- tools -->')
+    assert.match(html, /id="render">.*?data-text>Show me a draft\.<\/span><\/button>/)
+    for (let name of listedTools()) assert.ok(toolAsk(name), `content/docs/tools/${name}.md needs an ask block`)
+  })
+
   it('draws notes', async () => {
     let { html } = await renderMarkdown('> [!TIP]\n> Say it **once**.')
 
@@ -88,6 +96,10 @@ describe('blocks on a docs page', () => {
     assert.deepEqual(problems, [])
     assert.match(html, /id="pauses-path"><dt><code>path<\/code><span class="option-needed">needed/)
     assert.match(html, /The shortest gap to take out\.<\/dd><dd class="option-facts">Number · default: 0\.4/)
+    // the app writes names in a default as `code` too
+    let grade = (await renderMarkdown('<!-- options: color_grade -->')).html
+    assert.match(grade, /default: [^<]*<code>natural<\/code>/)
+    assert.ok(!grade.includes('`'))
     assert.match(await problem('<!-- options: pause -->'), /no tool called pause/)
     assert.match(await problem('<!-- options: pauses\nmin: x\n-->'), /pauses has no option called min/)
     assert.match(await problem('<!-- options: dictionary_add -->'), /doesn't say what dictionary_add's entry does/)

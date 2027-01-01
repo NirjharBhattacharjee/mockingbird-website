@@ -4,6 +4,7 @@ description: Add word-by-word captions or plain subtitles to any video by asking
 group: make
 order: 30
 nav: Captions
+also: subtitles, srt, closed captions, captions, transcript on screen, burn in subtitles
 ---
 
 Give your agent the video and ask for captions. It turns the speech into text on your own computer, times every word, and draws them on the picture, with each word lit up as it's said.
@@ -45,7 +46,7 @@ alone <00:00:12,206>so <00:00:12,526>completely
 (shortened: 2 of 16)
 ```
 
-Making the captions took 7 seconds, and the finished video 12.
+Making the captions took 7 seconds, and the full video 12.
 
 ## Make it yours
 
@@ -57,12 +58,20 @@ Making the captions took 7 seconds, and the finished video 12.
 It wrote "Kinrid". It's "kindred". Fix it everywhere, and keep the timing.
 ```
 
+## In another language
+
+mockingbird expects English unless you've set it up for another language. Given German, it wrote captions in English without a word of warning. So say what's spoken:
+
+```ask
+Add captions to ~/Movies/talk.mp4. I'm speaking German, and the captions should be in German too.
+```
+
 ## Good to know
 
 - Read them through once, above all the names. In this same scene it heard "kindred" right one time and "Kinrid" another.
 - When someone talks fast, fewer words show at once, sometimes one. That keeps them readable.
 - Commas and full stops at the ends of words are left off the picture.
-- For YouTube, ask for an SRT file too. Viewers can then turn the captions on and off.
+- For YouTube, ask for the captions as an SRT file, and for a video without any on the picture. You upload both, and viewers turn the captions on and off.
 
 ## Next
 
