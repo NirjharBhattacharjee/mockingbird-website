@@ -2,8 +2,9 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 import { renderToString } from 'remix/component/server'
 
+import { clock } from './actions/public/lib/clock.ts'
 import { credit } from './credits.ts'
-import { clock, film, filmNames, filmUrl, filmWords } from './films.ts'
+import { film, filmNames, filmUrl, filmWords } from './films.ts'
 import { media } from './media.ts'
 import { router } from './router.ts'
 import { Film } from './ui/film.tsx'
@@ -38,13 +39,21 @@ describe('films', () => {
   it('works without JavaScript, and downloads nothing until you press play', async () => {
     let html = await renderToString(<Film name="sintel-trailer" />)
 
-    assert.match(html, /<video[^>]* controls[^>]*>/)
-    assert.match(html, /<video[^>]* preload="none"/)
+    assert.match(html, /<noscript>.*<video[^>]* controls[^>]*>.*<\/noscript>/s)
+    for (let [tag] of html.matchAll(/<video[^>]*>/g)) assert.match(tag, / preload="none"/)
     assert.ok(!/<video[^>]* autoplay/i.test(html))
     assert.match(html, /<track[^>]* kind="captions"/)
     assert.match(html, /gatekeepers/)
     assert.match(html, /© 2010 Blender Foundation/)
     assert.match(html, /creativecommons\.org/)
+  })
+
+  it('draws its own clips on its timeline, and names every button', async () => {
+    let html = await renderToString(<Film name="sintel-trailer" />)
+
+    assert.equal(html.match(/class="film-clip"/g)?.length, film('sintel-trailer').cuts?.length)
+    for (let name of ['Play', 'Turn the sound off', 'Captions', 'Full screen']) assert.ok(html.includes(`aria-label="${name}"`), name)
+    assert.ok(!(await renderToString(<Film name="spring-calm" />)).includes('data-film-captions'), 'nobody speaks in Spring')
   })
 
   it('serves a part of a film to keep, so you can jump around in it', async () => {
