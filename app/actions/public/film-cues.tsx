@@ -1,0 +1,50 @@
+import { clientEntry, ref, type Handle } from 'remix/component'
+
+// Ties words on the page to moments of the film beside them. A link with
+// data-cue (and data-until), in seconds, takes the film there when it's
+// pressed, and its [data-cue-part], or itself, is lit while that moment plays.
+// Without JavaScript the link opens the film's file at the same moment.
+function run(root: HTMLElement, signal: AbortSignal) {
+  let player = root.querySelector<HTMLElement>('.film-player')!
+  let video = player.querySelector<HTMLVideoElement>('[data-film-video]')!
+  let scrub = player.querySelector<HTMLInputElement>('[data-film-scrub]')!
+  let cues = [...root.querySelectorAll<HTMLAnchorElement>('[data-cue]')].map((link) => ({
+    link,
+    part: link.closest<HTMLElement>('[data-cue-part]') ?? link,
+    from: Number(link.dataset.cue),
+    until: Number(link.dataset.until),
+  }))
+  let frame = 0
+
+  function light() {
+    cancelAnimationFrame(frame)
+    if (signal.aborted) return
+    let on = player.dataset.state !== 'poster' && !video.ended
+    root.toggleAttribute('data-lit', on)
+    for (let { part, from, until } of cues) {
+      let done = (video.currentTime - from) / (until - from)
+      let now = on && done >= 0 && done < 1
+      part.toggleAttribute('data-now', now)
+      if (now) part.style.setProperty('--done', done.toFixed(3))
+    }
+    if (!video.paused) frame = requestAnimationFrame(light)
+  }
+
+  for (let { link, from } of cues) {
+    link.addEventListener('click', (event) => {
+      // a new tab is still a new tab
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      scrub.value = String(from)
+      scrub.dispatchEvent(new Event('input', { bubbles: true }))
+      if (video.paused && player.dataset.state === 'paused') video.play().catch(() => {})
+    }, { signal })
+  }
+  for (let type of ['playing', 'pause', 'seeked', 'ended']) video.addEventListener(type, light, { signal })
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame))
+}
+
+// Renders nothing itself: it runs the [data-cues] it's put in.
+export const FilmCues = clientEntry(import.meta.url, function FilmCues(_handle: Handle) {
+  return () => <span hidden mix={ref((node, signal) => run((node as HTMLElement).closest<HTMLElement>('[data-cues]')!, signal))} />
+})
