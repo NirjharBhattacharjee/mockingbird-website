@@ -4,6 +4,7 @@ description: Tell your agent how a name or a word is spelled, and every later tr
 group: tools
 order: 31
 nav: dictionary_add
+also: misspelled, misspelled name, wrong name, spelling, wrong word, names
 ---
 
 Use this when it keeps writing a name the wrong way: yours, a guest's, a product's.

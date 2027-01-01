@@ -4,6 +4,7 @@ description: "Turn an edit into an MP4: a quick preview to check, then the full 
 group: tools
 order: 100
 nav: render
+also: 4k, resolution, mp4, save video, save, aspect ratio, 1080p, quality, square, blurry
 ---
 
 Rendering turns the edit into a video you can play. Your agent makes a quick preview first, which the tool calls a draft, and the full video when you're happy.

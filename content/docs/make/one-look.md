@@ -4,7 +4,10 @@ description: Match the colour from shot to shot and add a film look, so a whole 
 group: make
 order: 50
 nav: One look
+also: filter, color grading, cinematic
 ---
+
+<!-- colour -->
 
 Say how the video should feel, and ask for the shots to match. Your agent measures the light and colour in each shot, brings the odd ones in line, and then puts one look over everything.
 
@@ -22,7 +25,9 @@ The shots in this video don't match. Even them out, then make the whole thing a 
 
 ## What you get
 
-This is the last shot of that piece, before and after:
+![The finished piece, eight shots long](film:spring-calm)
+
+This is its last shot, before and after:
 
 ![As it came: blue and dark](shot:spring-as-shot)
 

@@ -4,6 +4,7 @@ description: Measure loudness, background noise and music under speech, and hear
 group: tools
 order: 230
 nav: audio_stats
+also: loud, loudness, lufs, too quiet, noise, background noise, volume, hiss
 ---
 
 Your agent can't hear, so it measures. Use this when a voice is hard to follow, when a recording sounds thin or noisy, or to find the beat of a song to cut on.

@@ -4,6 +4,7 @@ description: Give your agent a film still, a photo or a video, and it grades you
 group: tools
 order: 42
 nav: color_match
+also: copy a look, match a photo
 ---
 
 Use this when you can show the look you want but can't describe it.

@@ -4,6 +4,7 @@ description: See which agents mockingbird's editor can use and how much they've 
 group: editor
 order: 80
 nav: Agents and settings
+also: theme, dark mode, light mode, font, settings, usage, tokens
 ---
 
 **Agents** and **Settings** are both at the bottom of the list on the left.
