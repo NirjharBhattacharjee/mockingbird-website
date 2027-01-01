@@ -1,0 +1,23 @@
+{
+  "alt": "The editor with a finished opening title: the word CHARGE in glowing letters behind a robot's head, with every cut and the music on the timeline",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "979d4990",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "charge",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwBACdASogABQAPt1kqk+opaOiKAqpEBuJQBcIP/wMBrn8eBmu3vvc8zFhyTgAAP7sMeqb5nUTnbKNkn9knbkInosgNaATbZVYtPIi968N0YEHLoZL0Ga/mzSHcMKlNs5Ad1SfEiOIUYEzHzJ32CI25AOh6fMMGJWd2H9JgAA=",
+    "latte": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAABQBACdASogABQAPt1iqk+opSOiKAqpEBuJYgDDcDX1Foxi4/AGAkb0mWnYAP7tqfqzsUdcaotZIv2fVsiYsUYuy6UPXDYIzpKJ4Z0aqd7/UoQm9Ab8hnEO5KVLMs44tl1bNuICHsP0nLSDkQcys+2CFh3mv/wcmfwIyty1lzyOEllHgSbkzax36JRKQAAA"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "alt": "A side chat beside the main one, with three title ideas for the trailer and a description for YouTube",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "227558b0",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABwBACdASogABQAPtVWpUyoJKOiMAwBABqJZwDKACPza7079/2rUEhZDjEsAAD+5FdxG89vPcpi4v7i1VQumSqeGBArFKTcT03TUUMbCqUU79npXToAkinZbvs8JkPjh1o5jMBNtKks0311I6yXrLFgAAAAAA==",
+    "latte": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASogABQAPtVSo0yoJKMiN/qoAQAaiWUAzuxYdulamDmkIxegPO9oAP7wGdlVbTY+9M0Xk2KfEd494MizFMLlAtp9cFDaCAGjX68DH1cFb+VSgt3nxa1sQDxN4Sxsk2O/ZvyRvZWAC/XAAA=="
+  }
+}

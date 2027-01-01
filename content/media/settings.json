@@ -1,0 +1,23 @@
+{
+  "alt": "Settings, with a choice of themes (System, Latte, Frappé, Macchiato, Mocha and Classic) and fonts",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "0ab9293f",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAACwBACdASogABQAPt1gqE4opSOiMBgIARAbiWUAxNmMbVgn3LbSvn2Fcx4c08AAAP7y0RFf52RMl5tfbJf8mLT3V8Yax3Xhcus9ZBJ05g4TU220ZD5yb8n7n60LLgstU5YFk/+Ws8ipULyZ2QDkkaju8OULIRJjXXvuGjUzLiiUAjCnxQwxHYKEZ5nvooOlIgA=",
+    "latte": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAABQBACdASogABQAPt1irE8opaSiKAqpEBuJYwDKAywCdP5TjnKGOZsl0LTAAP4j+mUS6nZEiGNsnMuNof9zAVTABG8f8ijmcQTC4udgVOdFkw5rFuB8Z9egf/YBOg8ckTgpETLZUZN5Y5zmUmje1mwM2pWG8XBxY+DTIj+bm+MDYWIAd9e9BcaV56/dMdOGENz5L1dPcXng0kMiZ3/oVxR4j1KpvAAA"
+  }
+}

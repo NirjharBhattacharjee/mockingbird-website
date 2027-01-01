@@ -1,0 +1,23 @@
+{
+  "alt": "The Files tab, with the project's footage, pictures, music, fonts and finished videos",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "1ccdf755",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAACwBACdASogABQAPt1cp00opSOiMAgBEBuJZwC9WCPzpl3OCIzOXQU7Wa2lfOIAAP7kV3Ebzl2lzvwaGEN52eV1W3F0Rw24ORO2oduoLTG4O6r52oCAtNaqVfKwb2rgLsYGXBeE+pGiBfamWRBtRoCt+hJWg4AA",
+    "latte": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQBACdASogABQAPt1YpkyopSOiMBgMARAbiWUAAJJ/909Clqdh2l4eJOjTDOAA/u2xX+Dmw28vGGr14N88nQcZqfi4rOCWJLINsC8ksJmHIaIUmEouOoa4u4JIQUVZPmDiVPCybXJ7WKHs2j+ADAdU1n0iZ+wAAAA="
+  }
+}
