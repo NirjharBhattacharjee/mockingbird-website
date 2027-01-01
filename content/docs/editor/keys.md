@@ -1,9 +1,10 @@
 ---
-title: Every key
+title: Keyboard shortcuts
 description: The keyboard shortcuts in mockingbird's editor, for playing, cutting, colour, and moving between the parts of the window.
 group: editor
 order: 90
 nav: Every key
+also: shortcuts, shortcut, keyboard shortcuts, hotkeys
 ---
 
 You can do everything with the mouse too. Space and S are the two worth learning first.

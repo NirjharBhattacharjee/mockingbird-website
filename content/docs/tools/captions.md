@@ -75,7 +75,7 @@ path: The video with the speech in it.
 ## Good to know
 
 - **Check the words.** It heard "robotic claws" as "robotic glass" in one cut of this scene and got it right in another. Say "it's claws, not glass" and your agent fixes that word wherever it's shown.
-- **Names** it keeps getting wrong can go in the [dictionary](index.md#dictionary_add).
+- **Names** it keeps getting wrong can go in the [dictionary](dictionary_add.md).
 - **Fast talkers get one word at a time**, whatever number you ask for. It never shows more than about 20 letters a second, because nobody could read them.
 - Commas and full stops at the end of a word are left out. Question marks stay.
 - The first time took 17 seconds for a minute of film, on a Mac with Apple silicon. The words are kept after that, so changing the captions takes no time.

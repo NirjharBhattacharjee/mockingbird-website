@@ -5,6 +5,7 @@ import { Picture } from '../../ui/picture.tsx'
 import { Section } from '../../ui/section.tsx'
 import { versioned } from '../../versioned.ts'
 import { cx } from '../public/lib/events.ts'
+import { REACH, STOPS } from '../public/lib/story.ts'
 import { Story } from '../public/story.tsx'
 import { Answer } from './answer.tsx'
 
@@ -98,6 +99,9 @@ export function Edit() {
           </dl>
           <Answer />
         </div>
+        {STOPS.map((beat) => (
+          <i class="story-stop" data-stop="" style={{ '--at': String(beat / REACH) } as Record<string, string>} />
+        ))}
         <Story files={FILES} />
       </div>
     </Section>

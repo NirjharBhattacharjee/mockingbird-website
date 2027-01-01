@@ -13,7 +13,8 @@
   position: absolute;
   inset: 0;
 }
-.film-frame noscript {
+/* only then: a page opened from a link on another is read as if there were no JavaScript */
+html:not(.js) .film-frame noscript {
   display: contents;
 }
 .film-frame video {

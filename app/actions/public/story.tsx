@@ -5,7 +5,7 @@ import { onTheme } from './lib/events.ts'
 import { WORDS_EVENT } from './lib/quiet.ts'
 import { createStoryCanvas } from './lib/story-canvas.ts'
 import { createStoryClock } from './lib/story-clock.ts'
-import { BEATS, type StoryData, chase, clamp01, clockAt, stepAt } from './lib/story.ts'
+import { BEATS, REACH, type StoryData, chase, clamp01, clockAt, stepAt } from './lib/story.ts'
 
 export interface StoryFiles {
   /** The edit, as numbers. */
@@ -15,9 +15,6 @@ export interface StoryFiles {
   picks: string
   wall: { small: string; large: string }
 }
-
-/** Where the scroll ends, in beats: the last one stays a little while. */
-const REACH = BEATS - 0.35
 
 /** The same as in home/edit.css: otherwise the story is a plain list. */
 const ROOM = '(prefers-reduced-motion: no-preference) and (min-height: 600px)'
