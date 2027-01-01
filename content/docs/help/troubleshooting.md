@@ -21,7 +21,7 @@ If you have a message on your screen, look for it below. If it all works but you
 
 ### "command not found: mockingbird"
 
-Open a new terminal window. One that was open during the install doesn't know about the new command yet.
+Open a new terminal window. One that was open during the install doesn't know about the new command yet. On Ubuntu and Debian a new window isn't enough: log out and in again, or type `~/.local/bin/mockingbird` in its place.
 
 ### "mockingbird needs git ffmpeg"
 
@@ -37,7 +37,7 @@ On a Mac, only an administrator can install Homebrew. Ask whoever set up the com
 
 ### "error: ... failed"
 
-The lines under it say why. Most often the connection dropped, and running the install again is enough.
+The lines under it say why. Most often the connection dropped, and running the install again is enough. If they mention a lockfile, your Bun is too old. Run `bun upgrade`, then the install again.
 
 ### "Cannot find module ... onnxruntime_binding.node"
 
@@ -48,6 +48,16 @@ To take it off again, delete these three by hand, because `mockingbird uninstall
 ### "... has local changes, so it wasn't updated"
 
 Something in mockingbird's own folder was edited, so the update stopped to keep those edits. If they aren't yours, move the folder somewhere else and run the install again.
+
+### "Executable not found in $PATH"
+
+`mockingbird uninstall` in version 1.0.0 needs a program that Windows and many Linux computers don't have. Delete these by hand, in your home folder:
+
+- `mockingbird`, the program
+- `.mockingbird`, the models and the names you've taught it
+- on Linux, `.local/bin/mockingbird`, the command
+
+Your projects and finished videos are elsewhere, so they stay.
 
 ### "Couldn't replace ... mockingbird.exe"
 
@@ -87,7 +97,7 @@ Your agent gave up waiting. Most agents have a limit on how long one tool may ru
 
 - **Codex:** add `tool_timeout_sec`. [Here's where](../start/connect.md#codex).
 - **Gemini CLI:** add `timeout`. [Here's where](../start/connect.md#gemini-cli).
-- **Claude Code:** raise `MCP_TOOL_TIMEOUT`, which is in milliseconds. In the terminal, type `export MCP_TOOL_TIMEOUT=86400000`, which is a day, and start Claude Code from there.
+- **Claude Code:** it gives up on a tool that hasn't said anything for 30 minutes. In the terminal, type `export CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=0`, which takes that limit off, and start Claude Code from there.
 - **Cursor's command line:** it stops after a minute and can't be changed. Use Cursor's editor for long videos.
 
 ## Hearing the words
@@ -105,6 +115,15 @@ Use the same command if `mockingbird doctor` says a model is damaged or incomple
 ### "whisper-server not ready"
 
 The program that runs the speech model didn't start in time. Close other heavy programs and try again. If it keeps happening, `mockingbird doctor` says whether it can start at all, and what to install if it can't.
+
+### "whisper-server ... won't start: ggml_metal_library_init"
+
+You can see this once on a new Mac. The first start gets the graphics chip ready, which takes longer than `mockingbird doctor` waits. There's nothing to install. Start it yourself once, then check again:
+
+```sh
+whisper-server --help
+mockingbird doctor
+```
 
 ### "no speech found"
 
@@ -124,16 +143,25 @@ To change what it expects, on a Mac or Linux, set `MOCKINGBIRD_LANGUAGE` in the 
 export MOCKINGBIRD_LANGUAGE=de
 ```
 
+Codex doesn't pass that on. Put it in `~/.codex/config.toml` instead:
+
+```toml
+[mcp_servers.mockingbird.env]
+MOCKINGBIRD_LANGUAGE = "de"
+```
+
 ### A name comes out wrong
 
-Teach it the spelling once, and every later video gets it right:
+Teach it the spelling once, for every later video:
 
 ```sh
 mockingbird dictionary add "Catppuccin"
-mockingbird dictionary add "cat puck => Catppuccin"
+mockingbird dictionary add "Catpuchin => Catppuccin"
 ```
 
 The second one says what it hears, then what to write. You can also just tell your agent.
+
+Captions are put right one word at a time. If it hears a name as two words, check them in the captions, and ask your agent to fix what's wrong.
 
 ### The first transcription is slow to start
 

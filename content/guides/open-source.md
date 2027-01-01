@@ -60,7 +60,7 @@ There’s no watermark, no account and no paid version. <!-- release -->
 - **It doesn’t make footage.** It edits what you filmed.
 - **It isn’t quick for one small thing.** Trimming a clip by hand takes less time than asking.
 - **It has no version for phones or Windows on ARM.**
-- **It takes space.** About 3 GB, most of it for hearing speech and drawing graphics.
+- **It takes space.** About 3 GB, and more while it works.
 
 ## Pick something else if
 
