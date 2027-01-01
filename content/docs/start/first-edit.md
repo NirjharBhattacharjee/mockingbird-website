@@ -43,11 +43,14 @@ Your recording is never changed, and no video is ever written over another.
 
 ## Change it
 
-Watch the draft with the sound on. Your agent can look at stills and measure sound, but it can't watch a video or hear music the way you do. Then say what's wrong:
+Watch the draft, then say what's wrong:
 
 ```ask
 The music is too loud under the talking, and the title stays up too long. Start on the second sentence.
 ```
+
+> [!TIP]
+> Watch with the sound on. Your agent can look at stills and measure sound, but it can't hear the music or feel the pace. That part is yours.
 
 ## A real one
 
@@ -57,11 +60,21 @@ This is the whole request behind a trailer we cut from Sintel, a film by the Ble
 Cut a 40 second trailer from Sintel for YouTube. Open on the old man and the girl talking by the fire, build through the city and the chase, and finish on the dragon. Keep their own voices, add word-by-word captions, and put a big title at the end.
 ```
 
-The agent showed a draft, and this was the whole answer:
+It looked through the film, made a draft, and ended with this:
+
+```reply
+The trailer is cut, and a draft is ready to watch in your Sintel video. It runs exactly 40 seconds.
+
+**Captions:** each word appears as it's spoken and lights up amber. They sit in the black bar under the picture, so they never cover a face.
+
+The draft is half size, so it looks softer than the finished video will. Shall I make the full-quality version for YouTube, or is there something you'd like changed first?
+```
 
 ```ask
 Looks great. Make the full-quality version.
 ```
+
+![The finished trailer in the editor, 40 seconds and 21 clips](shot:editor)
 
 ## Where to go next
 

@@ -1,5 +1,7 @@
 @import "tailwindcss";
+@import "./nav.css";
 @import "./picture.css";
+@import "./docs.css";
 @import "./film.css";
 @import "./section.css";
 
@@ -190,7 +192,7 @@
 @utility kbd {
   @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[13px] font-bold text-text;
 }
-/* nav shortcuts: "[g] guide" */
+/* a small button with its key: "[t] Mocha" */
 @utility chip {
   @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[15px] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
 }
@@ -238,144 +240,6 @@
 .tabs:has(.tablist > label:nth-of-type(5) input:checked) > .tabpanel:nth-of-type(5),
 .tabs:has(.tablist > label:nth-of-type(6) input:checked) > .tabpanel:nth-of-type(6) {
   display: block;
-}
-
-/* ---------- docs ---------- */
-.doc {
-  max-width: 74ch;
-  color: var(--subtext1);
-  /* a long path or address wraps rather than widening the page */
-  overflow-wrap: break-word;
-}
-.doc :where(h1, h2, h3, h4) {
-  position: relative;
-  color: var(--text);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  scroll-margin-top: 7rem;
-}
-.doc h1 {
-  margin: 3.5rem 0 1rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--surface0);
-  font-size: 30px;
-}
-.doc h2 {
-  margin: 3rem 0 1rem;
-  font-size: 25px;
-}
-.doc h3 {
-  margin: 2rem 0 0.75rem;
-  font-size: 19px;
-}
-.doc h4 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 16px;
-}
-.doc .anchor {
-  position: absolute;
-  left: -1.1em;
-  color: var(--surface2);
-  text-decoration: none;
-  opacity: 0;
-}
-.doc :where(h1, h2, h3, h4):hover .anchor {
-  opacity: 1;
-}
-.doc :where(p, ul, ol, table, pre, blockquote, details) {
-  margin: 1rem 0;
-}
-.doc :where(ul, ol) {
-  padding-left: 1.4rem;
-}
-.doc ul {
-  list-style: square;
-}
-.doc ol {
-  list-style: decimal;
-}
-.doc li {
-  margin: 0.35rem 0;
-}
-.doc li::marker {
-  color: var(--surface2);
-}
-.doc .task-list-item {
-  list-style: none;
-}
-.doc .task-list-item input {
-  margin-right: 0.5rem;
-  accent-color: var(--green);
-}
-.doc a {
-  color: var(--sky-ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
-}
-.doc a:hover {
-  text-decoration-thickness: 2px;
-}
-.doc strong {
-  color: var(--text);
-}
-.doc em {
-  color: var(--text);
-}
-.doc code {
-  color: var(--peach-ink);
-  font-size: 0.92em;
-  overflow-wrap: anywhere;
-}
-.doc pre {
-  overflow-x: auto;
-  border: 1px solid var(--surface0);
-  background: var(--mantle);
-  padding: 1rem 1.1rem;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.doc pre code {
-  color: var(--text);
-  font-size: inherit;
-  overflow-wrap: normal;
-}
-.doc pre code.language-mermaid {
-  color: var(--subtle-ink);
-}
-.doc blockquote {
-  border-left: 3px solid var(--mauve);
-  padding: 0.25rem 0 0.25rem 1rem;
-  color: var(--subtle-ink);
-}
-.doc table {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.doc :where(th, td) {
-  border: 1px solid var(--surface0);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-.doc th {
-  color: var(--text);
-  background: var(--mantle);
-}
-.doc hr {
-  margin: 2.5rem 0;
-  border-color: var(--surface0);
-}
-.doc details {
-  border: 1px solid var(--surface0);
-  padding: 0.5rem 1rem;
-}
-.doc summary {
-  cursor: pointer;
-  color: var(--text);
 }
 
 /* ---------- motion ---------- */
@@ -542,12 +406,4 @@ html[data-flying] aside[aria-label="Sections"] {
   .btn-ghost {
     translate: none !important;
   }
-}
-
-.doc img {
-  max-width: 100%;
-  height: auto;
-  margin: 1.25rem 0;
-  border: 1px solid var(--surface0);
-  border-radius: 0.75rem;
 }

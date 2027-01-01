@@ -4,6 +4,8 @@ import { DOC_GROUPS, type Doc, docPages } from '../docs.ts'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { cx } from './public/lib/events.ts'
 import { Document } from './document.tsx'
+import { DocsActions } from './public/docs-actions.tsx'
+import { Pictures } from './public/pictures.tsx'
 
 const SITE_REPO = 'https://github.com/NirjharBhattacharjee/mockingbird-website'
 
@@ -86,6 +88,8 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
           )}
         </div>
         <Footer />
+        <DocsActions />
+        <Pictures />
       </Document>
     )
   }
