@@ -2,6 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { scriptEntry } from '../assets.ts'
+import { pageUrl } from '../pages.ts'
 
 export interface DocumentProps {
   children?: RemixNode
@@ -9,9 +10,9 @@ export interface DocumentProps {
   description?: string
   /** path for the canonical URL, e.g. "/docs/philosophy" */
   path?: string
+  /** keeps the page out of search results, and gives it no canonical URL */
+  noindex?: boolean
 }
-
-export const SITE_URL = 'https://mockingbirdvoice.org'
 
 const DEFAULT_TITLE = 'mockingbird — the video editor for AI agents'
 const DEFAULT_DESCRIPTION =
@@ -19,7 +20,7 @@ const DEFAULT_DESCRIPTION =
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    let { children, title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION, path = "/" } = handle.props
+    let { children, title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION, path = '/', noindex } = handle.props
     let { href, importMap, preloads } = scriptEntry
 
     return (
@@ -33,13 +34,17 @@ export function Document(handle: Handle<DocumentProps>) {
           <title>{title}</title>
           <meta name="description" content={description} />
           <meta name="theme-color" content="#11111b" />
-          <link rel="canonical" href={`${SITE_URL}${path}`} />
+          {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl(path)} />}
           <meta property="og:type" content="website" />
-          <meta property="og:url" content={`${SITE_URL}${path}`} />
+          <meta property="og:url" content={pageUrl(path)} />
           <meta property="og:site_name" content="mockingbird" />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
-          <link rel="icon" type="image/png" href="/brand/logo.png" />
+          {[16, 32, 48].map((size) => (
+            <link key={size} rel="icon" type="image/png" sizes={`${size}x${size}`} href={`/brand/icon-${size}.png`} />
+          ))}
+          <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+          <link rel="manifest" href="/site.webmanifest" />
           <link rel="preload" href="/fonts/jetbrains-mono-nerd-regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
           <link rel="preload" href="/fonts/jetbrains-mono-nerd-extrabold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
           <link rel="stylesheet" href="/styles.css" />
