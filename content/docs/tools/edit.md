@@ -116,7 +116,7 @@ The captions are made from the cut itself, so they stay right when you change it
 Put quiet music under it, and turn it down while they talk.
 ```
 
-Your agent makes the piece with [`music`](music.md), then lays it under the whole video. It sets the music to 15% of its own loudness, and has it dip while someone speaks.
+Your agent makes the piece with [`music`](music.md), then lays it under the whole video. It sets the music to 15% of its own volume, and has it dip while someone speaks.
 
 ```call
 { "edit": { "project": "~/Movies/fireside/project.json", "ops": [

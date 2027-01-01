@@ -20,6 +20,8 @@ Take the first two minutes of this recording and play them 8 times as fast.
 
 ## A real run
 
+First, a steady copy of a recording of our own screen, 3 minutes and 20 seconds long.
+
 ```call
 { "screen_normalize": { "path": "screen-recording.mp4", "out": "steady.mp4" } }
 ```
