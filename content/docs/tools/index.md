@@ -59,4 +59,4 @@ margin: How much of each pause to leave in, in seconds, so the cut doesn't feel 
 ## Where to go next
 
 - [Things you can make](../make/index.md)
-- [Connect your agent](../start/install.md#2-connect-your-agent)
+- [Connect your agent](../start/connect.md)

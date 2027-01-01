@@ -48,11 +48,7 @@ mockingbird setup
 
 It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, and asks before it adds itself to each. Then restart your agent, because most agents only look for new tools when they start.
 
-For any other agent, add a tool server that runs `mockingbird mcp`. Many agents keep these in a JSON file:
-
-```json
-{ "mcpServers": { "mockingbird": { "command": "mockingbird", "args": ["mcp"] } } }
-```
+For OpenCode, any other agent, or the lines to add by hand, see [Connect your agent](connect.md).
 
 ## 3. Check it
 
