@@ -3,6 +3,7 @@ import { createController } from 'remix/router'
 import { assets } from '../assets.ts'
 import { movedTo } from '../docs-moved.ts'
 import { loadDoc } from '../docs-markdown.ts'
+import { searchIndex } from '../docs-search.ts'
 import { robots, sitemap } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { DocsHome } from './docs-home.tsx'
@@ -27,6 +28,9 @@ export default createController(routes, {
     },
     home(context) {
       return context.render(<HomePage />)
+    },
+    async search() {
+      return Response.json(await searchIndex())
     },
     async docs(context) {
       let path = context.params.path ?? ''

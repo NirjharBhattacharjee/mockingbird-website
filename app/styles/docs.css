@@ -35,27 +35,125 @@
     display: none;
   }
   /* beside the page instead of over it */
-  .docs-menu {
-    display: block;
+  .docs-side {
+    display: flex;
+    flex-direction: column;
     position: sticky;
-    inset: auto;
     top: 6.5rem;
     align-self: start;
     max-height: calc(100dvh - 6.5rem);
     margin: -2rem 0 0 -0.75rem;
+    padding-top: 2rem;
+  }
+  .docs-search-button {
+    flex: 1;
+    margin-right: 1rem;
+  }
+  .docs-menu {
+    display: block;
+    position: static;
+    min-height: 0;
+    max-height: none;
     border: 0;
     background: none;
-    padding: 2rem 0.5rem 2rem 0;
+    padding: 1.25rem 0.5rem 2rem 0;
     scrollbar-width: thin;
     scrollbar-color: var(--surface1) transparent;
-  }
-  .docs-bar {
-    display: none;
   }
 }
 @media (min-width: 1280px) {
   .docs-with-aside {
     grid-template-columns: 15rem minmax(0, 1fr) 14rem;
+  }
+}
+
+html:not(.js) .docs-search-button {
+  display: none;
+}
+
+/* ---------- search ---------- */
+.docs-search {
+  width: min(44rem, 100vw - 2rem);
+  max-width: none;
+  margin: 6rem auto auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+}
+.docs-search::backdrop {
+  background: color-mix(in oklab, var(--crust), transparent 20%);
+}
+.docs-search-box {
+  @apply px-corners;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 8rem);
+  background: var(--base);
+  padding: 1.25rem;
+}
+.docs-search-top {
+  display: flex;
+  gap: 0.75rem;
+}
+.docs-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--surface2);
+  background: var(--crust);
+  padding: 0.625rem 0.875rem;
+  /* phones zoom in on anything smaller */
+  font-size: 17px;
+}
+.docs-search input::placeholder {
+  color: var(--subtle-ink);
+  opacity: 1;
+}
+.docs-search [role="status"] {
+  margin: 0.75rem 0 0;
+  color: var(--subtext1);
+  font-size: 14px;
+}
+.docs-search ul {
+  overflow-y: auto;
+  margin-top: 0.5rem;
+}
+.docs-search li a {
+  display: block;
+  padding: 0.625rem 0.875rem;
+  outline-offset: -3px;
+}
+.docs-search li a:is(:hover, :focus),
+/* what Enter opens while you're typing */
+.docs-search-top:focus-within ~ ul li:first-child a {
+  background: var(--crust);
+}
+.docs-search-where {
+  margin-left: 0.75rem;
+  color: var(--subtext1);
+  font-size: 13px;
+}
+.docs-search-line {
+  display: block;
+  color: var(--subtext1);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.docs-search mark {
+  background: none;
+  color: var(--sky-ink);
+  font-weight: 700;
+}
+@media (max-width: 639px) {
+  .docs-search {
+    width: 100vw;
+    margin-top: 0;
+  }
+  .docs-search-box {
+    max-height: 100dvh;
+    padding: 1rem;
+    clip-path: none;
   }
 }
 
