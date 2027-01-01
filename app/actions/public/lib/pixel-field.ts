@@ -16,7 +16,8 @@
 // Rendering: the background goes straight onto the canvas. Shapes, the
 // wordmark and the bird go onto their own layer, which is also drawn small and
 // blurred underneath them as a neon glow (added light in the dark flavors, a
-// tinted shadow in Latte). Pixels are batched by color, one fill per color.
+// tinted shadow in Latte). The background's pixels are batched by color, one
+// fill per color; the shapes' are written straight into an image (ink.ts).
 // Shapes are dense (cells about 0.6 of the grid), turn in 3D with perspective
 // (sizes snap to whole pixels, brightness drops in steps with depth), and a
 // shared wave field ripples them under the pointer.
@@ -26,6 +27,7 @@ import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './even
 import { type Palette, type RGB, type Role, bands, hex, mix, readPalette, rgb } from './palette.ts'
 import { FLAP, LIFT, type BirdCell, divePose, flapFrame, turnBird } from './bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
+import { createInk, solid } from './ink.ts'
 import { createLanding } from './landing.ts'
 import { createMeter } from './meter.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
@@ -130,8 +132,6 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 const clamp = (t: number, max: number) => Math.min(max, Math.max(-max, t))
 /** an angle folded into -π..π, for turning the short way round */
 const wrap = (a: number) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI
-/** One of a few hundred colors near `c`: each color in a flight is a fill of its own. */
-const coarse = (c: RGB): RGB => [(c[0] & 0xf0) | 8, (c[1] & 0xf0) | 8, (c[2] & 0xf0) | 8]
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 /** Grid cell size in px, chosen so the wordmark fits the viewport. */
@@ -164,6 +164,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // the shape layer, and its small blurred copy (the glow)
   let fg = document.createElement('canvas')
   let fx = fg.getContext('2d')!
+  let ink = createInk()
+  let sheet: ImageData | null = null
   let glow = document.createElement('canvas')
   let gx = glow.getContext('2d')!
   let glowOn = true
@@ -226,8 +228,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let morphAt = 0
   // where the middle of the shape was when it was last drawn, px down the screen
   let drawnAt = 0
-  // whether there's anything on the shape layer
-  let inked = false
   // the stage of the ring its tabs point at, if the section has them (the
   // first starts checked)
   let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
@@ -355,9 +355,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     canvas.style.width = `${W}px`
     canvas.style.height = `${H}px`
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    fg.width = W * dpr
-    fg.height = H * dpr
-    fx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    // one pixel per CSS pixel: everything on it is on whole ones
+    fg.width = W
+    fg.height = H
+    ink.resize(W, H)
+    sheet = new ImageData(new Uint8ClampedArray(ink.pixels.buffer), W, H)
     glow.width = Math.ceil(W / 4)
     glow.height = Math.ceil(H / 4)
     gx.filter = 'blur(3px)'
@@ -425,6 +427,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   function morphTo(key: string, now: number) {
     // spare pixels set off from somewhere inside the shape they leave
     let old = formations.get(active)
+    let next = formations.get(key)
     let o = old && origin(old)
     let fromWindow = active === 'app'
     // it may have scrolled on since its pixels were last drawn
@@ -440,8 +443,12 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
       pt.sx = pt.x
       pt.sy = pt.y
-      pt.from = pt.color
-      pt.fromSize = pt.size
+      // one that wasn't in the old shape grows from nothing, in its new color:
+      // it has no color of its own, and thousands of them make a dark square
+      let c = next?.cells[i]
+      let fresh = pt.spare && !fromWindow && c
+      pt.from = fresh ? palette[c!.role] : pt.color
+      pt.fromSize = fresh ? 0 : pt.size
       pt.delay = reduced ? 0 : hash(i, 7) * 280
     })
     active = key
@@ -641,10 +648,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
   // ---------- drawing ----------
 
-  // Color strings are cached (by packed rgb, and by rgb + depth + dimmed),
-  // and pixels are batched by color: one path and one fill per color.
+  // The background's pixels are batched by color, one path and one fill for
+  // each, and the colors' strings are kept.
   let strings = new Map<number, string>()
-  let shades = new Map<number, string>()
   const pack = (c: RGB) => (c[0] << 16) | (c[1] << 8) | c[2]
   function css(c: RGB) {
     let k = pack(c)
@@ -655,30 +661,22 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     }
     return str
   }
-  /** `c` pushed back `depth` steps, and dimmed `dim` of DIM_STEPS steps as the text panel covers it. */
+  /** `c` pushed back `depth` steps, and dimmed `dim` of DIM_STEPS steps as the text panel covers it, as ink. */
   function shade(c: RGB, depth: number, dim: number) {
-    let k = pack(c) * 32 + depth * 8 + dim
-    let str = shades.get(k)
-    if (!str) {
-      if (shades.size > 8192) shades.clear()
-      shades.set(k, (str = css(mix(c, palette.bg, 1 - (1 - DEPTH[depth]) * (1 - 0.6 * (dim / DIM_STEPS))))))
-    }
-    return str
+    let t = 1 - (1 - DEPTH[depth]) * (1 - 0.6 * (dim / DIM_STEPS))
+    let { bg } = palette
+    return solid(Math.round(c[0] + (bg[0] - c[0]) * t), Math.round(c[1] + (bg[1] - c[1]) * t), Math.round(c[2] + (bg[2] - c[2]) * t))
   }
   let batch = new Map<string, number[]>()
-  // a shape's pixels in front of its middle, drawn after those behind it, so a
-  // shape with depth never shows through itself
-  let nearer = new Map<string, number[]>()
-  function paint(color: string, x: number, y: number, size: number, height = size, colors = batch) {
-    let b = colors.get(color)
-    if (!b) colors.set(color, (b = []))
+  function paint(color: string, x: number, y: number, size: number, height = size) {
+    let b = batch.get(color)
+    if (!b) batch.set(color, (b = []))
     // whole pixels, so edges stay crisp (no antialiasing)
     b.push(Math.round(x), Math.round(y), size, height)
   }
-  function flush(pen: CanvasRenderingContext2D, colors = batch) {
-    for (let [color, b] of colors) {
+  function flush(pen: CanvasRenderingContext2D) {
+    for (let [color, b] of batch) {
       if (!b.length) continue
-      if (pen === fx) inked = true
       pen.fillStyle = color
       pen.beginPath()
       for (let i = 0; i < b.length; i += 4) pen.rect(b[i], b[i + 1], b[i + 2], b[i + 3])
@@ -686,7 +684,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       b.length = 0
     }
     // colors from flights long past
-    if (colors.size > 512) colors.clear()
+    if (batch.size > 512) batch.clear()
   }
 
   function square(x: number, y: number, color: string) {
@@ -957,7 +955,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           else if (c.group && d < 0.3) goal = mix(goal, palette.crest, 0.35)
         }
       }
-      let color = k === 1 ? goal : coarse(mix(pt.from, goal, k))
+      let color = k === 1 ? goal : mix(pt.from, goal, k)
       // the flight between sections: each pixel sweeps out past the edges
       // (a curve through a point pushed away from the middle) and arcs back
       let swing = Math.sin(Math.PI * k) * pt.curl
@@ -976,7 +974,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         if (pointer && c) {
           let dx = x - pointer.x
           let dy = y - pointer.y
-          let d = Math.hypot(dx, dy)
+          let d = Math.abs(dx) < push && Math.abs(dy) < push ? Math.hypot(dx, dy) : push
           if (d < push && d > 0) {
             ax = (dx / d) * (push - d) * 0.5
             ay = (dy / d) * (push - d) * 0.5
@@ -998,13 +996,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
 
-      let size = Math.max(1, Math.round(lerp(pt.fromSize, target * scale, k)))
+      // what the new shape has no place for shrinks away
+      let size = c || box ? Math.max(pt.fromSize ? 1 : 0, Math.round(lerp(pt.fromSize, target * scale, k))) : Math.round(pt.fromSize * (1 - k))
       pt.x = x
       pt.y = y
       pt.color = color
       pt.size = size
       pt.spare = !c
-      if (!c && k === 1) return
+      if (!size || (!c && k === 1)) return
       // a dash is lit for half of each stretch of road; the stretches shrink
       // toward the horizon, 1 / distance
       if (c && road && c.group === 1 && k === 1) {
@@ -1021,28 +1020,28 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
       if (panel && x >= panel.left && x < panel.right && y >= panel.top && y < panel.bottom) dim = Math.max(dim, DIM_STEPS - 2)
-      paint(shade(color, depth, dim), x, y, size, size, z > 0 ? nearer : batch)
+      ;(z > 0 ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
       // in flight, a short streak behind each pixel
       if (k > 0 && k < 1 && !reduced) {
-        paint(shade(color, 2, dim), Math.round(lerp(x, lastX, 0.5)), Math.round(lerp(y, lastY, 0.5)), size)
-        paint(shade(color, 3, dim), Math.round(lastX), Math.round(lastY), size)
+        ink.rect(shade(color, 2, dim), lerp(x, lastX, 0.5), lerp(y, lastY, 0.5), size)
+        ink.rect(shade(color, 3, dim), lastX, lastY, size)
       }
     })
     let ring = (since - 90) / 700
     if (active === 'local' && !reduced && ring >= 0 && ring < 1) {
       let radius = Math.round(((half * cell) / C) * (0.5 + ring))
-      let color = css(mix(palette.yellow, palette.bg, ring))
+      let color = solid(...mix(palette.yellow, palette.bg, ring))
+      let dot = (x: number, y: number) => ink.rect(color, x * C, y * C, C - gap)
       let gx = Math.round(cx / C)
       let gy = Math.round(cy / C)
       for (let i = -radius; i <= radius; i += 2) {
-        square(gx + i, gy - radius, color)
-        square(gx + i, gy + radius, color)
-        square(gx - radius, gy + i, color)
-        square(gx + radius, gy + i, color)
+        dot(gx + i, gy - radius)
+        dot(gx + i, gy + radius)
+        dot(gx - radius, gy + i)
+        dot(gx + radius, gy + i)
       }
     }
-    flush(fx)
-    flush(fx, nearer)
+    ink.settle()
     if (bounded) {
       inside.fill(0)
       for (let y = 0; y < rows; y++) if (spanR[y] >= spanL[y]) inside.fill(1, y * cols + spanL[y], y * cols + spanR[y] + 1)
@@ -1061,7 +1060,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (flight.on) flight.step(now, dt, W, H)
     let x = flight.on ? flight.x : r.left + r.width / 2
     let y = flight.on ? flight.y : r.top + r.height * 0.82
-    if (flight.on) flight.trail.forEach((t, i) => paint(css(mix(palette.mauve, palette.bg, i / 16)), Math.round(t.x - s / 2), Math.round(t.y + 3 * s), s - pad))
+    if (flight.on) flight.trail.forEach((t, i) => ink.rect(solid(...mix(palette.mauve, palette.bg, i / 16)), Math.round(t.x - s / 2), Math.round(t.y + 3 * s), s - pad))
     if (flight.on && !reduced && y > H * 0.72 && Math.random() < 0.3) splash(Math.floor(x / C), Math.floor((y + 4 * s) / C), 1.2)
     for (let n of flight.on ? flight.notes : []) {
       // a caught note flashes in the wordmark's color, then it's gone
@@ -1070,15 +1069,15 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let ns = Math.max(2, Math.round(s * (0.3 + 0.7 * n.p)))
       let nx = W / 2 + n.nx * (W / 2) * n.p
       let ny = H * 0.4 + (n.ny * H - H * 0.4) * n.p
-      let color = css(caught < 300 ? palette.crest : mix(palette.sky, palette.bg, 0.6 * (1 - n.p)))
-      for (let c of NOTE) paint(color, Math.round(nx + (c.x - 2) * ns), Math.round(ny + (c.y - 3) * ns), ns - pad)
+      let color = solid(...(caught < 300 ? palette.crest : mix(palette.sky, palette.bg, 0.6 * (1 - n.p))))
+      for (let c of NOTE) ink.rect(color, Math.round(nx + (c.x - 2) * ns), Math.round(ny + (c.y - 3) * ns), ns - pad)
     }
     let since = now - flight.flapAt
     let pose = reduced ? 1 : since < 280 ? [2, 1, 0, 1][Math.floor(since / 70) % 4] : [0, 1, 2, 1][Math.floor(now / 180) % 4]
     // banking into a turn tips the wings
     let bank = Math.max(-1, Math.min(1, flight.vx / 12))
     for (let c of BACK_FRAMES[pose]) {
-      paint(css(palette[c.role]), Math.round(x + c.x * s), Math.round(y + (c.y + Math.round(c.x * bank * 0.35)) * s), s - pad)
+      ink.rect(solid(...palette[c.role]), Math.round(x + c.x * s), Math.round(y + (c.y + Math.round(c.x * bank * 0.35)) * s), s - pad)
     }
   }
 
@@ -1125,7 +1124,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (pose.travel > 0.02) {
       for (let i = 1; i <= 10; i++) {
         let [tx, ty] = at(divePose(p - i * 0.012))
-        paint(css(mix(palette.sky, palette.bg, i / 11)), tx + bird.w * s * 0.5, ty + bird.h * s * 0.4, Math.round(s * 1.6))
+        ink.rect(solid(...mix(palette.sky, palette.bg, i / 11)), tx + bird.w * s * 0.5, ty + bird.h * s * 0.4, Math.round(s * 1.6))
       }
     }
 
@@ -1182,12 +1181,12 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     // one-pixel ring goes down first (issue #3), once the bird has streamed
     // in, so it never scatters away from it. Dark flavors don't need it.
     if (palette.light && intro >= 1.6) {
-      let ring = css(mix(palette.text, palette.bg, 0.1))
+      let ring = solid(...mix(palette.text, palette.bg, 0.1))
       for (let c of diving ? outline(cells) : (birdRings[frame] ?? [])) {
         let at = place(c)
         if (at) {
           let [px, py] = nudge(c, at)
-          paint(fade ? css(mix(mix(palette.text, palette.bg, 0.1), palette.bg, fade)) : ring, px, py, s)
+          ink.rect(fade ? solid(...mix(mix(palette.text, palette.bg, 0.1), palette.bg, fade)) : ring, px, py, s)
         }
       }
     }
@@ -1198,7 +1197,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let color = palette[c.role]
       if (flash && c.wing) color = palette.crest
       else if (!reduced && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) color = palette.crest
-      paint(css(fade ? mix(color, palette.bg, fade) : color), px, py, s - g)
+      ink.rect(solid(...(fade ? mix(color, palette.bg, fade) : color)), px, py, s - g)
     }
 
     // feathers from a flutter, drawn on the glowing layer
@@ -1206,7 +1205,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       fe.x += fe.vx + Math.sin(fe.life / 6) * 0.6
       fe.y += fe.vy
       fe.life--
-      paint(css(mix(palette[fe.role], palette.bg, 1 - fe.life / 100)), fe.x, fe.y, s)
+      ink.rect(solid(...mix(palette[fe.role], palette.bg, 1 - fe.life / 100)), fe.x, fe.y, s)
     }
     feathers = feathers.filter((fe) => fe.life > 0)
   }
@@ -1214,8 +1213,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   function draw(now: number) {
     let dt = lastFrame ? Math.min(now - lastFrame, 100) : 16
     lastFrame = now
-    if (inked) fx.clearRect(0, 0, W, H)
-    inked = false
+    ink.clear()
     let p = heroProgress()
     let key = wanted(p)
     if (landing && (key === 'top' || key === 'app') && (active === 'top' || active === 'app')) land(key, now, dt)
@@ -1241,8 +1239,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     // after the shapes, so a bounded shape's waves use this frame's outline
     if (!reduced) stepWave()
     drawBird(now, birdP)
-    flush(fx)
-    if (!inked) return
+    let part = ink.changed()
+    if (part && sheet) fx.putImageData(sheet, 0, 0, part.x, part.y, part.w, part.h)
+    if (ink.blank) return
     if (glowOn) {
       gx.clearRect(0, 0, glow.width, glow.height)
       gx.drawImage(fg, 0, 0, glow.width, glow.height)
@@ -1252,7 +1251,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       ctx.drawImage(glow, 0, 0, W, H)
       ctx.restore()
     }
+    // whole pixels stay sharp on a screen with more of them
+    ctx.imageSmoothingEnabled = false
     ctx.drawImage(fg, 0, 0, W, H)
+    ctx.imageSmoothingEnabled = true
   }
 
   function frame(now: number) {
@@ -1291,7 +1293,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   onTheme(() => {
     palette = readPalette()
     strings.clear()
-    shades.clear()
     // each world's hue follows the new flavor
     for (let scene of sceneList) {
       let w = formations.get(scene.id)

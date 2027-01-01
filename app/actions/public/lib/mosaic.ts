@@ -2,7 +2,8 @@
 // it. Cells clear one by one along a front that crosses it left to right, like a
 // playhead, each with a glint as it goes.
 
-import { type Palette, type RGB, mix, readPalette, rgb } from './palette.ts'
+import { solid } from './ink.ts'
+import { type Palette, type RGB, mix, readPalette } from './palette.ts'
 
 const COLS = 96
 /** How long the front takes to cross, and one cell to clear once it gets there, ms. */
@@ -48,15 +49,19 @@ export function play(frame: HTMLElement, { cols, rows, cells }: ReturnType<typeo
   let canvas = frame.querySelector('canvas') ?? frame.appendChild(document.createElement('canvas'))
   canvas.setAttribute('aria-hidden', 'true')
   if (canvas.width !== cols || canvas.height !== rows) Object.assign(canvas, { width: cols, height: rows })
-  let ctx = canvas.getContext('2d')!
+  let ctx = canvas.getContext('2d', { willReadFrequently: true })!
   let palette: Palette = readPalette()
   let pace = way === 'cover' ? 0.5 : 1
-  let paint = (x: number, y: number, glint: number) => {
-    let cell = cells[y * cols + x]
-    ctx.fillStyle = rgb(glint > 0 ? mix(cell, palette.crest, glint) : cell)
-    ctx.fillRect(x, y, 1, 1)
+  // thousands of cells a frame: written into an image, and copied over in one go
+  let image = ctx.getImageData(0, 0, cols, rows)
+  let pixels = new Uint32Array(image.data.buffer)
+  let paint = (i: number, glint: number) => {
+    pixels[i] = solid(...(glint > 0 ? mix(cells[i], palette.crest, glint) : cells[i]))
   }
-  if (way === 'clear') for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) paint(x, y, 0)
+  if (way === 'clear') {
+    for (let i = 0; i < pixels.length; i++) paint(i, 0)
+    ctx.putImageData(image, 0, 0)
+  }
   let start = performance.now()
   return new Promise((resolve) => {
     let end = () => {
@@ -70,11 +75,12 @@ export function play(frame: HTMLElement, { cols, rows, cells }: ReturnType<typeo
         for (let x = 0; x < cols; x++) {
           let q = (t - reach(x, y, cols)) / CLEAR
           if (way === 'cover') {
-            if (q > 0) paint(x, y, Math.max(0, 0.5 - q))
-          } else if (q >= 1) ctx.clearRect(x, y, 1, 1)
-          else if (q > 0) paint(x, y, Math.sin(Math.PI * q) * 0.55)
+            if (q > 0) paint(y * cols + x, Math.max(0, 0.5 - q))
+          } else if (q >= 1) pixels[y * cols + x] = 0
+          else if (q > 0) paint(y * cols + x, Math.sin(Math.PI * q) * 0.55)
         }
       }
+      ctx.putImageData(image, 0, 0)
       if (t < CROSS + CLEAR) requestAnimationFrame(frameAt)
       else end()
     }

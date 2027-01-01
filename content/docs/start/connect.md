@@ -1,12 +1,13 @@
 ---
-title: Connect your agent
-description: Give mockingbird to Claude Code, Codex, Gemini CLI, OpenCode, Cursor, VS Code or any agent that speaks MCP, and check that it worked.
+title: Connect Claude Code, Codex or Cursor
+description: Add mockingbird to Claude Code, Codex, Gemini CLI, OpenCode, Cursor, VS Code or any other MCP client, and check that it works.
 group: start
 order: 15
 nav: Connect your agent
+also: claude desktop, mcp, api key, agent
 ---
 
-mockingbird has no AI model of its own. The agent you already use does the thinking, and mockingbird gives it the tools to edit.
+mockingbird has no AI of its own. The agent you already use does the thinking, and mockingbird gives it the tools to edit. They talk over MCP, the usual way to give an agent new tools.
 
 [Install mockingbird](install.md) first. Then one command connects most agents:
 
@@ -14,7 +15,9 @@ mockingbird has no AI model of its own. The agent you already use does the think
 mockingbird setup
 ```
 
-It lists the agents it finds, and asks before it adds itself to each. It edits an agent's settings file and leaves the rest of it as it was.
+It lists the agents it finds, and asks before it adds itself to each. It adds a few lines to the agent's settings file and leaves the rest as it was.
+
+If that worked, [check it](#check-that-it-worked) and you're done. The rest of this page is for OpenCode, for other agents, and for doing it by hand.
 
 ## Claude Code
 
@@ -50,7 +53,9 @@ The `timeout` is there for the same reason. It's a day, in milliseconds. Add it 
 
 <!-- agent: Any other -->
 
-If the file has other servers in it, add only the `mockingbird` part beside them.
+We haven't tried it in the chat of the Claude desktop app. Claude Code is the safe choice.
+
+If the file already lists other servers, add only the `mockingbird` part beside them.
 
 ## On Windows, by hand
 
