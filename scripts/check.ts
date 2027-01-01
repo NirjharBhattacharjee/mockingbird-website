@@ -5,6 +5,7 @@
 // - a page that scrolls sideways, from a small phone to a wide screen
 // - what axe finds wrong for people who use a keyboard or a screen reader
 // - an old address that doesn't lead to the new one, or a missing page that isn't a 404
+// - a docs page whose folds don't open
 // - a home page whose pixels, flavour button, bird or links don't work
 //
 //   bun scripts/check.ts            every page
@@ -181,6 +182,21 @@ async function useHome(chrome: Browser, site: string) {
   await context.close()
 }
 
+/** Uses what a docs page folds: a link to "Every setting" opens it, and one button opens and closes them all. */
+async function useFolds(chrome: Browser, site: string) {
+  doing = 'opening what a docs page folds'
+  let path = '/docs/tools/pauses'
+  let page = await chrome.newPage()
+  await page.goto(`${site}${path}#every-setting`, { waitUntil: 'load' })
+  let works = (what: string, test: () => boolean) => page.waitForFunction(test, undefined, { timeout: 5000 }).catch(() => problem(path, what))
+  await works("a link to the settings doesn't open them, or opens more", () => [...document.querySelectorAll('.doc .fold[open]')].map((fold) => fold.classList.contains('settings')).join() === 'true')
+  for (let name of ['Show all the details', 'Hide the details']) {
+    await page.getByRole('button', { name }).click({ timeout: 5000 }).catch(() => problem(path, `has no button called "${name}"`))
+  }
+  await works("the button doesn't close what it opened", () => !document.querySelector('.doc .fold[open]'))
+  await page.close()
+}
+
 const began = performance.now()
 const { values, positionals: only } = parseArgs({ allowPositionals: true, options: { dist: { type: 'boolean' }, url: { type: 'string' } } })
 const site = values.url ? { url: new URL(values.url).origin, stop() {} } : values.dist ? serveFiles() : await startSite()
@@ -202,6 +218,7 @@ try {
   doing = 'visiting the pages'
   await pool(visits, 6, (v) => visit(chrome, site.url, v))
   if (!only.length) await visitMoved(chrome, site.url)
+  if (pages.includes('/docs/tools/pauses')) await useFolds(chrome, site.url)
   if (pages.includes('/')) await useHome(chrome, site.url)
 } finally {
   await chrome.close()
