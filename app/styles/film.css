@@ -80,6 +80,10 @@ html:not(.js) :is(.film-frame, .live-film) noscript {
   padding: 1rem;
   cursor: pointer;
 }
+/* this one's captions are where the way in would be */
+.film[data-film="campfire-short"] .film-start {
+  align-items: flex-start;
+}
 .film-start-face {
   display: flex;
   align-items: center;
