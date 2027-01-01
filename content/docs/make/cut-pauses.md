@@ -24,6 +24,12 @@ We tried it on a slow talk by a fire, from Sintel. It went from 1 minute and 2 s
 
 ![Green is sound. The red parts are silent, and were cut](shot:doc-pauses-cut)
 
+Hear the first four sentences, before and after. Both are set to about the same loudness:
+
+![Before: 16 seconds, with long gaps](sound:make-pauses-before)
+
+![After: the same sentences in under 12 seconds](sound:make-pauses-after)
+
 First your agent asks where the silences are:
 
 ```call
