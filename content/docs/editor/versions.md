@@ -1,6 +1,6 @@
 ---
-title: See what changed, and go back
-description: Every change in mockingbird's editor is saved as a version. See what was done, go back to any of them, and keep the one you like.
+title: Undo a change, or go back
+description: Every change is saved as a version. See what was done in pictures, go back to any version, and keep the one you like.
 group: editor
 order: 60
 nav: Changes and versions
@@ -26,7 +26,7 @@ Nothing is lost when you do. Going back is saved as a new version, so you can re
 
 A thread works on its own copy. When you like the result, press **Keep this version**, and it becomes the project's video. The one it replaces stays in the versions.
 
-Until you do, other threads start from the project's video as it was before.
+Until you do, new threads and side chats start from the project's video as it was before.
 
 ## Watch an earlier render
 
@@ -35,4 +35,4 @@ The menu under the video lists the previews and final videos this thread has mad
 ![The final video, and the preview before it](shot:versions)
 
 - **Render a preview** is quick, and good enough to judge the cut.
-- **Render the full video** makes the one you share. **Save a copy** puts it wherever you want it.
+- **Render the full video** makes the one you share. It's also in **Files**, under **Finished videos**. **Save a copy** puts it wherever you want it.

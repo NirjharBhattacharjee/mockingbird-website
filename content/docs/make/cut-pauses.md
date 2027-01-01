@@ -46,7 +46,7 @@ First your agent asks where the silences are:
 clips: [{"from":2.79,"to":5.37},{"from":7.39,"to":10.23}, ...]
 ```
 
-Then it keeps the 20 stretches in between and joins them. Finding the pauses took a fifth of a second, and the draft 7 seconds. We had it write down the words before and after: 68 both times.
+Then it keeps the 20 stretches in between and joins them. Finding the pauses took a fifth of a second, and making a preview 7 seconds. We had it write down the words before and after: 68 both times.
 
 ## The "um"s
 

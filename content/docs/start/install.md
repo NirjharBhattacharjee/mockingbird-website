@@ -1,38 +1,45 @@
 ---
 title: Install mockingbird
-description: Install mockingbird on a Mac, Linux or Windows, connect it to your agent, and check that it works.
+description: Install the free mockingbird video editor on a Mac, Linux or Windows, check that it works, and update or remove it later.
 group: start
 order: 10
 nav: Install
 ---
 
-You run one command, then tell mockingbird which agents may use it. Most of the wait is a download.
+You paste one command, then tell mockingbird which agents may use it. It usually takes a few minutes, most of it downloading.
 
 ## What you need
 
-- A Mac with [Homebrew](https://brew.sh), Linux (x64 or ARM) or Windows (x64)
+- A Mac, Linux, or Windows on an ordinary PC (not ARM)
 - About 3 GB of free space
-- An agent that can use tools over MCP, such as Claude Code, Codex, Cursor or Gemini CLI
+- An agent on this computer, such as Claude Code, Codex, Cursor or Gemini CLI
 
-On Linux, install git, curl, unzip and ffmpeg with your package manager first. [What you need](requirements.md) has the details for each computer.
+On Linux, install git, curl, unzip and ffmpeg with your package manager first. [System requirements](requirements.md) has the details for each computer, and says [which agent to get](requirements.md#an-agent) if you don't have one.
 
 ## 1. Install it
 
-On a Mac or Linux, paste this into a terminal:
+You do this in a terminal, a window where you type commands. Paste the line and press Enter.
+
+- **On a Mac:** press Cmd+Space, type `Terminal` and press Enter.
+- **On Windows:** open the Start menu, type `PowerShell` and press Enter.
+
+On a Mac or Linux, paste this:
 
 ```sh
 curl -fsSL https://github.com/NirjharBhattacharjee/mockingbird/releases/latest/download/install.sh | bash
 ```
 
-On Windows, paste this into PowerShell:
+On Windows, paste this:
 
 ```powershell
 irm https://github.com/NirjharBhattacharjee/mockingbird/releases/latest/download/install.ps1 | iex
 ```
 
-It gets ffmpeg, a speech model (1.1 GB on an Apple Silicon Mac, 0.2 GB elsewhere) and a Chrome without a window, which draws captions and graphics (about 150 MB with its fonts). It checks mockingbird's own downloads before using them. It's safe to run again, and it skips what you already have.
+If a Mac has no [Homebrew](https://brew.sh), the program that installs the other parts, it offers to get that first. That asks for your Mac's password and can add 5 to 15 minutes.
 
-On an Apple Silicon Mac, Homebrew works too:
+It gets three things: ffmpeg, which cuts video, a speech model that turns talk into text (1.1 GB on a Mac with an Apple chip, 0.2 GB elsewhere), and a Chrome without a window, which draws captions and graphics (about 150 MB). It's safe to run again, and it skips what you already have.
+
+If you use Homebrew on a Mac with an Apple chip, you can install it with that instead:
 
 ```sh
 brew install nirjharbhattacharjee/mockingbird/mockingbird
@@ -42,11 +49,13 @@ mockingbird models pull chrome
 
 ## 2. Connect your agent
 
+Open a new terminal window, so that it knows the new command. Then type:
+
 ```sh
 mockingbird setup
 ```
 
-It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, and asks before it adds itself to each. Then restart your agent, because most agents only look for new tools when they start.
+It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, and asks before it adds itself to each. Then close your agent and open it again, because most agents only look for new tools when they start.
 
 For OpenCode, any other agent, or the lines to add by hand, see [Connect your agent](connect.md).
 
@@ -60,18 +69,26 @@ It checks every part. Anything missing has a line under it that says how to fix 
 
 ## Let your agent do it
 
-If you already have an agent that can run commands, paste this to it:
+If your agent can run commands, as Claude Code and Codex can, paste this to it:
 
 ```ask
 Set up mockingbird on this computer by following
 https://raw.githubusercontent.com/NirjharBhattacharjee/mockingbird/main/docs/AGENT_INSTALL.md
 ```
 
-## Update it or remove it
+## Update it
 
-mockingbird never checks for updates, because that would mean using the network without asking you. To update, run the install command again. If you used Homebrew, run `brew upgrade mockingbird`.
+Run the install command again. If you used Homebrew, run `brew upgrade mockingbird`.
 
-To remove it, run `mockingbird uninstall`. It lists what it will delete and asks first. Your projects stay.
+mockingbird never checks for updates, because that would mean using the network without asking you. New versions are listed [on GitHub](https://github.com/NirjharBhattacharjee/mockingbird/releases).
+
+## Remove it
+
+```sh
+mockingbird uninstall
+```
+
+It lists what it will delete, and asks first. Your recordings, your edits and your finished videos stay, and so do ffmpeg and the other programs it used. If you installed it with Homebrew, run `brew uninstall mockingbird` afterwards.
 
 ## Where to go next
 

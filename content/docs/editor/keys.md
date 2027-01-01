@@ -1,5 +1,5 @@
 ---
-title: Every key
+title: Keyboard shortcuts
 description: The keyboard shortcuts in mockingbird's editor, for playing, cutting, colour, and moving between the parts of the window.
 group: editor
 order: 90

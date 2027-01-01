@@ -1,5 +1,5 @@
 ---
-title: Talk to your agent
+title: Ask for an edit in the editor
 description: Ask for an edit in mockingbird's editor, attach files, pick the agent and the model, and answer the questions it asks you.
 group: editor
 order: 20
@@ -14,16 +14,16 @@ Say what you want the way you'd say it to a person who edits for you. You don't 
 
 ## Ask for something
 
-Type in the box at the bottom and press Enter. Shift+Enter starts a new line.
+[Add your footage](projects.md#add-your-footage) first. Then type in the box at the bottom and press Enter. Shift+Enter starts a new line.
 
-Say what the video is for, how long it should be, and how it should feel. If you don't say, a good agent asks.
+Say what the video is for, how long it should be, and how it should feel. Say which language people speak too, if it isn't English. If you leave something out, your agent chooses or asks.
 
 ```ask
 Make a 40 second trailer from this film.
 Build up slowly, and put the dragon at the end.
 ```
 
-It isn't a one-time order. Watch what comes back, then say what to change.
+Watch the preview that comes back, then say what to change. If you don't like any of it, [go back](versions.md#go-back) or [start another thread](projects.md#start-another-thread).
 
 ## Attach a file
 
@@ -56,7 +56,7 @@ When the agent needs you, a card says so, and the thread moves to **Needs you** 
 - **Put aside** closes the question without an answer.
 - If it asks to use something outside the editor, choose **Allow** or **Don't allow**.
 
-Before a final video with titles or graphics, you're always asked whether you're happy with them. Look at the preview first.
+Before the full video is made with titles or graphics in it, you're asked whether you're happy with them. Look at the preview first.
 
 > [!NOTE]
 > If you press **Render the full video** yourself, that counts as your yes.
