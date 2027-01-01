@@ -63,7 +63,7 @@ html[data-flying] .dock {
   padding-inline: 0.25rem 1rem;
   box-sizing: content-box;
   color: var(--subtext1);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   contain: strict;
@@ -96,7 +96,7 @@ html[data-flying] .dock {
   position: absolute;
   inset-block: 8px 5px;
   color: var(--text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1;
 }
 /* its face, a hair narrower than the clip so there's a cut between two */

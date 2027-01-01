@@ -74,7 +74,7 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
           <Step to={doc.previous} rel="prev" />
           <Step to={doc.next} rel="next" />
         </nav>
-        <p class="docs-edit mt-6 text-[14px]">
+        <p class="docs-edit mt-6 text-[0.875rem]">
           <a class="link" href={`${SITE_REPO}/edit/main/content/docs/${doc.file}`}>
             Edit this page on GitHub
           </a>

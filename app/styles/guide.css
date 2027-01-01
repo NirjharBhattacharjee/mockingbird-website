@@ -23,7 +23,7 @@
 .guide-checked {
   margin-top: 1.25rem;
   color: var(--subtle-ink);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .guide-checked a {
   text-decoration: underline 1px;

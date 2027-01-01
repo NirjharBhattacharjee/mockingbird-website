@@ -41,12 +41,21 @@ html.js .nav[data-over]:not([data-ground]) {
   min-height: 2.75rem;
   padding-inline: 0.5rem;
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .nav-link:hover,
 .nav-link[aria-current] {
   text-decoration: underline 2px var(--sky-ink);
   text-underline-offset: 6px;
+}
+/* a phone has room for the bar's links up to this size, and no more */
+@media (max-width: 639px) {
+  .nav :is(.nav-link, .chip) {
+    font-size: max(15px, min(0.9375rem, 4.2vw));
+  }
+  .nav .nav-link { padding-inline: clamp(4px, 16px - 0.5rem, 8px); }
+  .nav .chip { padding-inline: clamp(4px, 28px - 1rem, 12px); }
+  .nav img { flex: none; }
 }
 .nav-key {
   color: var(--sky-ink);

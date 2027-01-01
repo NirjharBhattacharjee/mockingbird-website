@@ -19,7 +19,7 @@
 .footer-links > p {
   max-width: 24ch;
   color: var(--text);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.35;
   letter-spacing: -0.02em;
@@ -33,7 +33,7 @@
   display: block;
   padding-block: 0.3rem;
   color: var(--subtext1);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .footer a:hover {
   color: var(--text);
@@ -45,7 +45,7 @@
   max-width: 78ch;
   margin: clamp(4rem, 12vh, 7rem) auto 0;
   color: var(--subtext1);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.9;
   text-align: center;
   text-wrap: balance;
