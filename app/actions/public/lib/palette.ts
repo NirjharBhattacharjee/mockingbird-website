@@ -21,7 +21,8 @@ export function hex(value: string): RGB {
 }
 
 export function mix(a: RGB, b: RGB, t: number): RGB {
-  return a.map((v, i) => Math.round(v + (b[i] - v) * t)) as RGB
+  // written out: it runs for every pixel of a flight
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]
 }
 
 export function rgb([r, g, b]: RGB): string {
