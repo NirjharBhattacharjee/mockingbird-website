@@ -18,7 +18,7 @@ const QUESTIONS: { question: string; answer: string }[] = [
   },
   {
     question: 'Do I need to know how to code?',
-    answer: `No. Installing it is three short commands to copy and paste, and then you ask for an edit in your own words. ${link(links.firstEdit, 'Your first edit')}`,
+    answer: `No. Installing it is a few short commands to copy and paste, and then you ask for an edit in your own words. ${link(links.firstEdit, 'Your first edit')}`,
   },
   {
     question: 'Can it ruin my original files?',
