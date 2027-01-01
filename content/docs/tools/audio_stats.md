@@ -1,5 +1,5 @@
 ---
-title: Check how it sounds
+title: Check if the music is too loud
 description: Measure loudness, background noise and music under speech, and hear the difference between a bad mix and a good one.
 group: tools
 order: 230
@@ -54,6 +54,8 @@ beat: 76.0 BPM, one every 0.790 s from 0:00.77 (steadiness 0.87)
 ```
 
 ## What the numbers mean
+
+LUFS, dBTP, dBFS and dB are all ways to measure loudness. Below zero, closer to zero is louder.
 
 | | In plain words | Good to aim for |
 |---|---|---|

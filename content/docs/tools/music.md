@@ -1,6 +1,6 @@
 ---
-title: Make background music
-description: Ask for a mood and get a track written for your video, with nothing to license. Listen to a real one and see its code.
+title: Make royalty-free background music
+description: Ask for a mood and get a track written as code for your video. Listen to a real one, see its code, and learn what to ask for.
 group: tools
 order: 240
 nav: music

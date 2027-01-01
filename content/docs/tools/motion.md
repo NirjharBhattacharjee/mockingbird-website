@@ -1,5 +1,5 @@
 ---
-title: Titles and graphics that move
+title: Animated titles and graphics
 description: Describe a title, a counter or a chart, and your agent writes it as a small page of code and draws it over your video.
 group: tools
 order: 60

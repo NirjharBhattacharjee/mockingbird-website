@@ -1,5 +1,5 @@
 ---
-title: Copy the look of a picture you like
+title: Match the colours of a picture
 description: Give your agent a film still, a photo or a video, and it grades your shot towards those colours.
 group: tools
 order: 42

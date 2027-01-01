@@ -1,6 +1,6 @@
 ---
 title: Find out what's wrong with the colour
-description: Your agent looks at every shot and measures its light, to tell a camera set wrong from a warm lamp.
+description: Have every shot in an edit looked at and measured, to tell a camera that was set wrong from a warm lamp.
 group: tools
 order: 40
 nav: color_read

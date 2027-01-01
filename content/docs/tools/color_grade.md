@@ -1,12 +1,12 @@
 ---
-title: Grade a whole video in one go
+title: Colour grade a whole video
 description: Ask for a natural, warm, moody or crisp grade. Every shot gets its own, and they end up looking like one film.
 group: tools
 order: 41
 nav: color_grade
 ---
 
-Use this when your footage looks flat, or when shots from the same day don't look like they belong together.
+Grading is setting the light and colour of every shot. Use this when your footage looks flat, or when shots from the same day don't look like they belong together.
 
 It isn't a filter. It reads the light, the dark and the faces in each shot, and gives each one its own grade.
 

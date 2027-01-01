@@ -1,5 +1,5 @@
 ---
-title: Check the picture with numbers
+title: Check brightness, colour and skin
 description: Measure how bright, flat or colourful a shot is, and whether skin looks like skin, before and after a grade.
 group: tools
 order: 45
@@ -26,7 +26,7 @@ We measured one shot from Tears of Steel as the camera recorded it, then again t
 { "scopes": { "path": "~/Movies/celia.mp4", "targets": true, "images": true } }
 ```
 
-The first answer, shortened:
+The first answer, shortened. Luma is how bright the picture is, from 0 to 1, and saturation is how strong its colours are:
 
 ```result
 luma: mean 0.38, 5th to 95th percentile 0.19 to 0.56
