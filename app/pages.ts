@@ -1,6 +1,6 @@
 // Every page of the site, for the sitemap and whatever else needs the list.
 
-import { DOCS, docHref } from './docs.ts'
+import { docPages } from './docs.ts'
 import type { ShareName } from './share.ts'
 
 export const SITE_URL = 'https://mockingbirdvoice.org'
@@ -8,20 +8,18 @@ export const SITE_URL = 'https://mockingbirdvoice.org'
 /** A page's one full address, e.g. "/docs/start" on mockingbirdvoice.org. */
 export const pageUrl = (path: string) => new URL(path, SITE_URL).href
 
-export const sitePages = (): string[] => ['/', ...DOCS.map((doc) => docHref(doc.slug))]
+export const sitePages = (): string[] => ['/', ...docPages().map((page) => page.href)]
 
 /** The pages above a page, and the page itself, for its breadcrumbs. */
 export function trail(path: string): { name: string; path: string }[] {
-  let doc = DOCS.find((doc) => docHref(doc.slug) === path)
+  let doc = docPages().find((page) => page.href === path)
   if (!doc) return []
   let docs = { name: 'Docs', path: '/docs' }
   return [{ name: 'mockingbird', path: '/' }, docs, ...(path === docs.path ? [] : [{ name: doc.title, path }])]
 }
 
-const DOC_SHARES: Record<string, ShareName> = { '/docs': 'start', '/docs/start': 'start', '/docs/agent-install': 'start', '/docs/editor': 'editor', '/docs/engine': 'tools', '/docs/mcp': 'tools', '/docs/colour': 'tools' }
-
-/** Which of the share pictures a page has. */
-export const shareOf = (path: string): ShareName => (path.startsWith('/docs') ? (DOC_SHARES[path] ?? 'help') : 'home')
+/** Which of the share pictures a page has: a docs page has its group's. */
+export const shareOf = (path: string): ShareName => docPages().find((page) => page.href === path)?.group ?? 'home'
 
 export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

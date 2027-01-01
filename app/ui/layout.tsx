@@ -131,7 +131,7 @@ export function Tabs(handle: Handle<{ name: string; label: string; tabs: Tab[] }
 export function Footer() {
   let columns: [string, [string, string][]][] = [
     ['Explore', [['A real edit', '/#edit'], ['Colour', '/#colour'], ['Shorts', '/#shorts'], ['What to ask', '/#ask'], ['The tools', '/#tools'], ['Install', '/#install']]],
-    ['Docs', [['Getting started', links.start], ['User guide', links.docs], ['The editor', links.editor], ['The engine', links.engine], ['Tools (MCP)', links.mcp], ['Architecture', links.architecture], ['Models', links.models], ['Troubleshooting', links.troubleshooting]]],
+    ['Docs', [['Install', links.start], ['Your first edit', links.firstEdit], ['The editor', links.editor], ['Things you can make', links.make], ['The tools', links.tools], ['Troubleshooting', links.troubleshooting]]],
     ['Project', [['GitHub', links.repo], ['Releases', links.releases], [`Version ${RELEASE.version}`, links.release], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
     ['Community', [['Issues', links.issues], ['Contributing', links.contributing], ['Philosophy', links.philosophy]]],
   ]

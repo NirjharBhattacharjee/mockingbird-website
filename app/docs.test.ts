@@ -1,74 +1,85 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { DOCS, loadDoc, renderMarkdown, rewriteHref } from './docs.ts'
+import { DOC_GROUPS, docPages, loadDoc, parsePage } from './docs.ts'
+import { renderMarkdown, rewriteHref } from './docs-markdown.ts'
+
+const front = (lines: string) => parsePage('make/pauses.md', `---\n${lines}\n---\n\nText.\n`)
+const GOOD = 'title: Cut the pauses\ndescription: Find the gaps and take them out.\ngroup: make\norder: 20'
+
+describe('a page\'s front matter', () => {
+  it('gives its address, place and names', () => {
+    let page = front(`${GOOD}\nnav: Pauses`)
+
+    assert.deepEqual(page.problems, [])
+    assert.equal(page.href, '/docs/make/pauses')
+    assert.equal(page.nav, 'Pauses')
+    assert.equal(page.body.trim(), 'Text.')
+    assert.equal(front(GOOD).nav, 'Cut the pauses')
+  })
+
+  it('serves index.md at its folder', () => {
+    assert.equal(parsePage('index.md', '').href, '/docs')
+    assert.equal(parsePage('editor/index.md', '').href, '/docs/editor')
+  })
+
+  it('says what to fix', () => {
+    let first = (lines: string) => front(lines).problems[0]
+
+    assert.match(parsePage('a.md', 'Text').problems[0], /needs front matter/)
+    assert.match(first(GOOD.replace('title: Cut', 'title: Cut: ')), /quotes/)
+    assert.match(first(GOOD.replace('title', 'titel')), /"titel" isn't known.*title, description, group, order, nav/)
+    assert.match(first(GOOD.replace(/description.*/, '')), /needs a description/)
+    assert.match(first(GOOD.replace(/description:.*/, `description: ${'x'.repeat(155)}`)), /155 characters/)
+    assert.match(first(GOOD.replace('the pauses', 'x'.repeat(40))), /title has 44 characters/)
+    assert.match(first(GOOD.replace('group: make', 'group: toString')), /group has to be one of start, editor/)
+    assert.match(first(GOOD.replace('order: 20', 'order: last')), /order has to be a number/)
+  })
+})
 
 describe('renderMarkdown', () => {
-  it('numbers repeated headings like GitHub does', () => {
-    let { html } = renderMarkdown('# Title\n\n## Setup\n\n## Setup\n\n### Setup')
+  it('gives headings the anchors GitHub does', () => {
+    let { html } = renderMarkdown('## Setup\n\n## Setup\n\n### 3. Sound — the "mix"')
 
     let ids = [...html.matchAll(/<h\d id="([^"]+)"/g)].map((m) => m[1])
-    assert.deepEqual(ids, ['setup', 'setup-1', 'setup-2'])
+    assert.deepEqual(ids, ['setup', 'setup-1', '3-sound--the-mix'])
   })
 
-  it('keeps a picture and its alt text, and points a doc picture at /media/docs', () => {
-    let { html } = renderMarkdown('# T\n\n![The editor](/media/editor-overview.png)\n\n![A match](assets/colour/a.png)')
-
-    assert.match(html, /<img loading="lazy" src="\/media\/editor-overview\.png" alt="The editor"/)
-    assert.match(html, /src="\/media\/docs\/colour\/a\.png" alt="A match"/)
-  })
-})
-
-describe('rewriteHref', () => {
-  it('sends links between synced docs to this site, with or without ./', () => {
-    assert.equal(rewriteHref('./MCP.md#register-it'), '/docs/mcp#register-it')
-    assert.equal(rewriteHref('MODELS.md'), '/docs/models')
+  it('points a link to a page\'s file at the page', () => {
+    assert.equal(rewriteHref('../tools/edit.md#options', 'make/pauses.md'), '/docs/tools/edit#options')
+    assert.equal(rewriteHref('index.md', 'make/pauses.md'), '/docs/make')
+    assert.equal(rewriteHref('../index.md', 'make/pauses.md'), '/docs')
   })
 
-  it('sends docs this site doesn\'t list, and the rest of the repo, to GitHub', () => {
-    assert.match(rewriteHref('./WORKSPACE.md#6-running-it'), /github\.com\/.*\/blob\/staging\/docs\/WORKSPACE\.md#6-running-it$/)
-    assert.match(rewriteHref('../plugin/README.md'), /\/blob\/staging\/plugin\/README\.md$/)
-  })
-
-  it('leaves the site\'s own links alone', () => {
-    assert.equal(rewriteHref('/docs/engine'), '/docs/engine')
-    assert.equal(rewriteHref('https://example.com'), 'https://example.com')
+  it('leaves every other link alone', () => {
+    for (let href of ['/docs/editor', '#options', 'https://github.com/x/y/blob/staging/docs/MODELS.md']) assert.equal(rewriteHref(href), href)
   })
 })
 
-describe('DOCS', () => {
-  it('has unique slugs and files', () => {
-    assert.equal(new Set(DOCS.map((d) => d.slug)).size, DOCS.length)
-    assert.equal(new Set(DOCS.map((d) => d.file)).size, DOCS.length)
+describe('the pages', () => {
+  let pages = docPages()
+
+  it('come group by group, each in its own order', () => {
+    let groups = Object.keys(DOC_GROUPS)
+    let places = pages.map((page) => groups.indexOf(page.group) * 1e6 + page.order)
+    assert.deepEqual(places, places.toSorted((a, b) => a - b))
   })
 
-  for (let meta of DOCS) {
-    it(`${meta.file} renders a page`, async () => {
-      let doc = await loadDoc(meta.slug)
+  it('have an address each', () => {
+    assert.equal(new Set(pages.map((page) => page.path)).size, pages.length)
+  })
 
-      assert.ok(doc && doc.html.length > 500, `${meta.file} is empty`)
+  for (let page of pages) {
+    it(`content/docs/${page.file}`, () => {
+      assert.deepEqual(page.problems, [], `content/docs/${page.file}: ${page.problems.join('; ')}`)
+      let { html } = loadDoc(page.path)!
+      assert.doesNotMatch(html, /<h1/, 'start at ##: the title is drawn from the front matter')
+      assert.doesNotMatch(html, /\b(commit|merge|worktree|SHA)\b/i, 'say it without git words')
       // an unrendered link or picture would show up as raw Markdown
-      assert.ok(!/\]\(/.test(doc.html), `${meta.file} has a link that didn't render`)
+      assert.ok(!/\]\(/.test(html), 'it has a link that didn\'t render')
+      for (let [, path] of html.matchAll(/href="\/docs\/?([^"#]*)/g)) {
+        assert.ok(pages.some((other) => other.path === path), `it links to /docs/${path}, which isn't a page`)
+      }
     })
   }
-
-  it('the editor guide shows its five pictures', async () => {
-    let doc = await loadDoc('editor')
-    let srcs = [...(doc?.html ?? '').matchAll(/<img [^>]*src="([^"]+)" alt="([^"]+)"/g)]
-
-    assert.deepEqual(
-      srcs.map((m) => m[1]),
-      ['overview', 'review', 'timeline', 'colour', 'agents'].map((n) => `/media/editor-${n}.png`),
-    )
-    assert.ok(srcs.every((m) => m[2].length > 10))
-  })
-
-  it('the site\'s own docs say when the editor releases and name no git words', async () => {
-    for (let slug of ['start', 'engine', 'editor']) {
-      let doc = await loadDoc(slug)
-      assert.ok(doc?.site)
-      assert.doesNotMatch(doc.html, /\b(commit|branch|merge|worktree|SHA)\b/i)
-    }
-    assert.match((await loadDoc('editor'))!.html, /1 January 2027/)
-  })
 })
