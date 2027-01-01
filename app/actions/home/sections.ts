@@ -15,7 +15,7 @@ export interface SectionInfo {
 export const SECTIONS = [
   { id: 'top', label: 'mockingbird', hue: 'sky' },
   { id: 'edit', label: 'One edit', hue: 'sky', shape: 'film' },
-  { id: 'hands', label: 'By hand', hue: 'lavender', shape: 'window' },
+  { id: 'hands', label: 'By hand', hue: 'lavender', shape: 'hands' },
   { id: 'colour', label: 'Colour', hue: 'peach', shape: 'wheel' },
   { id: 'shorts', label: 'Shorts', hue: 'mauve', shape: 'film' },
   { id: 'ask', label: 'What to ask', hue: 'sky', shape: 'ask' },
