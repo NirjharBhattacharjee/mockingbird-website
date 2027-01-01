@@ -62,6 +62,17 @@ export const faqPage = (questions: { question: string; answer: string }[]): Thin
   })),
 })
 
+/** A page that answers a question. Its date is the one the page shows. */
+export const article = ({ title, description, path, checked, share }: { title: string; description: string; path: string; checked: string; share: string }): Thing => ({
+  '@type': 'Article',
+  headline: title,
+  description,
+  image: pageUrl(versioned(`/share/${share}.jpg`)),
+  mainEntityOfPage: pageUrl(path),
+  dateModified: `${checked}T00:00:00Z`,
+  author: { '@type': 'Organization', name: 'mockingbird', url: pageUrl('/') },
+})
+
 export interface VideoFacts {
   name: string
   description: string

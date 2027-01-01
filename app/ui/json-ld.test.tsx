@@ -17,6 +17,8 @@ const NEEDS: Record<string, string[]> = {
   Question: ['name', 'acceptedAnswer'],
   Answer: ['text'],
   VideoObject: ['name', 'thumbnailUrl', 'uploadDate'],
+  Article: ['headline', 'image', 'dateModified', 'author'],
+  Organization: ['name', 'url'],
 }
 
 /** Every thing in a page's JSON-LD, with the ones inside it, each checked for what it needs. */
