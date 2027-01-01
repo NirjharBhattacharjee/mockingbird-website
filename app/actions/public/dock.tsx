@@ -5,10 +5,13 @@ import { along, clipAt, cut, readingTime, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
 const COMES_UP = 0.3
+/** How far a pointer goes, in px, before a press is a drag. */
+const SLIP = 4
 
 // Runs the dock (app/ui/dock.tsx). It measures the page only when the page
 // changes shape. While you scroll it reads how far, and moves the playhead.
 function run(dock: HTMLElement, signal: AbortSignal) {
+  let track = dock.querySelector<HTMLElement>('.dock-track')!
   let head = dock.querySelector<HTMLElement>('.dock-head')!
   let now = dock.querySelector<HTMLElement>('[data-dock-now]')!
   let total = dock.querySelector<HTMLElement>('[data-dock-total]')!
@@ -52,6 +55,55 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     links[clip].setAttribute('aria-current', 'location')
     current = clip
   }
+
+  // Dragging along it scrubs the page, and a press without a drag follows the
+  // clip's link. However often the pointer moves, the page moves once a frame.
+  let press: { x: number; left: number; width: number } | null = null
+  let dragged = false
+  let want = 0
+
+  function scrub() {
+    window.scrollTo({ top: want * end, behavior: 'instant' })
+    show()
+  }
+
+  track.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button || !e.isPrimary) return
+      let { left, width } = track.getBoundingClientRect()
+      press = { x: e.clientX, left, width }
+      dragged = false
+    },
+    { signal },
+  )
+  // on the window, for a mouse that leaves the track before it's a drag
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!press || !e.isPrimary) return
+      // let go where the page couldn't see it
+      if (!e.buttons) return letGo()
+      if (!dragged && Math.abs(e.clientX - press.x) < SLIP) return
+      if (!dragged) {
+        dragged = true
+        track.setPointerCapture(e.pointerId)
+        dock.toggleAttribute('data-dragging', true)
+      }
+      want = along(e.clientX - press.left, press.width)
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(scrub)
+    },
+    { signal },
+  )
+  function letGo() {
+    press = null
+    dock.removeAttribute('data-dragging')
+  }
+  for (let type of ['pointerup', 'pointercancel']) window.addEventListener(type, letGo, { signal })
+  track.addEventListener('click', (e) => dragged && e.detail && e.preventDefault(), { signal })
+  // the browser would pick up the link instead
+  track.addEventListener('dragstart', (e) => e.preventDefault(), { signal })
 
   window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(show)), { passive: true, signal })
   // the body holds the footer too, which is part of how far the page scrolls
