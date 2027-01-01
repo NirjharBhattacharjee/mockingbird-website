@@ -46,11 +46,11 @@ describe('root controller', () => {
     assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/staging\/scripts\/install\.sh"/)
   })
 
-  it('GET /docs/philosophy keeps GitHub-style anchors', async () => {
+  it('GET /docs/philosophy has an anchor for each heading', async () => {
     let body = await (await get(routes.docs.href({ path: 'philosophy' }))).text()
 
-    assert.match(body, /id="1-why-this-exists"/)
-    assert.match(body, /href="#1-why-this-exists"/)
+    assert.match(body, /id="where-it-came-from"/)
+    assert.match(body, /href="#where-it-came-from"/)
   })
 
   it('GET /docs/models keeps the double dash GitHub makes for an em dash', async () => {

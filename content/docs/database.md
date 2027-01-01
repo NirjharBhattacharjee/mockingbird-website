@@ -201,7 +201,7 @@ keeps the last totals, and what a row gets is the new totals less those
 `thread.usage` are written in one transaction, so a crash between them
 can't count anything twice. The day is worked out by the engine, not by
 SQLite, so it's the same day the page shows. Usage is reported, never used
-to limit anything ([PHILOSOPHY.md §3](./philosophy.md#3-non-negotiables)).
+to limit anything ([PHILOSOPHY.md §3](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/PHILOSOPHY.md#3-non-negotiables)).
 
 The page's settings (theme, font, layout) are one row (#536), saved
 through `PUT /api/prefs`. The desktop app starts the engine on a new port

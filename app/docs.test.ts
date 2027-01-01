@@ -64,6 +64,10 @@ describe('the pages', () => {
     assert.deepEqual(places, places.toSorted((a, b) => a - b))
   })
 
+  it('have an address each', () => {
+    assert.equal(new Set(pages.map((page) => page.path)).size, pages.length)
+  })
+
   for (let page of pages) {
     it(`content/docs/${page.file}`, () => {
       assert.deepEqual(page.problems, [], `content/docs/${page.file}: ${page.problems.join('; ')}`)

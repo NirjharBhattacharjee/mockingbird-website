@@ -1,0 +1,68 @@
+---
+title: Things you can make
+description: Shorts, trailers, tidy talks, colour, music and titles, with the words to ask your agent for each.
+group: make
+order: 0
+nav: Ideas to start from
+---
+
+Copy one of these, change the file name and the details, and say it to your agent. Every one is a starting point. You can go back and forth until it's right.
+
+## A vertical short
+
+For Shorts, Reels and TikTok. Your agent finds the moment, keeps whoever is talking in the frame, and lights up each word as it's said.
+
+```ask
+Make a 25 second vertical short from the opening scene on the bridge, where they argue about his robot hand. Keep whoever is talking in frame, add punchy word-by-word captions, and end on the best line.
+```
+
+## A tighter talk or tutorial
+
+It takes out long pauses and false starts. Every cut lands between words.
+
+```ask
+Edit ~/Movies/tutorial.mov into a tighter YouTube video. Cut the long pauses and false starts, and write chapters.
+```
+
+## A trailer
+
+Say where to start, what to build through and where to finish.
+
+```ask
+Cut a 40 second trailer from Sintel for YouTube. Open on the old man and the girl talking by the fire, build through the city and the chase, and finish on the dragon. Keep their own voices, add word-by-word captions, and put a big title at the end.
+```
+
+## One look across every shot
+
+Your agent measures each shot, then matches them so a cut doesn't jump. It can also take the colours of a film still or a video you like.
+
+```ask
+Make a calm 30 second piece from the sunrise over the valley near the end of Spring. Match the colour from shot to shot, give it a warm film look, and put soft music underneath that builds a little. No captions.
+```
+
+## Titles and graphics
+
+These are written as code for your video, so they can look like anything. Say the words, the mood and what should move.
+
+```ask
+Make a 12 second opening title for Charge. Use the robot's close-ups, put the word CHARGE on screen in big moving type that hits with the cuts, and add a small readout that counts the power up from 0 to 100%. Dark, warm, a bit industrial.
+```
+
+## Just the words
+
+```ask
+Transcribe ~/Desktop/interview.m4a.
+```
+
+## Finish it somewhere else
+
+Your agent can save the edit as a file that Final Cut Pro, DaVinci Resolve and Premiere open.
+
+```ask
+Save this edit so I can finish it in DaVinci Resolve.
+```
+
+## Where to go next
+
+- [Your first edit](../start/first-edit.md), if this is new
+- [The tools behind all this](../tools/index.md)
