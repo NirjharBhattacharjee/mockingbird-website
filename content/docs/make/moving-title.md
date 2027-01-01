@@ -22,7 +22,7 @@ Put my name and "Product designer" in the lower left for the first 5 seconds. Si
 
 ## What you get
 
-![The finished title: 12 seconds, drawn over shots from the film](shot:charge-title-poster)
+![The finished title, drawn over shots from the film](film:charge-title)
 
 ```reply
 - **The word:** each letter of CHARGE slams down full height on its own cut. It lands white-hot, throws sparks and cools to an ember outline.
