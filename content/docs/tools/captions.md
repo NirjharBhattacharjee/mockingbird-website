@@ -66,8 +66,6 @@ Show up to six words at a time, and leave each line up longer.
 Move the captions up so they don't cover my hands.
 ```
 
-## Every setting
-
 <!-- options: captions
 path: The video with the speech in it.
 -->

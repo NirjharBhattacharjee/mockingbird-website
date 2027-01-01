@@ -64,8 +64,6 @@ How does this compare with a normal talking video?
 Compare shot 2 with shot 1, and tell me what to change so they match.
 ```
 
-## Every setting
-
 <!-- options: scopes -->
 
 ## Good to know

@@ -69,8 +69,6 @@ Make a 6 second animated opener, vertical, for all my shorts.
 Use the font in our brand folder, and our logo at the end.
 ```
 
-## Every setting
-
 <!-- options: motion
 script: The page your agent wrote.
 path: The video to draw over.

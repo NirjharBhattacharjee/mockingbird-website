@@ -50,8 +50,6 @@ Forget the note about my phone. I have a new one.
 Forgotten: 1 2027-01-01 the user said: "My phone goes blue indoors."
 ```
 
-## Every setting
-
 <!-- options: color_notes -->
 
 ## Good to know

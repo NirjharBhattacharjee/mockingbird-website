@@ -51,8 +51,6 @@ In the [trailer we cut from Sintel](../start/first-edit.md#a-real-one), the agen
 
 `cocktail` is about mixing several of these styles in one video. `hooks` is about the first seconds, and `retention-editing` about keeping people watching.
 
-## All its settings
-
 <!-- options: guide
 topic: Which notes to read.
 -->

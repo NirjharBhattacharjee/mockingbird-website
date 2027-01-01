@@ -56,8 +56,6 @@ Make me a colour picture I can grade in Lightroom, then use it on this video.
 
 Save it as a PNG at the same size, or the colours won't line up.
 
-## Every setting
-
 <!-- options: color_lut -->
 
 ## Good to know

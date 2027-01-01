@@ -61,8 +61,6 @@ That's the right direction, but only go halfway.
 Copy the mood of that still, but ignore the red wall in it.
 ```
 
-## Every setting
-
 <!-- options: color_match -->
 
 ## Good to know
