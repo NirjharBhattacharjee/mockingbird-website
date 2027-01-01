@@ -1,9 +1,14 @@
 // The shapes the pixel field's "transition element" re-forms into, one per
 // scene. Each is drawn once on a tiny offscreen canvas, one canvas pixel per
-// grid cell, and read back as cells. Most are Nerd Font icons.
+// grid cell, and read back as cells. Some are Nerd Font icons, and those with
+// a life of their own have a file each in shapes/.
 
 import type { Role } from './palette.ts'
-import { type Cell, FONT, type Layer, extrude, glyph, rasterize } from './shape-kit.ts'
+import { type Cell, FONT, type Layer, type Shape, extrude, glyph, rasterize } from './shape-kit.ts'
+import { ask } from './shapes/ask.ts'
+
+/** The shapes with a file of their own. */
+export const SHAPES: Record<string, Shape> = { ask }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -79,6 +84,9 @@ export interface Motion {
 /** What a shape does unless MOTION says otherwise: sway, and face you when touched. */
 export const SWAY: Motion = { sway: 0.22, holdOnTouch: true }
 
+/** The shapes with a file of their own are solid: they turn further, and lean so you see their tops. */
+export const SOLID: Motion = { sway: 0.45, tilt: 0.16, holdOnTouch: true }
+
 /** Each shape's own motion, set as the sections get their redesigns. */
 export const MOTION: Record<string, Motion> = {
   // the bird in the middle sways; the four stages orbit it once every 24s
@@ -113,6 +121,7 @@ export const AMBIENT: Record<string, Ambient> = {
   lock: 'motes',
   road: 'rush',
   heart: 'rise',
+  ask: 'flock',
 }
 
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
@@ -136,6 +145,7 @@ export function outline(cells: { x: number; y: number }[]): { x: number; y: numb
 
 /** Cells of the shape called `name`, fitted to a `size`-cell square. */
 export function buildShape(name: string, size: number, logo: HTMLImageElement | null): Cell[] {
+  if (SHAPES[name]) return SHAPES[name].build(size)
   switch (name) {
     case 'bird': {
       if (!logo) return []
