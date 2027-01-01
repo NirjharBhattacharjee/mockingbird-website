@@ -93,6 +93,10 @@
   }
   .track-names label { padding-inline: 0.25rem; }
 }
+/* a phone with very large text */
+@media (max-width: 15em) {
+  .track-names { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- what you do by hand, up close ---------- */
 .hand-jobs {
