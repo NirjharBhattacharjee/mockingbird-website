@@ -2,19 +2,15 @@
 //
 //   bun run export
 //
-// It asks the app itself for everything: every page in app/pages.ts, then whatever
-// those pages link to or load. So a new page needs nothing here. The layout is the
-// one GitHub Pages answers without a redirect: /docs/tools is docs/tools.html.
+// What there is to write, crawl.ts finds out by itself. The layout is the one GitHub
+// Pages answers without a redirect: /docs/tools is docs/tools.html.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
-import { movedPaths } from '../app/docs-moved.ts'
-import { SITE_URL, sitePages } from '../app/pages.ts'
-import { router } from '../app/router.ts'
-import { routes } from '../app/routes.ts'
+import { SITE_URL } from '../app/pages.ts'
+import { ask, crawl } from './crawl.ts'
 
 const OUT = 'dist'
-const ask = (path: string) => router.fetch(new Request(SITE_URL + path))
 
 function write(path: string, body: string | Uint8Array) {
   let file = join(OUT, decodeURIComponent(path))
@@ -40,49 +36,33 @@ function redirectPage(to: string) {
 `
 }
 
-/** The site's own addresses a page or a script mentions, without ?v=, # or a slash at the end. */
-function mentioned(text: string, from: string): string[] {
-  let found = [
-    ...[...text.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)].map(([, address]) => address),
-    ...[...text.matchAll(/\ssrcset="([^"]+)"/gi)].flatMap(([, set]) => set.split(',').map((one) => one.trim().split(/\s/)[0])),
-    ...(text.match(/\/assets\/[^"'`\s]+\.@[\w-]+\.\w+(?=["'`])/g) ?? []),
-  ]
-  return found.map((address) => new URL(address, SITE_URL + from)).filter((url) => url.origin === SITE_URL).map((url) => url.pathname.replace(/(.)\/$/, '$1'))
-}
-
 if (!existsSync('public/styles.css')) throw new Error('public/styles.css is missing. Run: bun run css')
 rmSync(OUT, { recursive: true, force: true })
 cpSync('public', OUT, { recursive: true, filter: (file) => basename(file) !== '.DS_Store' })
 
-// the routes without a * in them (robots, the sitemap...) are addresses already
-const plain = Object.values(routes).map((route) => String(route.pattern)).filter((path) => !/[*:(]/.test(path) && path !== routes.health.href())
-const queue = new Set([...sitePages(), ...plain, ...movedPaths().map((path) => routes.docs.href({ path }))])
+/** Whether public/ had it, so it's there already. */
+function copied(path: string): boolean {
+  let file = join(OUT, decodeURIComponent(path))
+  return path !== '/' && existsSync(file) && statSync(file).isFile()
+}
+
 const missing: string[] = []
 let pages = 0
 let moved = 0
-// a Set hands out what's added to it while it's being walked
-for (let path of queue) {
-  if (path !== '/' && existsSync(join(OUT, decodeURIComponent(path))) && statSync(join(OUT, decodeURIComponent(path))).isFile()) continue
-  let response = await ask(path)
+for await (let { path, response, text } of crawl(copied)) {
   let to = response.headers.get('Location')
   let isPage = to || response.headers.get('Content-Type')?.startsWith('text/html')
   if (!to && !response.ok) {
     missing.push(`${path} answers ${response.status}`)
     continue
   }
-  if (to) moved++
-  else if (isPage) pages++
-
   if (!to && !isPage) {
-    let isScript = response.headers.get('Content-Type')?.includes('javascript')
-    let body = isScript ? await response.text() : new Uint8Array(await response.arrayBuffer())
-    if (typeof body === 'string') for (let address of mentioned(body, path)) queue.add(address)
-    write(/\.tsx?$/.test(path) ? `${path}.js` : path, typeof body === 'string' ? scriptNames(body) : body)
+    write(/\.tsx?$/.test(path) ? `${path}.js` : path, text === undefined ? new Uint8Array(await response.arrayBuffer()) : scriptNames(text))
     continue
   }
-  let html = to ? redirectPage(to) : await response.text()
-  if (!to) for (let address of mentioned(html, path)) queue.add(address)
-  write(path === '/' ? '/index.html' : `${path}.html`, scriptNames(html))
+  if (to) moved++
+  else pages++
+  write(path === '/' ? '/index.html' : `${path}.html`, scriptNames(to ? redirectPage(to) : text!))
   // and with a slash at the end, which the app sends to the address without one
   if (path !== '/') write(`${path}/index.html`, redirectPage(to ?? path))
 }
