@@ -1,1 +1,84 @@
-/* #fly: app/actions/home/fly.tsx */
+/* fly: app/actions/home/fly.tsx */
+.section-fly {
+  position: relative;
+  z-index: 10;
+  /* the browser would scroll back to make up for the words leaving */
+  overflow-anchor: none;
+  /* take-off scrolls here: the road has to fill the screen, under the nav too */
+  scroll-margin-top: calc(var(--nav-room) * -1);
+}
+.fly-stage {
+  height: 100svh;
+}
+.fly-words {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  height: 40svh;
+  padding-block: 6.5rem 1.5rem;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.fly-words .section-title {
+  max-width: none;
+}
+.fly-words .section-lede {
+  margin-top: 0.75rem;
+}
+.fly-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.25rem;
+}
+.fly-start p {
+  color: var(--subtext1);
+  font-size: 14px;
+}
+.fly-touch {
+  display: none;
+}
+@media (hover: none) {
+  .fly-keys,
+  .fly-esc {
+    display: none;
+  }
+  .fly-touch {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .fly-words {
+    padding-block: 6rem 0.5rem;
+  }
+  .fly-words .section-title {
+    font-size: clamp(1.625rem, 8.4vw, 2.25rem);
+  }
+  .fly-words .section-lede {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .fly-start {
+    margin-top: 0.75rem;
+  }
+}
+/* a screen too low for words in its sky (a phone on its side): they come first */
+@media (max-height: 699px) {
+  .fly-words {
+    position: static;
+    height: auto;
+    padding-block: 7rem 2rem;
+  }
+  .section-fly {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+}
+/* gone, not hidden: where the words come first, the road moves up to fill the screen */
+html[data-flying] .fly-words {
+  display: none;
+}
