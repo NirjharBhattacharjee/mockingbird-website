@@ -30,7 +30,7 @@ Put my name and "Product designer" in the lower left for the first 5 seconds. Si
 - **The readout:** it's a small battery and percentage in the same green dots as the robot's own display. It starts at 0, matches the 2% on its chest, jumps with each letter, sticks at 99% in the blackout, and reaches 100% on the final hit.
 ```
 
-You can [see the code and the frames it makes on the front page](/#motion).
+You can [press parts of the code and see what they do on the front page](/#motion). [All of it](#all-of-its-code) is further down.
 
 ## How it went
 
@@ -62,6 +62,10 @@ Same title, but in our font, ~/Fonts/Brand.ttf, and in blue.
 - Fast flashes are hard on the eyes, and can be dangerous for some people. Ask your agent to keep them soft.
 - You're asked to say yes to the titles before the full video is made.
 - Play it once with the sound on. Your agent checks stills, not movement.
+
+## All of its code
+
+[The page the agent wrote for the title](/media/code/charge-title.txt), word for word: 248 lines. `m.draw` in it draws the title as it looks at one moment, in seconds. mockingbird calls it for every frame of the video, and films what it draws.
 
 ## Next
 

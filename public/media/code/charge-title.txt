@@ -1,0 +1,248 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- CHARGE opening title: type, readout, shake and flashes over the cut. Times are seconds into the video; 1920x804 units. -->
+<html lang="en">
+  <body style="margin: 0">
+    <script>
+      const m = mockingbird;
+      m.drawVideo = true;
+      const W = 1920, H = 804, S = m.width / W;
+      const mk = () => Object.assign(document.createElement("canvas"), { width: m.width, height: m.height });
+      const c = document.body.appendChild(mk());
+      const ctx = c.getContext("2d");
+      const layer = mk(), L = layer.getContext("2d");
+
+      const WORD = [..."CHARGE"];
+      const LAND = [2, 3, 4, 5, 5.5, 6]; // each letter lands on a cut
+      const FLASHES = [6.5, 6.75, 7, 7.25]; // the whole word, a cut each
+      const DARK = 7.5, FINAL = 8, END = 12;
+      const HITS = [...LAND.map((t) => [t, 1]), ...FLASHES.map((t) => [t, 0.6]), [FINAL, 2]];
+      const POWER = [[0.5, 0], [1.3, 2], [2, 3], [2.3, 14], [3, 18], [3.3, 30], [4, 35], [4.3, 47], [5, 52], [5.2, 62], [5.5, 66], [5.7, 76], [6, 79], [6.2, 87], [6.5, 90], [7.5, 99], [7.99, 99], [8, 100]];
+
+      const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const curve = (pts, t) => {
+        if (t <= pts[0][0]) return pts[0][1];
+        for (let i = 1; i < pts.length; i++) if (t < pts[i][0]) { const [a, v] = pts[i - 1], [b, w] = pts[i]; return v + ((w - v) * (t - a)) / (b - a); }
+        return pts.at(-1)[1];
+      };
+      // Metal cooling: white-hot on the hit, then orange, then ember.
+      const HEAT = [[0, [255, 246, 222]], [0.12, [255, 205, 128]], [0.4, [255, 132, 44]], [1.1, [232, 84, 24]], [2.5, [214, 70, 20]]];
+      const heat = (age) => `rgb(${[0, 1, 2].map((k) => Math.round(curve(HEAT.map(([t, v]) => [t, v[k]]), age)))})`;
+
+      // ---- type: Anton, each glyph measured once, the word fitted to a box
+      let glyphs, wordW, cap;
+      const measure = () => {
+        ctx.font = "1000px Anton";
+        let x = 0;
+        glyphs = WORD.map((ch) => { const b = ctx.measureText(ch), left = -b.actualBoundingBoxLeft, w = b.actualBoundingBoxRight - left; const g = { ch, x: x - left, mid: x + w / 2 }; x += w + 38; return g; });
+        wordW = x - 38;
+        cap = ctx.measureText("H").actualBoundingBoxAscent;
+      };
+      const letter = (g, i, { x, y, w, h }, mode = "fill") => {
+        g.save();
+        g.translate(x, y + h);
+        g.scale(w / wordW, h / cap);
+        g.font = "1000px Anton";
+        if (mode === "fill") g.fillText(WORD[i], glyphs[i].x, 0);
+        else { g.lineWidth = (2.5 * wordW) / w; g.strokeText(WORD[i], glyphs[i].x, 0); }
+        g.restore();
+      };
+
+      // Scuffs, as on stencilled steel: scratched out of the type.
+      const worn = mk();
+      {
+        const g = worn.getContext("2d");
+        g.scale(S, S);
+        for (let i = 0; i < 2600; i++) { g.globalAlpha = 0.25 + 0.6 * hash(i + 0.1); const r = 0.5 + 2.4 * hash(i + 0.2) ** 6 * 2; g.fillRect(W * hash(i + 0.3), H * hash(i + 0.4), r * 1.6, r); }
+        for (let i = 0; i < 90; i++) { g.globalAlpha = 0.15 + 0.4 * hash(i + 0.5); g.lineWidth = 0.6 + hash(i + 0.6); const x = W * hash(i + 0.7), y = H * hash(i + 0.8), l = 30 + 150 * hash(i + 0.9); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * (0.25 + 0.2 * hash(i))); g.stroke(); }
+      }
+      const fresh = () => { L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = "source-over"; L.globalAlpha = 1; L.clearRect(0, 0, m.width, m.height); L.setTransform(S, 0, 0, S, 0, 0); };
+      const wear = () => { L.save(); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = "destination-out"; L.drawImage(worn, 0, 0); L.restore(); };
+      const put = (alpha = 1, glow = 0, colour = "#ff6a1e") => {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = alpha;
+        if (glow) { ctx.shadowBlur = glow * S; ctx.shadowColor = colour; }
+        ctx.drawImage(layer, 0, 0);
+        ctx.restore();
+      };
+
+      // ---- readout: the same 5x7 dots as the display on the robot's chest
+      const DOTS = { 0: "01110 10001 10001 10001 10001 10001 01110", 1: "00100 01100 00100 00100 00100 00100 01110", 2: "01110 10001 00001 00110 01000 10000 11111", 3: "01110 10001 00001 00110 00001 10001 01110", 4: "00010 00110 01010 10010 11111 00010 00010", 5: "11111 10000 11110 00001 00001 10001 01110", 6: "01110 10000 11110 10001 10001 10001 01110", 7: "11111 00001 00010 00100 00100 01000 01000", 8: "01110 10001 10001 01110 10001 10001 01110", 9: "01110 10001 10001 01111 00001 00001 01110", "%": "11001 11001 00010 00100 01000 10011 10011" };
+      const readout = (x, y, t, p = DOT) => {
+        const power = Math.floor(curve(POWER, t) + 1e-6);
+        const dot = (col, row, a = 1) => { ctx.globalAlpha = on * a; ctx.beginPath(); ctx.arc(x + (col + 0.5) * p, y + (row + 0.5) * p, p * 0.4, 0, 7); ctx.fill(); };
+        // Flickers on, then holds.
+        const on = t < 0.5 ? 0 : t < 1 ? (hash(Math.floor(t * 24)) > 0.45 ? 1 : 0.15) : 1;
+        ctx.save();
+        ctx.fillStyle = "#8ff5cf";
+        ctx.shadowColor = "#25d79a";
+        ctx.shadowBlur = 9 * S;
+        const N = 34; // battery, 34 dots wide
+        for (let i = 0; i < N; i++) { dot(i, 0); dot(i, 6); }
+        for (let r = 1; r < 6; r++) { dot(0, r); dot(N - 1, r); }
+        for (let r = 2; r < 5; r++) dot(N, r);
+        const cells = N - 4;
+        for (let i = 0; i < cells; i++) for (let r = 2; r < 5; r++) dot(i + 2, r, i < Math.ceil((power / 100) * cells) ? 1 : 0.1);
+        [...`${power}%`].forEach((ch, k) => DOTS[ch].split(" ").forEach((row, r) => [...row].forEach((b, i) => b === "1" && dot(N + 4 + k * 6 + i, r))));
+        ctx.restore();
+      };
+
+      // ---- sparks off a hit at (x, y), falling
+      const sparks = (age, seed, x0, y0, spread, n) => {
+        if (age < 0 || age > 1.3) return;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        for (let i = 0; i < n; i++) {
+          const q = (k) => hash(seed * 97 + i * 7.3 + k);
+          const life = 0.35 + 0.9 * q(1);
+          if (age > life) continue;
+          const a = -Math.PI * (0.08 + 0.84 * q(2)), v = 260 + 1100 * q(3) ** 2;
+          const at = (u) => [x0 + (q(4) - 0.5) * spread + Math.cos(a) * v * u * (1 - 0.3 * u), y0 + Math.sin(a) * v * u + 950 * u * u];
+          const [x, y] = at(age), [px, py] = at(Math.max(0, age - 0.022));
+          ctx.globalAlpha = (1 - age / life) ** 0.7;
+          ctx.strokeStyle = heat(age * 1.2);
+          ctx.lineWidth = 1.2 + 2.6 * q(5);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      // The head's right side in the last shot, in source pixels at 157.2 s of the film; it drifts 24 px a second.
+      const HEAD = [[1000, 400], [1060, 250], [1180, 185], [1360, 180], [1480, 245], [1565, 340], [1622, 440], [1658, 518], [1688, 560], [1700, 700], [1703, 850], [1677, 970], [1652, 1050], [1632, 1150], [1626, 1222], [1588, 1236], [1590, 1608], [900, 1608]];
+      const FILM = 154.6; // the film's time at FINAL
+      const DOT = 7.4; // the readout's dot pitch
+      const big = { x: 40, y: 36, w: W - 80, h: 628 }; // the build: full width
+      const tail = { x: 834, y: 170, w: 1018, h: 400 }; // the last frame: behind the head
+
+      m.ready = document.fonts.load("10px Anton").then(() => {
+        measure();
+        m.draw = (t) => {
+          const last = HITS.findLast(([h]) => t >= h - 1e-4);
+          const age = last ? t - last[0] : 9, force = last ? last[1] : 0;
+          const kick = force * Math.exp(-age * 9);
+          const f = Math.round(t * 24);
+          const sx = (hash(f) - 0.5) * 34 * kick, sy = (hash(f + 50) - 0.5) * 40 * kick;
+          const push = t >= FINAL ? 1 + 0.045 * ((t - FINAL) / 4) : 1;
+          const zoom = (1.02 + 0.05 * kick) * push;
+          const ox = t >= FINAL ? 640 : W / 2, oy = H / 2;
+          const view = () => { ctx.translate(ox + sx, oy + sy); ctx.scale(zoom, zoom); ctx.translate(-ox, -oy); };
+          const video = () => { ctx.save(); view(); ctx.drawImage(m.video, 0, 0, W, H); ctx.restore(); };
+
+          ctx.setTransform(S, 0, 0, S, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#050302";
+          ctx.fillRect(0, 0, W, H);
+
+          const flash = FLASHES.findLastIndex((h) => t >= h - 1e-4);
+          if (t < DARK || t >= FINAL - 1e-4) video();
+
+          if (t >= LAND[0] - 0.13 && t < FLASHES[0] - 1e-4) {
+            // A dark floor for the readout.
+            const g = ctx.createLinearGradient(0, H * 0.72, 0, H);
+            g.addColorStop(0, "rgba(5,3,2,0)"); g.addColorStop(0.55, "rgba(5,3,2,.82)");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            LAND.forEach((at, i) => {
+              const a = t - at;
+              if (a < -0.13) return;
+              fresh();
+              const box = { ...big, x: big.x + sx * 0.5, y: big.y + sy * 0.5 };
+              if (a < -1e-4) {
+                // Three frames of fall, smeared, alternately from above and below.
+                const from = i % 2 ? 900 : -900;
+                L.fillStyle = heat(0.2);
+                L.globalAlpha = 0.16;
+                for (let k = 0; k < 10; k++) { const p = clamp(1 + (a - (k / 10) * (0.5 / 24)) / 0.13); letter(L, i, { ...box, y: box.y + from * (1 - p ** 2) }); }
+                return put();
+              }
+              // Lands solid, cools to an outline with the picture showing through.
+              const solid = curve([[0, 1], [0.22, 1], [0.5, 0.26], [0.95, 0.05]], a);
+              L.fillStyle = L.strokeStyle = heat(a);
+              L.globalAlpha = solid; letter(L, i, box);
+              L.globalAlpha = 0.95; letter(L, i, box, "stroke");
+              wear();
+              put(1, 46 * Math.exp(-a * 3));
+            });
+            LAND.forEach((at, i) => sparks(t - at, i + 1, big.x + (glyphs[i].mid / wordW) * big.w, big.y + (i % 2 ? 40 : big.h), 260, 46));
+          }
+
+          if (flash >= 0 && t < DARK - 1e-4) {
+            const a = t - FLASHES[flash], grow = 1 + a * 0.5;
+            const box = (s, dx = 0) => ({ x: W / 2 + dx - (big.w * s * grow) / 2, y: big.y + big.h / 2 - (big.h * s * grow) / 2 - (s > 1 ? 40 : 0), w: big.w * s * grow, h: big.h * s * grow });
+            fresh();
+            if (flash % 2) {
+              // Solid and white-hot over the picture.
+              L.fillStyle = heat(0.08 + a);
+              WORD.forEach((_, i) => letter(L, i, box(flash === 3 ? 1.08 : 0.96)));
+              wear(); put(1, 50);
+            } else {
+              // The picture inside the type.
+              L.fillStyle = "#050302"; L.fillRect(0, 0, W, H);
+              L.globalCompositeOperation = "destination-out";
+              WORD.forEach((_, i) => letter(L, i, box(flash ? 1.16 : 1)));
+              L.globalCompositeOperation = "source-over";
+              put();
+              fresh(); L.strokeStyle = heat(a + 0.3);
+              WORD.forEach((_, i) => letter(L, i, box(flash ? 1.16 : 1), "stroke"));
+              put(1, 20);
+            }
+          }
+
+          if (t >= DARK - 1e-4 && t < FINAL - 1e-4) {
+            // Held breath: the word nearly out, one letter at a time catching.
+            const p = (t - DARK) / (FINAL - DARK);
+            fresh();
+            WORD.forEach((_, i) => { L.strokeStyle = heat(1.5); L.globalAlpha = hash(f * 3 + i) > 0.72 - 0.4 * p ? 0.9 : 0.16; letter(L, i, { ...big, x: big.x + 20 * p, w: big.w - 40 * p }, "stroke"); });
+            put(1, 24);
+          }
+
+          if (t >= FINAL - 1e-4) {
+            const a = t - FINAL;
+            // Warm light from the word onto the wall behind it.
+            const g = ctx.createRadialGradient(1330, 370, 40, 1330, 370, 820);
+            g.addColorStop(0, `rgba(255,110,30,${0.2 + 0.5 * Math.exp(-a * 4)})`); g.addColorStop(1, "rgba(255,90,20,0)");
+            fresh();
+            L.fillStyle = g; L.fillRect(0, 0, W, H);
+            const s = (1 + 0.15 * Math.exp(-a * 9)) * (1 + 0.006 * a), cx = tail.x + tail.w / 2, cy = tail.y + tail.h / 2;
+            const box = { x: cx - (tail.w * s) / 2 + sx, y: cy - (tail.h * s) / 2 + sy, w: tail.w * s, h: tail.h * s };
+            const cut = (soft = 7) => {
+              // The robot's head stays in front.
+              const drift = 24 * (Math.min(FILM + a, 157.6) - 157.2);
+              L.save();
+              L.translate(ox + sx, oy + sy); L.scale(zoom, zoom); L.translate(-ox, -oy);
+              L.globalCompositeOperation = "destination-out"; L.globalAlpha = 1;
+              L.shadowColor = "#000"; L.shadowBlur = soft * S; L.fillStyle = "#000";
+              // Only the soft shadow lands in the frame; the shape itself is drawn off to the side.
+              L.shadowOffsetX = 2 * m.width; L.translate((-2 * W) / zoom, 0);
+              L.beginPath(); HEAD.forEach(([x, y], i) => L[i ? "lineTo" : "moveTo"]((x + drift) / 2, y / 2)); L.closePath(); L.fill();
+              L.restore();
+            };
+            cut(110);
+            ctx.globalCompositeOperation = "lighter"; put(); ctx.globalCompositeOperation = "source-over";
+            fresh();
+            // A breath of heat travels along the letters while the word holds.
+            WORD.forEach((_, i) => { const pulse = Math.exp(-(((a - 1.5 - i * 0.12) / 0.16) ** 2)); L.fillStyle = heat(Math.max(0.1, Math.min(a, 1.4) * (1 - 0.75 * pulse))); if (a < 0.1) L.fillStyle = heat(a); letter(L, i, box); });
+            wear();
+            L.shadowBlur = 0;
+            cut();
+            put(1, 18 + 60 * Math.exp(-a * 3));
+            sparks(a, 20, 1330, 560, 1000, 150);
+            sparks(a - 0.08, 21, 1330, 190, 1000, 70);
+          }
+
+          // Flash on each hit.
+          if (kick > 0.02 && force !== 0.6) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = clamp(0.16 * force * Math.exp(-age * 16)); ctx.fillStyle = "#ff9a4a"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
+
+          // Readout: one place for the build, tucked under the word at the end.
+          if (t >= FINAL + 0.12) readout(tail.x + tail.w - 61 * DOT, 628, t); else if (t < FINAL - 1e-4) readout(44, 712, t);
+
+          // Up from black, and out to it.
+          const black = Math.max(1 - t / 0.7, (t - (END - 0.65)) / 0.58);
+          if (black > 0) { ctx.globalAlpha = clamp(black); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+        };
+      });
+    </script>
+  </body>
+</html>
