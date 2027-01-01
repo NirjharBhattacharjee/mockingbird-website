@@ -1,0 +1,158 @@
+/* The home page's own timeline: app/ui/dock.tsx. The small one under a film
+   (film.css) is its sibling. */
+html:has(.dock) {
+  --dock: 2.75rem;
+  /* what you tab or jump to never ends up under it */
+  scroll-padding-bottom: calc(var(--dock) + 1.5rem);
+}
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  height: calc(var(--dock) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--surface0);
+  background: var(--mantle);
+  translate: 0 110%;
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+/* a keyboard finds it on the first screen too */
+.dock:is([data-up], :focus-within) {
+  translate: none;
+}
+html:not(.js) .dock,
+html[data-flying] .dock {
+  display: none;
+}
+
+.dock-time {
+  align-self: center;
+  width: 27ch;
+  padding-inline: 1rem;
+  box-sizing: content-box;
+  color: var(--subtext1);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  contain: strict;
+  height: 1.65em;
+}
+.dock-time b {
+  color: var(--text);
+}
+
+/* the tracks' own ground is darker than the panel round them, as in the editor */
+.dock-track {
+  position: relative;
+  flex: 1;
+  margin-right: 1rem;
+  border-inline: 1px solid var(--surface0);
+  background: var(--crust);
+}
+.dock-clip {
+  position: absolute;
+  inset-block: 8px 5px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+}
+/* its face, a hair narrower than the clip so there's a cut between two */
+.dock-clip span {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100%;
+  margin-right: 2px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--hue), var(--crust) 45%);
+  background: color-mix(in oklab, var(--hue), var(--crust) 78%);
+  box-shadow: inset 0 5px 0 color-mix(in oklab, var(--hue), var(--crust) 60%);
+}
+/* Only the clip you're in says its name, and only if it fits. The name stands
+   after a sliver as tall as the clip: without room for both on one line it
+   drops to the next, out of sight. */
+.dock-clip span::before {
+  content: "";
+  width: 1px;
+  height: 100%;
+}
+.dock-clip b {
+  padding: 11px 5px 0;
+  white-space: nowrap;
+}
+.dock-clip:not([aria-current]) b {
+  opacity: 0;
+}
+.dock-clip:hover span {
+  background: color-mix(in oklab, var(--hue), var(--crust) 62%);
+}
+.dock-clip[aria-current] span {
+  border-color: var(--hue);
+  background: color-mix(in oklab, var(--hue), var(--crust) 62%);
+  box-shadow: inset 0 5px 0 var(--hue);
+}
+.dock-clip:focus-visible {
+  outline-offset: -1px;
+  z-index: 1;
+}
+/* the name of the one you point at, over it */
+.dock-clip:is(:hover, :focus-visible)::after {
+  content: attr(data-name) / "";
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--surface0);
+  border-top: 3px solid var(--hue);
+  background: var(--crust);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dock-clip:nth-last-of-type(-n + 3)::after {
+  right: 0;
+  left: auto;
+}
+
+.dock-head {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+.dock-head::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--red);
+}
+.dock-head::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 12px;
+  height: 8px;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 75% 50%, 75% 75%, 58% 75%, 58% 100%, 42% 100%, 42% 75%, 25% 75%, 25% 50%, 0 50%);
+}
+
+/* a narrow screen keeps the room for the track */
+@media (max-width: 899px) {
+  .dock-time {
+    width: 11ch;
+  }
+  .dock-time span {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .dock-time {
+    display: none;
+  }
+  .dock-track {
+    margin-inline: 0.5rem;
+  }
+}

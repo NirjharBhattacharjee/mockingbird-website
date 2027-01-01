@@ -1,3 +1,4 @@
+import { Dock } from '../../ui/dock.tsx'
 import { Footer, Nav } from '../../ui/layout.tsx'
 import { Document } from '../document.tsx'
 import { Pictures } from '../public/pictures.tsx'
@@ -40,6 +41,7 @@ export function HomePage() {
         <Involved />
         <Fly />
       </main>
+      <Dock />
       <Footer />
       <Pictures />
     </Document>

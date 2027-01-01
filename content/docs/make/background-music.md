@@ -24,6 +24,10 @@ Two pieces, 30 seconds each:
 
 ![Calm and even, or one that grows](shot:doc-music-two)
 
+![Ambient: slow pads, no drums](sound:make-music-ambient)
+
+![Lo-fi: it starts small and builds](sound:make-music-lofi)
+
 The second came from this:
 
 ```call
@@ -45,6 +49,10 @@ This is where music goes wrong most often: it's too loud. So we put a calm piece
 | at 15% | 11.4 dB under the voice |
 | at 5% | 14.6 dB under the voice |
 | none at all | 15.3 dB under the voice |
+
+![At 15%: you clearly hear it between the sentences](sound:make-music-under-15)
+
+![At 5%: barely there](sound:make-music-under-5)
 
 The last row is the sound the recording already has between its sentences. At 5% the music almost disappears into it, and at 15% you clearly hear it. Numbers like these tell your agent which way to go. Your ears decide.
 
