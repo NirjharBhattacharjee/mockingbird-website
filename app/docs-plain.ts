@@ -7,6 +7,7 @@ import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
 import { rewriteHref } from './docs-markdown.ts'
 import { DOC_GROUPS, type DocPage, docPages, toolAsk, toolHref } from './docs.ts'
 import { film, filmNames, filmUrl } from './films.ts'
+import { type Guide, guides } from './guides.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
 import { colourSoon, editorSoon, whatsOut } from './release.ts'
@@ -86,13 +87,16 @@ const text = (markdown: string, file: string) =>
     })
 
 /** A page as Markdown that reads well on its own, with full addresses. */
-export function plainPage({ title, description, body, file }: DocPage): string {
+export function plainPage({ title, description, body, file }: Pick<DocPage, 'title' | 'description' | 'body' | 'file'>): string {
   // a block between ``` is taken as it is, and nothing in it is changed
   let parts = body.split(/^```([^\n`]*)\n([\s\S]*?)\n```$/m)
   let out = ''
   for (let i = 0; i < parts.length; i += 3) out += text(parts[i], file) + (i + 1 < parts.length ? block(parts[i + 1].trim(), parts[i + 2]) : '')
   return `# ${title}\n\n> ${description}\n\n${out.trim()}\n`
 }
+
+/** One of the pages that answer a question (app/guides.ts), the same way. */
+export const plainGuide = ({ title, answer, body }: Guide) => plainPage({ title, description: answer, body, file: 'index.md' })
 
 const about = () => `# mockingbird
 
@@ -107,9 +111,10 @@ export function llms(): string {
     let pages = docPages().filter((page) => page.group === group)
     return `## ${name}\n\n${pages.map((page) => `- [${page.title}](${pageUrl(plainHref(page.href))}): ${page.description}`).join('\n')}\n`
   })
-  return [about(), `All of these pages in one file: ${pageUrl('/llms-full.txt')}\n`, ...groups].join('\n')
+  let answers = guides().map((guide) => `- [${guide.title}](${pageUrl(`${guide.path}.md`)}): ${guide.description}`)
+  return [about(), `## Questions people ask\n\n${answers.join('\n')}\n`, `All of these pages in one file: ${pageUrl('/llms-full.txt')}\n`, ...groups].join('\n')
 }
 
 /** /llms-full.txt: every page, one after another. */
 export const llmsFull = () =>
-  [about(), ...docPages().map((page) => `Address: ${pageUrl(page.href)}\n\n${plainPage(page)}`)].join('\n---\n\n')
+  [about(), ...guides().map((guide) => `Address: ${pageUrl(guide.path)}\n\n${plainGuide(guide)}`), ...docPages().map((page) => `Address: ${pageUrl(page.href)}\n\n${plainPage(page)}`)].join('\n---\n\n')
