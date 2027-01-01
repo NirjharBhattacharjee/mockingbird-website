@@ -1,249 +1,181 @@
-/* #hands: app/actions/home/hands.tsx */
-
-/* ---------- the timeline and its tracks: app/ui/tracks.tsx ---------- */
-
-/* Where each track is in the picture, which is 692 px tall. --from and --to
-   are its top and bottom there, --track is its colour in the editor. */
-.track-v2, .tracks:has(#track-v2:checked) { --from: 187; --to: 261; --track: var(--peach); }
-.track-v1, .tracks:has(#track-v1:checked) { --from: 261; --to: 367; --track: var(--blue); }
-.track-a1, .tracks:has(#track-a1:checked) { --from: 367; --to: 481; --track: var(--teal); }
-.track-a2, .tracks:has(#track-a2:checked) { --from: 481; --to: 637; --track: var(--green); }
-.track-c1, .tracks:has(#track-c1:checked) { --from: 637; --to: 687; --track: var(--mauve); }
-
-.track-names {
-  display: flex;
-  min-inline-size: 0;
-  margin: 0 0 1rem -1.1rem;
-  border: 0;
-  padding: 0;
-}
-.track-names label {
+/* #hands: app/actions/home/hands.tsx. One big window: the film and the words
+   beside it on top, the editor's bottom panel under them. The recordings are
+   made in that shape (scripts/recording.ts), with room left for the words, and
+   the tabs lie over the tabs in them. */
+.hand-window {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.6ch;
-  min-height: 48px;
-  padding-inline: 1.1rem;
-  border-bottom: 3px solid transparent;
-  color: var(--subtext1);
-  font-size: 1rem;
-  cursor: pointer;
+  container-type: inline-size;
 }
-.track-names label:hover { color: var(--text); }
-.track-names label:has(:checked) {
-  border-color: var(--track, var(--hue));
-  color: var(--text);
-  font-weight: 700;
-}
-.track-names label:has(:focus-visible) {
-  outline: 2px solid var(--sky);
-  outline-offset: -2px;
-}
-
-.track-picture {
-  position: relative;
-  overflow: hidden;
-}
-/* the picked track stays lit: everything around it is its shadow */
-.track-light,
-.track-row {
+.hand-frame { aspect-ratio: 400 / 408; }
+.hand-timeline .hand-frame { aspect-ratio: 400 / 564; }
+.hand-frame video {
   position: absolute;
-  inset-inline: 0;
-  top: calc(var(--from, 0) / 692 * 100%);
-  height: calc((var(--to, 692) - var(--from, 0)) / 692 * 100%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0;
 }
-.track-light {
-  pointer-events: none;
-  box-shadow: 0 0 0 1400px color-mix(in oklab, var(--crust), transparent 24%);
-  transition: top 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), height 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.track-row { cursor: pointer; }
-.track-row:hover { box-shadow: inset 3px 0 0 var(--track); }
+[data-shown] .hand-frame video { opacity: 1; }
 
-.track-words {
-  max-width: 62ch;
-  min-height: 6.2em;
-  margin-top: 1.25rem;
-  color: var(--text);
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-.track-words p { display: none; }
-.tracks:has(#track-all:checked) [data-track="all"],
-.tracks:has(#track-v2:checked) [data-track="v2"],
-.tracks:has(#track-v1:checked) [data-track="v1"],
-.tracks:has(#track-a1:checked) [data-track="a1"],
-.tracks:has(#track-a2:checked) [data-track="a2"],
-.tracks:has(#track-c1:checked) [data-track="c1"] {
-  display: block;
-}
-.section-hands .film-credit { color: var(--subtext1); }
-
-@media (max-width: 1023px) {
-  .track-names {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 767px) {
-  .track-names {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-left: 0;
-  }
-  .track-names label { padding-inline: 0.25rem; }
-}
-/* a phone with very large text */
-@media (max-width: 15em) {
-  .track-names { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ---------- what you do by hand, up close ---------- */
-.hand-jobs {
-  display: grid;
-  gap: clamp(2.5rem, 7vh, 4rem);
-  margin-top: clamp(4rem, 10vh, 6rem);
-}
-.hand-jobs li {
-  display: grid;
-  align-items: center;
-  gap: 1rem 3.5rem;
-}
-.hand-jobs h3 {
-  color: var(--text);
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-.hand-jobs p {
-  max-width: 46ch;
-  margin-top: 0.6rem;
-  color: var(--subtext1);
-  text-wrap: pretty;
-}
-.hand-jobs + .film-credit { margin-top: 1rem; }
-
-.hand-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem 3rem;
-  margin-top: clamp(3rem, 8vh, 5rem);
-}
-.hand-keys > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.9rem;
-}
-.hand-keys dt {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.hand-keys kbd {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding-inline: 0.8rem;
-  font-size: 1rem;
-}
-.hand-keys dd { color: var(--subtext1); }
-.hand-safe {
-  margin-top: 1.5rem;
-  color: var(--text);
-}
-
-@media (min-width: 1024px) {
-  .hand-jobs li { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
-}
-/* a phone gets the part that matters, big enough to read */
-@media (max-width: 767px) {
-  .hand-jobs .picture-frame { aspect-ratio: 2 / 1 !important; }
-  .hand-jobs img { object-position: 0 50%; }
-  .hand-trim img { object-position: 61% 50%; }
-  /* wide enough for the longest of the sentences */
-  .hand-words .picture-frame { aspect-ratio: 2.66 / 1 !important; }
-}
-.hand-keys kbd { white-space: nowrap; }
-.tracks .film-credit { margin-top: 0.75rem; }
-
-/* ---------- the colour pages, and Match ---------- */
-.grade-pages { margin-top: clamp(4rem, 10vh, 6rem); }
-
-/* the tabs are the app's own row of tabs, in its place over the picture */
-.grade-pages .tablist {
-  flex-wrap: nowrap;
+/* the tabs, as the editor has them */
+.hand-window .tablist {
   gap: 0;
-  margin-top: 1.5rem;
+  flex-wrap: nowrap;
   background: var(--mantle);
 }
-.grade-pages .tablist label {
+.hand-window .tablist label {
   display: grid;
+  flex: 1 1 auto;
   place-items: center;
   min-height: 48px;
   border: 0;
-  border-top: 3px solid transparent;
-  padding: 0 1.5rem 3px;
-  font-size: 0.9375rem;
+  border-top: 2px solid transparent;
+  padding: 0 0.25rem 2px;
+  font-size: max(13px, min(0.875rem, 3.5cqw));
+  letter-spacing: -0.03em;
 }
-.grade-pages .tablist label:has(input:checked) {
-  border-color: var(--hue);
+.hand-window .tablist label:has(:checked) {
+  border-color: var(--mauve);
   background: var(--base);
   color: var(--text);
   font-weight: 700;
 }
-.grade-pages .tablist label:has(input:focus-visible) { outline-offset: -3px; }
-.grade-pages .tabpanel { margin-top: 0; }
-.grade-pages .picture-frame { clip-path: none; }
-.grade-page-words {
-  max-width: 65ch;
-  min-height: 3.3em;
-  margin-block: 1rem 0.5rem;
+.hand-window .tablist label:has(:focus-visible) { outline-offset: -3px; }
+
+.hand { position: relative; }
+.hand-words {
+  position: relative;
+  padding: 1rem 4rem 0 0;
+  color: var(--subtext1);
+}
+.hand-words h3 {
+  color: var(--text);
+  font-size: clamp(1.25rem, 2.3vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.hand-words p {
+  margin-top: 0.5rem;
+  text-wrap: pretty;
+}
+.hand-toggle {
+  position: absolute;
+  top: 1rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--surface0);
+  color: var(--text);
+  cursor: pointer;
+}
+.hand-toggle:hover { background: var(--surface1); }
+.hand-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.hand-toggle[data-playing] svg:first-child,
+.hand-toggle:not([data-playing]) svg:last-child { display: none; }
+
+/* the three things on the timeline: the one that's happening is lit */
+.hand-steps button {
+  display: block;
+  width: 100%;
+  border-left: 4px solid var(--surface1);
+  color: var(--subtext1);
+  text-align: left;
+  cursor: pointer;
+}
+.hand-steps strong {
+  display: block;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+.hand-steps button:hover { border-color: var(--overlay1); }
+.hand-steps [data-on] {
+  border-color: var(--mauve);
+  background: color-mix(in oklab, var(--mauve), transparent 86%);
   color: var(--text);
 }
-@media (max-width: 767px) {
-  .grade-pages .tablist { flex-wrap: wrap; margin-inline: -1rem; }
-  .grade-pages .tablist label {
-    flex: 1 1 auto;
-    padding-inline: 0.25rem;
+html:not(.js) :is(.hand-toggle, .hand-window video) { display: none; }
+html:not(.js) .hand-steps button { cursor: auto; }
+
+.hand-window .film-credit { margin-top: 0.75rem; }
+.hand-window .film-credit + .film-credit { margin-top: 0.25rem; }
+.hand-safe {
+  margin-top: 1rem;
+  color: var(--text);
+}
+
+/* a phone, and anything up to a small laptop: cropped to where things happen */
+@media (max-width: 1023px) {
+  .hand-window { max-width: 28rem; }
+  /* beside the upright film, where the recording leaves room */
+  .hand-timeline .hand-words {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 63%;
+    padding: 0.75rem 0.5rem 0.5rem 0;
+  }
+  .hand-steps { display: grid; gap: 0.375rem; }
+  .hand-steps button {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .hand-steps strong { font-size: 1rem; }
+  .hand-timeline .hand-toggle {
+    /* in the film's own corner: the words need all of theirs */
+    top: 0.5rem;
+    right: calc(-100% + 0.5rem);
   }
 }
 
-/* Match: the still on the left, what it did on the right */
-.grade-match {
-  display: grid;
-  gap: 2rem 3.5rem;
-  margin-top: clamp(4rem, 10vh, 6rem);
-}
-.grade-match .film-credit { margin-top: 0.75rem; }
-.grade-match .picture { margin-top: 1.5rem; }
-.grade-match .compare .picture { margin-top: 0; }
-.grade-closer {
-  margin-top: 1.25rem;
-  color: var(--text);
-  font-weight: 700;
-}
-.grade-closer strong {
-  display: block;
-  color: var(--hue-ink);
-  font-size: clamp(3rem, 6vw, 4.5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
 @media (min-width: 1024px) {
-  .grade-match { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); }
-  .grade-match-words {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 2rem;
+  .hand-frame, .hand-timeline .hand-frame { aspect-ratio: 1376 / 712; }
+  /* exactly over the recorded ones: the panel is 324 down in a picture 1376 wide */
+  .hand-window .tablist {
+    position: absolute;
+    z-index: 1;
+    top: calc(324 / 1376 * 100cqw);
+    left: 0;
+    width: 50%;
+    height: calc(38 / 1376 * 100cqw);
   }
-  .grade-closer {
-    margin-top: auto;
-    padding-top: 1.5rem;
+  .hand-window .tablist label {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding-inline: 1.1rem;
   }
-  /* taller than the film, to stand beside the words: its sides are cropped */
-  .grade-match .compare .picture-frame {
-    aspect-ratio: 5 / 4 !important;
+  .hand-words {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 42.5%;
+    height: 45%;
+    padding: 1.8cqw 1.75rem;
   }
+  .hand-timeline .hand-words { width: 70%; }
+  .hand-words p { max-width: 46ch; }
+  .hand-toggle {
+    top: auto;
+    right: 1.5rem;
+    bottom: 1.25rem;
+  }
+  .hand-steps {
+    display: grid;
+    gap: clamp(0.25rem, 0.8cqw, 0.625rem);
+    max-width: 44rem;
+  }
+  .hand-steps button {
+    padding: clamp(0.2rem, 0.7cqw, 0.55rem) 1rem;
+    line-height: 1.4;
+  }
+  .hand-steps strong { font-size: 1.125rem; }
 }

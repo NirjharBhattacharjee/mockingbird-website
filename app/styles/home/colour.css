@@ -1,6 +1,5 @@
 /* #colour: app/actions/home/colour.tsx */
 @import "../compare.css";
-@import "../wide.css";
 
 /* one line, so the valley starts right under it */
 .section-colour .section-head .section-words.section-words {
