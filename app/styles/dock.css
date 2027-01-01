@@ -18,7 +18,7 @@ html:has(.dock) {
   transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 /* a keyboard finds it on the first screen too */
-.dock:is([data-up], :focus-within) {
+.dock:is([data-up], [data-playing], :focus-within) {
   translate: none;
 }
 html:not(.js) .dock,
@@ -26,10 +26,41 @@ html[data-flying] .dock {
   display: none;
 }
 
+.dock-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  color: var(--subtext1);
+  cursor: pointer;
+}
+.dock-play:hover,
+.dock[data-playing] .dock-play {
+  color: var(--text);
+}
+.dock-play:focus-visible {
+  outline-offset: -4px;
+}
+.dock-play svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  /* a press lands on the button */
+  pointer-events: none;
+}
+.dock[data-playing] .dock-play svg:first-child,
+.dock:not([data-playing]) .dock-play svg:last-child {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-play {
+    display: none;
+  }
+}
+
 .dock-time {
   align-self: center;
   width: 27ch;
-  padding-inline: 1rem;
+  padding-inline: 0.25rem 1rem;
   box-sizing: content-box;
   color: var(--subtext1);
   font-size: 13px;
@@ -166,6 +197,6 @@ html[data-flying] .dock {
     display: none;
   }
   .dock-track {
-    margin-inline: 0.5rem;
+    margin-right: 0.5rem;
   }
 }

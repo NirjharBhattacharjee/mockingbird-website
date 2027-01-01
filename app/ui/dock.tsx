@@ -1,6 +1,7 @@
 import { SECTIONS } from '../actions/home/sections.ts'
 import { DockPlayer } from '../actions/public/dock.tsx'
 import { timecode } from '../actions/public/lib/clock.ts'
+import { Icon } from './film-controls.tsx'
 
 type Vars = Record<string, string>
 
@@ -13,6 +14,10 @@ type Vars = Record<string, string>
 export function Dock() {
   return () => (
     <nav class="dock" aria-label="Sections" aria-keyshortcuts="ArrowUp ArrowDown">
+      <button type="button" class="dock-play" aria-label="Play the page">
+        <Icon name="play" />
+        <Icon name="pause" />
+      </button>
       <p class="dock-time" aria-hidden="true">
         <b data-dock-now="">{timecode(0)}</b>
         <span>
