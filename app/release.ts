@@ -9,6 +9,9 @@ export const RELEASE = {
   tools: 27,
 }
 
+/** What a docs page about the editor says first, until a release has it. Nothing after that. */
+export const editorSoon = RELEASE.editor ? '' : `The editor comes with the next release. Version ${RELEASE.version} doesn’t have it yet.`
+
 /** What someone who installs it today gets, in a sentence or two. */
 export const whatsOut = RELEASE.editor
   ? `Version ${RELEASE.version} is out, with the editor.`
