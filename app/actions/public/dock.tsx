@@ -1,6 +1,7 @@
 import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { timecode } from './lib/clock.ts'
+import { prefersReducedMotion } from './lib/events.ts'
 import { along, clipAt, cut, nextCut, readingTime, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
@@ -18,6 +19,7 @@ const HAS_ARROWS = 'input, select, textarea, video, audio, iframe, [contentedita
 function run(dock: HTMLElement, signal: AbortSignal) {
   let track = dock.querySelector<HTMLElement>('.dock-track')!
   let head = dock.querySelector<HTMLElement>('.dock-head')!
+  let toggle = dock.querySelector<HTMLButtonElement>('.dock-play')!
   let now = dock.querySelector<HTMLElement>('[data-dock-now]')!
   let total = dock.querySelector<HTMLElement>('[data-dock-total]')!
   let links = [...dock.querySelectorAll<HTMLAnchorElement>('.dock-clip')]
@@ -131,6 +133,47 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     { signal },
   )
 
+  // Play: the page rolls by in the time it says, like the credits of a film.
+  let rolling = 0
+  function play() {
+    if (prefersReducedMotion() || !seconds) return
+    // at the end it plays again, from the top
+    let y = scrollY >= end - 1 ? 0 : scrollY
+    let began = performance.now()
+    let before = began
+    window.scrollTo({ top: y, behavior: 'instant' })
+    dock.toggleAttribute('data-playing', true)
+    toggle.setAttribute('aria-label', 'Pause')
+    rolling = requestAnimationFrame(function roll(time) {
+      // Moved by something else, such as the scrollbar: it's the visitor's again.
+      // At first it may be a glide to a cut, which takes a few frames to give up.
+      if (Math.abs(scrollY - y) > 2 && time - began > GLIDE) return pause()
+      // a tab you come back to goes on from where it was
+      y = Math.min(end, y + (end / seconds) * (Math.min(100, Math.max(0, time - before)) / 1000))
+      before = time
+      window.scrollTo({ top: y, behavior: 'instant' })
+      if (y >= end) return pause()
+      rolling = requestAnimationFrame(roll)
+    })
+  }
+  function pause() {
+    cancelAnimationFrame(rolling)
+    dock.removeAttribute('data-playing')
+    toggle.setAttribute('aria-label', 'Play the page')
+  }
+  toggle.addEventListener('click', () => (dock.hasAttribute('data-playing') ? pause() : play()), { signal })
+  for (let hand of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(
+      hand,
+      (e) => {
+        // the button's own press pauses it by itself
+        let own = e.target === toggle && (!(e instanceof KeyboardEvent) || e.key === ' ' || e.key === 'Enter')
+        if (!own && dock.hasAttribute('data-playing')) pause()
+      },
+      { passive: true, capture: true, signal },
+    )
+  }
+
   window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(show)), { passive: true, signal })
   // the body holds the footer too, which is part of how far the page scrolls
   let shape = new ResizeObserver(measure)
@@ -140,6 +183,7 @@ function run(dock: HTMLElement, signal: AbortSignal) {
   signal.addEventListener('abort', () => {
     shape.disconnect()
     cancelAnimationFrame(frame)
+    pause()
   })
 }
 
