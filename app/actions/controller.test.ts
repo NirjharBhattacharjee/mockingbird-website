@@ -2,6 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { movedPaths } from '../docs-moved.ts'
+import { RELEASE, whatsOut } from '../release.ts'
 import { router } from '../router.ts'
 import { routes } from '../routes.ts'
 import { SECTIONS } from './home/sections.ts'
@@ -21,11 +22,11 @@ describe('root controller', () => {
     assert.equal(body.match(/<h1[\s>]/g)?.length, 1)
   })
 
-  it('puts the release strip on every page', async () => {
+  it('says what is out on every page, and never a date for what is not', async () => {
     for (let path of [routes.home.href(), routes.docs.href()]) {
       let body = await (await get(path)).text()
-      assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/releases\/tag\/v1\.0\.0"/)
-      assert.match(body, /1 January 2027/)
+      assert.ok(body.includes(`/releases/tag/v${RELEASE.version}"`), path)
+      assert.ok(body.includes(whatsOut), path)
     }
   })
 

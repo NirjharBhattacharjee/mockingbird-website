@@ -1,5 +1,20 @@
 /* A section of the home page: app/ui/section.tsx. What only one of them needs
-   goes in its own file, home/<id>.css. */
+   goes in its own file, so two people never edit the same one. */
+@import "./home/top.css";
+@import "./home/edit.css";
+@import "./home/hands.css";
+@import "./home/colour.css";
+@import "./home/shorts.css";
+@import "./home/ask.css";
+@import "./home/motion.css";
+@import "./home/tools.css";
+@import "./home/agents.css";
+@import "./home/flavours.css";
+@import "./home/local.css";
+@import "./home/install.css";
+@import "./home/questions.css";
+@import "./home/involved.css";
+@import "./home/fly.css";
 
 /* the column everything sits in */
 @utility page {

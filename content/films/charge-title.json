@@ -1,0 +1,28 @@
+{
+  "title": "An opening title for Charge",
+  "alt": "A battery in the corner counts up from empty. With each step a letter of CHARGE lights up in front of a masked android, until the battery is full and the whole title glows beside its face. Music, no speech.",
+  "width": 1280,
+  "height": 536,
+  "seconds": 12,
+  "codecs": {
+    "av1": "av01.0.05M.10",
+    "h264": "avc1.64001f"
+  },
+  "cuts": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    5.5,
+    6,
+    6.5,
+    6.75,
+    7,
+    7.25,
+    7.5,
+    8
+  ],
+  "credit": "charge",
+  "version": "6e97cc6b"
+}
