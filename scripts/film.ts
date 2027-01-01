@@ -10,6 +10,8 @@
 //   --drawn              the video has its captions drawn in: ours go to the top, and start off
 //   --project p.json     its mockingbird project, for where the cuts are
 //   --loop               silent, for a film that plays by itself inside a section
+//   --copy-of sintel     a light, silent copy of another film, for the app's window to play by
+//                        itself: its title, words and credit are that one's, and so is the poster
 //   --width 1280         how wide to make it (720 for a vertical one)
 //   --av1 48 --h264 26   quality: lower is better and heavier
 //
@@ -23,6 +25,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import type { Film } from '../app/films.ts'
 import { cutsOf, toVtt } from './film-parts.ts'
 import { versionOf, writeLevels } from './levels.ts'
 
@@ -39,14 +42,18 @@ const { values, positionals } = parseArgs({
     drawn: { type: 'boolean', default: false },
     project: { type: 'string' },
     loop: { type: 'boolean', default: false },
+    'copy-of': { type: 'string' },
     width: { type: 'string' },
     av1: { type: 'string', default: '48' },
     h264: { type: 'string', default: '26' },
   },
 })
 const [name, video] = positionals
-const { title, alt, credit, poster } = values
-if (!name || !video || !title || !alt || !credit || !poster) {
+const copyOf = values['copy-of']
+const first = copyOf ? (JSON.parse(readFileSync(new URL(`../content/films/${copyOf}.json`, import.meta.url), 'utf8')) as Film) : undefined
+const { title = first?.title, alt = first?.alt, credit = first?.credit, poster } = values
+const loop = values.loop || Boolean(copyOf)
+if (!name || !video || !title || !alt || !credit || !(poster || copyOf)) {
   console.error('Usage: bun scripts/film.ts <name> --title "..." --alt "..." --credit <film> --poster <seconds> <video>')
   process.exit(1)
 }
@@ -67,7 +74,7 @@ mkdirSync(join(root, 'content/films'), { recursive: true })
 const files = { av1: join(out, `${name}.av1.mp4`), h264: join(out, `${name}.h264.mp4`) }
 const encode = (to: string, ...codec: string[]) =>
   run(
-    'ffmpeg', '-v', 'error', '-y', '-i', video, '-map', '0:v:0', ...(values.loop ? [] : ['-map', '0:a:0', '-c:a', 'aac', '-b:a', '128k', '-ac', '2']),
+    'ffmpeg', '-v', 'error', '-y', '-i', video, '-map', '0:v:0', ...(loop ? [] : ['-map', '0:a:0', '-c:a', 'aac', '-b:a', '128k', '-ac', '2']),
     '-vf', `scale=${width}:-2:flags=lanczos`, ...codec, '-g', '96',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
     // no title, no dates, no paths; the index up front, so it plays before it's all here
@@ -81,10 +88,10 @@ encode(files.h264, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', values.h264
 const vtt = join(out, `${name}.vtt`)
 if (values.captions) writeFileSync(vtt, toVtt(readFileSync(values.captions, 'utf8'), values.drawn))
 else rmSync(vtt, { force: true })
-if (!values.loop) writeLevels(name)
+if (!loop) writeLevels(name)
 
 const still = join(tmpdir(), `${name}-${process.pid}.png`)
-try {
+if (poster) try {
   run('ffmpeg', '-v', 'error', '-y', '-ss', poster, '-i', video, '-frames:v', '1', still)
   let widths = source.height > source.width ? '400,720' : '640,1280'
   console.log(run('bun', join(root, 'scripts/media.ts'), `${name}-poster`, '--alt', alt, '--credit', credit, '--photo', '--folder', 'films', '--widths', widths, still))
@@ -95,7 +102,8 @@ try {
 const made = { av1: probe(files.av1), h264: probe(files.h264) }
 const two = (n: number) => String(n).padStart(2, '0')
 const entry = {
-  ...(values.loop ? { loop: true } : {}),
+  ...(loop ? { loop } : {}),
+  ...(copyOf ? { copyOf } : {}),
   title,
   alt,
   width: made.av1.width,

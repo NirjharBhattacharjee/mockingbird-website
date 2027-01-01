@@ -43,13 +43,20 @@
   overflow: hidden;
   border-radius: calc(8 * var(--u));
 }
-/* a pixel over at the right and the bottom: browsers round where a film ends */
+/* The film over its silent copy, over the picture's own frame. A pixel over at the
+   right and the bottom: browsers round where a film ends. */
 .live-film video {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
   width: calc(100% + 1px);
   height: calc(100% + 1px);
   max-width: none;
   object-fit: cover;
+}
+.live[data-state="ended"] [data-film-preview] {
+  visibility: hidden;
 }
 .live .film-start {
   padding: calc(16 * var(--u));
@@ -58,6 +65,16 @@
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   font-size: 16px;
+}
+
+/* while the film plays by itself, the way to its sound keeps clear of its captions */
+.live[data-state="preview"] .film-start {
+  align-items: flex-start;
+  padding: calc(8 * var(--u));
+}
+.live[data-state="preview"] .film-start-face {
+  padding: 0.3rem 0.75rem;
+  font-size: 13px;
 }
 
 /* ---------- the bar under it ---------- */

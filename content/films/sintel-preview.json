@@ -1,0 +1,15 @@
+{
+  "loop": true,
+  "copyOf": "sintel-trailer",
+  "title": "A trailer for Sintel",
+  "alt": "By a fire, an old man asks a young woman with red hair what she's looking for: a dragon. She runs through a city, a dragon drops out of a red sky and carries a smaller one off, and she faces a huge one in a dark cave. The title, Sintel, burns in at the end.",
+  "width": 854,
+  "height": 480,
+  "seconds": 40,
+  "codecs": {
+    "av1": "av01.0.04M.10",
+    "h264": "avc1.64001e"
+  },
+  "credit": "sintel",
+  "version": "b2c11a31"
+}

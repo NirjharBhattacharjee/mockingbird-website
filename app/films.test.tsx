@@ -13,7 +13,7 @@ import { Loop } from './ui/loop.tsx'
 const onDisk = (url: string) => Bun.file(new URL(`../public${url.split('?')[0]}`, import.meta.url))
 
 /** The most a film may weigh, in MB. The hosting has a monthly limit. */
-const BUDGET = { film: { av1: 4, h264: 7 }, loop: { av1: 0.6, h264: 1.2 } }
+const BUDGET = { film: { av1: 4, h264: 7 }, loop: { av1: 0.6, h264: 1.2 }, copy: { av1: 1.2, h264: 2 } }
 
 describe('films', () => {
   for (let name of filmNames()) {
@@ -22,11 +22,11 @@ describe('films', () => {
 
       assert.ok(it.title.length > 5 && it.alt.length > 60, 'say what happens in it')
       assert.ok(credit(it.credit), `no film called ${it.credit} in credits.ts`)
-      assert.equal(media(`${name}-poster`).credit, it.credit)
+      assert.equal(media(`${it.copyOf ?? name}-poster`).credit, it.credit)
       for (let codec of ['av1', 'h264'] as const) {
         let file = onDisk(filmUrl(name, `${codec}.mp4`))
         assert.ok(await file.exists(), `${file.name} is missing`)
-        let most = BUDGET[it.loop ? 'loop' : 'film'][codec]
+        let most = BUDGET[it.copyOf ? 'copy' : it.loop ? 'loop' : 'film'][codec]
         assert.ok(file.size < most * 1024 * 1024, `${file.name} is ${Math.round(file.size / 1024)} kB, over ${most} MB`)
       }
       if (it.captions) assert.ok(filmWords(name).length > 3)
