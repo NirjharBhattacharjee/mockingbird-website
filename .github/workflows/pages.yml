@@ -1,0 +1,54 @@
+# Puts the site on GitHub Pages. Only runs when someone starts it: HOSTING.md says how.
+name: Publish to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: GitHub Pages is switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null) || source=off
+          if [ "$source" != workflow ]; then
+            echo "::error title=GitHub Pages isn't switched on::Open Settings, then Pages, and under Build and deployment choose GitHub Actions as the source. Then run this again. HOSTING.md has every step."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2 # keep in step with the Dockerfile
+      - run: bun install --frozen-lockfile
+      - run: bun run export
+      - run: bun run check --dist
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: export
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
