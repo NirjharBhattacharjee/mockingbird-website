@@ -759,9 +759,6 @@ html:not(.js) .copy {
   padding: 0.625rem 0;
   scroll-margin-top: 7rem;
 }
-.tool-list > div > dd:first-of-type {
-  color: var(--text);
-}
 .tool-list small {
   margin-left: 0.5ch;
   color: var(--subtle-ink);
@@ -783,9 +780,12 @@ html:not(.js) .copy {
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  border-left: 4px solid var(--mauve);
-  padding: 0.25rem 0.75rem;
-  color: var(--subtext1);
+  margin-top: 0.25rem;
+  @apply px-corners;
+  --px-step: 2px;
+  background: color-mix(in oklab, var(--mauve), var(--crust) 86%);
+  padding: 0.375rem 0.75rem;
+  color: var(--text);
   font-size: 15px;
   text-align: left;
   overflow-wrap: anywhere;
@@ -798,12 +798,11 @@ html:not(.js) .tool-say-copy {
   display: none;
 }
 .tool-say button:is(:hover, :focus-visible) {
-  background: var(--surface0);
-  color: var(--text);
+  background: color-mix(in oklab, var(--mauve), var(--crust) 80%);
+  outline-offset: -2px;
 }
 .tool-say-copy {
   flex: none;
-  color: var(--subtle-ink);
   font-size: 13px;
 }
 /* the one a link led to */
