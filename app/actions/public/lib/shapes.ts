@@ -98,22 +98,6 @@ export const MOTION: Record<string, Motion> = {
   wheel: { sway: 0.3, tilt: 0.16, holdOnTouch: true },
 }
 
-/**
- * Each section's world, by its shape: how its ambient pixels move.
- * flock is birds crossing the sky, rise floats up (dust, embers), orbit
- * circles the middle, fall rains down like a scrolling log, motes drift out
- * and get pulled back (nothing leaves), rush streams out to the sides.
- */
-export type Ambient = 'flock' | 'rise' | 'orbit' | 'fall' | 'motes' | 'rush'
-
-export const AMBIENT: Record<string, Ambient> = {
-  pipeline: 'orbit',
-  wheel: 'rise',
-  film: 'rush',
-  lock: 'motes',
-  road: 'rush',
-}
-
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
 export const RING = 0.62
 
