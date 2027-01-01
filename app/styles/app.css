@@ -161,23 +161,6 @@
 @utility btn-ghost {
   @apply btn bg-surface0 text-text hover:bg-surface1;
 }
-@utility card {
-  @apply border border-surface0 bg-[color-mix(in_oklab,var(--base),var(--mantle)_50%)];
-}
-/* see-through enough for the scene's shape to read around it (the field
-   dims pixels behind it); the top edge and glow pick up the scene's hue */
-@utility panel {
-  @apply border border-surface0 bg-[color-mix(in_oklab,var(--mantle),transparent_40%)] p-6 backdrop-blur-md sm:p-8;
-  border-top-color: var(--hue, var(--surface0));
-  box-shadow: 0 0 48px -12px color-mix(in oklab, var(--hue, transparent), transparent 70%);
-  /* the faintest text tier drops under 4.5:1 over the pixels; lift it */
-  & .text-overlay {
-    color: var(--subtext1);
-  }
-}
-@utility scene-title {
-  @apply text-[34px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text sm:text-[46px];
-}
 @utility link {
   @apply text-sky underline decoration-1 underline-offset-4 hover:decoration-2;
 }
@@ -236,57 +219,6 @@
 
 /* ---------- motion ---------- */
 
-/* hero copy rises in, staggered */
-@keyframes hero-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.rise {
-  animation: hero-rise 0.55s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 900ms);
-}
-
-/* block caret, like a terminal */
-@keyframes caret-blink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
-}
-.caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.15em;
-  background: var(--sky);
-  animation: caret-blink 1.06s step-end infinite;
-}
-.caret-thin {
-  width: 2px;
-}
-
-/* scene panels fade up as they scroll in (no JS) */
-@supports (animation-timeline: view()) {
-  @keyframes reveal {
-    from { opacity: 0; transform: translateY(24px) scale(0.96); }
-    to { opacity: 1; transform: none; }
-  }
-  .reveal {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-}
-
-/* the scroll hint's arrow nudges down */
-@keyframes nudge {
-  0%, 100% { transform: none; }
-  50% { transform: translateY(4px); }
-}
-.nudge {
-  display: inline-block;
-  animation: nudge 1.6s steps(3) infinite;
-}
-
 /* flavor switch: a quick diagonal wipe (View Transitions) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -332,9 +264,6 @@ html[data-flying] {
   overflow: hidden;
   touch-action: none;
 }
-html[data-flying] aside[aria-label="Sections"] {
-  visibility: hidden;
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -348,7 +277,6 @@ html[data-flying] aside[aria-label="Sections"] {
   }
   /* chips and buttons sink or lift a pixel on hover; hold them still */
   .chip,
-  .btn,
   .btn-primary,
   .btn-ghost {
     translate: none !important;
