@@ -4,6 +4,7 @@ description: "How your agent builds an edit one step at a time: start, cut, move
 group: tools
 order: 50
 nav: edit
+also: crop, mute, speed, transition, fade, split, trim, cut, music volume, picture in picture, logo, overlay
 ---
 
 This is the tool behind every edit. Your agent uses it to put clips on the timeline, take words out, move things round, and add captions, titles and music. You ask for one change after another, and only that change is made.

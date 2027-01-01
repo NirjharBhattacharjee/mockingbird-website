@@ -4,6 +4,7 @@ description: Trim, split, move and delete clips on the timeline yourself, change
 group: editor
 order: 30
 nav: Cut by hand
+also: drag, delete a clip, undo, timeline
 ---
 
 Your agent makes the first cut. When you only want a clip to end half a second sooner, it's often quicker to do that yourself.

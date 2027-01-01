@@ -4,6 +4,7 @@ description: What to say to your agent to edit a video, what it does, how long i
 group: start
 order: 20
 nav: First edit
+also: get started, getting started, tutorial for beginners, how it works, example
 ---
 
 You ask for an edit the way you'd ask a person who edits for you. Your agent decides the cut, and mockingbird does the work on your computer.

@@ -4,6 +4,7 @@ description: The keyboard shortcuts in mockingbird's editor, for playing, cuttin
 group: editor
 order: 90
 nav: Every key
+also: shortcuts, shortcut, keyboard shortcuts, hotkeys
 ---
 
 You can do everything with the mouse too. Space and S are the two worth learning first.

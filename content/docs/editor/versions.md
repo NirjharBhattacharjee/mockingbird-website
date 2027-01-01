@@ -4,6 +4,7 @@ description: Every change is saved as a version. See what was done in pictures, 
 group: editor
 order: 60
 nav: Changes and versions
+also: history, go back, revert, old version, earlier version
 ---
 
 Every change is saved, whether you made it or your agent did. You can always go back, so try things.

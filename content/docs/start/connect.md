@@ -4,6 +4,7 @@ description: Add mockingbird to Claude Code, Codex, Gemini CLI, OpenCode, Cursor
 group: start
 order: 15
 nav: Connect your agent
+also: claude desktop, mcp, api key, agent
 ---
 
 mockingbird has no AI of its own. The agent you already use does the thinking, and mockingbird gives it the tools to edit. They talk over MCP, the usual way to give an agent new tools.

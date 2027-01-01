@@ -4,6 +4,7 @@ description: Turn part of a long video into a vertical short with captions, for 
 group: make
 order: 10
 nav: A vertical short
+also: tiktok, reels, instagram, youtube shorts, shorts, vertical, 9:16, portrait, clips, podcast, podcast clips, highlights
 ---
 
 Tell your agent which video, which part, and how long the short should be. It picks the lines, keeps whoever is talking in the tall frame, adds the captions and gives you an MP4 that's ready to post.
