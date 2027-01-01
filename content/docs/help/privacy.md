@@ -6,21 +6,39 @@ order: 20
 nav: Privacy
 ---
 
-mockingbird never sends your footage anywhere. There's no account, and it sends nothing about what you do with it.
+mockingbird never sends your footage, its sound or its words anywhere, and there's no account to make.
 
-One thing does depend on you: the agent you use.
+Two things are worth knowing. Your agent may send what it's given to the company behind it. And up to version 1.0.0, two parts mockingbird is built with [tell their makers something about your computer](#what-version-100-sends).
 
 ## What your agent sends
 
 mockingbird gives your agent words, stills and measurements, because that's how it decides an edit. If your agent runs in the cloud, as Claude Code does, it can send those to the company behind it, the same as if you'd pasted them into a chat.
 
-If that matters for a video, use an agent with a model that runs on your computer. Then nothing leaves it.
+If that matters for a video, use an agent with a model that runs on your computer. Then the words and stills stay there too.
 
 ## When mockingbird uses the network
 
-Only for downloads you ask for: the installer, `mockingbird setup` (which asks first) and `mockingbird models pull`. It never checks for updates.
+For downloads you ask for: the installer, `mockingbird setup` (which asks first) and `mockingbird models pull`. It never checks for updates.
 
 Titles, graphics and music are code your agent writes. They run with the network blocked.
+
+## What version 1.0.0 sends
+
+mockingbird has no tracking of its own, but two parts made by others do. This is true of version 1.0.0 and every version before it. The next release turns both off, except that on Windows the second can still happen.
+
+- **On a Mac or Linux, the part that finds speech and people tells Microsoft** an id for your computer, its model, system, processor, memory and kind of connection, and how often its models ran and for how long. ([The details](https://github.com/NirjharBhattacharjee/mockingbird/issues/1027))
+- **If mockingbird crashes, Bun, the program it runs on, sends its makers a crash report**: Bun's version, your system and where in the program it crashed. ([The details](https://github.com/NirjharBhattacharjee/mockingbird/issues/1028))
+
+We found no footage, sound, words or file names of yours in either.
+
+To turn both off now, on a Mac or Linux, run these in a terminal and start your agent from that same terminal:
+
+```sh
+export ORT_DISABLE_TELEMETRY=1
+export DO_NOT_TRACK=1
+```
+
+To keep it that way, put the two lines in `~/.zshrc` on a Mac or `~/.bashrc` on most Linux computers. Other programs read `DO_NOT_TRACK` too, as a request not to track you.
 
 ## What it reads and keeps
 
