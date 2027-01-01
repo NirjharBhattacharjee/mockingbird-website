@@ -66,7 +66,7 @@ There’s no watermark, no account and no paid version. <!-- release -->
 
 - **You like to drag clips yourself.** Kdenlive and Shotcut are made for that, and they’ve been at it for years.
 - **You need the silences gone, and nothing more.** auto-editor does it with no agent at all.
-- **You want to hand the project to somebody who uses Premiere or Final Cut Pro.** auto-editor and OpenChatCut both list files for that.
+- **You want to hand the project to somebody who uses Premiere or Final Cut Pro.** auto-editor and OpenChatCut both list files for that. mockingbird [saves them too](/docs/tools/export), without the colour and the captions, but we haven’t opened them there yet.
 - **You don’t mind closed source.** [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) has a free version with colour, sound and effects in one program. Cutting by the words is in [the paid one](https://www.blackmagicdesign.com/products/davinciresolve/studio), for $295.
 - **You work on it with other people, in a browser.** [Descript](https://www.descript.com/pricing) is made for that. It’s a paid service with a small free plan, and your files are kept on its servers.
 

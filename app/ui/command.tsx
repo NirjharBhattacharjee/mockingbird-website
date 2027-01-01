@@ -12,18 +12,21 @@ export interface CommandProps {
   foot?: RemixNode
 }
 
-/** A command to run, with a button that copies it. */
+/** A line that can break after a slash, so an address wraps where it reads best. */
+export const breakable = (line: string) => line.split(/(?<=\/)(?=\w)/).flatMap((part, i) => (i ? [<wbr />, part] : [part]))
+
+/** A command to run, all of it in sight, with a button that copies it. */
 export function Command(handle: Handle<CommandProps>) {
   return () => {
     let { command, foot, prompt = '$ ', label = 'Copy command' } = handle.props
     return (
       <>
-        <pre tabIndex={0} class="overflow-x-auto border border-surface0 bg-mantle px-4 py-3 text-[14px] leading-relaxed text-text">
+        <pre class="border border-surface0 bg-mantle px-4 py-3 text-[14px] leading-relaxed break-words whitespace-pre-wrap text-text">
           {command.split('\n').map((line, i) => (
             <>
               {i > 0 && '\n'}
               {prompt && <span class="text-green">{prompt}</span>}
-              {line}
+              {breakable(line)}
             </>
           ))}
         </pre>

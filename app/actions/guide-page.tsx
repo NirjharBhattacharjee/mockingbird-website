@@ -7,6 +7,7 @@ import { JsonLd, article, videoObject } from '../ui/json-ld.tsx'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { Document } from './document.tsx'
 import { DocsActions } from './public/docs-actions.tsx'
+import { DocsField } from './public/docs-field.tsx'
 import { Pictures } from './public/pictures.tsx'
 
 const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -51,6 +52,7 @@ export function GuidePage(handle: Handle<{ guide: Guide; sections: GuideSection[
         <Footer />
         <DocsActions path={guide.path} />
         <Pictures path={guide.path} />
+        <DocsField path={guide.path} />
       </Document>
     )
   }
