@@ -172,7 +172,7 @@ function option(name: string, schema: Schema, needed: boolean): ToolOption {
   let text = (schema.description ?? '').replace(/\s+/g, ' ').trim()
   // "`threshold` ... (default 0.04), `ratio` ...": those defaults belong to what's inside
   let said: { words: string; default?: string } =
-    schema.type === 'object' && /`\w+`[^.]*\(default/.test(text) ? { words: text } : takeDefault(text)
+    schema.type === 'object' && /`\w+`.*\(default/.test(text) ? { words: text } : takeDefault(text)
   if (schema.type === 'boolean') said.default = said.default?.replace(/^(true|on)\b/, 'yes').replace(/^(false|off)\b/, 'no')
   // "1 to 120" and nothing else, or in front of what the limits already say
   let range = said.words.match(/^([\d.]+)(?: to |-)([\d.]+)(?:$|: )/)
