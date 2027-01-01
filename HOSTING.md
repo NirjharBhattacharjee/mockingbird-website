@@ -1,6 +1,12 @@
 # Moving the site to GitHub Pages
 
-The site runs on Render's free plan, which sleeps when nobody visits. GitHub Pages is free for this repository and never sleeps, but it only serves files. So `bun run export` writes the whole site as files, and a workflow puts them on GitHub Pages.
+The site runs on Render's free plan, and [three of its limits](https://render.com/docs/free) hold the site back:
+
+- **It sleeps** after 15 minutes without a visit. The next visitor waits about a minute.
+- **While it sleeps, Render answers `/robots.txt` itself, with "disallow all".** That tells Google and the others to stay away from every page.
+- **It includes 5 GB of traffic a month.** Past that, Render charges the card on the account, or stops the site until the next month if there's none. A first visit to the home page is about 0.8 MB, and more when films play.
+
+GitHub Pages is free for this repository, never sleeps, and allows about 100 GB a month. But it only serves files, so `bun run export` writes the whole site as files, and a workflow puts them on GitHub Pages.
 
 Nothing below has been done yet. Until step 5, visitors notice nothing.
 
