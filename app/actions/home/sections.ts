@@ -26,7 +26,7 @@ export const SECTIONS = [
   { id: 'agents', label: 'Your agent', hue: 'lavender' },
   { id: 'tools', label: 'Tools', hue: 'teal', shape: 'pipeline' },
   { id: 'local', label: 'Stays local', hue: 'yellow', shape: 'lock' },
-  { id: 'install', label: 'Install', hue: 'green', shape: 'terminal' },
+  { id: 'install', label: 'Install', hue: 'green' },
   { id: 'questions', label: 'Questions', hue: 'blue' },
   { id: 'involved', label: 'Get involved', hue: 'red' },
   { id: 'fly', label: 'Fly', hue: 'blue', shape: 'road' },

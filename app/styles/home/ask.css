@@ -4,7 +4,7 @@
   display: none;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
-  margin: 0 0 2.5rem;
+  margin: 0 0 1.75rem;
   border: 0;
   padding: 0;
 }
@@ -29,41 +29,56 @@
 }
 
 .ask-one {
-  display: grid;
-  gap: 2rem;
-  margin-bottom: 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
 }
 .ask-one blockquote {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   color: var(--text);
-  font-size: clamp(1.375rem, 2.75vw, 2.5rem);
+  font-size: clamp(1.3125rem, 2.5vw, 2.25rem);
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.35;
   letter-spacing: -0.035em;
 }
+/* words that play their moment: a play mark, and they fill up while it plays */
 .ask-one blockquote a {
+  --fill: color-mix(in oklab, var(--sky), transparent 65%);
+  background: linear-gradient(var(--fill), var(--fill)) no-repeat 0 0 / 0 100%;
   color: var(--sky-ink);
   text-decoration: underline 3px color-mix(in oklab, var(--sky-ink), transparent 55%);
   text-underline-offset: 0.2em;
-  transition: background-color 0.15s;
+}
+.ask-one blockquote a::before {
+  /* as text, so it never ends a line on its own */
+  content: "▶\FE0E\A0";
+  content: "▶\FE0E\A0" / "";
+  font-size: 0.8em;
+  vertical-align: 0.05em;
 }
 .ask-one blockquote a:hover {
   text-decoration-color: currentColor;
 }
 .ask-one blockquote a[data-now] {
-  background: var(--sky-ink);
-  color: var(--crust);
-  text-decoration-color: transparent;
+  background-color: color-mix(in oklab, var(--sky), transparent 85%);
+  color: var(--text);
+  background-size: calc(var(--done, 0) * 100%) 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask-one blockquote a[data-try]:not([data-now]) {
+    animation: ask-try 2.2s ease-in-out 0.4s;
+  }
+}
+@keyframes ask-try {
+  0%, 100% { background-size: 0 100%; }
+  45%, 65% { background-size: 100% 100%; }
 }
 .ask-one .film {
   width: 100%;
 }
-.ask-one .film[data-film="tears-short"] {
-  width: min(100%, 18rem);
-  margin-inline: 0;
-}
 .ask-took {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
   color: var(--subtext1);
 }
 .ask-took strong {
@@ -73,7 +88,7 @@
 }
 .ask-said {
   max-width: 52ch;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   color: var(--subtext1);
 }
 .ask-said q,
@@ -81,26 +96,62 @@
   color: var(--text);
 }
 .ask-more {
-  max-width: 65ch;
   color: var(--subtext1);
 }
 
+/* narrow: the film stays in sight while you press the words */
+@media (max-width: 1023px) {
+  .ask-names {
+    justify-content: space-between;
+    column-gap: 0.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .ask-names label {
+    padding-inline: 0;
+    font-size: 0.875rem;
+  }
+  .ask-got,
+  .ask-got > .film {
+    display: contents;
+  }
+  .ask-got .film-player {
+    position: sticky;
+    z-index: 2;
+    top: var(--nav-height, 5.6rem);
+    order: -1;
+  }
+  .ask-took {
+    margin-block: 0 -1.25rem;
+  }
+  /* a tall film has its controls beside it, so the words still fit under both */
+  .ask-one[data-film="tears-short"] .film-player {
+    display: grid;
+    grid-template-columns: min(9.5rem, 24svh) minmax(0, 1fr);
+    align-items: end;
+    background: none;
+  }
+  .ask-one[data-film="tears-short"] .film-bar {
+    background: var(--mantle);
+    border-top: 1px solid var(--surface0);
+  }
+}
 @media (min-width: 1024px) {
   .ask-one {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: clamp(2.5rem, 4vw, 4rem);
   }
   /* a tall film leaves room beside it */
-  .ask-got:has([data-film="tears-short"]) {
+  .ask-one[data-film="tears-short"] .ask-got {
     display: grid;
-    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-columns: 15rem minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     column-gap: 2rem;
   }
-  .ask-got [data-film="tears-short"] {
+  .ask-one[data-film="tears-short"] .film {
     grid-row: 1 / 3;
   }
-  .ask-got:has([data-film="tears-short"]) strong {
+  .ask-one[data-film="tears-short"] strong {
     display: block;
   }
 }
@@ -118,10 +169,6 @@
   }
 }
 
-/* room under the controls when a press brings the film into view */
-.ask-one .film-player {
-  scroll-margin-bottom: 1rem;
-}
 /* copying needs JavaScript */
 @media (scripting: none) {
   .ask-words button {

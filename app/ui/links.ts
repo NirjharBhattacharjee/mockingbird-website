@@ -8,7 +8,6 @@ export const links = {
   release: `${REPO}/releases/tag/v${RELEASE.version}`,
   issues: `${REPO}/issues`,
   newIssue: `${REPO}/issues/new/choose`,
-  issue: (n: number) => `${REPO}/issues/${n}`,
   license: `${REPO}/blob/main/LICENSE`,
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
   docs: '/docs',
@@ -23,6 +22,8 @@ export const links = {
   manualInstall: `${REPO}/blob/staging/docs/README.md#manual-install`,
   privacy: '/docs/help/privacy',
   philosophy: '/docs/philosophy',
+  /** Its maker's page, which says how to get it. */
+  claudeCode: 'https://claude.com/claude-code',
 }
 
 const DOWNLOAD = `${REPO}/releases/latest/download`

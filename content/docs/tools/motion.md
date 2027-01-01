@@ -22,7 +22,10 @@ Count up from 0 to 12,000 while I say the number, in the corner, in our brand gr
 
 ## A real run
 
-For the first of those, the page is 27 lines. This is the part that makes the letters move:
+For the first of those, your agent wrote a page of 27 lines. Each letter waits a little longer than the one before it, then rises into place. This part does that:
+
+<details class="fold call">
+<summary>A part of the code</summary>
 
 ```css
 h1 span {
@@ -35,7 +38,9 @@ h1 span {
 }
 ```
 
-Each letter waits a little longer than the one before it, then rises into place. Your agent gives the page and the shot to the tool:
+</details>
+
+Then it gave the page and the shot to the tool:
 
 ```call
 { "motion": { "script": "~/Movies/spring/title.html", "path": "~/Movies/spring/ridge.mp4" } }
@@ -69,12 +74,7 @@ Make a 6 second animated opener, vertical, for all my shorts.
 Use the font in our brand folder, and our logo at the end.
 ```
 
-## Every setting
-
-<!-- options: motion
-script: The page your agent wrote.
-path: The video to draw over.
--->
+<!-- options: motion -->
 
 ## Good to know
 

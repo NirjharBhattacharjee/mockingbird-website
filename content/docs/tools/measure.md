@@ -36,15 +36,14 @@ loudness -14.0 LUFS, true peak -1.9 dBTP
 cuts: call `scenes` on the same file
 ```
 
-It's upright, 25 seconds long, and as loud as the apps play it. LUFS is how loud a whole video feels, and the apps play at about -14. The true peak is the loudest instant. Below -1, it won't crackle after an app has squeezed the file.
+It's upright, 1080 by 1920, and 25 seconds long. It's as loud as the apps play it: -14 LUFS, which is how loud the whole video feels. Its loudest instant, the true peak, is at -1.9 dB. Below -1, it won't crackle after an app has squeezed the file.
 
-The last line is a hint to your agent: [`scenes`](scenes.md) says how fast the video is cut.
-
-<!-- options: measure -->
+For how fast a video is cut, there's [`scenes`](scenes.md).
 
 ## Good to know
 
 - It took 0.3 seconds.
+- It has no settings. It only needs to know which video.
 - It reads numbers and doesn't look at the picture. For a caption over a face or a black frame, ask your agent to look at [stills](frames.md).
 - For more about the sound, such as noise or music over a voice, there's [`audio_stats`](audio_stats.md).
 

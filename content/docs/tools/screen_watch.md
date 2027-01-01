@@ -28,7 +28,7 @@ We recorded mockingbird's own editor while an agent cut a trailer in it: 3 minut
 
 ![One still every 20 seconds: the timeline is full by 0:20, and the preview shows at 1:40](shot:doc-screen-sheet)
 
-The sheet took under a second. Along with it, your agent gets the exact time of each still and a line on the sound of each part. This recording had none:
+The sheet took under a second. Along with it, your agent gets the exact time of each still and how loud each part is. This recording had no sound, and it says so:
 
 ```result
 {"from":0,"to":20,"status":"no_audio"}
@@ -36,7 +36,7 @@ The sheet took under a second. Along with it, your agent gets the exact time of 
 (shortened: one line for each of the 10 parts)
 ```
 
-With sound, each part gets its loudness instead. This is from a 75-second film scene, measured every 15 seconds:
+We tried a 75-second film scene as well, measured every 15 seconds. Its loudest part came between 15 and 30 seconds, at -28.1 LUFS, and its quietest between 45 and 60, at -33.3.
 
 ```result
 {"from":0,"to":15,"status":"measured","integratedLufs":-28.6}
@@ -46,7 +46,7 @@ With sound, each part gets its loudness instead. This is from a 75-second film s
 {"from":60,"to":75,"status":"measured","integratedLufs":-30.5}
 ```
 
-The closer to zero, the louder. A part that says `silent` has nothing to listen to.
+The closer to zero, the louder. A part with nothing to hear is marked as silent.
 
 ## Change how it works
 
@@ -54,11 +54,7 @@ The closer to zero, the louder. A part that says `silent` has nothing to listen 
 - **Which part.** "Only from 1:20 to 2:00" looks closer at one stretch.
 - **How wide the sheet is.** "Two across" makes each still bigger.
 
-<!-- options: screen_watch
-from: Where to start, in seconds. The beginning, if you don't say.
-to: Where to stop, in seconds. The end, if you don't say.
-columns: How many stills go side by side. 4, if you don't say.
--->
+<!-- options: screen_watch -->
 
 ## Good to know
 

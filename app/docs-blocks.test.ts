@@ -2,7 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { tidy } from './docs-blocks.tsx'
-import { renderMarkdown } from './docs-markdown.ts'
+import { loadDoc, renderMarkdown } from './docs-markdown.ts'
 import { toolAsk } from './docs.ts'
 import { listedTools } from './tools.ts'
 
@@ -28,12 +28,19 @@ describe('blocks on a docs page', () => {
     let { html, problems } = await block('call', '{"pauses":{"path":"<talk>.mp4","minPause":0.8}}')
 
     assert.deepEqual(problems, [])
-    assert.match(html, /Your agent uses <code>pauses<\/code>/)
+    assert.match(html, /<summary>What your agent sends to <code>pauses<\/code><\/summary>/)
     assert.match(html, /&lt;talk&gt;/)
     assert.match(await problem('```call\n{"pause":{}}\n```'), /no tool called pause$/)
     assert.match(await problem('```call\n{"pauses":{"path":"a","min":1}}\n```'), /pauses has no option called min/)
     assert.match(await problem('```call\n{"pauses":{}}\n```'), /pauses needs path/)
     assert.match(await problem('```call\npauses talk.mp4\n```'), /has to be JSON/)
+  })
+
+  it('closes what a tool and an agent say to each other, on a docs page', async () => {
+    let { html } = (await loadDoc('tools/pauses'))!
+    assert.match(html, /<details class="fold call"><summary>/)
+    assert.match(html, /<details class="fold result"><summary>What comes back<\/summary>/)
+    assert.doesNotMatch(html, /<details[^>]* open/)
   })
 
   it('keeps what fits of a call on one line', () => {
@@ -90,18 +97,17 @@ describe('blocks on a docs page', () => {
     assert.match(await problem('> [!HINT]\n> Hi'), /isn't a kind of note: use NOTE, TIP, WARNING/)
   })
 
-  it('lists a tool\'s options in the app\'s words, or the page\'s', async () => {
-    let { html, problems } = await renderMarkdown('<!-- options: pauses\nminPause: The shortest gap to take out.\n-->')
+  it('lists a tool\'s settings under a line that opens them', async () => {
+    let { html, toc, problems } = await renderMarkdown('<!-- options: pauses -->')
 
     assert.deepEqual(problems, [])
+    assert.deepEqual(toc, [{ id: 'every-setting', text: 'Every setting' }])
+    assert.match(html, /<summary><h2 id="every-setting">Every setting<\/h2> <span>7<\/span><\/summary>/)
     assert.match(html, /id="pauses-path"><dt><code>path<\/code><span class="option-needed">needed/)
-    assert.match(html, /The shortest gap to take out\.<\/dd><dd class="option-facts">Number · default: 0\.4/)
-    // the app writes names in a default as `code` too
+    assert.match(html, /The shortest pause to cut, in seconds\.<\/dd><dd class="option-facts">Number · default: <code>0\.4<\/code>/)
     let grade = (await renderMarkdown('<!-- options: color_grade -->')).html
-    assert.match(grade, /default: [^<]*<code>natural<\/code>/)
+    assert.match(grade, /default: the look it had before, or <code>natural<\/code>/)
     assert.ok(!grade.includes('`'))
     assert.match(await problem('<!-- options: pause -->'), /no tool called pause/)
-    assert.match(await problem('<!-- options: pauses\nmin: x\n-->'), /pauses has no option called min/)
-    assert.match(await problem('<!-- options: dictionary_add -->'), /doesn't say what dictionary_add's entry does/)
   })
 })
