@@ -2,6 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 
 import { FlavorButton } from '../actions/public/flavor-button.tsx'
 import { cx } from '../actions/public/lib/events.ts'
+import { RELEASE, whatsOut } from '../release.ts'
 import { links } from './links.ts'
 
 type Vars = Record<string, string>
@@ -30,22 +31,17 @@ function Chip(handle: Handle<{ shortcut: string; href: string; current?: string;
   }
 }
 
-// The strip above the nav on every page. One short line on phones, so it
-// never wraps at 320px.
-function ReleaseBanner() {
+// The strip over the nav on every page: what's out today. One short line on
+// phones, so it never wraps at 320px.
+function ReleaseStrip() {
   return () => (
     <a
-      href={links.v1}
-      class="pointer-events-auto flex h-8 items-center justify-center gap-2 overflow-hidden border-b border-surface0 bg-crust px-4 text-[12px] whitespace-nowrap text-soft hover:text-text sm:text-[13px]"
+      href={links.release}
+      class="group pointer-events-auto flex h-8 items-center justify-center gap-3 overflow-hidden border-b border-surface0 bg-crust px-4 text-[12px] whitespace-nowrap text-soft hover:text-text sm:text-[13px]"
     >
-      <span aria-hidden="true" class="text-green">
-        [v1]
-      </span>
-      <span class="md:hidden">engine out · editor 1 Jan 2027</span>
-      <span class="hidden md:inline">
-        The engine's v1.0.0 is out, and the editor comes out on 1 January 2027.{' '}
-        <span class="text-sky underline underline-offset-4">Read the release notes →</span>
-      </span>
+      <span class="lg:hidden">{RELEASE.editor ? `${RELEASE.version} is out` : `${RELEASE.version} is out, the editor is next`}</span>
+      <span class="max-lg:hidden">{whatsOut}</span>
+      <span class="text-sky underline underline-offset-4 max-sm:hidden">What’s in it</span>
     </a>
   )
 }
@@ -64,7 +60,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
           home ? 'pointer-events-none' : 'border-b border-surface0 bg-crust/85 backdrop-blur-md',
         )}
       >
-        <ReleaseBanner />
+        <ReleaseStrip />
         <nav aria-label="Main" class="flex h-18 items-center gap-3 px-4">
           <a
             id="home-slot"
@@ -135,8 +131,8 @@ export function Tabs(handle: Handle<{ name: string; label: string; tabs: Tab[] }
 export function Footer() {
   let columns: [string, [string, string][]][] = [
     ['Explore', [['A real edit', '/#edit'], ['Colour', '/#colour'], ['Shorts', '/#shorts'], ['What to ask', '/#ask'], ['The tools', '/#tools'], ['Install', '/#install']]],
-    ['Docs', [['Getting started', links.start], ['User guide', links.docs], ['The editor', links.editor], ['The engine', links.engine], ['Tools (MCP)', links.mcp], ['Architecture', links.architecture], ['Models', links.models], ['Troubleshooting', links.troubleshooting]]],
-    ['Project', [['GitHub', links.repo], ['Releases', links.releases], ['v1.0.0', links.v1], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
+    ['Docs', [['Install', links.start], ['Your first edit', links.firstEdit], ['The editor', links.editor], ['Things you can make', links.make], ['The tools', links.tools], ['Troubleshooting', links.troubleshooting]]],
+    ['Project', [['GitHub', links.repo], ['Releases', links.releases], [`Version ${RELEASE.version}`, links.release], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
     ['Community', [['Issues', links.issues], ['Contributing', links.contributing], ['Philosophy', links.philosophy]]],
   ]
   return () => (
