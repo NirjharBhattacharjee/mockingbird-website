@@ -21,12 +21,10 @@ export const colourSoon = RELEASE.editor
   : `Version ${RELEASE.version} grades one clip at a time: it fixes what’s dark, flat or washed out, and can put the same look on each. The tools that match all the shots in one go, or take the colours from a picture, come with the next release.`
 
 /** The same beside the first screen's buttons, after "Version 1.0.0 is out". */
-export const outToday = RELEASE.editor
-  ? 'The editor you see here, and the tools it gives Claude Code, Codex and other agents.'
-  : `${RELEASE.tools} editing tools for Claude Code, Codex and other agents, with no window yet.`
+export const outToday = RELEASE.editor ? 'the editor you see here' : `${RELEASE.tools} tools for the agent you already use`
 
-/** Right under the app's window on the first screen. */
-export const windowSoon = RELEASE.editor ? '' : 'This window comes with the next release.'
+/** On the app's window on the first screen. */
+export const windowSoon = RELEASE.editor ? '' : 'The editor, coming in the next release'
 
 /** What someone who installs it today gets, in a sentence or two. */
 export const whatsOut = RELEASE.editor
