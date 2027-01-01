@@ -1,0 +1,21 @@
+{
+  "alt": "Two strips of lines, one line a picture. As recorded there are nine lines in ten seconds. Made steady there are 300, evenly spaced.",
+  "width": 1600,
+  "height": 440,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "86ca23b4",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABwAwCdASogAAkAPt1cpkyopSOiMAgBEBuJZQAAW9F5P1VqIkAA/u5+wsKdUva10pTX7JCvayp9SsqiniLy8p6gWwjMC4AA",
+    "latte": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAACQAwCdASogAAkAPt1cp0yopSOiMAgBEBuJYwAAW9F+EecqkDpAAP7vu/YibxNKVjuC57yFrr/B7/U4MgTYld2uyw+GXJIREiDdqMRuAAA="
+  }
+}
