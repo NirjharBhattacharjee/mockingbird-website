@@ -111,9 +111,10 @@ html:not(.js) .hand-steps button { cursor: auto; }
   color: var(--text);
 }
 
-/* a phone, and anything up to a small laptop: cropped to where things happen */
+/* a phone, and anything up to a small laptop: cropped to where things happen, and
+   no taller than the screen where there's room to be bigger than on a phone */
 @media (max-width: 1023px) {
-  .hand-window { max-width: 28rem; }
+  .hand-window { max-width: max(28rem, min(36rem, (100svh - 11rem) * 400 / 564)); }
   /* beside the upright film, where the recording leaves room */
   .hand-timeline .hand-words {
     position: absolute;
