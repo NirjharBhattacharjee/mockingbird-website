@@ -55,17 +55,17 @@ export function Document(handle: Handle<DocumentProps>) {
           {/* the rest of what X shows, it takes from the og: tags */}
           <meta name="twitter:card" content="summary_large_image" />
           {[16, 32, 48].map((size) => (
-            <link key={size} rel="icon" type="image/png" sizes={`${size}x${size}`} href={`/brand/icon-${size}.png`} />
+            <link key={size} rel="icon" type="image/png" sizes={`${size}x${size}`} href={versioned(`/brand/icon-${size}.png`)} />
           ))}
           {path === '/' && !noindex && <JsonLd data={[website(), software()]} />}
           {steps.length > 0 && <JsonLd data={breadcrumbs(steps)} />}
-          <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-          <link rel="manifest" href="/site.webmanifest" />
-          <link rel="preload" href="/fonts/jetbrains-mono-nerd-regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-          <link rel="preload" href="/fonts/jetbrains-mono-nerd-extrabold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-          <link rel="stylesheet" href="/styles.css" />
+          <link rel="apple-touch-icon" href={versioned('/brand/apple-touch-icon.png')} />
+          <link rel="manifest" href={versioned('/site.webmanifest')} />
+          <link rel="preload" href={versioned('/fonts/jetbrains-mono-nerd-regular.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
+          <link rel="preload" href={versioned('/fonts/jetbrains-mono-nerd-extrabold.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
+          <link rel="stylesheet" href={versioned('/styles.css')} />
           {/* blocking on purpose: sets the saved flavor and grid size before first paint */}
-          <script src="/theme-init.js"></script>
+          <script src={versioned('/theme-init.js')}></script>
           <ImportMap value={importMap} />
           {preloads.map((preloadHref) => (
             <link key={preloadHref} rel="modulepreload" href={preloadHref} />

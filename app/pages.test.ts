@@ -1,4 +1,5 @@
 import * as assert from 'remix/assert'
+import { readdirSync } from 'node:fs'
 import { describe, it } from 'remix/test'
 
 import { SITE_URL, sitePages } from './pages.ts'
@@ -30,6 +31,12 @@ describe('crawling', () => {
       for (let words of [title, description]) assert.ok(!seen.has(words), `${path} repeats "${words}"`)
       seen.add(title).add(description)
     }
+  })
+
+  it('serves the IndexNow key at its own address', async () => {
+    let [file, ...more] = readdirSync(new URL('../public/', import.meta.url)).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name))
+    assert.equal(more.length, 0)
+    assert.equal(await (await ask(`/${file}`)).text(), file.slice(0, 32))
   })
 
   it('points robots.txt at the sitemap', async () => {
