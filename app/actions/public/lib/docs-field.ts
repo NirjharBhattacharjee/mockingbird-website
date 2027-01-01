@@ -4,6 +4,7 @@
 // something changes, and at most 30 times a second.
 
 import { onTheme, prefersReducedMotion } from './events.ts'
+import { fit } from './fit.ts'
 import { cellSize, createGround } from './ground.ts'
 import { readPalette } from './palette.ts'
 import { createPen } from './pen.ts'
@@ -37,15 +38,12 @@ export function createDocsField(signal: AbortSignal) {
   let atOnce = false
 
   function resize() {
-    let dpr = Math.min(window.devicePixelRatio || 1, 2)
     C = cellSize()
     W = document.documentElement.clientWidth
     H = window.innerHeight
     cols = Math.ceil(W / C)
     rows = Math.ceil(H / C)
-    Object.assign(canvas, { width: W * dpr, height: H * dpr })
-    Object.assign(canvas.style, { width: `${W}px`, height: `${H}px` })
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    fit(ctx, W, H)
     ground.resize(cols, rows, C, C >= 8 ? 2 : 1)
     wake(true)
   }
