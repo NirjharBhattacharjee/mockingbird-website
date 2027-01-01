@@ -2,7 +2,9 @@ import type { Handle, RemixNode } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { scriptEntry } from '../assets.ts'
-import { pageUrl } from '../pages.ts'
+import { pageUrl, shareOf } from '../pages.ts'
+import { SHARES, SHARE_SIZE } from '../share.ts'
+import { versioned } from '../versioned.ts'
 
 export interface DocumentProps {
   children?: RemixNode
@@ -21,6 +23,7 @@ const DEFAULT_DESCRIPTION =
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
     let { children, title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION, path = '/', noindex } = handle.props
+    let share = shareOf(path)
     let { href, importMap, preloads } = scriptEntry
 
     return (
@@ -35,11 +38,18 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="description" content={description} />
           <meta name="theme-color" content="#11111b" />
           {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl(path)} />}
-          <meta property="og:type" content="website" />
+          <meta property="og:type" content={path === '/' ? 'website' : 'article'} />
           <meta property="og:url" content={pageUrl(path)} />
           <meta property="og:site_name" content="mockingbird" />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
+          <meta property="og:image" content={pageUrl(versioned(`/share/${share}.jpg`))} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:width" content={String(SHARE_SIZE.width)} />
+          <meta property="og:image:height" content={String(SHARE_SIZE.height)} />
+          <meta property="og:image:alt" content={SHARES[share].alt} />
+          {/* the rest of what X shows, it takes from the og: tags */}
+          <meta name="twitter:card" content="summary_large_image" />
           {[16, 32, 48].map((size) => (
             <link key={size} rel="icon" type="image/png" sizes={`${size}x${size}`} href={`/brand/icon-${size}.png`} />
           ))}
