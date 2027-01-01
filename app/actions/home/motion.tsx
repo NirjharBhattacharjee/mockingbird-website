@@ -34,7 +34,7 @@ export function Motion() {
     <Section
       id="motion"
       title="Nobody drew this title"
-      lede="Ask in your own words. The agent writes it as a small web page, and mockingbird films that page. You never need the code."
+      lede="The agent writes it as a small web page, and mockingbird films it. You never need the code."
     >
       <div class="motion-pair" data-cues="">
         <Film name="charge-title" sizes="100vw" caption="An opening title for Charge, made from one request" />

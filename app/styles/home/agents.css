@@ -80,6 +80,10 @@
 .agent {
   grid-area: 3 / 1;
 }
+/* the last says a good deal more than the rest: it makes its own room, when it's picked */
+.agents:not(:has(label:last-of-type :checked)) > .agent:last-of-type {
+  display: none;
+}
 .agent p {
   margin-bottom: 1rem;
   max-width: 56ch;
