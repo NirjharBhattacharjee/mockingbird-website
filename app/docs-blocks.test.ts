@@ -3,6 +3,8 @@ import { describe, it } from 'remix/test'
 
 import { tidy } from './docs-blocks.tsx'
 import { renderMarkdown } from './docs-markdown.ts'
+import { toolAsk } from './docs.ts'
+import { listedTools } from './tools.ts'
 
 const block = (kind: string, text: string) => renderMarkdown(`\`\`\`${kind}\n${text}\n\`\`\``)
 const problem = async (markdown: string) => (await renderMarkdown(markdown)).problems[0] ?? ''
@@ -73,6 +75,12 @@ describe('blocks on a docs page', () => {
     assert.match(await problem('![Hi](film:nope)'), /no film called nope/)
     assert.match(await problem('![](film:spring-calm)'), /needs a caption/)
     assert.match(await problem('Watch: ![Hi](film:spring-calm)'), /paragraph of its own/)
+  })
+
+  it('lists every tool with something to say, from its own page', async () => {
+    let { html } = await renderMarkdown('<!-- tools -->')
+    assert.match(html, /id="render">.*?data-text>Show me a draft\.<\/span><\/button>/)
+    for (let name of listedTools()) assert.ok(toolAsk(name), `content/docs/tools/${name}.md needs an ask block`)
   })
 
   it('draws notes', async () => {

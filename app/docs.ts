@@ -119,5 +119,11 @@ export function toolHref(name: string): string {
   return docPages().some((page) => page.path === path) ? docHref(path) : `${docHref('tools')}#${name}`
 }
 
+/** Something to say that makes your agent use a tool: the first thing its own page says to ask for. */
+export const toolAsk = (name: string) =>
+  docPages()
+    .find((page) => page.path === `tools/${name}`)
+    ?.body.match(/^```ask\n([\s\S]*?)\n```$/m)?.[1]
+
 /** The group of tools a page belongs under in the sidebar, when it's a tool's page. */
 export const toolGroupOf = (page: DocPage) => tool(page.path.replace(/^tools\//, ''))?.group

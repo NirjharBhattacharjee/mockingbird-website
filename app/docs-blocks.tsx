@@ -21,11 +21,11 @@
 import { renderToString } from 'remix/component/server'
 
 import { type Credit, credit } from './credits.ts'
-import { toolHref } from './docs.ts'
+import { toolAsk, toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
 import { film, filmNames } from './films.ts'
 import { media, pictureNames } from './media.ts'
-import { colourSoon, editorSoon } from './release.ts'
+import { colourSoon, editorSoon, toolSoon } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
 import { Film } from './ui/film.tsx'
@@ -142,12 +142,17 @@ function optionList(name: string, say: string, problem: Problem): string {
   return all.length ? list(all, name) : '<p>It has no options.</p>'
 }
 
+/** What to say, as one button that copies itself. The first <span> is what docs-actions.tsx changes to "Copied". */
+const say = (text: string) =>
+  `<dd class="tool-say"><button type="button" data-copy><span class="tool-say-copy" aria-live="polite">Copy</span><span class="sr-only"> what to say: </span><span data-text>${escapeHtml(text)}</span></button></dd>`
+
 const everyTool = () =>
   TOOL_GROUPS.map((group) => {
-    let rows = tools().filter((one) => one.group === group).map(
-      (one) =>
-        `<div id="${one.name}"><dt><a href="${toolHref(one.name)}">${code(one.name)}</a></dt><dd>${escapeHtml(one.summary)}</dd></div>`,
-    )
+    let rows = tools().filter((one) => one.group === group).map((one) => {
+      let soon = one.isNew && toolSoon ? ' <small>next release</small>' : ''
+      let words = toolAsk(one.name)
+      return `<div id="${one.name}"><dt><a href="${toolHref(one.name)}">${code(one.name)}</a></dt><dd>${escapeHtml(one.summary)}${soon}</dd>${words ? say(words) : ''}</div>`
+    })
     return `<h3>${group}</h3><dl class="tool-list">${rows.join('')}</dl>`
   }).join('')
 

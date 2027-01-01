@@ -5,13 +5,13 @@
 import { credit } from './credits.ts'
 import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
 import { rewriteHref } from './docs-markdown.ts'
-import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
+import { DOC_GROUPS, type DocPage, docPages, toolAsk, toolHref } from './docs.ts'
 import { film, filmNames, filmUrl } from './films.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
 import { colourSoon, editorSoon, whatsOut } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
-import { TOOL_GROUPS, type ToolOption, tools } from './tools.ts'
+import { TOOL_GROUPS, type Tool, type ToolOption, tools } from './tools.ts'
 
 /** A page's address as Markdown: /docs/tools → /docs/tools.md, and #every-tool stays on the end. */
 export const plainHref = (href: string) => href.replace(/^(\/docs[^#]*)/, '$1.md')
@@ -35,7 +35,11 @@ const optionLines = (all: ToolOption[], indent = ''): string =>
 const everyTool = () =>
   TOOL_GROUPS.map((group) => {
     let rows = tools().filter((one) => one.group === group)
-    return `### ${group}\n\n${rows.map((one) => `- [\`${one.name}\`](${pageUrl(plainHref(toolHref(one.name)))}): ${one.summary}`).join('\n')}`
+    let line = ({ name, summary }: Tool) => {
+      let words = toolAsk(name)
+      return `- [\`${name}\`](${pageUrl(plainHref(toolHref(name)))}): ${summary}.${words ? ` Say: "${words}"` : ''}`
+    }
+    return `### ${group}\n\n${rows.map(line).join('\n')}`
   }).join('\n\n')
 
 function credited(words: string, from?: string): string {
