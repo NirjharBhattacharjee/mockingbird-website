@@ -1,0 +1,14 @@
+{
+  "alt": "A made-up booking form with a name, an email address and a room filled in.",
+  "width": 1600,
+  "height": 1000,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "fb26c92e",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAABwAwCdASogABQAPt1mq1EopSOiqAgBEBuJaQAALoMXFrmgOAAA/uqRRWDBmjfUREItsnqZerrrzpl0Lc4GzIXd/fcDr3IQHcAAAA=="
+  }
+}

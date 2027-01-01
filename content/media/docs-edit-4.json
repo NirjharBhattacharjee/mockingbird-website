@@ -1,0 +1,22 @@
+{
+  "alt": "The same three clips, and the captions track says On",
+  "width": 1624,
+  "height": 378,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "36d206ec",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABwAwCdASogAAcAPt1gp00opaOiMAgBEBuJZQAASnNgwyXwlAAA/u7LGYgFeKpmbH9omClYTvsSQjZkochNwAAD1Z4D0GvxYoGwzqBnbj867aUB+9i9N/N+TC12S1ArdzS0hJCON720AA==",
+    "latte": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAwCdASogAAcALqVut1ujKKioiICkSygE6AHo+MqlawAA/vcqsaf4a3ReR76AQOxjNrRxranmIbKh3qd0hqqpjiANIR/CPy7Z3skcTsRNOgIuRuG3/2zs/IzlCWAk8wAAAA=="
+  }
+}

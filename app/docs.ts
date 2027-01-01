@@ -16,6 +16,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { agentSteps } from './agents.ts'
+import { toolSoon } from './release.ts'
 import { tool } from './tools.ts'
 
 export const DOC_GROUPS = {
@@ -86,6 +87,8 @@ export function parsePage(file: string, source: string): DocPage {
     problems.push('its order has to be a number')
     order = 999
   }
+  // said for every tool that isn't out yet, so no page can forget to
+  if (toolSoon && tool(path.replace(/^tools\//, ''))?.isNew) body = `> [!NOTE]\n> ${toolSoon}\n\n${body}`
   let nav = given.nav === undefined ? title : (words('nav') ?? title)
   body = body.replace(/<!--\s*agent:\s*(.+?)\s*-->/g, (_, name: string) => {
     let steps = agentSteps(name)

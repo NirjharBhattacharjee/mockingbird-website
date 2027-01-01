@@ -1,0 +1,22 @@
+{
+  "alt": "The sound of a talk as a wave, before and after. Before, it's 1 minute 2 seconds with the silent parts marked red. After, the same words take 36 seconds.",
+  "width": 1600,
+  "height": 560,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "d3d634a0",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAwCdASogAAsAPt1apkyopSOiMAgBEBuJZwCw7CHfv+PpeLgAAP7p96MSTR8u65YaP200aP9+5A/uhNq1xjnUWxMpRqH3sOsqJ5i+ujDz27CZE7j5eghKTCnS4cvzHp8QBIUakAA=",
+    "latte": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASogAAsAPt1cp00opSOiMAgBEBuJZQCxJ/7Av6ikG9vNdEcAAP7rMbNzejqN+OjK4p4agkAZDwwuwgjK/WVfQgvk4UmGCUh9LhL/u3TRal2EpmIHJ+RFV3eMgN+AChkA7IEzAAAA"
+  }
+}

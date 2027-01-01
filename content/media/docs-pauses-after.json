@@ -1,0 +1,22 @@
+{
+  "alt": "The same recording as 20 clips, 36 seconds long. The sound wave is full from end to end",
+  "width": 1624,
+  "height": 378,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "c3178030",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwAwCdASogAAcALqVut1ujKKioiICkSzgABc8MtpNe1JiAAP71j+yIMmGUc/AbTqeWS8q8w4o2CcFsnwLxNx4ACuftSbDfZZPSz1P83acoRYCK9UCldhcD6AAAAA==",
+    "latte": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwAwCdASogAAcAPt0+s1SooiWjmAEQG4llALsAHo83ClEAAP7wCjT98QB/wUbHGt1eqXkNlvxqI5i3hWdPt67O0Hj7HRuRBf5JejnyeZeRzPAuCZZO8Tlnm0AQAA=="
+  }
+}
