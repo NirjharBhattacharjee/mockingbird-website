@@ -1,12 +1,12 @@
 ---
-title: Something isn't working
-description: What to do when mockingbird won't install or start, your agent can't find it, a long video stops partway, or a name is spelled wrong.
+title: Fix a problem with mockingbird
+description: mockingbird won't install, your agent can't find it, a long video stops, captions are in the wrong language? Find the message and the fix.
 group: help
 order: 10
 nav: Troubleshooting
 ---
 
-Start here. It checks every part, and says how to fix what's broken:
+If something is broken, type this in a [terminal](../start/install.md#1-install-it). It checks every part, and says how to fix what's wrong:
 
 ```sh
 mockingbird doctor
@@ -14,7 +14,7 @@ mockingbird doctor
 
 A `✓` is fine. A `✗` has to be fixed before you can edit. A `!` means one thing won't work, and the rest will. Under each problem there's a line that starts with `fix:`.
 
-If you have a message on your screen, look for it below.
+If you have a message on your screen, look for it below. If it all works but you don't like the video, [say what to change](../start/first-edit.md#when-it-isnt-what-you-wanted).
 
 ## Installing
 
@@ -72,7 +72,7 @@ On Windows, [the settings are written differently](../start/connect.md#on-window
 
 ### "... isn't plain JSON, so it was left alone"
 
-`mockingbird setup` couldn't read that agent's settings file, often because it has comments in it. Nothing was changed. The message ends with the text to add yourself.
+`mockingbird setup` couldn't read that agent's settings file, often because someone wrote notes in it. Nothing was changed. The message ends with the text to add yourself.
 
 ### A long video stops partway
 
@@ -80,7 +80,7 @@ Your agent gave up waiting. Most agents have a limit on how long one tool may ru
 
 - **Codex:** add `tool_timeout_sec`. [Here's where](../start/connect.md#codex).
 - **Gemini CLI:** add `timeout`. [Here's where](../start/connect.md#gemini-cli).
-- **Claude Code:** raise `MCP_TOOL_TIMEOUT`, which is in milliseconds.
+- **Claude Code:** raise `MCP_TOOL_TIMEOUT`, which is in milliseconds. In the terminal, type `export MCP_TOOL_TIMEOUT=86400000`, which is a day, and start Claude Code from there.
 - **Cursor's command line:** it stops after a minute and can't be changed. Use Cursor's editor for long videos.
 
 ## Hearing the words
@@ -102,6 +102,20 @@ The program that runs the speech model didn't start in time. Close other heavy p
 ### "no speech found"
 
 There were no words in that part of the sound. Check that the file has sound, and that you chose the right one if your camera and your microphone made separate files.
+
+### The words come out in English, but nobody spoke English
+
+mockingbird expects English unless you've set it up for another language, and it translates what it hears. Tell your agent which language it is:
+
+```ask
+This video is in German. Write the words down again, in German.
+```
+
+To change what it expects, on a Mac or Linux, set `MOCKINGBIRD_LANGUAGE` in the terminal you start your agent from. `de` is German, `hi` is Hindi, and `auto` works it out for each video, which is slower:
+
+```sh
+export MOCKINGBIRD_LANGUAGE=de
+```
 
 ### A name comes out wrong
 
