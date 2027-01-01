@@ -1,0 +1,62 @@
+// The pictures shown when someone shares a page: one for the home page, one for
+// each group of docs pages. `bun run share` draws them into public/share.
+
+import type { CreditId } from './credits.ts'
+
+export interface Share {
+  title: string
+  line: string
+  /** The app picture on it, by its name in content/media. */
+  picture: string
+  credit?: CreditId
+  /** What the whole picture shows, for someone who can't see it. */
+  alt: string
+}
+
+export const SHARE_SIZE = { width: 1200, height: 630 }
+
+export const SHARES = {
+  home: {
+    title: 'The video editor you talk to',
+    line: 'Free and open source',
+    picture: 'charge',
+    credit: 'charge',
+    alt: 'mockingbird, the video editor you talk to: a film title that says CHARGE in glowing letters beside a robot, above its clips, voices and music on the timeline',
+  },
+  start: {
+    title: 'Start here',
+    line: 'Install it, connect your agent, ask for a video',
+    picture: 'ask',
+    alt: 'Start here, from the mockingbird docs, over the editor with a request for a trailer typed in',
+  },
+  editor: {
+    title: 'The editor',
+    line: 'Ask, watch it work, change it by hand',
+    picture: 'editor',
+    credit: 'sintel',
+    alt: 'The editor, from the mockingbird docs, over the editor with a finished trailer on the timeline',
+  },
+  make: {
+    title: 'Make something',
+    line: 'What to say, and what you get back',
+    picture: 'short',
+    credit: 'tears',
+    alt: 'Make something, from the mockingbird docs, beside a vertical short with big word-by-word captions',
+  },
+  tools: {
+    title: 'The tools',
+    line: 'What your agent can do with your footage',
+    picture: 'colour-hex',
+    credit: 'sintel',
+    alt: 'The tools, from the mockingbird docs, beside a shot split between as shot and graded, with its colour controls under it',
+  },
+  help: {
+    title: 'Help',
+    line: 'How it works, and what to do when it doesn’t',
+    picture: 'settings',
+    credit: 'sintel',
+    alt: 'Help, from the mockingbird docs, over the editor’s settings',
+  },
+} satisfies Record<string, Share>
+
+export type ShareName = keyof typeof SHARES

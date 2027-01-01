@@ -1,6 +1,7 @@
 // Every page of the site, for the sitemap and whatever else needs the list.
 
 import { docPages } from './docs.ts'
+import type { ShareName } from './share.ts'
 
 export const SITE_URL = 'https://mockingbirdvoice.org'
 
@@ -8,6 +9,9 @@ export const SITE_URL = 'https://mockingbirdvoice.org'
 export const pageUrl = (path: string) => new URL(path, SITE_URL).href
 
 export const sitePages = (): string[] => ['/', ...docPages().map((page) => page.href)]
+
+/** Which of the share pictures a page has: a docs page has its group's. */
+export const shareOf = (path: string): ShareName => docPages().find((page) => page.href === path)?.group ?? 'home'
 
 export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
