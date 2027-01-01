@@ -56,7 +56,7 @@
     background-color: Canvas;
     background-image: linear-gradient(CanvasText, CanvasText);
   }
-  .plug:has(input:checked) .plug-track {
+  .section-local:has(input:checked) .plug-track {
     border-color: Highlight;
     background-image: linear-gradient(Highlight, Highlight);
   }

@@ -8,7 +8,6 @@ export const links = {
   release: `${REPO}/releases/tag/v${RELEASE.version}`,
   issues: `${REPO}/issues`,
   newIssue: `${REPO}/issues/new/choose`,
-  issue: (n: number) => `${REPO}/issues/${n}`,
   license: `${REPO}/blob/main/LICENSE`,
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
   docs: '/docs',
