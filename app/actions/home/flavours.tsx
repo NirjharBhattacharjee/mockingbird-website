@@ -20,7 +20,11 @@ export function Flavours() {
       title="One app, four flavours"
       lede={
         <>
-          Press a slice, or the <kbd class="kbd">T</kbd> key. The whole page turns that flavour, and every picture of the app with it.
+          Press a slice
+          <span class="pointer-coarse:hidden">
+            , or the <kbd class="kbd">T</kbd> key
+          </span>
+          . The whole page turns that flavour, and every picture of the app with it.
         </>
       }
     >
