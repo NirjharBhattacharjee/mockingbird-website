@@ -35,7 +35,7 @@ Five requests, one after another. The pictures are the editor's timeline after e
 Make a short scene from ~/Movies/fireside.mp4. Use the line about the blade, the "fool" line, and the part where she's looking for a dragon.
 ```
 
-Your agent has [the words with their times](transcribe.md), so it knows where each line starts and ends. It adds three clips:
+Your agent has [the words with their times](transcribe.md), so it knows where each line starts and ends. It puts three parts of the recording on the timeline, one after another.
 
 ```call
 { "edit": { "project": "~/Movies/fireside/project.json", "ops": [
@@ -52,8 +52,6 @@ c2  0:07.40-0:16.00  fireside.mp4 12.9-21.5
 c3  0:16.00-0:25.20  fireside.mp4 30.9-40.1
 ```
 
-Each line is a clip: its name, where it plays in the finished video, and which part of the recording it's from.
-
 ![Three clips, 25 seconds](shot:docs-edit-1)
 
 ### 2. Cut
@@ -62,7 +60,7 @@ Each line is a clip: its name, where it plays in the finished video, and which p
 Take out the "Thank you".
 ```
 
-Your agent cuts by quoting. It doesn't have to work out the time:
+Your agent cuts by quoting. It doesn't have to work out the time.
 
 ```call
 { "edit": { "project": "~/Movies/fireside/project.json", "ops": [
@@ -118,7 +116,7 @@ The captions are made from the cut itself, so they stay right when you change it
 Put quiet music under it, and turn it down while they talk.
 ```
 
-Your agent makes the piece with [`music`](music.md), then lays it under the whole video. `volume` is how loud it is, and `duck` turns it down under the voices:
+Your agent makes the piece with [`music`](music.md), then lays it under the whole video. It sets the music to 15% of its own loudness, and has it dip while someone speaks.
 
 ```call
 { "edit": { "project": "~/Movies/fireside/project.json", "ops": [
@@ -136,7 +134,7 @@ a1  0:00.00  audio evening.wav volume 0.15 duck
 
 ![Three clips, their voices, music and captions](shot:docs-edit-5)
 
-Now [`render`](render.md) can make the video.
+Now you can ask for a preview, or [the finished video](render.md).
 
 ## What else you can ask for
 
