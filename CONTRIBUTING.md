@@ -14,7 +14,7 @@ CI runs the same checks on every pull request, then builds the Docker image and 
 
 ## Deploys
 
-Every merge to `main` deploys to [mockingbirdvoice.org](https://mockingbirdvoice.org) on Render, once CI passes on that commit. You don't need to do anything to deploy.
+Every merge to `main` deploys to [mockingbirdvoice.org](https://mockingbirdvoice.org) on Render, once CI passes on that commit. You don't need to do anything to deploy. [HOSTING.md](HOSTING.md) is how to move the site to GitHub Pages.
 
 ## Ground rules
 
