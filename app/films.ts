@@ -7,6 +7,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 export interface Film {
   /** Set when it's silent and plays by itself. */
   loop?: boolean
+  /** The film it's a light, silent copy of: that one has the poster and the sound's levels. */
+  copyOf?: string
   title: string
   /** What happens in it, for someone who can't see it. */
   alt: string
@@ -43,7 +45,7 @@ export function film(name: string): Film {
 }
 
 /** The address of one of a film's files. */
-export const filmUrl = (name: string, type: 'av1.mp4' | 'h264.mp4' | 'vtt') => `/media/films/${name}.${type}?v=${film(name).version}`
+export const filmUrl = (name: string, type: 'av1.mp4' | 'h264.mp4' | 'vtt' | 'levels') => `/media/films/${name}.${type}?v=${film(name).version}`
 
 /** What's said in a film, line by line, from its captions. */
 export function filmWords(name: string): string[] {

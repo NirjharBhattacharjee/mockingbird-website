@@ -1,6 +1,6 @@
 import type { Handle } from 'remix/component'
 
-import { film } from '../../films.ts'
+import { film, filmUrl } from '../../films.ts'
 import { FilmStart } from '../../ui/film-controls.tsx'
 import { sources } from '../../ui/film.tsx'
 import { Picture } from '../../ui/picture.tsx'
@@ -66,6 +66,10 @@ export function AppWindow() {
 
       {/* a hair wider than the preview, so none of the picture's own frame shows round the film */}
       <div class="live-film" style={at([1065.4, 71.5, 519.2, 292.4], [15.5, 15.5, 359, 202.4])}>
+        {/* light and silent: it plays by itself until somebody wants the film */}
+        <video data-film-preview="" data-cuts={it.cuts?.join(' ')} data-levels={filmUrl(FILM, 'levels')} playsInline muted loop preload="none" aria-hidden="true" tabIndex={-1}>
+          {sources('sintel-preview')}
+        </video>
         <video data-film-video="" data-cuts={it.cuts?.join(' ')} playsInline preload="none" width={it.width} height={it.height} aria-label={it.title}>
           {sources(FILM)}
         </video>
