@@ -2,7 +2,7 @@ import type { Handle } from 'remix/component'
 
 import { film, filmUrl } from '../../films.ts'
 import { FilmStart } from '../../ui/film-controls.tsx'
-import { sources } from '../../ui/film.tsx'
+import { posterUrl, sources } from '../../ui/film.tsx'
 import { Picture } from '../../ui/picture.tsx'
 import { FilmPlayer } from '../public/film-player.tsx'
 import { tenths, timecode } from '../public/lib/clock.ts'
@@ -74,6 +74,12 @@ export function AppWindow() {
           {sources(FILM)}
         </video>
         <FilmStart title={it.title} />
+        <noscript>
+          <style>{'html:not(.js) .live-film > :is(video, .film-start) { display: none }'}</style>
+          <video controls poster={posterUrl(FILM)} playsInline preload="none" width={it.width} height={it.height} aria-label={it.title}>
+            {sources(FILM)}
+          </video>
+        </noscript>
       </div>
 
       {/* the bar under it */}

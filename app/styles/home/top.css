@@ -122,6 +122,16 @@
   }
 }
 
+/* Without JavaScript nothing has measured the wordmark's pixels: the name is
+   text, and the nav is a bar it has to start under. */
+html:not(.js) .section-top {
+  padding-top: calc(var(--nav) + 1.5rem);
+}
+html:not(.js) .top-word {
+  width: auto;
+  height: auto;
+}
+
 /* the drops fall in front of the window, and behind the words */
 .top-grid > :is(h1, .top-say, .top-get) {
   position: relative;

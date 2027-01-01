@@ -2,6 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 import { renderToString } from 'remix/component/server'
 
+import { AppWindow } from './actions/home/window.tsx'
 import { clock } from './actions/public/lib/clock.ts'
 import { credit } from './credits.ts'
 import { film, filmNames, filmUrl, filmWords } from './films.ts'
@@ -47,6 +48,12 @@ describe('films', () => {
     assert.match(html, /gatekeepers/)
     assert.match(html, /© 2010 Blender Foundation/)
     assert.match(html, /creativecommons\.org/)
+  })
+
+  it("plays in the app's window without JavaScript too", async () => {
+    let html = await renderToString(<AppWindow />)
+
+    assert.match(html, /<noscript>.*<video[^>]* controls[^>]* poster="[^"]+"[^>]*>.*<\/noscript>/s)
   })
 
   it('draws its own clips on its timeline, and names every button', async () => {

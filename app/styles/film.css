@@ -14,7 +14,7 @@
   inset: 0;
 }
 /* only then: a page opened from a link on another is read as if there were no JavaScript */
-html:not(.js) .film-frame noscript {
+html:not(.js) :is(.film-frame, .live-film) noscript {
   display: contents;
 }
 .film-frame video {
