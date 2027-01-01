@@ -1,5 +1,5 @@
 ---
-title: Give your agent an editor's notes
+title: Editing guides your agent can read
 description: Built-in notes on shorts, talks, demos, captions, colour and music that your agent can read before it starts.
 group: tools
 order: 710
@@ -48,6 +48,8 @@ In the [trailer we cut from Sintel](../start/first-edit.md#a-real-one), the agen
 | Before you start | `brief`, `look`, `style-match` |
 | One job | `hooks`, `retention-editing`, `captions`, `color-grade`, `motion-graphics`, `music` |
 | At the end | `reviewer` |
+
+`cocktail` is about mixing several of these styles in one video. `hooks` is about the first seconds, and `retention-editing` about keeping people watching.
 
 ## All its settings
 

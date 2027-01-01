@@ -61,6 +61,7 @@ const FILES = {
   film: versioned('/media/story/film.webp'),
   picks: mediaUrl('picks', 1600, 'avif'),
   wall: { small: mediaUrl('wall', 1600, 'avif'), large: mediaUrl('wall', 2560, 'avif') },
+  closer: Array.from({ length: 16 }, (_, i) => versioned(`/media/story/closer-${String(i).padStart(2, '0')}.avif`)),
 }
 
 /**
@@ -78,6 +79,7 @@ export function Edit() {
       <div class="story" data-live="">
         <div class="story-stage" data-sticks="">
           <canvas class="story-picture" aria-hidden="true" />
+          <i class="story-heard" data-quiet="" hidden />
           <canvas class="story-clock" aria-hidden="true" />
           <ol class="story-beats">
             {BEATS.map((beat, i) => (

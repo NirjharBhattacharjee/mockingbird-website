@@ -668,15 +668,18 @@ html:not(.js) .copy {
   display: none;
 }
 
+/* The blocks below are a docs page's own. `:where` keeps them to `.doc` without
+   changing what beats what, so a class like `ask` means nothing elsewhere. */
+
 /* the names over a tool call, a result and an answer */
-.block-name {
+:where(.doc) .block-name {
   color: var(--subtle-ink);
   font-size: 13px;
   font-weight: 700;
 }
 
 /* what you say, as the app draws it: a bubble on the right */
-.ask {
+:where(.doc) .ask {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -693,12 +696,12 @@ html:not(.js) .copy {
 }
 
 /* what the agent says back: on the left, straight on the page */
-.reply {
+:where(.doc) .reply {
   max-width: 65ch;
   border-left: 4px solid var(--mauve);
   padding-left: 1.25rem;
 }
-.reply > * + * {
+:where(.doc) .reply > * + * {
   margin-top: 0.75rem !important;
 }
 
@@ -711,33 +714,33 @@ html:not(.js) .copy {
 .doc pre:focus-visible {
   outline-offset: -3px;
 }
-.call > .block-name,
-.result > .block-name {
+:where(.doc) .call > .block-name,
+:where(.doc) .result > .block-name {
   padding: 0.625rem 1.1rem;
 }
 .doc :where(.call, .result) pre {
   padding-top: 0;
 }
-.call pre {
+:where(.doc) .call pre {
   white-space: pre-wrap;
 }
 .doc .call + .result {
   margin-top: -1.25rem;
 }
-.json-key { color: var(--sky-ink); }
-.json-text { color: var(--green-ink); }
-.json-other { color: var(--peach-ink); }
+:where(.doc) .json-key { color: var(--sky-ink); }
+:where(.doc) .json-text { color: var(--green-ink); }
+:where(.doc) .json-other { color: var(--peach-ink); }
 
 /* a command or a file, with its copy button beside it, never over it */
-.code {
+:where(.doc) .code {
   display: flex;
   align-items: flex-start;
 }
-.code > pre {
+:where(.doc) .code > pre {
   flex: 1;
   min-width: 0;
 }
-.code > .copy {
+:where(.doc) .code > .copy {
   margin: 0.55rem 0.55rem 0 0;
 }
 
@@ -749,14 +752,14 @@ html:not(.js) .copy {
   .doc :where(.code, .result) pre code {
     overflow-wrap: anywhere;
   }
-  .code {
+  :where(.doc) .code {
     flex-direction: column;
   }
-  .code > pre {
+  :where(.doc) .code > pre {
     align-self: stretch;
     padding-bottom: 0.25rem;
   }
-  .code > .copy {
+  :where(.doc) .code > .copy {
     align-self: flex-end;
     margin: 0 0.55rem 0.55rem;
   }
@@ -772,7 +775,7 @@ html:not(.js) .copy {
 }
 .doc .note-tip { --note: var(--green); --note-ink: var(--green-ink); }
 .doc .note-warning { --note: var(--peach); --note-ink: var(--peach-ink); }
-.note-name {
+:where(.doc) .note-name {
   color: var(--note-ink);
   font-weight: 700;
 }
@@ -786,11 +789,11 @@ html:not(.js) .copy {
 }
 
 /* the browser's own player, in the page's light or dark */
-.sound audio {
+:where(.doc) .sound audio {
   display: block;
   width: 100%;
 }
-.sound figcaption {
+:where(.doc) .sound figcaption {
   margin-top: 0.75rem;
   max-width: 65ch;
   font-size: 14px;
@@ -802,30 +805,30 @@ html:not(.js) .copy {
 }
 
 /* a tool's options: a list, so it reads the same on a phone */
-.option {
+:where(.doc) .option {
   border-top: 1px solid var(--surface0);
   padding: 0.875rem 0;
   scroll-margin-top: 7rem;
 }
-.option:last-child {
+:where(.doc) .option:last-child {
   border-bottom: 1px solid var(--surface0);
 }
-.option > dt code {
+:where(.doc) .option > dt code {
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
 }
-.option-needed {
+:where(.doc) .option-needed {
   margin-left: 0.75rem;
   background: var(--surface0);
   padding: 0.125rem 0.5rem;
   color: var(--text);
   font-size: 13px;
 }
-.option > dd {
+:where(.doc) .option > dd {
   margin-top: 0.25rem;
 }
-.option-facts {
+:where(.doc) .option-facts {
   color: var(--subtle-ink);
   font-size: 14px;
 }
@@ -838,27 +841,27 @@ html:not(.js) .copy {
 }
 
 /* every tool, a line each */
-.tool-list > div {
+:where(.doc) .tool-list > div {
   display: grid;
   gap: 0 1.5rem;
   padding: 0.625rem 0;
   scroll-margin-top: 7rem;
 }
-.tool-list small {
+:where(.doc) .tool-list small {
   margin-left: 0.5ch;
   color: var(--subtle-ink);
   font-size: 13px;
 }
 @media (min-width: 640px) {
-  .tool-list > div {
+  :where(.doc) .tool-list > div {
     grid-template-columns: 11.5rem minmax(0, 1fr);
   }
-  .tool-say {
+  :where(.doc) .tool-say {
     grid-column: 2;
   }
 }
 /* what to say: all of it is the button that copies it */
-.tool-say button {
+:where(.doc) .tool-say button {
   display: flex;
   flex-direction: row-reverse;
   align-items: baseline;
@@ -876,17 +879,17 @@ html:not(.js) .copy {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-html:not(.js) .tool-say button {
+html:not(.js) :where(.doc) .tool-say button {
   cursor: auto;
 }
-html:not(.js) .tool-say-copy {
+html:not(.js) :where(.doc) .tool-say-copy {
   display: none;
 }
-.tool-say button:is(:hover, :focus-visible) {
+:where(.doc) .tool-say button:is(:hover, :focus-visible) {
   background: color-mix(in oklab, var(--mauve), var(--crust) 80%);
   outline-offset: -2px;
 }
-.tool-say-copy {
+:where(.doc) .tool-say-copy {
   flex: none;
   font-size: 13px;
 }

@@ -1,5 +1,5 @@
 ---
-title: Check that mockingbird is ready
+title: Check that mockingbird is installed
 description: See at a glance whether everything mockingbird needs is installed, and what to do about anything that is missing.
 group: tools
 order: 720
@@ -41,7 +41,8 @@ Everything here is in place. This is what each part is for:
 ## Good to know
 
 - It answers in a fraction of a second.
-- It doesn't check tesseract, which only [`screen_privacy`](screen_privacy.md) needs.
+- In a terminal, `mockingbird doctor` checks more, and says how to fix each thing.
+- It doesn't check tesseract, the program that reads text in pictures, which only [`screen_privacy`](screen_privacy.md) needs.
 
 It has no settings.
 

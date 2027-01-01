@@ -34,6 +34,7 @@
 .story-clock,
 .story-log,
 .story-answer,
+.story-heard,
 .story-stop {
   display: none;
 }
@@ -73,6 +74,13 @@
     width: 100%;
     height: 100%;
   }
+  /* over the words in the picture, so the background keeps clear of them */
+  html.js [data-live] .story-heard:not([hidden]) {
+    position: absolute;
+    left: 0;
+    display: block;
+    pointer-events: none;
+  }
   /* 26 of the wordmark's pixels by 10 */
   html.js [data-live] .story-clock {
     --cell: 8px;
@@ -81,9 +89,12 @@
     height: calc(var(--cell) * 10);
   }
 
+  /* it's as tall as the longest of them, over the picture: only the words that
+     show take the pointer */
   html.js [data-live] .story-beats {
     position: relative;
     gap: 0;
+    pointer-events: none;
   }
   html.js [data-live] .story-beat {
     grid-area: 1 / 1;
@@ -95,6 +106,7 @@
   }
   html.js [data-live] .story-beat.on {
     opacity: 1;
+    pointer-events: auto;
     translate: none;
     transition: opacity 0.3s 0.1s, translate 0.3s 0.1s;
   }

@@ -1,5 +1,5 @@
 ---
-title: Find private things on screen
+title: Find private info in a screen recording
 description: Look through a screen recording for email addresses, file paths and names, then cover them before you share it.
 group: tools
 order: 640

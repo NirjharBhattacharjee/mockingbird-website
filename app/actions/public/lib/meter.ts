@@ -1,7 +1,7 @@
 // The level meter along the bottom of the background. In the hero it idles on
-// two slow waves. While a film plays, anywhere on the page, it plays along with
-// that film's own sound: low notes in the middle, high ones at the edges. The
-// levels were worked out beforehand (levels.ts), so the film's sound is never
+// two slow waves. While a film or a sound plays, anywhere on the page, it plays
+// along with its own sound: low notes in the middle, high ones at the edges. The
+// levels were worked out beforehand (levels.ts), so the sound itself is never
 // touched, and a muted film moves it just the same.
 
 import { prefersReducedMotion } from './events.ts'
@@ -14,9 +14,9 @@ const TALL = 0.27
 
 const known = new Map<string, Promise<Levels>>()
 
-/** The levels of a film, by the address of its video. */
+/** The levels of a film or a sound, by the address of its file. */
 function levelsFor(src: string): Promise<Levels> {
-  let url = src.replace(/\.(av1|h264)\.mp4/, '.levels')
+  let url = src.replace(/\.((av1|h264)\.mp4|m4a)/, '.levels')
   let found = known.get(url)
   if (!found) {
     found = fetch(url).then(async (response) => {
@@ -31,7 +31,7 @@ function levelsFor(src: string): Promise<Levels> {
 }
 
 export function createMeter(signal: AbortSignal) {
-  let video: HTMLVideoElement | null = null
+  let video: HTMLMediaElement | null = null
   let levels: Levels | null = null
   let cuts: number[] = []
   /** where the film was at the last frame, s */
@@ -43,7 +43,7 @@ export function createMeter(signal: AbortSignal) {
 
   document.addEventListener('playing', async ({ target }) => {
     // with reduced motion it stays as it is; and the site's loops are silent
-    if (prefersReducedMotion() || !(target instanceof HTMLVideoElement) || !target.matches('[data-film-video]')) return
+    if (prefersReducedMotion() || !(target instanceof HTMLMediaElement) || !target.matches('[data-film-video], audio')) return
     if (target !== video) levels = null
     video = target
     cuts = target.dataset.cuts?.split(' ').map(Number) ?? []
