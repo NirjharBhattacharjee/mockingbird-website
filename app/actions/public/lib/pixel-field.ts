@@ -943,8 +943,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     ctx.imageSmoothingEnabled = true
   }
 
-  function frame(now: number) {
+  function frame() {
     if (!running || signal.aborted) return
+    // not the time the browser gives the frame: that can be before the press it answers
+    let now = performance.now()
     // If frames run slow for ~1.5s, drop the glow; if still slow, use fewer pixels.
     // clamped, so the gap after a hidden tab comes back is not a slow frame
     if (lastFrame) frameMs = frameMs * 0.95 + Math.min(now - lastFrame, 50) * 0.05
