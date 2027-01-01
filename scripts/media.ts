@@ -6,6 +6,7 @@
 //
 //   --widths 800,1600,2400   the widths to make (default), never wider than the picture
 //   --credit sintel          whose film it shows, by its id in app/credits.ts
+//   --crop 1600x1000+480+0   just this part: width x height + left + top, in the picture's pixels
 //   --photo                  a film still or a photo: smaller, softer on thin lines
 //   --folder shots           where in public/media it goes (default)
 //
@@ -31,6 +32,7 @@ const { values, positionals } = parseArgs({
     alt: { type: 'string' },
     widths: { type: 'string', default: '800,1600,2400' },
     credit: { type: 'string' },
+    crop: { type: 'string' },
     photo: { type: 'boolean', default: false },
     folder: { type: 'string', default: 'shots' },
   },
@@ -54,7 +56,11 @@ const pictures = inputs.map((input) => {
   return { flavour: flavour as Flavour | undefined, file: file! }
 })
 const size = await run('ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', pictures[0].file)
-const [width, height] = size.split(',').map(Number)
+const crop = values.crop?.match(/^(\d+)x(\d+)\+(\d+)\+(\d+)$/)?.slice(1).map(Number)
+if (values.crop && !crop) throw new Error(`${values.crop}: write the crop as 1600x1000+480+0`)
+const [width, height] = crop ?? size.split(',').map(Number)
+/** ffmpeg's filter for one size, out of the part we want. */
+const scaled = (to: string) => `${crop ? `crop=${crop.join(':')},` : ''}scale=${to}`
 const widths = values.widths.split(',').map(Number).filter((w) => w < width)
 if (width <= Math.max(...values.widths.split(',').map(Number))) widths.push(width)
 
@@ -67,6 +73,7 @@ mkdirSync(join(root, 'content/media'), { recursive: true })
 const mosaics: Media['mosaic'] = {}
 const hash = createHash('sha256')
 for (let { file } of pictures) hash.update(readFileSync(file))
+if (crop) hash.update(crop.join())
 
 try {
   // four encodes at a time: avifenc uses two threads for each
@@ -76,7 +83,7 @@ try {
     for (let w of widths) {
       jobs.push(async () => {
         let png = join(tmp, `${stem}-${w}.png`)
-        await run('ffmpeg', '-v', 'error', '-y', '-i', file, '-vf', `scale=${w}:-2:flags=lanczos`, png)
+        await run('ffmpeg', '-v', 'error', '-y', '-i', file, '-vf', scaled(`${w}:-2:flags=lanczos`), png)
         let quality = values.photo ? ['-q', '54', '-y', '420'] : ['-q', w > 1600 ? '54' : '62', '-y', '444']
         await run('avifenc', ...quality, '-s', '4', '-j', '2', png, join(out, `${stem}-${w}.avif`))
         if (w === Math.min(1600, Math.max(...widths))) await run('cwebp', '-quiet', '-q', '78', '-m', '6', '-sharp_yuv', png, '-o', join(out, `${stem}-${w}.webp`))
@@ -86,7 +93,7 @@ try {
     if (!flavour || flavour === 'mocha' || flavour === 'latte') jobs.push(async () => {
       let png = join(tmp, `${stem}-mosaic.png`)
       let webp = join(tmp, `${stem}-mosaic.webp`)
-      await run('ffmpeg', '-v', 'error', '-y', '-i', file, '-vf', `scale=${MOSAIC}:-1:flags=area`, png)
+      await run('ffmpeg', '-v', 'error', '-y', '-i', file, '-vf', scaled(`${MOSAIC}:-1:flags=area`), png)
       await run('cwebp', '-quiet', '-q', '45', '-m', '6', png, '-o', webp)
       mosaics[flavour ?? 'any'] = `data:image/webp;base64,${readFileSync(webp).toString('base64')}`
     })
