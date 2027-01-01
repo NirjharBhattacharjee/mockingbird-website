@@ -1,3 +1,4 @@
+import { RELEASE, whatsOut } from '../../release.ts'
 import { Command } from '../../ui/command.tsx'
 import { Tabs } from '../../ui/layout.tsx'
 import { install, links } from '../../ui/links.ts'
@@ -55,6 +56,7 @@ export function Install() {
         />
         <p class="mt-10 mb-4 text-soft">Then connect it to your agent:</p>
         <Command command={install.setup} foot="mockingbird doctor checks that everything works." />
+        {!RELEASE.editor && <p class="mt-10 border-l-[3px] border-green pl-4 text-soft">{whatsOut}</p>}
         <p class="mt-8">
           <a href={links.start} class="link">
             Your first edit, step by step
