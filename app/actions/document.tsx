@@ -2,8 +2,9 @@ import type { Handle, RemixNode } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { scriptEntry } from '../assets.ts'
-import { pageUrl, shareOf } from '../pages.ts'
+import { pageUrl, shareOf, trail } from '../pages.ts'
 import { SHARES, SHARE_SIZE } from '../share.ts'
+import { JsonLd, breadcrumbs, software, website } from '../ui/json-ld.tsx'
 import { versioned } from '../versioned.ts'
 
 export interface DocumentProps {
@@ -16,14 +17,17 @@ export interface DocumentProps {
   noindex?: boolean
 }
 
-const DEFAULT_TITLE = 'mockingbird — the video editor for AI agents'
+// The home page's. People look for an AI video editor, for one that's free, open
+// source or local, for an MCP server, and for editing with Claude Code.
+const DEFAULT_TITLE = 'mockingbird: the open source AI video editor you talk to'
 const DEFAULT_DESCRIPTION =
-  'Hand your AI agent a recording and get an edited video back. Free and open source, every feature, and your footage never leaves your computer.'
+  'Edit video with Claude Code or any AI agent. mockingbird is a free video editor and video editing MCP server that runs locally, on your computer.'
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
     let { children, title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION, path = '/', noindex } = handle.props
     let share = shareOf(path)
+    let steps = trail(path)
     let { href, importMap, preloads } = scriptEntry
 
     return (
@@ -53,6 +57,8 @@ export function Document(handle: Handle<DocumentProps>) {
           {[16, 32, 48].map((size) => (
             <link key={size} rel="icon" type="image/png" sizes={`${size}x${size}`} href={`/brand/icon-${size}.png`} />
           ))}
+          {path === '/' && !noindex && <JsonLd data={[website(), software()]} />}
+          {steps.length > 0 && <JsonLd data={breadcrumbs(steps)} />}
           <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
           <link rel="manifest" href="/site.webmanifest" />
           <link rel="preload" href="/fonts/jetbrains-mono-nerd-regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
