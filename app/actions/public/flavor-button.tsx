@@ -51,7 +51,7 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
 
   return () => (
     <span class="flex items-center gap-2">
-      <button type="button" title="Change the flavor (T)" class="chip" aria-keyshortcuts="t" mix={on('click', cycle)}>
+      <button type="button" title="Change the flavour (T)" class="chip" aria-keyshortcuts="t" mix={on('click', cycle)}>
         <span aria-hidden="true" class="nav-key">
           [t]
         </span>
@@ -61,7 +61,10 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
           <i class="block size-[5px] bg-peach" />
           <i class="block size-[5px] bg-green" />
         </span>
-        <span>{LABELS[flavor]}</span>
+        <span>
+          <span class="sr-only">Flavour: </span>
+          {LABELS[flavor]}
+        </span>
       </button>
     </span>
   )

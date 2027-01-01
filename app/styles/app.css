@@ -79,12 +79,13 @@
 }
 /* Ink: the accents and the quiet greys as text. On the dark flavours they're
    the colours themselves. Latte's are too light to read on its own paper, so
-   there each is darkened until it passes 4.5:1. */
+   there each is darkened until it passes 4.5:1. The quietest grey is a little
+   lighter than overlay1, which is 4.1:1 on Frappé's panels. */
 :root,
 [data-flavor] {
   --sky-ink: var(--sky); --teal-ink: var(--teal); --blue-ink: var(--blue); --mauve-ink: var(--mauve); --lavender-ink: var(--lavender);
   --green-ink: var(--green); --peach-ink: var(--peach); --yellow-ink: var(--yellow); --red-ink: var(--red); --rosewater-ink: var(--rosewater);
-  --overlay-ink: var(--overlay1); --subtle-ink: var(--subtext0);
+  --overlay-ink: color-mix(in oklab, var(--overlay1), var(--subtext0)); --subtle-ink: var(--subtext0);
 }
 [data-flavor="latte"] {
   --sky-ink: #00679d; --teal-ink: #006d74; --blue-ink: #0f56e0; --mauve-ink: #802fe3; --lavender-ink: #4a58c0;

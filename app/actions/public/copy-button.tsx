@@ -29,7 +29,7 @@ export const CopyButton = clientEntry(import.meta.url, function CopyButton(handl
       })}
     >
       <span aria-hidden="true">{state === 'copied' ? '✓' : '⧉'}</span>
-      <span>{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : (handle.props.label ?? 'Copy')}</span>
+      <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : (handle.props.label ?? 'Copy')}</span>
     </button>
   )
 })
