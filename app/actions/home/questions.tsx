@@ -35,9 +35,8 @@ const QUESTIONS: { question: string; answer: string }[] = [
     }`,
   },
   {
-    question: 'Can I finish the edit in another editor?',
-    answer:
-      'It saves the cut as FCPXML and OpenTimelineIO, which are made for that. The clips, sounds and plain titles come along, and colour, graphics and captions have to be done again there. We haven’t been able to try it in Final Cut Pro or DaVinci Resolve ourselves yet.',
+    question: 'Can I finish the edit in Premiere, Final Cut or DaVinci Resolve?',
+    answer: `It saves the cut as a timeline made for that: FCPXML for Final Cut Pro and DaVinci Resolve, OpenTimelineIO for Premiere. Clips, sounds and plain titles come along. Colour, graphics and captions have to be done again there. We haven’t been able to try the files in those editors yet, so start with a short one. CapCut doesn’t open projects from other editors, so give it the finished video. ${link('/docs/tools/export', 'What comes along')}`,
   },
 ]
 

@@ -4,14 +4,30 @@ description: Match the colour from shot to shot and add a film look, so a whole 
 group: make
 order: 50
 nav: One look
-also: filter, color grading, cinematic
+also: filter, color grading, cinematic, dull, flat, washed out, grey, too dark, brighter, warmer
 ---
 
 <!-- colour -->
 
 Say how the video should feel, and ask for the shots to match. Your agent measures the light and colour in each shot, brings the odd ones in line, and then puts one look over everything.
 
-## Ask for it
+## If it looks dull, flat or too dark
+
+You don't need to know what's wrong. Say how it looks to you, and what you'd like instead.
+
+```ask
+This footage looks dull and flat. Make it brighter and give it more life, but keep my skin natural.
+```
+
+![Left: a grey day, as it is in the film. Right: brighter, with more colour](shot:docs-dull)
+
+Your agent measures a shot before it changes it. This one was dark, and even its brightest parts were only grey. It let in more light, added a little colour, and measured again to see that nothing had turned plain white. Version 1.0.0 did this:
+
+```call
+{ "render": { "path": "~/Movies/tears-of-steel.mp4", "clips": [{ "from": 319.2, "to": 320.7, "effects": [{ "name": "color", "exposure": 0.3, "gamma": 1.1, "saturation": 1.2, "temperature": 7000 }] }] } }
+```
+
+## If the shots don't match
 
 ```ask
 Make a calm 30 second piece from the sunrise over the valley near the end of Spring. Match the colour from shot to shot, give it a warm film look, and put soft music underneath that builds a little. No captions.

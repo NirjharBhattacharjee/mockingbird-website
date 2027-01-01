@@ -4,7 +4,7 @@ description: Save your edit for Final Cut Pro, DaVinci Resolve or Premiere, and 
 group: tools
 order: 110
 nav: export
-also: premiere, davinci, davinci resolve, resolve, final cut, xml, fcpxml
+also: premiere, davinci, davinci resolve, resolve, final cut, capcut, xml, fcpxml, otio
 ---
 
 Use it when you want to finish the edit yourself in Final Cut Pro, DaVinci Resolve, Premiere or Avid. Your agent does the rough cut, and you get a real timeline to open, not a flat video.
@@ -43,8 +43,10 @@ You get two files, and your agent gets a list of what an editor can't take. Whic
 |---|---|
 | Final Cut Pro | `.fcpxml` |
 | DaVinci Resolve | Either |
-| Premiere | `.otio`, or `.fcpxml` opened through Resolve |
+| Premiere, kept up to date | `.otio`. Choose File, then Import |
+| An older Premiere | `.fcpxml`. Open it in DaVinci Resolve, and export an XML for Premiere from there |
 | Avid | `.otio`, with OpenTimelineIO's own adapters |
+| CapCut | Neither. It doesn't open projects from other editors, so [make the video here](render.md) and bring that in |
 
 ## What comes along
 

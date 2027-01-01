@@ -46,6 +46,14 @@ Your agent measures each shot, then matches them so a cut doesn't jump. It can a
 Make a calm 30 second piece from the sunrise over the valley near the end of Spring. Match the colour from shot to shot, give it a warm film look, and put soft music underneath that builds a little. No captions.
 ```
 
+<!-- colour -->
+
+Is your footage just dull or too dark? Say that:
+
+```ask
+This footage looks dull and flat. Make it brighter and give it more life, but keep my skin natural.
+```
+
 [How to give a video one look](one-look.md). The music has [a page of its own](background-music.md).
 
 ## Titles and graphics

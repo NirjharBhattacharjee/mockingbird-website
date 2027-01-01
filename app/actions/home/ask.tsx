@@ -1,4 +1,5 @@
 import { filmUrl } from '../../films.ts'
+import { RELEASE } from '../../release.ts'
 import { Film } from '../../ui/film.tsx'
 import { Section } from '../../ui/section.tsx'
 import { CopyButton } from '../public/copy-button.tsx'
@@ -16,6 +17,8 @@ interface Ask {
   took: string
   /** One sentence the agent wrote while it worked. */
   said: string
+  /** What it used that the version out now doesn't have. */
+  soon?: string
 }
 
 const ASKS: Ask[] = [
@@ -31,6 +34,7 @@ const ASKS: Ask[] = [
     ],
     took: '4 min 6 s',
     said: 'The sunrise runs from about 5:36 to 6:08, with a wide valley view just after it. I’ll look closely at how those shots move.',
+    soon: 'The tool that matched its shots comes with the next release.',
   },
   {
     name: 'A short',
@@ -99,7 +103,7 @@ export function Ask() {
           </label>
         ))}
       </fieldset>
-      {ASKS.map(({ name, film, asked, took, said }) => (
+      {ASKS.map(({ name, film, asked, took, said, soon }) => (
         <article class="ask-one" aria-label={name} data-cues="" data-film={film}>
           <div class="ask-words">
             <blockquote>
@@ -123,6 +127,7 @@ export function Ask() {
             <p class="ask-said">
               The agent wrote: <q>{said}</q>
             </p>
+            {soon && !RELEASE.editor && <p class="film-credit">{soon}</p>}
           </div>
           <FilmCues />
         </article>
