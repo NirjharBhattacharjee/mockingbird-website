@@ -4,7 +4,7 @@ import { assets } from '../assets.ts'
 import { loadDoc } from '../docs.ts'
 import { routes } from '../routes.ts'
 import { DocsPage, NotFoundPage } from './docs-page.tsx'
-import { HomePage } from './home-page.tsx'
+import { HomePage } from './home/page.tsx'
 
 export default createController(routes, {
   actions: {
