@@ -1,4 +1,9 @@
-# mockingbird — models
+---
+title: "Models"
+description: "Every model mockingbird runs, and why."
+group: help
+order: 4
+---
 
 > **Owner:** bhattacharjeenirjhar26@gmail.com
 > **Last updated:** 2026-11-03 (the cleanup model is gone, #135)
@@ -6,7 +11,7 @@
 Every model mockingbird runs, runs on the user's computer, loaded from
 `~/.mockingbird/models/`. The thinking about an edit is done by the user's own
 agent, so mockingbird runs no language model of its own. See
-[SECURITY_PRIVACY.md §3](./SECURITY_PRIVACY.md#3-network-policy) for the
+[SECURITY_PRIVACY.md §3](./privacy.md#3-network-policy) for the
 network guarantee this depends on.
 
 The dictation-era version, with the cleanup model (Qwen3-4B through Ollama),
@@ -108,7 +113,7 @@ long silences keeps it from dropping or inventing passages.
 
 No model spells a name it has never heard. `mockingbird dictionary add` (or
 the `dictionary_add` tool) stores the words that matter to this user in
-`data.db` ([DATABASE.md §2](./DATABASE.md#2-dictionary)), and every
+`data.db` ([DATABASE.md §2](./database.md#2-dictionary)), and every
 transcript and caption is corrected with them
 (`packages/store/src/dictionary.ts`):
 
@@ -319,7 +324,7 @@ The spike's script is on #109.
 
 ## 9. Licensing
 
-mockingbird's code is [MIT](../LICENSE). The models and tools it runs have
+mockingbird's code is [MIT](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/LICENSE). The models and tools it runs have
 their own terms:
 
 | Component | License |

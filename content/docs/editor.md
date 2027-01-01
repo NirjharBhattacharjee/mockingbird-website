@@ -1,4 +1,9 @@
-# The editor
+---
+title: "The editor"
+description: "The window where you talk to an agent and see each change in pictures."
+group: editor
+order: 1
+---
 
 > **The editor releases on 1 January 2027.** Until then this page describes what it's built to do. The v1 engine works today without it: your agent edits your footage with [the engine](/docs/engine), as in [Getting started](/docs/start).
 

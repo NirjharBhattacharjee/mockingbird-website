@@ -1,10 +1,9 @@
-# mockingbird docs
-
-The [user guide](#user-guide) comes first: installing, connecting an agent,
-every command, troubleshooting and privacy. After it, the
-[design docs](#design-docs).
-
-# User guide
+---
+title: "User guide"
+description: "Install mockingbird, every command, its settings, and what to do when something goes wrong."
+group: start
+order: 0
+---
 
 ## Quick start
 
@@ -41,7 +40,7 @@ Chrome you have, or captions are plain subtitles and motion and music can't
 run. An agent started from the desktop doesn't see a variable set only in a
 terminal, so put it in the `env` of the agent's mockingbird server entry, or
 in `~/.profile` and log in again. It skips anything you already have, so it's safe to run again.
-[Read the script](../scripts/install.sh) first if you like.
+[Read the script](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/scripts/install.sh) first if you like.
 
 Or with Homebrew on an Apple Silicon Mac:
 
@@ -59,7 +58,7 @@ mockingbird setup
 It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, and adds
 mockingbird to each after asking, editing their config files rather than
 replacing them. It also offers to install anything still missing. To add it
-by hand instead, see [MCP.md](./MCP.md#register-it). Then ask your agent for
+by hand instead, see [MCP.md](./mcp.md#register-it). Then ask your agent for
 an edit: "cut a 60-second vertical short with captions from
 ~/Movies/talk.mp4".
 
@@ -203,11 +202,11 @@ Unblock-File mockingbird-windows-x64.exe
 - Your footage is read where it is and never uploaded by mockingbird. The
   only downloads are `mockingbird models pull`.
 - **The agent decides where results go.** A transcript returned to a cloud
-  model goes to that model's provider. See [MCP.md](./MCP.md#where-your-text-goes).
+  model goes to that model's provider. See [MCP.md](./mcp.md#where-your-text-goes).
 - Stills from `frames` go to a temp folder; renders go beside the source and
   never overwrite a file.
 
-More: [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md)
+More: [SECURITY_PRIVACY.md](./privacy.md)
 
 ## Development
 
@@ -223,26 +222,26 @@ More: [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md)
 Code lives in `apps/daemon` (the engine: commands and the MCP server) and
 `packages/` (audio, speech detection, speech-to-text, captions, motion
 graphics, storage). The agent skills are a submodule in `agent-skills/`; see
-[AGENTS.md](../AGENTS.md).
+[AGENTS.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/AGENTS.md).
 
 # Design docs
 
-- **[PHILOSOPHY.md](./PHILOSOPHY.md)** — why this exists and what it must
+- **[PHILOSOPHY.md](./philosophy.md)** — why this exists and what it must
   never become: free, every feature, open to everyone, local-first.
-- **[MCP.md](./MCP.md)** — the tools an agent gets, their options, and where
+- **[MCP.md](./mcp.md)** — the tools an agent gets, their options, and where
   results go.
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)** — stack, how an edit flows,
+- **[ARCHITECTURE.md](./architecture.md)** — stack, how an edit flows,
   rendering, layout, packaging, CI and the roadmap.
-- **[SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md)** — threat model, data
+- **[SECURITY_PRIVACY.md](./privacy.md)** — threat model, data
   inventory, network policy, and the open risks.
-- **[MODELS.md](./MODELS.md)** — Silero VAD and Whisper: why these, measured.
-- **[DATABASE.md](./DATABASE.md)** — `data.db`: the dictionary and settings.
-- **[WORKSPACE.md](./WORKSPACE.md)** — the design of the desktop workspace
+- **[MODELS.md](./models.md)** — Silero VAD and Whisper: why these, measured.
+- **[DATABASE.md](./database.md)** — `data.db`: the dictionary and settings.
+- **[WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md)** — the design of the desktop workspace
   (projects, threads, versions) and its rules. Not built yet.
-  [WORKSPACE_HAND.md](./WORKSPACE_HAND.md) is its part on changes by hand.
+  [WORKSPACE_HAND.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE_HAND.md) is its part on changes by hand.
 
-At the repo root: **[../CONTRIBUTING.md](../CONTRIBUTING.md)**, required
-reading before an issue or PR, and **[../SECURITY.md](../SECURITY.md)**, where
+At the repo root: **[../CONTRIBUTING.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/CONTRIBUTING.md)**, required
+reading before an issue or PR, and **[../SECURITY.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/SECURITY.md)**, where
 to report a vulnerability privately.
 
 If code contradicts a doc, the doc is wrong and gets fixed in the same PR.

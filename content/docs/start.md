@@ -1,4 +1,9 @@
-# Getting started
+---
+title: "Getting started"
+description: "Install mockingbird, connect your agent and make your first edit."
+group: start
+order: 1
+---
 
 mockingbird is the video editing engine for AI agents. You give your agent a recording, and it edits it with mockingbird's tools, on your computer.
 

@@ -1,4 +1,9 @@
-# mockingbird — architecture
+---
+title: "Architecture"
+description: "The stack, how an edit flows, and who owns what."
+group: help
+order: 3
+---
 
 > **Status:** pivot step 1 done (#135): dictation is gone, and mockingbird is a
 > video editing engine for AI agents, served over MCP, on macOS, Linux and
@@ -18,8 +23,8 @@ injection, the cleanup model, the launchd agent) is in git:
 
 | Date | Change |
 |---|---|
-| 2026-12-13 | The grade (#538): a clip's colour is one `grade` effect, baked by `packages/grade` into one `.cube` from the camera's published log formula, used by `render`, `scopes` and the workspace's still alike; see [COLOUR.md](./COLOUR.md). |
-| 2026-12-08 | The workspace is allowed (#368): one UI served by the engine, a desktop shell on Electron that holds no editing logic, a server on this computer, and remote access the user turns on. Its design and rules are in [WORKSPACE.md](./WORKSPACE.md); its server, page and desktop window are built (#376 to #378). |
+| 2026-12-13 | The grade (#538): a clip's colour is one `grade` effect, baked by `packages/grade` into one `.cube` from the camera's published log formula, used by `render`, `scopes` and the workspace's still alike; see [COLOUR.md](./colour.md). |
+| 2026-12-08 | The workspace is allowed (#368): one UI served by the engine, a desktop shell on Electron that holds no editing logic, a server on this computer, and remote access the user turns on. Its design and rules are in [WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md); its server, page and desktop window are built (#376 to #378). |
 | 2026-11-19 | Subject masks (#260): a mask's `shape: "subject"` is MODNet's matte of each frame, run on onnxruntime in a new `packages/matte` and fetched only by `models pull modnet` (26 MB, Apache-2.0). render makes it before the graph, caches it, and reads it back with `movie=` through the clip's own framing. |
 | 2026-11-18 | Camera and light for motion pages (#274, #275): the kit's `view()` is a 2.5D camera with depth, named presets on the spring and seeded-noise shakes; `page(draw, { blur: true })` averages four sub-frame draws for motion blur. A theme names one `light` that sets shadows, rims and sweeps. Six three.js add-ons (RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass, BokehPass, OutputPass) ship in `vendor/three-addons.min.js` for `from "THREE_ADDONS"`, bundled from the same npm 0.187.0, nothing fetched at render time. |
 | 2026-11-19 | The rest of #276: each family's licence downloaded beside the fonts; user fonts from `~/.mockingbird/fonts/user/`, named by file; `motion`'s result lists the fonts drawn; each style's typography roles in `styles/roles.json` (read from what it draws) and `captionStyle.look` to take them; caption `pop` and `**keywords**`; Chinese and Japanese captions chunked by characters and joined without spaces; 20 characters a second at most per cue; captions follow each paragraph's direction (`unicode-bidi: plaintext`); `fit()` in the kit. |
@@ -39,7 +44,7 @@ injection, the cleanup model, the launchd agent) is in git:
 | 2026-11-06 | Effects catalog, phase 1 (#197): one `effects` catalog (`apps/daemon/src/effects.ts`) instead of a tool per effect, put on a clip's picture or sound after its framing; color, LUT, vignette, sharpen, blur, denoise, high-pass, compressor, de-esser; `scopes` measures a picture for grading. |
 | 2026-11-06 | A project's overlays (#163): an HTML page on a clip, rendered alone with its transparency (ProRes 4444) and laid over the cut, cached in `~/.mockingbird/cache/overlays/`. A project sound can be a music generator (#170), its bed made at render time and cached in `~/.mockingbird/cache/music/`; `render(project, sound: true)` saves the mix alone as an .m4a. |
 | 2026-11-06 | `render` copies the groups of pictures that need no change and encodes only the clip edges and reframed clips: 4.6x faster on a talk cut into 35 s clips, about 1.6x on the 96-clip v2 edit, with copied frames bit-identical to the source (#166). |
-| 2026-11-05 | Fonts ship with Chrome (#156): `models pull chrome` also downloads Inter, Charis SIL, JetBrains Mono and Noto for Bengali, Devanagari, Arabic, Hebrew, Thai, Tamil and CJK (OFL, pinned, [NOTICE.md](../NOTICE.md)); captions and pages use them by name, so a Bengali caption or a CJK title is drawn the same with or without the system's fonts. |
+| 2026-11-05 | Fonts ship with Chrome (#156): `models pull chrome` also downloads Inter, Charis SIL, JetBrains Mono and Noto for Bengali, Devanagari, Arabic, Hebrew, Thai, Tamil and CJK (OFL, pinned, [NOTICE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/NOTICE.md)); captions and pages use them by name, so a Bengali caption or a CJK title is drawn the same with or without the system's fonts. |
 | 2026-11-05 | A motion page can't reach the network on Linux or Windows either (#157): Chrome resolves no host name and sends the rest to a dead proxy, every request any tab makes is failed at the browser unless it's a file on this computer, and on Linux the runner starts in a network namespace where one can be made. Chrome is pinned for Linux x64 and Windows x64. |
 | 2026-11-05 | Which ffmpeg (#154): the system one, not a pinned LGPL build; VideoToolbox measured slower, bigger and worse than x264 on the v2 edit ([§7](#7-rendering)). |
 | 2026-11-05 | Linux and Windows, first part (pivot step 4): CI runs the checks on all three (#151); `models pull` downloads a pinned whisper-server on Linux and Windows (#153); releases build the command for five targets, `install.sh` runs on Linux, and `install.ps1` installs on Windows (#152). ffmpeg stays the system's, and `status` names any encoder or filter the engine needs that it was built without (#154). |
@@ -101,7 +106,7 @@ agent decides the edit. mockingbird runs ffmpeg, Whisper and its own
 renderers on the user's computer, and never calls a model or a server.
 
 The editing know-how (hooks, pacing, caption style, motion design) lives in
-[`plugin/`](../plugin/README.md) as skills, a reviewer agent and a motion
+[`plugin/`](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/plugin/README.md) as skills, a reviewer agent and a motion
 design kit. Claude Code installs it as a plugin; every other agent gets the
 same playbooks from the `guide` tool, which reads each skill's `SKILL.md`
 (`apps/daemon/src/guide.ts`). The server's instructions, sent on connect,
@@ -118,7 +123,7 @@ Constraints, not preferences. Check any proposed change against them.
    every command. Third-party programs (ffmpeg, whisper-server) run as subprocesses.
    We never write a `.swift`, `.mm` or `.rs` file; native macOS APIs are reached through `bun:ffi`.
 2. **One UI, served by the engine.** The workspace is a web app. Its desktop shell (Electron) opens it
-   and starts the engine, and holds no editing logic ([WORKSPACE.md](./WORKSPACE.md)). No native GUI toolkit.
+   and starts the engine, and holds no editing logic ([WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md)). No native GUI toolkit.
 3. **Local-first, no exceptions.** mockingbird makes no network call in normal
    operation. The only network activity is a download the user asks for:
    `mockingbird models pull` (and `models pull chrome`, and `models pull modnet`, which only a subject mask needs), the installer, which
@@ -178,7 +183,7 @@ clips they belong to, so changing the cut doesn't break their timing.
 ## 5. The tools
 
 The MCP server (`apps/daemon/src/mcp/`) serves the product's surface: tools still in `mcp.ts`, and each moved domain's `tools.ts`
-([STRUCTURE.md](./STRUCTURE.md)). Each tool, with its options, is documented in [MCP.md](./MCP.md):
+([STRUCTURE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/STRUCTURE.md)). Each tool, with its options, is documented in [MCP.md](./mcp.md):
 
 | Tool | Does |
 |---|---|
@@ -217,7 +222,7 @@ The model is `MOCKINGBIRD_ASR_MODEL` if set, else the one
 `mockingbird models use` saved in `data.db`, else `large-v3` Q5_0, else the
 best earlier default that's downloaded. `MOCKINGBIRD_LANGUAGE` sets the
 language (default `en`, or `auto`), and `models use --language` a model per
-language. [MODELS.md](./MODELS.md) has the
+language. [MODELS.md](./models.md) has the
 measurements behind the default.
 
 A project's words go through a cache instead (`sourceWords` in
@@ -376,7 +381,7 @@ short-lived process. The workspace's server is the one that stays up, for as lon
 
 | What | Where | Written by |
 |---|---|---|
-| Dictionary, settings | `~/.mockingbird/data.db` ([DATABASE.md](./DATABASE.md)) | any mockingbird process (WAL, 5 s busy timeout) |
+| Dictionary, settings | `~/.mockingbird/data.db` ([DATABASE.md](./database.md)) | any mockingbird process (WAL, 5 s busy timeout) |
 | Models | `~/.mockingbird/models/` | `mockingbird models pull` |
 | Headless Chrome | `~/.mockingbird/bin/chrome-headless-shell-<version>/` | `mockingbird models pull chrome` |
 | Word cache: each source's words and pauses | `~/.mockingbird/cache/words/` | `transcribe(project)`, `edit`'s `cut_words`, `render(project)` with captions |
@@ -393,7 +398,7 @@ short-lived process. The workspace's server is the one that stays up, for as lon
 
 - **No cloud model.** Transcription runs in whisper-server, bound to
   `127.0.0.1`. The agent's model is the agent's business: what a tool
-  returns goes wherever that agent sends it ([MCP.md](./MCP.md#where-your-text-goes)).
+  returns goes wherever that agent sends it ([MCP.md](./mcp.md#where-your-text-goes)).
 - **No telemetry, no analytics, no crash reporting.** If opt-in usage stats
   are ever added, they're off by default and asked for separately from
   setup.
@@ -463,7 +468,7 @@ mockingbird/
 └── .github/workflows/       ci.yml, release.yml
 ```
 
-Two rules, load-bearing (all the import rules and the domain map: [STRUCTURE.md](./STRUCTURE.md)):
+Two rules, load-bearing (all the import rules and the domain map: [STRUCTURE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/STRUCTURE.md)):
 
 1. `packages/*` never imports from `apps/*`.
 2. Platform-specific code stays inside `packages/*` (`audio`, `captions`,
@@ -510,7 +515,7 @@ Release binaries are only ad-hoc signed (Go's linker does it), not signed
 with a Developer ID or notarized: that needs a paid certificate the
 maintainer doesn't have yet. Neither install path hits Gatekeeper, because
 `curl` and Homebrew don't set `com.apple.quarantine`. Only a browser
-download does; the [user guide](./README.md#apple-could-not-verify-mockingbird)
+download does; the [user guide](./index.md#apple-could-not-verify-mockingbird)
 explains what that looks like and the way past it.
 
 ## 13. Upgrading from dictation
@@ -524,7 +529,7 @@ launchd starts it, it calls `retireDictation()` (`retire.ts`), which puts the
 Fn setting back from `~/.mockingbird/fn-key.json`, removes the app and the
 plist, and boots the agent out. `install.sh` and `mockingbird uninstall` call
 the same function. The old `data.db` is migrated: its words stay, learned
-ones included, and the dictation tables go ([DATABASE.md](./DATABASE.md)).
+ones included, and the dictation tables go ([DATABASE.md](./database.md)).
 
 **When the stub goes:** `agent.ts`, `retire.ts` and the `retire` step in
 `install.sh` and `mockingbird uninstall` stay in every 0.x release and are
@@ -550,13 +555,13 @@ last `rm`, a later 0.x install would put the old Fn setting back over it.
    models, so they run with `bun run test:integration`.
 2. `cli` (macOS): `gofmt`, `go vet`, `go test -race` in `apps/cli`.
 3. `check-other`, `cli-other` (Linux, Windows): the same checks, not yet
-   required; [CONTRIBUTING.md §8](../CONTRIBUTING.md#on-linux-and-windows)
+   required; [CONTRIBUTING.md §8](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/CONTRIBUTING.md#on-linux-and-windows)
    lists what each OS skips.
 4. `transcribe-other` (Linux x64 and arm64, Windows): `models pull
    whisper-server`, base.en, the whisper-server and transcribe tests.
    `bundle` (all OSes, not required): a render through the `.mcpb`.
 5. `dco` (pull requests): every commit carries a `Signed-off-by` line for
-   its author ([CONTRIBUTING.md §11](../CONTRIBUTING.md#11-contributor-licensing--dco-not-a-cla)).
+   its author ([CONTRIBUTING.md §11](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/CONTRIBUTING.md#11-contributor-licensing--dco-not-a-cla)).
 
 **`release.yml`**, on a `v*.*.*` tag (the `production` environment) or a
 push to the `staging` branch (the `staging` environment, #205):
@@ -607,7 +612,7 @@ From [#134](https://github.com/NirjharBhattacharjee/mockingbird/issues/134), eac
 9. Effects catalog, phase 2: keying, masks, stabilization; FCPXML and OTIO export.
 10. Self-hosted cloud.
 11. Effects catalog, phase 3: tracking, AI masks, multicam.
-12. The workspace ([WORKSPACE.md](./WORKSPACE.md), [#367](https://github.com/NirjharBhattacharjee/mockingbird/issues/367)).
+12. The workspace ([WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md), [#367](https://github.com/NirjharBhattacharjee/mockingbird/issues/367)).
 
 ## 16. Known gaps
 
@@ -624,8 +629,8 @@ From [#134](https://github.com/NirjharBhattacharjee/mockingbird/issues/134), eac
 ## 17. Versioning & how this doc evolves
 
 - A PR that changes architecture, data handling, a model or a tool updates
-  the matching doc (this one, [SECURITY_PRIVACY.md](./SECURITY_PRIVACY.md),
-  [MODELS.md](./MODELS.md), [DATABASE.md](./DATABASE.md), [MCP.md](./MCP.md), [WORKSPACE.md](./WORKSPACE.md))
+  the matching doc (this one, [SECURITY_PRIVACY.md](./privacy.md),
+  [MODELS.md](./models.md), [DATABASE.md](./database.md), [MCP.md](./mcp.md), [WORKSPACE.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/staging/docs/WORKSPACE.md))
   in the same PR, and adds a changelog row here when it changes this one.
 - Releases follow semver on the git tag. The `0.x` series can still change
   any tool's parameters; the timeline in step 5 will.

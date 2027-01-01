@@ -1,119 +1,116 @@
-// The docs pages are Markdown in content/docs, rendered with Bun's built-in
-// parser. Most of them are mockingbird's own docs/*.md, copied by
-// `bun run docs:sync`: don't edit those here, edit them in the mockingbird repo.
-// The ones marked `site: true` are written for this site (what a first-time
-// user needs, in plain words). Sync never touches them.
+// The docs. Every page is one Markdown file: content/docs/start/install.md is
+// served at /docs/start/install, and a folder's index.md at the folder itself.
+// The sidebar, previous and next, and the list of pages all come from what each
+// file says about itself at its top, so two people never edit the same file:
+//
+//   ---
+//   title: Cut the pauses
+//   description: For search results, under 155 characters.
+//   group: make          (start, editor, make, tools or help)
+//   order: 20            (its place in the group)
+//   nav: Pauses          (optional: a shorter name for the sidebar)
+//   ---
 
-import { links } from './ui/links.ts'
+import { readdirSync, readFileSync } from 'node:fs'
 
-export interface DocMeta {
-  slug: string
+import { renderMarkdown, type TocEntry } from './docs-markdown.ts'
+
+export const DOC_GROUPS = {
+  start: 'Start here',
+  editor: 'The editor',
+  make: 'Make something',
+  tools: 'Tools',
+  help: 'Help',
+} as const
+export type DocGroup = keyof typeof DOC_GROUPS
+
+export interface DocPage {
+  /** "start/install", or "" for the docs' own first page. */
+  path: string
+  href: string
+  /** Its file in content/docs. */
   file: string
   title: string
-  blurb: string
-  /** Written for this site, not copied from mockingbird's docs/. */
-  site?: true
+  description: string
+  group: DocGroup
+  order: number
+  /** What the sidebar calls it. */
+  nav: string
+  /** Its Markdown, without the front matter. */
+  body: string
+  /** What's wrong with its front matter. A test fails on these; the page still shows. */
+  problems: string[]
 }
 
-export const DOCS: DocMeta[] = [
-  { slug: 'start', file: 'GETTING_STARTED.md', title: 'Getting started', blurb: 'Install it, connect your agent, make your first edit', site: true },
-  { slug: 'agent-install', file: 'AGENT_INSTALL.md', title: 'Set up with an agent', blurb: 'Let a coding agent install and connect it for you' },
-  { slug: '', file: 'README.md', title: 'User guide', blurb: 'Install, every command, settings, troubleshooting' },
-  { slug: 'editor', file: 'EDITOR.md', title: 'The editor', blurb: 'The window where you talk to an agent and see each change in pictures', site: true },
-  { slug: 'engine', file: 'ENGINE.md', title: 'The engine', blurb: 'What your agent can do with mockingbird, in plain words', site: true },
-  { slug: 'mcp', file: 'MCP.md', title: 'Tools for agents (MCP)', blurb: 'Every tool and option, and how to register it with an agent' },
-  { slug: 'colour', file: 'COLOUR.md', title: 'Colour', blurb: 'Grading, matching a reference, LUTs and scopes' },
-  { slug: 'philosophy', file: 'PHILOSOPHY.md', title: 'Philosophy', blurb: 'Why it exists, and what it must never become' },
-  { slug: 'architecture', file: 'ARCHITECTURE.md', title: 'Architecture', blurb: 'The stack, how an edit flows, and who owns what' },
-  { slug: 'models', file: 'MODELS.md', title: 'Models', blurb: 'Every model it runs, and why' },
-  { slug: 'privacy', file: 'SECURITY_PRIVACY.md', title: 'Security & privacy', blurb: 'What it touches, and what it never does' },
-  { slug: 'database', file: 'DATABASE.md', title: 'Database', blurb: 'The SQLite files it keeps, in full' },
-]
-
-export interface Doc extends DocMeta {
+export interface Doc extends DocPage {
   html: string
-  toc: { id: string; text: string }[]
+  toc: TocEntry[]
+  previous?: DocPage
+  next?: DocPage
 }
 
-export const docHref = (slug: string) => (slug ? `/docs/${slug}` : '/docs')
+export const DESCRIPTION_MAX = 155
+const KEYS = ['title', 'description', 'group', 'order', 'nav']
 
-// GitHub's heading anchors, so links written for GitHub keep working:
-// "16. Known gaps — scope" becomes "16-known-gaps--scope".
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s/g, '-')
-}
+export const docHref = (path: string) => (path ? `/docs/${path}` : '/docs')
 
-const stripTags = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-
-// The mockingbird branch content/docs was synced from. Links out of the
-// synced docs go to that branch, since some files they name aren't on main
-// yet. Switch it to 'main' once the editor's docs land there.
-export const DOCS_BRANCH = 'staging'
-export const docsBlob = `${links.repo}/blob/${DOCS_BRANCH}`
-
-/**
- * Points links between docs at these pages, and the rest of the repo at
- * GitHub. Links in the site's own docs are already written as /docs/... or
- * https://..., so they pass through.
- */
-export function rewriteHref(href: string): string {
-  let doc = href.match(/^(?:\.\/)?([A-Z_]+\.md)(#.*)?$/)
-  if (doc) {
-    let target = DOCS.find((d) => d.file === doc[1])
-    if (target) return docHref(target.slug) + (doc[2] ?? '')
-    return `${docsBlob}/docs/${doc[1]}${doc[2] ?? ''}`
+export function parsePage(file: string, source: string): DocPage {
+  let problems: string[] = []
+  let [, top, body = source] = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? []
+  let given: Record<string, unknown> = {}
+  if (top === undefined) problems.push('it needs front matter: start the file with ---, title, description, group, order, ---')
+  else {
+    try {
+      given = (Bun.YAML.parse(top) ?? {}) as Record<string, unknown>
+    } catch {
+      problems.push('its front matter can\'t be read: put "quotes" around any text with a colon in it')
+    }
   }
-  if (href.startsWith('../')) return `${docsBlob}/${href.slice(3)}`
-  if (href.startsWith('./')) return `${docsBlob}/docs/${href.slice(2)}`
-  return href
+
+  for (let key of Object.keys(given)) if (!KEYS.includes(key)) problems.push(`"${key}" isn't known front matter: use ${KEYS.join(', ')}`)
+  let words = (key: string) => {
+    let value = given[key]
+    if (typeof value === 'string' && value.trim()) return value.trim()
+    problems.push(`it needs a ${key}`)
+  }
+  let path = file.replace(/\.md$/, '').replace(/(^|\/)index$/, '')
+  let title = words('title') ?? path
+  let description = words('description') ?? ''
+  if (description.length >= DESCRIPTION_MAX) problems.push(`its description has ${description.length} characters: keep it under ${DESCRIPTION_MAX}`)
+  let group = given.group as DocGroup
+  if (!Object.hasOwn(DOC_GROUPS, String(group))) {
+    problems.push(`its group has to be one of ${Object.keys(DOC_GROUPS).join(', ')}`)
+    group = 'help'
+  }
+  let order = given.order
+  if (typeof order !== 'number') {
+    problems.push('its order has to be a number')
+    order = 999
+  }
+  let nav = given.nav === undefined ? title : (words('nav') ?? title)
+  return { path, href: docHref(path), file, title, description, group, order: order as number, nav, body, problems }
 }
 
-// A picture in a synced doc is `assets/...` next to the doc; the sync script
-// copies those to /media/docs.
-const rewriteSrc = (src: string) => (src.startsWith('assets/') ? `/media/docs/${src.slice(7)}` : src)
+const folder = new URL('../content/docs/', import.meta.url)
+const groups = Object.keys(DOC_GROUPS)
 
-export function renderMarkdown(markdown: string): Pick<Doc, 'html' | 'toc'> {
-  let toc: Doc['toc'] = []
-  let seen = new Map<string, number>()
-  let html = Bun.markdown
-    .html(markdown)
-    .replace(/<h([1-4])>([\s\S]*?)<\/h\1>/g, (_, level: string, inner: string) => {
-      let text = stripTags(inner)
-      // a repeated heading gets -1, -2, ... like on GitHub
-      let base = slugify(text)
-      let n = seen.get(base) ?? 0
-      seen.set(base, n + 1)
-      let id = n ? `${base}-${n}` : base
-      if (level === '2') toc.push({ id, text })
-      return `<h${level} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${inner}</h${level}>`
-    })
-    .replace(/href="([^"]+)"/g, (_, href: string) => `href="${rewriteHref(href)}"`)
-    .replace(/<img src="([^"]+)"/g, (_, src: string) => `<img loading="lazy" src="${rewriteSrc(src)}"`)
-    // code and wide tables scroll sideways on their own, so a keyboard has to reach them
-    .replace(/<pre>/g, '<pre tabindex="0">')
-    .replace(/<table>/g, '<table tabindex="0">')
-    // a table's empty corner cell isn't a heading of anything
-    .replace(/<th([^>]*)><\/th>/g, '<td$1></td>')
-    // the first h1 is the page title, which the page draws itself
-    .replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
-  return { html, toc }
+function readPages(): DocPage[] {
+  return readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => parsePage(file.replaceAll('\\', '/'), readFileSync(new URL(file, folder), 'utf8')))
+    .sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || a.order - b.order || a.title.localeCompare(b.title))
 }
+
+const atStart = readPages()
+
+/** Every page, in the order of the sidebar. While developing, a reload shows what you just wrote. */
+export const docPages = (): DocPage[] => (process.env.NODE_ENV === 'development' ? readPages() : atStart)
 
 // Rendering takes a millisecond or two, so there's no cache to go stale.
-export async function loadDoc(slug: string): Promise<Doc | null> {
-  let meta = DOCS.find((d) => d.slug === slug)
-  if (!meta) return null
-  let markdown = await Bun.file(new URL(`../content/docs/${meta.file}`, import.meta.url)).text()
-  return { ...meta, ...renderMarkdown(markdown) }
+export function loadDoc(path: string): Doc | null {
+  let pages = docPages()
+  let at = pages.findIndex((page) => page.path === path)
+  if (at < 0) return null
+  let page = pages[at]
+  return { ...page, ...renderMarkdown(page.body, page.file), previous: pages[at - 1], next: pages[at + 1] }
 }
