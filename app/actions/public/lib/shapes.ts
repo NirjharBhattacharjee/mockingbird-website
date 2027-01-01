@@ -22,7 +22,6 @@ const ICON = {
   scissors: '\uf0c4',
   magic: '\uf0d0',
   eyedropper: '\uf1fb',
-  terminal: '\uf489',
   film: '\uf008',
 }
 
@@ -119,7 +118,6 @@ export const AMBIENT: Record<string, Ambient> = {
   pipeline: 'orbit',
   wheel: 'rise',
   film: 'rush',
-  terminal: 'fall',
   lock: 'motes',
   road: 'rush',
   heart: 'rise',
@@ -188,8 +186,6 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
       }))
       return [...bird, ...icons, ...path]
     }
-    case 'terminal':
-      return rasterize(size, [icon(ICON.terminal, 'green')])
     case 'film':
       return extrude(rasterize(size, [icon(ICON.film, 'sky', 0.98)]), Math.max(4, Math.round(size * 0.08)))
     case 'wheel': {
