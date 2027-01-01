@@ -40,7 +40,11 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta property="og:site_name" content="mockingbird" />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
-          <link rel="icon" type="image/png" href="/brand/logo.png" />
+          {[16, 32, 48].map((size) => (
+            <link key={size} rel="icon" type="image/png" sizes={`${size}x${size}`} href={`/brand/icon-${size}.png`} />
+          ))}
+          <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+          <link rel="manifest" href="/site.webmanifest" />
           <link rel="preload" href="/fonts/jetbrains-mono-nerd-regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
           <link rel="preload" href="/fonts/jetbrains-mono-nerd-extrabold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
           <link rel="stylesheet" href="/styles.css" />
