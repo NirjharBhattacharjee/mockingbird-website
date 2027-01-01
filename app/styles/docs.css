@@ -756,13 +756,54 @@ html:not(.js) .copy {
 .tool-list > div {
   display: grid;
   gap: 0 1.5rem;
-  padding: 0.375rem 0;
+  padding: 0.625rem 0;
   scroll-margin-top: 7rem;
+}
+.tool-list small {
+  margin-left: 0.5ch;
+  color: var(--subtle-ink);
+  font-size: 13px;
 }
 @media (min-width: 640px) {
   .tool-list > div {
     grid-template-columns: 11.5rem minmax(0, 1fr);
   }
+  .tool-say {
+    grid-column: 2;
+  }
+}
+/* what to say: all of it is the button that copies it */
+.tool-say button {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  @apply px-corners;
+  --px-step: 2px;
+  background: color-mix(in oklab, var(--mauve), var(--crust) 86%);
+  padding: 0.375rem 0.75rem;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html:not(.js) .tool-say button {
+  cursor: auto;
+}
+html:not(.js) .tool-say-copy {
+  display: none;
+}
+.tool-say button:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--mauve), var(--crust) 80%);
+  outline-offset: -2px;
+}
+.tool-say-copy {
+  flex: none;
+  font-size: 13px;
 }
 /* the one a link led to */
 .doc :where(.tool-list > div, .option):target {
