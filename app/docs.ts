@@ -13,7 +13,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 
-import { renderMarkdown, type TocEntry } from './docs-markdown.ts'
+import { tool } from './tools.ts'
 
 export const DOC_GROUPS = {
   start: 'Start here',
@@ -38,15 +38,8 @@ export interface DocPage {
   nav: string
   /** Its Markdown, without the front matter. */
   body: string
-  /** What's wrong with its front matter. A test fails on these; the page still shows. */
+  /** What's wrong with it. A test fails on these; the page still shows. */
   problems: string[]
-}
-
-export interface Doc extends DocPage {
-  html: string
-  toc: TocEntry[]
-  previous?: DocPage
-  next?: DocPage
 }
 
 // what a search result has room for, with the site's name after the title
@@ -109,11 +102,11 @@ const atStart = readPages()
 /** Every page, in the order of the sidebar. While developing, a reload shows what you just wrote. */
 export const docPages = (): DocPage[] => (process.env.NODE_ENV === 'development' ? readPages() : atStart)
 
-// Rendering takes a millisecond or two, so there's no cache to go stale.
-export function loadDoc(path: string): Doc | null {
-  let pages = docPages()
-  let at = pages.findIndex((page) => page.path === path)
-  if (at < 0) return null
-  let page = pages[at]
-  return { ...page, ...renderMarkdown(page.body, page.file), previous: pages[at - 1], next: pages[at + 1] }
+/** A tool's page, or its line in the list of all of them until it has one. */
+export function toolHref(name: string): string {
+  let path = `tools/${name}`
+  return docPages().some((page) => page.path === path) ? docHref(path) : `${docHref('tools')}#${name}`
 }
+
+/** The group of tools a page belongs under in the sidebar, when it's a tool's page. */
+export const toolGroupOf = (page: DocPage) => tool(page.path.replace(/^tools\//, ''))?.group

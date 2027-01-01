@@ -70,7 +70,13 @@ function run(signal: AbortSignal) {
   }, signal)
 }
 
-// Renders nothing itself.
-export const Pictures = clientEntry(import.meta.url, function Pictures(_handle: Handle) {
-  return () => <span hidden mix={ref((_node, signal) => run(signal))} />
+// Renders nothing itself. Going from one page to another keeps it running, so
+// pages that link to each other give their path: it starts again when that changes
+// (keys only count among children, hence the fragment).
+export const Pictures = clientEntry(import.meta.url, function Pictures(handle: Handle<{ path?: string }>) {
+  return () => (
+    <>
+      <span key={handle.props.path} hidden mix={ref((_node, signal) => run(signal))} />
+    </>
+  )
 })

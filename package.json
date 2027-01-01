@@ -6,6 +6,7 @@
     "dev": "bun run css && (bun run css:watch & NODE_ENV=development bun --watch server.ts)",
     "start": "bun run css && NODE_ENV=production bun server.ts",
     "css": "tailwindcss -i app/styles/app.css -o public/styles.css --minify",
+    "export": "bun run css && NODE_ENV=production bun scripts/export.ts",
     "css:watch": "tailwindcss -i app/styles/app.css -o public/styles.css --watch",
     "test": "NODE_ENV=test bun --bun remix test",
     "typecheck": "tsc --noEmit",

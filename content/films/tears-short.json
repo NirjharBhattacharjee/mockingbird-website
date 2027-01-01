@@ -1,0 +1,27 @@
+{
+  "title": "A short from Tears of Steel",
+  "alt": "On a bridge over a canal, a woman with a robot arm asks a man to admit her hand scares him. He says it doesn't, then gives in, and the picture turns into a glowing wireframe robot. Each word lights up in yellow as it's said.",
+  "width": 720,
+  "height": 1280,
+  "seconds": 25,
+  "codecs": {
+    "av1": "av01.0.05M.10",
+    "h264": "avc1.64001f"
+  },
+  "cuts": [
+    0,
+    4,
+    4.75,
+    7.92,
+    10.17,
+    14.17,
+    15.88,
+    16.63,
+    17.92,
+    19.67,
+    20.46
+  ],
+  "captions": "drawn",
+  "credit": "tears",
+  "version": "e24d10ef"
+}

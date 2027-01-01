@@ -2,9 +2,11 @@ import { createController } from 'remix/router'
 
 import { assets } from '../assets.ts'
 import { movedTo } from '../docs-moved.ts'
-import { loadDoc } from '../docs.ts'
+import { loadDoc } from '../docs-markdown.ts'
+import { searchIndex } from '../docs-search.ts'
 import { robots, sitemap } from '../pages.ts'
 import { routes } from '../routes.ts'
+import { DocsHome } from './docs-home.tsx'
 import { DocsPage } from './docs-page.tsx'
 import { HomePage } from './home/page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
@@ -27,14 +29,17 @@ export default createController(routes, {
     home(context) {
       return context.render(<HomePage />)
     },
-    docs(context) {
+    async search() {
+      return Response.json(await searchIndex())
+    },
+    async docs(context) {
       let path = context.params.path ?? ''
-      let doc = loadDoc(path)
+      let doc = await loadDoc(path)
       // a page written since at an old address is the page people want
       let moved = !doc && movedTo(path)
       if (moved) return new Response(null, { status: 301, headers: { Location: moved } })
       if (!doc) return context.render(<NotFoundPage />, { status: 404 })
-      return context.render(<DocsPage doc={doc} />)
+      return context.render(doc.path ? <DocsPage doc={doc} /> : <DocsHome doc={doc} />)
     },
   },
 })

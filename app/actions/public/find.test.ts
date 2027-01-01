@@ -1,0 +1,46 @@
+import * as assert from 'remix/assert'
+import { describe, it } from 'remix/test'
+
+import { searchEntries } from '../../docs-search.ts'
+import { type Entry, find } from './find.ts'
+
+const entries: Entry[] = [
+  { href: '/a', title: 'Cut the pauses', text: 'Say what to keep. The render comes last, and nothing in your own video is written over while it happens.' },
+  { href: '/a#settings', title: 'Cut the pauses', heading: 'Settings', text: 'How long a pause is before it goes.' },
+  { href: '/t#render', title: 'Tools', heading: 'render', text: 'Makes a quick draft, or the finished video' },
+  { href: '/t#color_grade', title: 'Tools', heading: 'color_grade', text: 'Grades every clip' },
+]
+const first = (typed: string) => find(entries, typed)[0]?.href
+
+describe('search', () => {
+  it('puts a name before a word in the text', () => {
+    assert.deepEqual(find(entries, 'render').map((one) => one.href), ['/t#render', '/a'])
+  })
+
+  it('finds a tool however its name is typed', () => {
+    for (let typed of ['color_grade', 'Color Grade', 'colour grade', 'grade col', ' colour ']) assert.equal(first(typed), '/t#color_grade')
+  })
+
+  it('wants every word, and nothing finds nothing', () => {
+    assert.equal(first('pauses settings'), '/a#settings')
+    assert.deepEqual(find(entries, 'render zebra'), [])
+    assert.deepEqual(find(entries, '  '), [])
+    assert.deepEqual(find(entries, '(['), [])
+  })
+
+  it('shows a line around the match, with the match marked', () => {
+    let [one] = find(entries, 'written over')
+    assert.deepEqual(one.line.filter((_, i) => i % 2), ['written', 'over'])
+    assert.ok(one.line[0].startsWith('…'))
+    assert.ok(entries[0].text.includes(one.line.join('').replaceAll('…', '')))
+  })
+
+  it('has every page and every tool, in words and not in code', async () => {
+    let all = await searchEntries()
+    assert.equal(find(all, 'transcribe')[0].heading, 'transcribe')
+    assert.equal(find(all, 'install mockingbird')[0].href, '/docs/start/install')
+    for (let { href, heading, text } of all) assert.doesNotMatch(`${heading} ${text}`, /<\/?\w+[ >]|<!--|#$|Copy the code/, href)
+    // small enough to fetch without a thought, before it's compressed
+    assert.ok(JSON.stringify(all).length < 400_000)
+  })
+})
