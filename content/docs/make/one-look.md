@@ -6,6 +6,8 @@ order: 50
 nav: One look
 ---
 
+<!-- colour -->
+
 Say how the video should feel, and ask for the shots to match. Your agent measures the light and colour in each shot, brings the odd ones in line, and then puts one look over everything.
 
 ## Ask for it

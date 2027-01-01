@@ -88,6 +88,10 @@ describe('blocks on a docs page', () => {
     assert.deepEqual(problems, [])
     assert.match(html, /id="pauses-path"><dt><code>path<\/code><span class="option-needed">needed/)
     assert.match(html, /The shortest gap to take out\.<\/dd><dd class="option-facts">Number · default: 0\.4/)
+    // the app writes names in a default as `code` too
+    let grade = (await renderMarkdown('<!-- options: color_grade -->')).html
+    assert.match(grade, /default: [^<]*<code>natural<\/code>/)
+    assert.ok(!grade.includes('`'))
     assert.match(await problem('<!-- options: pause -->'), /no tool called pause/)
     assert.match(await problem('<!-- options: pauses\nmin: x\n-->'), /pauses has no option called min/)
     assert.match(await problem('<!-- options: dictionary_add -->'), /doesn't say what dictionary_add's entry does/)

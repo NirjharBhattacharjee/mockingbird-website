@@ -11,6 +11,7 @@
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
 //   <!-- tools -->               every tool, group by group
+//   <!-- colour -->              the same for the tools that match and grade shots
 //   <!-- editor -->              that the editor isn't out yet, for as long as that's so (app/release.ts)
 //
 // The same blocks as text, for agents, are in app/docs-plain.ts.
@@ -24,7 +25,7 @@ import { toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
 import { film, filmNames } from './films.ts'
 import { media, pictureNames } from './media.ts'
-import { editorSoon } from './release.ts'
+import { colourSoon, editorSoon } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
 import { Film } from './ui/film.tsx'
@@ -98,7 +99,7 @@ function option(one: ToolOption, id: string): string {
   let facts = [
     one.choices.length ? `${one.type}${one.type === 'One of' ? '' : ':'} ${one.choices.map(code).join(', ')}` : escapeHtml(one.type),
     one.limits && escapeHtml(one.limits),
-    one.default && `default: ${escapeHtml(one.default)}`,
+    one.default && `default: ${withCode(one.default)}`,
   ].filter(Boolean)
   return [
     `<div class="option" id="${id}"><dt>${code(one.name)}${one.needed ? '<span class="option-needed">needed</span>' : ''}</dt>`,
@@ -227,6 +228,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
     })
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionList(name, say, problem))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/<!--\s*colour\s*-->/g, colourSoon && note('NOTE', `${colourSoon}</p>`))
     .replace(/<!--\s*editor\s*-->/g, editorSoon && note('NOTE', `${editorSoon}</p>`))
 
   // pictures draw with the site's own <Picture>, which takes a promise
