@@ -200,7 +200,7 @@ function Engine() {
         tabs={[
           {
             label: 'See',
-            color: 'var(--teal)',
+            color: 'var(--teal-ink)',
             body: (
               <ToolTable
                 rows={[
@@ -215,7 +215,7 @@ function Engine() {
           },
           {
             label: 'Cut',
-            color: 'var(--sky)',
+            color: 'var(--sky-ink)',
             body: (
               <ToolTable
                 rows={[
@@ -228,7 +228,7 @@ function Engine() {
           },
           {
             label: 'Draw',
-            color: 'var(--mauve)',
+            color: 'var(--mauve-ink)',
             body: (
               <ToolTable
                 rows={[
@@ -242,7 +242,7 @@ function Engine() {
           },
           {
             label: 'Grade',
-            color: 'var(--peach)',
+            color: 'var(--peach-ink)',
             body: (
               <ToolTable
                 rows={[
@@ -287,7 +287,7 @@ function Editor() {
         tabs={[
           {
             label: 'Projects',
-            color: 'var(--lavender)',
+            color: 'var(--lavender-ink)',
             body: (
               <Shot
                 src="/media/editor-overview.png"
@@ -298,7 +298,7 @@ function Editor() {
           },
           {
             label: 'Review',
-            color: 'var(--sky)',
+            color: 'var(--sky-ink)',
             body: (
               <Shot
                 src="/media/editor-review.png"
@@ -309,7 +309,7 @@ function Editor() {
           },
           {
             label: 'Timeline',
-            color: 'var(--peach)',
+            color: 'var(--peach-ink)',
             body: (
               <Shot
                 src="/media/editor-timeline.png"
@@ -320,7 +320,7 @@ function Editor() {
           },
           {
             label: 'Colour',
-            color: 'var(--yellow)',
+            color: 'var(--yellow-ink)',
             body: (
               <Shot
                 src="/media/editor-colour.png"
@@ -331,7 +331,7 @@ function Editor() {
           },
           {
             label: 'Agents',
-            color: 'var(--green)',
+            color: 'var(--green-ink)',
             body: (
               <Shot
                 src="/media/editor-agents.png"
@@ -366,7 +366,7 @@ function Editor() {
 const NEW: [string, string, [number, string][]][] = [
   [
     'Colour',
-    'var(--peach)',
+    'var(--peach-ink)',
     [
       [573, "Match a clip to a reference picture or video, and take its look"],
       [573, 'A full grade: exposure, white balance, lift, gamma and gain, curves, colour wheels, film grain and halation'],
@@ -375,7 +375,7 @@ const NEW: [string, string, [number, string][]][] = [
   ],
   [
     'Editing',
-    'var(--sky)',
+    'var(--sky-ink)',
     [
       [447, 'Fix a misheard caption word in the project file'],
       [452, 'Put a text anywhere in the picture, with its own size and font'],
@@ -385,7 +385,7 @@ const NEW: [string, string, [number, string][]][] = [
   ],
   [
     'Faster',
-    'var(--green)',
+    'var(--green-ink)',
     [
       [503, 'Transcribing decodes only the stretch it needs'],
       [514, 'Loudness and draft proxies run side by side'],

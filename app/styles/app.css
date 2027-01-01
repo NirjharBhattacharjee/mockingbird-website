@@ -67,6 +67,20 @@
   --green: #40a02b; --peach: #fe640b; --yellow: #df8e1d; --red: #d20f39; --rosewater: #dc8a78;
   color-scheme: light;
 }
+/* Ink: the accents and the quiet greys as text. On the dark flavours they're
+   the colours themselves. Latte's are too light to read on its own paper, so
+   there each is darkened until it passes 4.5:1. */
+:root,
+[data-flavor] {
+  --sky-ink: var(--sky); --teal-ink: var(--teal); --blue-ink: var(--blue); --mauve-ink: var(--mauve); --lavender-ink: var(--lavender);
+  --green-ink: var(--green); --peach-ink: var(--peach); --yellow-ink: var(--yellow); --red-ink: var(--red); --rosewater-ink: var(--rosewater);
+  --overlay-ink: var(--overlay1); --subtle-ink: var(--subtext0);
+}
+[data-flavor="latte"] {
+  --sky-ink: #00679d; --teal-ink: #006d74; --blue-ink: #0f56e0; --mauve-ink: #802fe3; --lavender-ink: #4a58c0;
+  --green-ink: #137200; --peach-ink: #b72e00; --yellow-ink: #945100; --red-ink: #c50031; --rosewater-ink: #934f41;
+  --overlay-ink: #5f6171; --subtle-ink: #5e6176;
+}
 /* Halloween: pumpkin, candlelight and witch purple on a moonless night.
    Seasonal, offered through October 31 (see flavor-button.tsx); delete it
    and the bats below after. */
@@ -102,6 +116,19 @@
   --color-rosewater: var(--rosewater);
   --color-ink: var(--crust);
 
+  --text-color-sky: var(--sky-ink);
+  --text-color-teal: var(--teal-ink);
+  --text-color-blue: var(--blue-ink);
+  --text-color-mauve: var(--mauve-ink);
+  --text-color-lavender: var(--lavender-ink);
+  --text-color-green: var(--green-ink);
+  --text-color-peach: var(--peach-ink);
+  --text-color-yellow: var(--yellow-ink);
+  --text-color-red: var(--red-ink);
+  --text-color-rosewater: var(--rosewater-ink);
+  --text-color-overlay: var(--overlay-ink);
+  --text-color-subtle: var(--subtle-ink);
+
   --font-mono: "JetBrains Mono Nerd", "JetBrains Mono Nerd Icons", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: var(--font-mono);
 }
@@ -131,7 +158,7 @@
   @apply inline-flex items-center gap-2 px-4 py-2.5 text-[15px] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
 }
 @utility btn-primary {
-  @apply btn bg-sky text-ink hover:bg-[color-mix(in_oklab,var(--sky),white_18%)];
+  @apply btn bg-[var(--sky-ink)] text-ink hover:bg-[color-mix(in_oklab,var(--sky-ink),white_18%)];
 }
 @utility btn-ghost {
   @apply btn bg-surface0 text-text hover:bg-surface1;
@@ -190,8 +217,8 @@
 }
 .tablist label:has(input:checked) {
   color: var(--crust);
-  background: var(--tab, var(--sky));
-  border-color: var(--tab, var(--sky));
+  background: var(--tab, var(--sky-ink));
+  border-color: var(--tab, var(--sky-ink));
 }
 .tablist label:has(input:focus-visible) {
   outline: 2px solid var(--sky);
@@ -276,7 +303,7 @@
   accent-color: var(--green);
 }
 .doc a {
-  color: var(--sky);
+  color: var(--sky-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
@@ -291,7 +318,7 @@
   color: var(--text);
 }
 .doc code {
-  color: var(--peach);
+  color: var(--peach-ink);
   font-size: 0.92em;
 }
 .doc pre {
@@ -307,12 +334,12 @@
   font-size: inherit;
 }
 .doc pre code.language-mermaid {
-  color: var(--subtext0);
+  color: var(--subtle-ink);
 }
 .doc blockquote {
   border-left: 3px solid var(--mauve);
   padding: 0.25rem 0 0.25rem 1rem;
-  color: var(--subtext0);
+  color: var(--subtle-ink);
 }
 .doc table {
   display: block;

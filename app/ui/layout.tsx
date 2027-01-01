@@ -17,7 +17,7 @@ function Chip(handle: Handle<{ shortcut: string; href: string; current?: string;
           href={href}
           data-key={shortcut}
           aria-current={here ? 'page' : undefined}
-          class={cx('chip', here && 'border-sky bg-sky/15 text-text')}
+          class={cx('chip', here && 'border-sky bg-base text-text')}
           aria-keyshortcuts={shortcut}
         >
           <span aria-hidden="true" class="text-sky">
