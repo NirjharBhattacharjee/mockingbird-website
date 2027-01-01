@@ -17,9 +17,11 @@ export interface DocumentProps {
   noindex?: boolean
 }
 
-const DEFAULT_TITLE = 'mockingbird — the video editor for AI agents'
+// The home page's. People look for an AI video editor, for one that's free, open
+// source or local, for an MCP server, and for editing with Claude Code.
+const DEFAULT_TITLE = 'mockingbird: the open source AI video editor you talk to'
 const DEFAULT_DESCRIPTION =
-  'Hand your AI agent a recording and get an edited video back. Free and open source, every feature, and your footage never leaves your computer.'
+  'Edit video with Claude Code or any AI agent. mockingbird is a free video editor and video editing MCP server that runs locally, on your computer.'
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
