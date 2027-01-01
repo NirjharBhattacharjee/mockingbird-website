@@ -102,7 +102,7 @@ export function Edit() {
           <Answer />
         </div>
         {STOPS.map((beat) => (
-          <i class="story-stop" data-stop="" style={{ '--at': String(beat / REACH) } as Record<string, string>} />
+          <i class="story-stop" data-stop="still" style={{ '--at': String(beat / REACH) } as Record<string, string>} />
         ))}
         <Story files={FILES} />
       </div>

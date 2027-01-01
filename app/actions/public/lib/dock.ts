@@ -55,22 +55,33 @@ export const clipAt = (clips: Clip[], y: number) => Math.max(0, clips.findLastIn
 /** How far along the page is, 0 to 1. A phone lets you pull it past both its ends. */
 export const along = (y: number, end: number) => (end > 0 ? Math.min(1, Math.max(0, y / end)) : 0)
 
-/** The share of a screen that's only the space between two sections. */
-const SPACE = 0.15
+/** The share of a screen you still see after a step through something taller than it. */
+const OVERLAP = 0.15
+
+/** Something to look at in one piece, such as a paragraph or a picture: how far to scroll to its top, and its bottom. */
+export type Block = [from: number, to: number]
 
 /**
- * Everywhere the up and down arrow keys stop: at each cut, and often enough in
- * between that you see all of it. `screen` is how much of the page you see at
- * once. A section that knows better marks its own places (`marks`), and there's
+ * Everywhere the up and down arrow keys stop: at each of `cuts`, and often
+ * enough in between that you see every block, and each in one piece if it fits.
+ * `screen` is how much of the page you see at once. Where something stands still
+ * while the page goes by, it says where to stop itself (`still`), and there's
  * nothing else to stop at before one or after it.
  */
-export function stops(clips: Clip[], marks: number[], end: number, screen: number): number[] {
-  let places = [...new Set([...clips.map((clip) => clip.from), ...marks, end])].filter((y) => y <= end).sort((a, b) => a - b)
+export function stops(cuts: number[], still: number[], blocks: Block[], end: number, screen: number): number[] {
+  let places = [...new Set([...cuts, ...still, end])].filter((y) => y <= end).sort((a, b) => a - b)
   return places.flatMap((from, i) => {
     let to = places[i + 1] ?? from
-    let gap = to - from
-    let steps = marks.includes(from) || marks.includes(to) ? 1 : Math.max(1, Math.ceil(gap / screen - SPACE))
-    return Array.from({ length: steps }, (_, step) => from + (gap * step) / steps)
+    let on = [from]
+    if (still.includes(from) || still.includes(to)) return on
+    let here = blocks.filter((block) => block[0] < to && block[1] > from)
+    for (let y = from; ; on.push(y)) {
+      let below = here.filter((block) => block[1] > y + screen + 1)
+      if (!below.length) return on
+      // on to the first that's cut off, or through the one that never fits
+      y = Math.min(...below.map(([top, bottom]) => (bottom - top <= screen ? top : Math.max(top, y + screen * (1 - OVERLAP)))))
+      if (y >= to) return on
+    }
   })
 }
 

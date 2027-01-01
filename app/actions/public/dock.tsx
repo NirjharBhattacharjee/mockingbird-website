@@ -2,7 +2,7 @@ import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { timecode } from './lib/clock.ts'
 import { prefersReducedMotion } from './lib/events.ts'
-import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt, type Clip } from './lib/dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt, type Block, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
 const COMES_UP = 0.3
@@ -13,6 +13,9 @@ const GLIDE = 800
 const REPEAT = 400
 /** What has arrow keys of its own. */
 const HAS_ARROWS = 'input, select, textarea, video, audio, iframe, [contenteditable], .film-player, [role="menu"], [role="listbox"], [role="slider"]'
+
+/** What the arrow keys show in one piece. */
+const BLOCKS = ':is(main, footer) :is(h1, h2, h3, p, li, blockquote, figure, figcaption, pre, summary, .btn-primary, .compare, .plug, dl > div)'
 
 // Runs the dock (app/ui/dock.tsx). It measures the page only when the page
 // changes shape. While you scroll it reads how far, and moves the playhead.
@@ -40,8 +43,10 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     let screen = innerHeight - room - dock.offsetHeight
     end = root.scrollHeight - innerHeight
     clips = cut(sections.map(top), end, (i, px) => playingTime(sections[i].innerText, px / screen))
-    let marks = [...document.querySelectorAll<HTMLElement>('main [data-stop]')].filter((mark) => mark.getClientRects().length).map(top)
-    places = stops(clips, marks, end, screen)
+    let all = (what: string) => [...document.querySelectorAll<HTMLElement>(what)].filter((el) => el.checkVisibility())
+    let still = all('main [data-stop="still"]').map(top)
+    let blocks = all(BLOCKS).map((el): Block => [top(el), top(el) + el.offsetHeight])
+    places = stops([...clips.map((clip) => clip.from), ...all('main [data-stop=""]').map(top)], still, blocks, end, screen)
     for (let [i, { from, to }] of clips.entries()) {
       links[i].style.left = `${along(from, end) * 100}%`
       links[i].style.width = `${along(to - from, end) * 100}%`
@@ -54,6 +59,8 @@ function run(dock: HTMLElement, signal: AbortSignal) {
 
   function show() {
     frame = 0
+    // scrolled before it was first measured, which shows it too
+    if (!clips.length) return
     let y = scrollY
     // it's as wide as the track, so its own percent are the track's
     head.style.transform = `translateX(${along(y, end) * 100}%)`
