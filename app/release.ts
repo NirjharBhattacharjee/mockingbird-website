@@ -23,7 +23,10 @@ export const colourSoon = RELEASE.editor
 /** The same beside the first screen's buttons, after "Version 1.0.0 is out". */
 export const outToday = RELEASE.editor
   ? 'The editor you see here, and the tools it gives Claude Code, Codex and other agents.'
-  : `${RELEASE.tools} editing tools for Claude Code, Codex and other agents. The editor you see here comes next.`
+  : `${RELEASE.tools} editing tools for Claude Code, Codex and other agents, with no window yet.`
+
+/** Right under the app's window on the first screen. */
+export const windowSoon = RELEASE.editor ? '' : 'This window comes with the next release.'
 
 /** What someone who installs it today gets, in a sentence or two. */
 export const whatsOut = RELEASE.editor
