@@ -42,7 +42,7 @@ describe('root controller', () => {
     let body = await response.text()
 
     assert.equal(response.status, 200)
-    assert.match(body, /<h1[^>]*>Docs<\/h1>/)
+    assert.match(body, /<h1[^>]*>What do you want to do\?<\/h1>/)
     assert.match(body, /href="\/docs\/start\/install"/)
   })
 

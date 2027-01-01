@@ -8,7 +8,7 @@ nav: All the tools
 
 mockingbird gives your agent a set of tools. You don't call them yourself: you say what you want, and your agent picks.
 
-It helps to know what they can do, because then you know what to ask for.
+It helps to know [what they can do](#every-tool), because then you know what to ask for.
 
 ## Who does what
 
@@ -24,7 +24,11 @@ It helps to know what they can do, because then you know what to ask for.
 4. **Check.** `measure`, `audio_stats` and `scopes` measure what the agent can't see or hear.
 5. **Make it.** `render` makes a quick draft, then the finished MP4.
 
-## What that looks like
+## Every tool
+
+<!-- tools -->
+
+## What one looks like at work
 
 Say you ask for the pauses to go. Your agent uses a tool:
 

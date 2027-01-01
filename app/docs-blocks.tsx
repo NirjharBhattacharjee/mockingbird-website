@@ -8,15 +8,17 @@
 //   ![caption](shot:editor)      a picture from content/media
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
+//   <!-- tools -->               every tool, group by group
 //
 // A name that isn't there never breaks a page. It's a problem a test reports.
 
 import { renderToString } from 'remix/component/server'
 
 import { type Credit, credit } from './credits.ts'
+import { toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
 import { media, pictureNames } from './media.ts'
-import { type ToolOption, listedTools, options, tool } from './tools.ts'
+import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
 import { Picture } from './ui/picture.tsx'
 
 /** How wide a docs page draws a picture. */
@@ -117,6 +119,15 @@ function optionList(name: string, say: string, problem: (what: string) => void):
   return all.length ? list(all, name) : '<p>It has no options.</p>'
 }
 
+const everyTool = () =>
+  TOOL_GROUPS.map((group) => {
+    let rows = tools().filter((one) => one.group === group).map(
+      (one) =>
+        `<div id="${one.name}"><dt><a href="${toolHref(one.name)}">${code(one.name)}</a></dt><dd>${escapeHtml(one.summary)}</dd></div>`,
+    )
+    return `<h3>${group}</h3><dl class="tool-list">${rows.join('')}</dl>`
+  }).join('')
+
 const Credited = ({ title, by, href, licence, licenceHref }: Credit) => (
   <span class="credit">
     From <a href={href}>{title}</a>, © {by}, <a href={licenceHref}>{licence}</a>
@@ -166,6 +177,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
       return `<div class="note note-${kind.toLowerCase()}" role="note"><p class="note-name">${NOTES[kind] ?? 'Note'}</p><p>${inner}</div>`
     })
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionList(name, say, problem))
+    .replace(/<!--\s*tools\s*-->/g, everyTool)
 
   // pictures draw with the site's own <Picture>, which takes a promise
   let parts = html.split(/<p>\s*<img src="([^"]*)" alt="([^"]*)"[^>]*>\s*<\/p>/)
