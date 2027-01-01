@@ -1,5 +1,5 @@
 ---
-title: Cut the pauses out
+title: Find and remove silence
 description: Find every silent gap in a recording and get a cut that leaves them out, with a real before and after to listen to.
 group: tools
 order: 60

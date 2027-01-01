@@ -36,6 +36,12 @@ describe('search', () => {
     assert.equal(find(all, 'how do I add a video srt?')[0].href, '/b')
   })
 
+  it('looks past the small words when it compares names', () => {
+    let all = [{ href: '/tool', title: 'Find and remove silence', text: '' }, { href: '/how', title: 'Cut the pauses', text: '', also: 'dead air, remove silence' }, { href: '/price', title: 'What it costs', text: '' }]
+    assert.equal(find(all, 'how to remove silence')[0].href, '/how')
+    assert.equal(find(all, 'how much does it cost?')[0].href, '/price')
+  })
+
   it("doesn't find a short word inside another", () => {
     assert.deepEqual(find(entries, 'eep'), [])
     assert.equal(first('inished'), '/t#render')

@@ -1,5 +1,5 @@
 ---
-title: Line up two recordings
+title: Sync two cameras, or separate sound
 description: "Two cameras, or a camera and a separate microphone: line them up by their sound, without a clap."
 group: tools
 order: 70

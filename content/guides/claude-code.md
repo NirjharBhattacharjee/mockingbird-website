@@ -130,7 +130,7 @@ The words and stills it’s given go to Anthropic, as anything you paste into it
 
 - You want to drag clips yourself and never type: use an editor with a timeline, such as [Kdenlive](https://kdenlive.org), [Shotcut](https://www.shotcut.org) or [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve).
 - You only want the silences out of a recording: [auto-editor](https://github.com/WyattBlue/auto-editor) does that with one command and no agent.
-- The footage may not leave the building, not even as stills: you need an agent with a model that runs on your own computer.
+- The footage may not leave the building, not even as stills: you need [an agent with a model that runs on your own computer](/local-ai-video-editor).
 
 ## Next
 

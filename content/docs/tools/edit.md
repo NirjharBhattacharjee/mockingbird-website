@@ -1,5 +1,5 @@
 ---
-title: Build and change the cut
+title: Cut, move and change clips by asking
 description: "How your agent builds an edit one step at a time: start, cut, move, add captions and music, and see the timeline after each."
 group: tools
 order: 50

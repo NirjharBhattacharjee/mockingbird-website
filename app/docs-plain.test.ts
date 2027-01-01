@@ -2,7 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { llms, llmsFull, plainPage } from './docs-plain.ts'
-import { docPages, parsePage } from './docs.ts'
+import { docPages, parsePage, toolAsk } from './docs.ts'
 import { RELEASE } from './release.ts'
 import { router } from './router.ts'
 
@@ -35,7 +35,7 @@ describe('the docs for agents', () => {
     assert.ok(text.includes('> **Tip:** Say how tight.'))
     assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
     assert.equal(text.includes('comes with the next release'), !RELEASE.editor)
-    assert.match(text, /- \[`render`\]\(https:\/\/\S+\): .*\. Say: "Show me a draft\."/)
+    assert.ok(text.split('\n').find((line) => line.startsWith('- [`render`](https://'))?.endsWith(`. Say: "${toolAsk('render')}"`))
   })
 
   it('gives links a full address, and leaves code alone', () => {

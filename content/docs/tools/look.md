@@ -70,7 +70,7 @@ file: The style your agent wrote for this video.
 ## Good to know
 
 - Any change is fine. "Warmer" changes the colour and leaves the rest.
-- Your agent can't say yes for you. Before the full-quality video, mockingbird asks you whether to use the titles and graphics you've seen.
+- Your agent can't say yes for you. You're asked whether to use the titles and graphics you've seen before the full video is made.
 - The look is a file beside your video, so you can use it again in the next one.
 
 ## Next

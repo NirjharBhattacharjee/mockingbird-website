@@ -48,8 +48,16 @@ function lineAround(text: string, any: RegExp): string[] {
   return pieces
 }
 
-/** Words that say nothing about what you're after: "how do I remove silence" is "remove silence". */
+/** Words that say nothing about what you're after. */
 const SMALL = new Set('a an and are can do does for from how i in is it many much my of on or the to what where why with you your'.split(' '))
+
+const wordsOf = (text: string) => text.split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean)
+/** The words that do: "how do I remove silence" is "remove silence". All of them when they're all small. */
+function gist(text: string) {
+  let all = wordsOf(text)
+  let telling = all.filter((word) => !SMALL.has(word))
+  return telling.length ? telling : all
+}
 
 /** How well one word of the query fits a piece of text: a word of its own, the start of one, or inside one. */
 function fits(text: string, word: string[]): 0 | 1 | 2 | 3 {
@@ -74,11 +82,12 @@ const TEXT = [0, 1, 2, 3]
 
 /** The best matches for what was typed, best first. When nothing has every word, what has the most of them. */
 export function find(entries: Entry[], typed: string, most = 8): Found[] {
-  let all = plain(typed).split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean)
-  let telling = all.filter((word) => !SMALL.has(word))
-  let words = (telling.length ? telling : all).map(spellings)
+  let telling = gist(plain(typed))
+  let words = telling.map(spellings)
   if (!words.length) return []
-  let query = spellings(all.join(' '))
+  let query = spellings(wordsOf(plain(typed)).join(' '))
+  let after = spellings(telling.join(' '))
+  let same = (name: string) => spellings(gist(name).join(' ')).some((one) => after.includes(one))
   let any = new RegExp(words.flat().map(escape).join('|'))
 
   let scored: { entry: Entry; score: number; has: number }[] = []
@@ -87,7 +96,7 @@ export function find(entries: Entry[], typed: string, most = 8): Found[] {
     let title = plain(entry.title)
     let text = plain(entry.text)
     let also = plain(entry.also ?? '')
-    let score = query.includes(name) ? 1000 : also.split(', ').some((one) => query.includes(one)) ? 500 : 0
+    let score = same(name) ? 1000 : also.split(', ').some(same) ? 500 : 0
     if (query.some((one) => one.includes(' ') && `${name} ${text}`.includes(one))) score += 25
     let has = 0
     for (let word of words) {

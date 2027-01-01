@@ -1,18 +1,18 @@
 ---
-title: Make the video
-description: "Turn an edit into an MP4: a quick draft to check, then the full-quality video, with what each one took on a real edit."
+title: Render the video
+description: "Turn an edit into an MP4: a quick preview to check, then the full video, with the time and size of each on a real edit."
 group: tools
 order: 100
 nav: render
 also: 4k, resolution, mp4, save video, save, aspect ratio, 1080p, quality, square, blurry
 ---
 
-Nothing is a video until it's rendered. Your agent makes a quick draft first, checks it, and makes the full-quality one when you're happy.
+Rendering turns the edit into a video you can play. Your agent makes a quick preview first, which the tool calls a draft, and the full video when you're happy.
 
 ## Say
 
 ```ask
-Show me a draft.
+Show me a quick preview.
 ```
 
 ```ask
@@ -46,22 +46,28 @@ It says where the file is, how long it is and how loud it came out. Then the rea
 
 ![A moment of the finished video](shot:docs-caption)
 
-The draft is half as wide and half as high, so it's softer up close. The cut, the captions and the sound are the same:
+The preview is half as wide and half as high, so it's softer up close. The cut, the captions and the sound are the same:
 
-![The same spot in the draft, left, and in the finished video, right](shot:docs-draft-final)
+![The same spot in the preview, left, and in the full video, right](shot:docs-draft-final)
 
 | | Size | File | Time to make |
 |---|---|---|---|
-| Draft | 960x408 | 5.6 MB | 9 seconds |
-| Full quality | 1920x818 | 16.3 MB | 27 seconds |
-| Full quality again, with nothing changed | 1920x818 | 16.3 MB | 8 seconds |
+| Preview | 960x408 | 5.6 MB | 9 seconds |
+| Full video | 1920x818 | 16.3 MB | 27 seconds |
+| Full video again, with nothing changed | 1920x818 | 16.3 MB | 8 seconds |
 | Only the sound | | 0.6 MB | 3 seconds |
 
 The third row is quicker because mockingbird keeps the parts it has already drawn. Change one clip, and it only draws that part again.
 
+## What's in the file
+
+An MP4 with H.264 picture and AAC sound, which phones and video sites play. It has the size and frame rate of your first clip unless you ask for others. HDR video, as many phones record it, is turned into ordinary colour (SDR).
+
+To finish in another editor, [take the timeline](export.md) and not this file.
+
 ## Change how it works
 
-- **Draft or full.** "Show me a draft" is enough while you're still changing things (`draft`).
+- **Preview or full.** "Show me a preview" is enough while you're still changing things (`draft`).
 - **Only the sound.** "Just the sound" is the quickest way to check music and voices (`soundOnly`).
 - **How loud.** Videos come out near -14 LUFS, the level YouTube, Shorts, Reels and TikTok play at. "Make it -23 for TV" changes that. It's kept with the edit.
 
@@ -84,9 +90,9 @@ captionStyle: How the captions and titles look. One of four styles, or your own 
 
 ## Good to know
 
-- It asks you first. A full-quality video with titles or graphics needs your own yes, once for each video. Drafts never ask.
+- It asks you first. The full video needs your yes if it has titles or graphics, once for each video. In version 1.0.0 the question already comes before the first preview.
 - It never writes over a file. The next one is called `project-render-2.mp4`.
-- Two videos at once would slow your computer down, so a second one may wait for the first.
+- If two videos are asked for at once, the second may wait for the first.
 - Sound with sudden loud moments can end up a little under -14. This scene came out at -15.
 
 ## Next

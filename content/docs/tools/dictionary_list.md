@@ -1,5 +1,5 @@
 ---
-title: See the words it knows
+title: See the names it can spell
 description: List the names and words mockingbird spells your way in transcripts and captions.
 group: tools
 order: 32

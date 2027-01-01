@@ -1,5 +1,5 @@
 ---
-title: Use a colour file, or save your own
+title: Use a LUT, or save your grade as one
 description: Bring in a LUT you bought or made, put it on your shots, and save your own grade for another app.
 group: tools
 order: 43

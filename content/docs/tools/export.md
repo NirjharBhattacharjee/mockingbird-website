@@ -1,5 +1,5 @@
 ---
-title: Finish it in another editor
+title: Export to Premiere, Resolve or Final Cut
 description: Save your edit for Final Cut Pro, DaVinci Resolve or Premiere, and see what comes along and what doesn't.
 group: tools
 order: 110
@@ -50,6 +50,8 @@ You get two files and a list of what an editor can't take. Which one to open:
 
 - **Yes**: the clips with their exact times, transitions, pictures and videos laid over them, titles, and sounds on tracks of their own.
 - **No**: effects and grades, zooms and crops, word-by-word captions, music dipping under speech, and music that was never saved as a file.
+- **Only in the `.otio` file**: clips at another speed, and sound that starts before its picture or runs on after it.
+- **Only in the `.fcpxml` file**: how loud each sound is.
 
 Want the captions too? Ask for them as a file of their own.
 
@@ -61,6 +63,7 @@ Want the captions too? Ask for them as a file of their own.
 
 ## Good to know
 
+- We haven't opened these files in the editors above ourselves yet. Try yours with a short edit before you count on it.
 - It took under a second. The files are tiny, because they point at your recordings and don't hold them. Keep the recordings where they are.
 - Titles become plain markers in the `.otio` file.
 - It goes one way. What you change in the other editor doesn't come back to mockingbird.

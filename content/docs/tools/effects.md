@@ -1,5 +1,5 @@
 ---
-title: Effects for picture and sound
+title: Video and sound effects
 description: "What you can do to a clip: blur, warm up, steady, slow down, play backwards, clean up the sound, and where to put it."
 group: tools
 order: 90
@@ -46,7 +46,7 @@ For the picture:
 | Ask for | Effect |
 |---|---|
 | Brighter, warmer, more or less colour | `color` |
-| A look you have as a file | `lut` |
+| A look you have as a file, called a LUT | `lut` |
 | Darker corners | `vignette` |
 | A blur, or a little more sharpness | `blur`, `sharpen` |
 | A green screen taken out | `chromakey` |
