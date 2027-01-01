@@ -60,7 +60,7 @@ ffmpeg does the cutting. Version 8.0 or newer is best: an older one runs, but so
 
 ## Linux on ARM
 
-There's no Chrome to download for it. Without one, captions are plain subtitles, and motion graphics and music can't be made.
+mockingbird doesn't download a Chrome for it yet. Without one, captions are plain subtitles, and motion graphics and music can't be made.
 
 If you have a Chrome or Chromium, tell mockingbird where it is:
 

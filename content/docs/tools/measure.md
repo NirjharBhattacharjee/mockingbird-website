@@ -49,5 +49,5 @@ For how fast a video is cut, there's [`scenes`](scenes.md).
 
 ## Next
 
-- [Find every change of shot](scenes.md)
+- [Find the cuts in a video](scenes.md)
 - [Check how it sounds](audio_stats.md)

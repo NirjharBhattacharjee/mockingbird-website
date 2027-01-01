@@ -22,7 +22,7 @@ export const SUMMARIES: Record<ToolGroup, Record<string, string>> = {
   'Watch and listen': {
     transcribe: 'Turns speech into text, with a time for every word',
     frames: 'Takes stills from a video, to see what is on screen',
-    scenes: 'Finds every change of shot',
+    scenes: 'Finds the cuts in a video',
     measure: 'Reads a finished video’s size, length and loudness',
   },
   Cut: {
@@ -58,7 +58,7 @@ export const SUMMARIES: Record<ToolGroup, Record<string, string>> = {
   'Screen recordings': {
     screen_frames: 'Saves exact full-size frames of a recording',
     screen_changes: 'Finds when the screen changed, and by how much',
-    screen_watch: 'Puts timed stills and loudness on one sheet',
+    screen_watch: 'Puts timed stills on one sheet, and measures loudness',
     screen_privacy: 'Looks for email addresses, file paths and names on screen',
     screen_normalize: 'Gives an uneven recording a steady frame rate',
     screen_render: 'Zooms, blurs and points at things in a screen recording',
@@ -73,7 +73,7 @@ export const SUMMARIES: Record<ToolGroup, Record<string, string>> = {
 export const JOBS: Record<string, string> = {
   transcribe: 'Write down what’s said',
   frames: 'Look at any moment',
-  scenes: 'Find every change of shot',
+  scenes: 'Find the cuts in a video',
   measure: 'Check a finished video',
   edit: 'Cut and join clips',
   pauses: 'Take out the pauses',

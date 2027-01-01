@@ -149,7 +149,7 @@ mockingbird draws graphics, and makes music, in a Chrome without a window. Get i
 mockingbird models pull chrome
 ```
 
-Without it, captions are plain subtitles too. On Linux on ARM there's none to download, but you can [use your own](../start/requirements.md#linux-on-arm).
+Without it, captions are plain subtitles too. On Linux on ARM mockingbird doesn't download one yet, but you can [use your own](../start/requirements.md#linux-on-arm).
 
 ### "... is built without ..."
 
