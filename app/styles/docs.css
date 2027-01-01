@@ -582,6 +582,14 @@ html:not(.js) .docs-search-button {
 .doc a:hover {
   text-decoration-thickness: 2px;
 }
+/* one that says what a word means (app/words.ts): there if you need it */
+.doc .word {
+  color: inherit;
+  text-decoration-style: dotted;
+}
+.doc .word:hover {
+  color: var(--sky-ink);
+}
 .doc strong {
   color: var(--text);
 }
