@@ -20,7 +20,7 @@ Press **Agents**. It says whether Claude Code, Gemini CLI and OpenCode are on yo
 | Agent | Good to know |
 |---|---|
 | Claude | You can pick the model and how hard it thinks |
-| Gemini | Google asks for a paid API key, or Gemini Code Assist Standard or Enterprise. A step that takes more than ten minutes is stopped. |
+| Gemini | Google asks for a paid API key, unless you already have Gemini Code Assist Standard or Enterprise. A step that takes more than ten minutes is stopped. |
 | OpenCode | It uses the model you've set up in OpenCode |
 
 Codex, Cursor and VS Code aren't in the editor's list. They can still use all of mockingbird's tools from their own window.
