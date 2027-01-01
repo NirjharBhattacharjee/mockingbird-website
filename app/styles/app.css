@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./picture.css";
 
 /* ---------- fonts (self-hosted: the site makes no third-party requests) ----------
    JetBrains Mono Nerd Font, split in two: the text faces, and the icons as
