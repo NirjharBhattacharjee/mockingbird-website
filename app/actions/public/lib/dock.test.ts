@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt, type Block } from './dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, seen, stops, timeAt, type Block } from './dock.ts'
 
 describe("the dock, the page's timeline", () => {
   /** A page of three sections that play at 100, 50 and 200 px a second. */
@@ -60,6 +60,11 @@ describe("the dock, the page's timeline", () => {
 
   it('goes through what is taller than the screen, and misses none of it', () => {
     assert.deepEqual(stops([0, 1500], [], [[0, 1200], [1220, 1260]], 1500, 500), [0, 425, 850, 1500])
+  })
+
+  it('gets to the end in a window with no height', () => {
+    for (let px of [0, -92]) assert.deepEqual(stops([0, 1500], [], [[0, 300]], 1500, seen(px)), [0, 85, 170, 255, 1500])
+    assert.equal(seen(700), 700)
   })
 
   it('stops only where something that stands still says so', () => {
