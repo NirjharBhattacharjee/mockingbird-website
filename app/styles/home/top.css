@@ -79,7 +79,7 @@
 .top-caption {
   margin-top: 0.75rem;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 /* too small a window for a finger to drag in */

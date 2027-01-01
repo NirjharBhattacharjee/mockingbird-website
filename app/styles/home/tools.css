@@ -2,6 +2,7 @@
    left, its name on the right, and the pixels' ring beside them. */
 .crew-parts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem;
   margin: 0 0 2.5rem;
@@ -12,7 +13,7 @@
   cursor: pointer;
   padding: 0.5rem 0.85rem;
   color: var(--subtext1);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   box-shadow: inset 0 -4px transparent;
 }
@@ -46,7 +47,7 @@
 .crew h3 {
   margin-bottom: 0.9rem;
   color: var(--lit, var(--text));
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.2;
@@ -62,12 +63,12 @@
 .crew dd {
   order: -1;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: right;
   text-wrap: balance;
 }
 .crew dt {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .crew dt a {
@@ -81,7 +82,7 @@
 }
 .crew dt small {
   color: var(--subtle-ink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 400;
   white-space: nowrap;
 }
@@ -146,13 +147,13 @@
     --axis: 2rem;
   }
   .crew h3 {
-    font-size: 28px;
+    font-size: 1.75rem;
     white-space: nowrap;
   }
   .crew dt {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .crew dd {
-    font-size: 16px;
+    font-size: 1rem;
   }
 }

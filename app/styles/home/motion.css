@@ -33,7 +33,7 @@
 }
 .motion-code a {
   color: var(--text);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -57,7 +57,7 @@
   grid-template-columns: 4ch minmax(0, 1fr);
   margin-top: 0.25rem;
   color: var(--subtext1);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   font-variant-ligatures: none;
   white-space: pre-wrap;

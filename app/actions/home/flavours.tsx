@@ -38,7 +38,7 @@ export function Flavours() {
             </label>
           ))}
         </fieldset>
-        <figcaption class="mt-4 text-[14px] text-soft">
+        <figcaption class="mt-4 text-[0.875rem] text-soft">
           The same flavours are in the app’s Settings. <MadeFrom id={it.credit!} />
         </figcaption>
       </figure>

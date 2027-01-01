@@ -48,8 +48,9 @@
   line-height: 1;
 }
 .install-next h3 {
+  overflow-wrap: anywhere;
   color: var(--text);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -63,7 +64,7 @@
 .install-next pre {
   overflow-x: auto;
   color: var(--text);
-  font-size: clamp(13px, 1.1vw, 16px);
+  font-size: clamp(0.8125rem, 1.1vw, 1rem);
   line-height: 2.1;
 }
 .install-found {
@@ -72,7 +73,7 @@
 .install-next figcaption {
   margin-top: 0.75rem;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 @media (max-width: 899px) {
   .install-line {
