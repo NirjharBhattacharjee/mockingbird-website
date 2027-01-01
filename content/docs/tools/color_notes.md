@@ -24,6 +24,8 @@ What do you know about how I like my colours?
 
 ## A real run
 
+We asked for the first of those.
+
 ```call
 { "color_notes": { "said": "My phone goes blue indoors." } }
 ```
@@ -32,13 +34,13 @@ mockingbird asks you first, with the exact words:
 
 > Remember this about colour, for every video? "My phone goes blue indoors."
 
-We said yes:
+We said yes, and the note was kept, with the day on it.
 
 ```result
 Kept, for every video: 1 2027-01-01 the user said: "My phone goes blue indoors."
 ```
 
-The next time your agent reads or grades a whole project, that note comes first. It's a reminder, not an order: if the picture says otherwise, your agent should ask you.
+From then on, when your agent looks at or grades a whole video, that note comes first. It's a reminder, not an order: if the picture says otherwise, your agent should ask you.
 
 ## Forget one
 
@@ -46,11 +48,11 @@ The next time your agent reads or grades a whole project, that note comes first.
 Forget the note about my phone. I have a new one.
 ```
 
+It's gone at once, and you aren't asked again.
+
 ```result
 Forgotten: 1 2027-01-01 the user said: "My phone goes blue indoors."
 ```
-
-## Every setting
 
 <!-- options: color_notes -->
 

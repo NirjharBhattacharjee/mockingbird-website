@@ -20,6 +20,8 @@ What does the message on screen say at 48 seconds?
 
 ## A real run
 
+We asked for three moments of a recording: 13, 48 and 90 seconds.
+
 ```call
 { "screen_frames": { "path": "screen-recording.mp4", "outDir": "stills", "times": [13, 48, 90] } }
 ```
@@ -31,7 +33,7 @@ What does the message on screen say at 48 seconds?
 (shortened)
 ```
 
-We asked for 13 seconds and got the picture from 12. That's right: this recording only saved a picture every 1.2 seconds or so, and the one from 12 was still on screen at 13. You get what a viewer would have seen.
+For 13 seconds we got the picture from 12. That's right: this recording only saved a picture every 1.2 seconds or so, and the one from 12 was still on screen at 13. You get what a viewer would have seen.
 
 ![What was on screen at 1:30, at its full 1920 by 1200](shot:doc-screen-exact)
 
@@ -42,9 +44,7 @@ Three pictures took 0.6 seconds.
 - **The times.** Name as many as you need, up to 48: "at 5, 20 and 31 seconds".
 - **The folder.** "Put them in ~/Movies/stills". It has to be a new one, so nothing you have is replaced.
 
-<!-- options: screen_frames
-times: The moments to save, in seconds.
--->
+<!-- options: screen_frames -->
 
 ## Good to know
 

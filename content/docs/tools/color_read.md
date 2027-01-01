@@ -26,7 +26,7 @@ We used three shots from Tears of Steel, as the camera recorded them.
 { "color_read": { "project": "~/Movies/canal/project.json" } }
 ```
 
-Your agent gets every shot on one strip, in order, and a line about each:
+Your agent gets every shot on one strip, in order, and what was measured in each:
 
 ![The strip: three shots, numbered in the order of the cut](shot:docs-read-strip)
 
@@ -36,7 +36,7 @@ Your agent gets every shot on one strip, in order, and a line about each:
 3 c3: not graded; flat; light {"orange":0.4}, 0.8 stops darker than most
 ```
 
-We left out the rest of each line. It says the three shots are a bit dark, the last two are flat, and the third leans orange.
+So the three shots are a bit dark, the last two are flat, and the third leans orange.
 
 **Then it measures things it knows.** The tool can measure a colour but doesn't know what anything is. Your agent can see that a car is white, so it points at it:
 
@@ -51,7 +51,7 @@ We left out the rest of each line. It says the three shots are a bit dark, the l
 car, white (c2 at 0.17 0.855): camera {"blue":0.21,"magenta":0.22} luma 0.65
 ```
 
-The white car reads a little blue and pink. That's how your agent learns what the camera did, and [`color_grade`](color_grade.md) can take exactly that much out.
+The white car turns out a little blue and pink. That's how your agent learns what the camera did, and [`color_grade`](color_grade.md) can take exactly that much out.
 
 ## Change how it works
 
@@ -66,8 +66,6 @@ Our logo is #e4002b. Check that it's that red in every shot.
 ```ask
 Show me these shots the way the camera filmed them.
 ```
-
-## Every setting
 
 <!-- options: color_read -->
 

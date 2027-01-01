@@ -24,7 +24,7 @@ Same track, but slower and less busy while I'm talking.
 
 ## A real run
 
-This one was written for this page:
+This one was written for this page, 19 seconds long:
 
 ```call
 { "music": { "script": "~/Movies/fireside/evening.js", "duration": 19, "out": "~/Movies/fireside/evening.wav", "tempo": 76, "key": "D major", "energy": [[0, 0.2], [6, 0.4], [9, 0.7]] } }
@@ -37,7 +37,10 @@ made in 19.6 s
 
 ![A plucked tune over soft chords. A bass joins after 6 seconds, then a light beat](sound:music-evening)
 
-`script` is the piece itself. Here's a part of it: the chords, and the bass that waits its turn.
+Your agent wrote the piece as code. This part has the chords, and the bass that waits its turn:
+
+<details class="fold call">
+<summary>A part of the code</summary>
 
 ```js
 // D, B minor, G, A: one chord a bar, and a tune that answers itself
@@ -51,12 +54,14 @@ chord.forEach((midi, i) => {
 if (much > 0.35) for (const on of [0, 2.5]) tone(chord[0] - 12, at + on * beat, beat * 1.6, 0.3, { type: "sine", rise: 0.02 });
 ```
 
-You never have to read it. But it's why you can ask for one small change, and get the same piece with just that changed.
+</details>
+
+You never have to read it. It's why you can ask for one small change, and get the same piece with just that changed.
 
 ## Change how it works
 
-- **How busy it is, and when.** `energy` is a line through the piece, from 0 to 1. "Calm under the talking, then build up at the end" draws that line.
-- **Speed and mood.** "A bit slower" changes the tempo. "Sadder" usually means a minor key.
+- **How busy it is, and when.** "Calm under the talking, then build up at the end" (`energy`).
+- **Speed and mood.** "A bit slower" changes the `tempo`. "Sadder" usually means a minor key.
 - **Another take.** "Give me a different version" changes the `seed`, for pieces that leave something to chance.
 
 Your agent doesn't have to start from nothing. mockingbird's plugin has five ready-made styles: lo-fi, ambient, upbeat corporate, cinematic and minimal electronic.
