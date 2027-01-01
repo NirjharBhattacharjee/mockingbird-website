@@ -78,6 +78,7 @@ export function Edit() {
       <div class="story" data-live="">
         <div class="story-stage" data-sticks="">
           <canvas class="story-picture" aria-hidden="true" />
+          <i class="story-heard" data-quiet="" hidden />
           <canvas class="story-clock" aria-hidden="true" />
           <ol class="story-beats">
             {BEATS.map((beat, i) => (
