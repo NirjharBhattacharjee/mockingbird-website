@@ -27,6 +27,10 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `content/docs/`: the docs pages, as Markdown. Two kinds, told apart by `site: true` in `app/docs.ts`:
   - **Site-owned** (`GETTING_STARTED.md`, `ENGINE.md`, `EDITOR.md`): written for this site, for people who aren't developers. Edit them here. Write plain, short sentences, link to other docs as `/docs/<slug>`, show pictures from `/media/` (the editor's are `/media/editor-*.png`), and never use git words for the editor (commit, branch, merge, SHA, worktree). `EDITOR.md` says what's built and what's still coming, so check it against mockingbird's `docs/WORKSPACE.md` before changing it
   - **Synced**: copies of mockingbird's `docs/*.md`. Don't edit them here. `bun run docs:sync` (`scripts/docs-sync.ts`) copies only the upstream files named in `DOCS`, from `../mockingbird/docs` or `$MOCKINGBIRD_DIR/docs`, and the pictures they show to `public/media/docs/`. It never touches a `site: true` file. To add or drop a synced doc, change `DOCS`, then sync and delete the old file by hand. Sync from mockingbird's `staging` docs, not `main`, until the workspace docs are promoted
+- `app/pages.ts`: every page of the site, for `/sitemap.xml`, breadcrumbs and share pictures. `app/share.ts` says what the share pictures show, and `bun run share` draws them
+- `app/versioned.ts`: gives a file in `public/` its `?v=`. Files asked for with one are kept by browsers for a year, so link to them with `versioned('/path')`
+- `app/ui/json-ld.tsx`: structured data for search engines. It may only say what the page shows
+- `bun run indexnow` tells search engines which pages changed. It only shows what it would send, until you add `--send`
 - `app/ui/`: server-only pieces (nav, section, picture, command, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)
