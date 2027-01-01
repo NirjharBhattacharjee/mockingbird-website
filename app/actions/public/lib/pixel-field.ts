@@ -127,6 +127,8 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 const clamp = (t: number, max: number) => Math.min(max, Math.max(-max, t))
 /** an angle folded into -π..π, for turning the short way round */
 const wrap = (a: number) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI
+/** One of a few hundred colors near `c`: each color in a flight is a fill of its own. */
+const coarse = (c: RGB): RGB => [(c[0] & 0xf0) | 8, (c[1] & 0xf0) | 8, (c[2] & 0xf0) | 8]
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 /** Grid cell size in px, chosen so the wordmark fits the viewport. */
@@ -219,6 +221,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let particles: Particle[] = []
   let active = ''
   let morphAt = 0
+  // where the middle of the shape was when it was last drawn, px down the screen
+  let drawnAt = 0
+  // whether there's anything on the shape layer
+  let inked = false
   // the stage of the ring its tabs point at, if the section has them (the
   // first starts checked)
   let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
@@ -416,7 +422,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let old = formations.get(active)
     let o = old && origin(old)
     let fromWindow = active === 'app'
+    // it may have scrolled on since its pixels were last drawn
+    let box = old?.anchor.getBoundingClientRect()
+    let moved = box && !fromWindow ? box.top + box.height / 2 - drawnAt : 0
     particles.forEach((pt, i) => {
+      pt.y += moved
       if ((pt.spare || fromWindow) && old && o) {
         pt.x = o.x + hash(i, 3) * old.size.w * old.cell
         pt.y = o.y + hash(i, 4) * old.size.h * old.cell
@@ -651,21 +661,27 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     return str
   }
   let batch = new Map<string, number[]>()
-  function paint(color: string, x: number, y: number, size: number, height = size) {
-    let b = batch.get(color)
-    if (!b) batch.set(color, (b = []))
+  // a shape's pixels in front of its middle, drawn after those behind it, so a
+  // shape with depth never shows through itself
+  let nearer = new Map<string, number[]>()
+  function paint(color: string, x: number, y: number, size: number, height = size, colors = batch) {
+    let b = colors.get(color)
+    if (!b) colors.set(color, (b = []))
     // whole pixels, so edges stay crisp (no antialiasing)
     b.push(Math.round(x), Math.round(y), size, height)
   }
-  function flush(pen: CanvasRenderingContext2D) {
-    for (let [color, b] of batch) {
+  function flush(pen: CanvasRenderingContext2D, colors = batch) {
+    for (let [color, b] of colors) {
       if (!b.length) continue
+      if (pen === fx) inked = true
       pen.fillStyle = color
       pen.beginPath()
       for (let i = 0; i < b.length; i += 4) pen.rect(b[i], b[i + 1], b[i + 2], b[i + 3])
       pen.fill()
       b.length = 0
     }
+    // colors from flights long past
+    if (colors.size > 512) colors.clear()
   }
 
   function square(x: number, y: number, color: string) {
@@ -792,6 +808,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cx = r.left + r.width / 2
     let cy = r.top + r.height / 2
     let isWord = active === 'top'
+    let settled = now - morphAt > MORPH_MS + 280
+    // scrolled right off the screen: nothing to draw
+    let reach = f.size.h * f.cell * 0.75 + 100
+    if (settled && !isWord && (cy < -reach || cy > H + reach)) {
+      stageAt = []
+      return
+    }
+    drawnAt = cy
     let wb = isWord ? wordBands(now) : null
     let cell = f.cell
     let target = cell - f.gap
@@ -844,9 +868,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         return { x: cx + Math.cos(ra) * r0 * k0 * cell, y: cy - Math.sin(ra) * r0 * ts * k0 * cell, r }
       })
     }
-    // pixels in front of the middle are drawn after those behind it, so a
-    // shape with depth never shows through itself
-    let near: [string, number, number, number][] = []
     let push = 6 * C
     // the shape dims as the scene's text panel rises over it, and the pixels
     // right behind the panel dim a little sooner, so the text stays readable
@@ -857,7 +878,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
     let flying = isWord && landing?.moving
     let box = active === 'app' ? origin(f) : null
-    let settled = now - morphAt > MORPH_MS + 280
 
     particles.forEach((pt, i) => {
       let c = f.cells[i]
@@ -907,7 +927,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           else if (c.group && d < 0.3) goal = mix(goal, palette.crest, 0.35)
         }
       }
-      let color = k === 1 ? goal : mix(pt.from, goal, k)
+      let color = k === 1 ? goal : coarse(mix(pt.from, goal, k))
       // the flight between sections: each pixel sweeps out past the edges
       // (a curve through a point pushed away from the middle) and arcs back
       let swing = Math.sin(Math.PI * k) * pt.curl
@@ -971,8 +991,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
       if (panel && x >= panel.left && x < panel.right && y >= panel.top && y < panel.bottom) dim = Math.max(dim, DIM_STEPS - 2)
-      if (z > 0) near.push([shade(color, depth, dim), x, y, size])
-      else paint(shade(color, depth, dim), x, y, size)
+      paint(shade(color, depth, dim), x, y, size, size, z > 0 ? nearer : batch)
       // in flight, a short streak behind each pixel
       if (k > 0 && k < 1 && !reduced) {
         paint(shade(color, 2, dim), Math.round(lerp(x, lastX, 0.5)), Math.round(lerp(y, lastY, 0.5)), size)
@@ -993,7 +1012,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
     }
     flush(fx)
-    for (let [color, nx, ny, size] of near) paint(color, nx, ny, size)
+    flush(fx, nearer)
     if (bounded) {
       inside.fill(0)
       for (let y = 0; y < rows; y++) if (spanR[y] >= spanL[y]) inside.fill(1, y * cols + spanL[y], y * cols + spanR[y] + 1)
@@ -1165,7 +1184,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   function draw(now: number) {
     let dt = lastFrame ? Math.min(now - lastFrame, 100) : 16
     lastFrame = now
-    fx.clearRect(0, 0, W, H)
+    if (inked) fx.clearRect(0, 0, W, H)
+    inked = false
     let p = heroProgress()
     let key = wanted(p)
     if (landing && (key === 'top' || key === 'app') && (active === 'top' || active === 'app')) land(key, now, dt)
@@ -1192,6 +1212,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (!reduced) stepWave()
     drawBird(now, birdP)
     flush(fx)
+    if (!inked) return
     if (glowOn) {
       gx.clearRect(0, 0, glow.width, glow.height)
       gx.drawImage(fg, 0, 0, glow.width, glow.height)
