@@ -16,64 +16,54 @@ You don't need it to use mockingbird, because your agent can edit without it. It
 
 ## Open it
 
+Type this in a terminal:
+
 ```sh
 mockingbird workspace
 ```
 
-It prints a link. Open the link in your browser. Press Ctrl+C in the terminal to stop it.
+It prints a link. Open the link in your browser, and leave the terminal open while you work. Ctrl+C in the terminal stops it.
 
-## Projects and threads
+The link is new each time. If the page says mockingbird has started again with a new link, open the one it printed last.
 
-A **project** is a folder with your footage and the videos you make from it. A **thread** is one conversation about a video.
+## On the left: your threads
 
-Each thread works on its own copy of the edit, so you can try two different cuts and keep the one you like. Every thread is in the list on the left.
+A **project** is a folder with your footage and the videos you make from it. A **thread** is one conversation about a video, and it works on its own copy of the edit. So you can try two different cuts, and keep the one you like.
 
-## Talk to your agent
+Every project's threads are in one list. One that waits for an answer from you moves to the top, under **Needs you**.
 
-Type what you want in the box, and attach files if you need to. The conversation shows what the agent says and each tool it uses.
+[Start a project](projects.md) · [Talk to your agent](talking.md)
 
-When it needs something from you, such as a yes before the full-quality video, the question shows up in the conversation.
+## In the middle: the conversation
 
-The editor uses the agent you already have on your computer. It comes with none of its own, and it needs no account.
+Say what you want in the box at the bottom. The conversation shows what the agent says and each step it takes. Press a step to see more of it.
 
-## Beside the conversation
+## On the right: four tabs
 
 | Tab | What it's for |
 |---|---|
-| Video | Watch the draft or the finished video |
+| Video | Watch the preview or the finished video |
 | Files | Your footage, pictures, music, fonts and finished videos |
-| Side chat | Ask something else while the agent works |
-| Changes | What was changed, with a picture of each change |
+| Side chat | [Ask something else](side-chat.md) while the agent works |
+| Changes | [What was changed](versions.md), with pictures, and a way back |
 
-![Changes lists what the agent did, with a picture of each clip it added](shot:changes)
+Three buttons in the corner change the room you have. **Fill the window** makes the video as large as the page. **Dock** hides the timeline, and **Side panel** hides the tabs.
 
-## Along the bottom
+## Along the bottom: the timeline and the colour
 
-- **Timeline** shows every clip, with its voice, music, titles and captions on tracks of their own. Trim, split, move or delete a clip by hand.
-- **Basic, Hex, Curves, Finish and Match** change the colour of the clip you're on. Match gives it the colours of a picture or a video you like.
+- **Timeline** shows every clip, with its voice, music, titles and captions on tracks of their own. [Cut by hand](timeline.md)
+- **Basic, Hex, Curves, Finish and Match** change the colour of the clip you're on. [Change the colour](colour.md)
 
-![The Hex page changes the colour of the shadows, the midtones and the highlights](shot:colour-hex)
+![The finished trailer's timeline, with its clips, voices, music and title](shot:timeline)
 
-While the agent works, you can look but not change anything by hand, so the two of you never change the same thing at once.
+## Good to know
 
-## Go back
-
-Every change is saved for you. In **Changes**, open **History** to see earlier versions and go back to any of them. Going back is saved too, so you can change your mind.
-
-When you're happy, press **Keep this version**, and this thread's edit becomes the video's current one.
-
-## Keys
-
-| Key | What it does |
-|---|---|
-| Space | Play or pause |
-| Left and Right | One frame back or on |
-| S | Split the clip you're on |
-| Cmd+B, or Ctrl+B | Fold the list of threads |
-| Cmd+J, or Ctrl+J | Show or hide the timeline |
-| Alt+1 to Alt+4 | Video, Files, Side chat, Changes |
+- While the agent works, you can watch and look around, but you can't change the edit by hand. Nobody's change gets lost that way.
+- Every change is saved for you. There's no save button for the cut, and there's always [a way back](versions.md).
+- In a window narrower than 1024 pixels, the timeline sits under the video instead, and colour is a fifth tab, **Colour**.
 
 ## Where to go next
 
-- [Your first edit](../start/first-edit.md)
-- [What stays on your computer](../help/privacy.md)
+- [Start a project and add footage](projects.md)
+- [Cut by hand](timeline.md)
+- [Every key](keys.md)
