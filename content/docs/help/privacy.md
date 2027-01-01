@@ -4,6 +4,7 @@ description: What mockingbird reads, what it keeps, when it uses the network, an
 group: help
 order: 20
 nav: Privacy
+also: telemetry, analytics, upload, cloud, data, private, security, permissions
 ---
 
 mockingbird never sends your footage, its sound or its words anywhere, and there's no account to make.
