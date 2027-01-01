@@ -117,7 +117,8 @@
   .ask-got .film-player {
     position: sticky;
     z-index: 2;
-    top: var(--nav-height, 5.6rem);
+    /* right under the bar, so no words show between them */
+    top: var(--nav);
     order: -1;
   }
   .ask-took {
@@ -128,11 +129,6 @@
     display: grid;
     grid-template-columns: min(9.5rem, 24svh) minmax(0, 1fr);
     align-items: end;
-    background: none;
-  }
-  .ask-one[data-film="tears-short"] .film-bar {
-    background: var(--mantle);
-    border-top: 1px solid var(--surface0);
   }
 }
 @media (min-width: 1024px) {
