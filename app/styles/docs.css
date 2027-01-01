@@ -1,0 +1,292 @@
+/* A docs page's text. */
+.doc {
+  max-width: 74ch;
+  color: var(--subtext1);
+  /* a long path or address wraps rather than widening the page */
+  overflow-wrap: break-word;
+}
+.doc :where(h1, h2, h3, h4) {
+  position: relative;
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  scroll-margin-top: 7rem;
+}
+.doc h1 {
+  margin: 3.5rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--surface0);
+  font-size: 30px;
+}
+.doc h2 {
+  margin: 3rem 0 1rem;
+  font-size: 25px;
+}
+.doc h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: 19px;
+}
+.doc h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 16px;
+}
+.doc .anchor {
+  position: absolute;
+  left: -1.1em;
+  color: var(--surface2);
+  text-decoration: none;
+  opacity: 0;
+}
+.doc :where(h1, h2, h3, h4):hover .anchor {
+  opacity: 1;
+}
+.doc :where(p, ul, ol, table, pre, blockquote, details) {
+  margin: 1rem 0;
+}
+.doc :where(ul, ol) {
+  padding-left: 1.4rem;
+}
+.doc ul {
+  list-style: square;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li {
+  margin: 0.35rem 0;
+}
+.doc li::marker {
+  color: var(--surface2);
+}
+.doc .task-list-item {
+  list-style: none;
+}
+.doc .task-list-item input {
+  margin-right: 0.5rem;
+  accent-color: var(--green);
+}
+.doc a {
+  color: var(--sky-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.doc a:hover {
+  text-decoration-thickness: 2px;
+}
+.doc strong {
+  color: var(--text);
+}
+.doc em {
+  color: var(--text);
+}
+.doc code {
+  color: var(--peach-ink);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.doc pre {
+  overflow-x: auto;
+  border: 1px solid var(--surface0);
+  background: var(--mantle);
+  padding: 1rem 1.1rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.doc pre code {
+  color: var(--text);
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+.doc pre code.language-mermaid {
+  color: var(--subtle-ink);
+}
+.doc blockquote {
+  border-left: 3px solid var(--mauve);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--subtle-ink);
+}
+.doc table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.doc :where(th, td) {
+  border: 1px solid var(--surface0);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.doc th {
+  color: var(--text);
+  background: var(--mantle);
+}
+.doc hr {
+  margin: 2.5rem 0;
+  border-color: var(--surface0);
+}
+.doc details {
+  border: 1px solid var(--surface0);
+  padding: 0.5rem 1rem;
+}
+.doc summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+/* What a docs page can show besides text: app/docs-blocks.tsx. */
+
+.doc :where(.ask, .reply, .call, .result, .code, .note, .picture, .options) {
+  margin: 1.5rem 0;
+}
+.doc :where(.ask, .reply, .call, .result, .code, .note) > :where(p, pre, ul, ol) {
+  margin: 0;
+}
+
+.copy {
+  border: 1px solid var(--surface1);
+  background: var(--base);
+  padding: 0.25rem 0.625rem;
+  color: var(--subtext1);
+  font-size: 13px;
+  cursor: pointer;
+}
+.copy:hover {
+  border-color: var(--surface2);
+  color: var(--text);
+}
+html:not(.js) .copy {
+  display: none;
+}
+
+/* the names over a tool call, a result and an answer */
+.block-name {
+  color: var(--subtle-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* what you say, as the app draws it: a bubble on the right */
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.doc .ask-text {
+  @apply px-corners;
+  max-width: min(100%, 36rem);
+  background: var(--mauve-ink);
+  padding: 1rem 1.25rem;
+  color: var(--crust);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* what the agent says back: on the left, straight on the page */
+.reply {
+  max-width: 38rem;
+  border-left: 4px solid var(--mauve);
+  padding-left: 1.25rem;
+}
+.reply > * + * {
+  margin-top: 0.75rem !important;
+}
+
+/* a tool call, and what it gives back under it */
+.doc .call,
+.doc .result {
+  border: 1px solid var(--surface0);
+  background: var(--mantle);
+}
+.call > .block-name,
+.result > .block-name {
+  padding: 0.625rem 1.1rem;
+}
+.doc :where(.call, .result) pre {
+  border: 0;
+  border-top: 1px solid var(--surface0);
+}
+.call pre {
+  white-space: pre-wrap;
+}
+.doc .call + .result {
+  margin-top: -1.5rem;
+  border-top: 0;
+}
+.json-key { color: var(--sky-ink); }
+.json-text { color: var(--green-ink); }
+.json-other { color: var(--peach-ink); }
+
+/* a command or a file, with its copy button in the corner */
+.code {
+  position: relative;
+}
+.code > .copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+html.js .doc .code > pre {
+  padding-right: 5.5rem;
+}
+
+.doc .note {
+  border-left: 4px solid var(--note);
+  background: color-mix(in oklab, var(--note), var(--mantle) 88%);
+  padding: 0.875rem 1.25rem;
+  --note: var(--sky);
+  --note-ink: var(--sky-ink);
+}
+.doc .note-tip { --note: var(--green); --note-ink: var(--green-ink); }
+.doc .note-warning { --note: var(--peach); --note-ink: var(--peach-ink); }
+.note-name {
+  color: var(--note-ink);
+  font-weight: 700;
+}
+.doc .note > p + p:not(:nth-child(2)) {
+  margin-top: 0.75rem;
+}
+
+.doc .picture .credit {
+  display: block;
+  font-size: 13px;
+}
+
+/* a tool's options: a list, so it reads the same on a phone */
+.option {
+  border-top: 1px solid var(--surface0);
+  padding: 0.875rem 0;
+  scroll-margin-top: 7rem;
+}
+.option:last-child {
+  border-bottom: 1px solid var(--surface0);
+}
+.option > dt code {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+.option-needed {
+  margin-left: 0.75rem;
+  background: var(--surface0);
+  padding: 0.125rem 0.5rem;
+  color: var(--text);
+  font-size: 13px;
+}
+.option > dd {
+  margin-top: 0.25rem;
+}
+.option-facts {
+  color: var(--subtle-ink);
+  font-size: 14px;
+}
+.doc .option details {
+  margin: 0.5rem 0 0;
+  font-size: 15px;
+}
+.doc .option .options {
+  margin: 0.5rem 0;
+}
