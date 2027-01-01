@@ -1,6 +1,7 @@
 import type { RemixNode } from 'remix/component'
 
 import { RELEASE, whatsOut } from '../../release.ts'
+import { breakable } from '../../ui/command.tsx'
 import { Tabs } from '../../ui/layout.tsx'
 import { install, links } from '../../ui/links.ts'
 import { Section } from '../../ui/section.tsx'
@@ -54,7 +55,7 @@ export function Install() {
                       {prompt}{' '}
                     </span>
                   )}
-                  {command}
+                  {breakable(command)}
                 </code>
                 <CopyButton text={command} label="Copy" />
               </div>
@@ -88,8 +89,10 @@ export function Install() {
             {DOCTOR.map(([part, found]) => (
               <>
                 <span class="text-green">✓</span> {part.padEnd(24)}
-                <span class="text-soft">{found}</span>
-                {'\n'}
+                <span class="install-found">
+                  {found}
+                  {'\n'}
+                </span>
               </>
             ))}
           </pre>

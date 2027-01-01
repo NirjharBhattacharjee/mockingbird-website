@@ -66,6 +66,9 @@
   font-size: clamp(13px, 1.1vw, 16px);
   line-height: 2.1;
 }
+.install-found {
+  color: var(--subtext1);
+}
 .install-next figcaption {
   margin-top: 0.75rem;
   color: var(--subtext1);
@@ -82,5 +85,16 @@
   }
   .install-next {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* where a part is goes under its name, so none of it is cut off */
+@media (max-width: 639px) {
+  .install-next pre {
+    line-height: 1.6;
+  }
+  .install-found {
+    display: block;
+    margin-bottom: 0.6rem;
+    padding-left: 2ch;
   }
 }

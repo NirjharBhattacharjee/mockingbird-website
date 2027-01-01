@@ -155,6 +155,8 @@
   .hand-jobs .picture-frame { aspect-ratio: 2 / 1 !important; }
   .hand-jobs img { object-position: 0 50%; }
   .hand-trim img { object-position: 61% 50%; }
+  /* wide enough for the longest of the sentences */
+  .hand-words .picture-frame { aspect-ratio: 2.66 / 1 !important; }
 }
 .hand-keys kbd { white-space: nowrap; }
 .tracks .film-credit { margin-top: 0.75rem; }
