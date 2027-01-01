@@ -12,7 +12,7 @@ A project is a folder for one piece of work. It holds your footage and every vid
 
 ## Make a project
 
-The first time you open the editor, press **New project**, type a name and press **Create**. Later, the same button is an icon above the list on the left.
+The first time you open the editor, press **New project**, type a name and press **Create**. It opens with a first thread, ready for your request. Later, the same button is an icon above the list on the left.
 
 ![The New project window asks for a name, and nothing else](shot:new-project)
 

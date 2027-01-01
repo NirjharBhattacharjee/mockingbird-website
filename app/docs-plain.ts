@@ -5,14 +5,14 @@
 import { credit } from './credits.ts'
 import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
 import { rewriteHref } from './docs-markdown.ts'
-import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
+import { DOC_GROUPS, type DocPage, docPages, toolAsk, toolHref } from './docs.ts'
 import { film, filmNames, filmUrl } from './films.ts'
 import { type Guide, guides } from './guides.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
-import { editorSoon, whatsOut } from './release.ts'
+import { colourSoon, editorSoon, whatsOut } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
-import { TOOL_GROUPS, type ToolOption, tools } from './tools.ts'
+import { TOOL_GROUPS, type Tool, type ToolOption, tools } from './tools.ts'
 
 /** A page's address as Markdown: /docs/tools → /docs/tools.md, and #every-tool stays on the end. */
 export const plainHref = (href: string) => href.replace(/^(\/docs[^#]*)/, '$1.md')
@@ -36,7 +36,11 @@ const optionLines = (all: ToolOption[], indent = ''): string =>
 const everyTool = () =>
   TOOL_GROUPS.map((group) => {
     let rows = tools().filter((one) => one.group === group)
-    return `### ${group}\n\n${rows.map((one) => `- [\`${one.name}\`](${pageUrl(plainHref(toolHref(one.name)))}): ${one.summary}`).join('\n')}`
+    let line = ({ name, summary }: Tool) => {
+      let words = toolAsk(name)
+      return `- [\`${name}\`](${pageUrl(plainHref(toolHref(name)))}): ${summary}.${words ? ` Say: "${words}"` : ''}`
+    }
+    return `### ${group}\n\n${rows.map(line).join('\n')}`
   }).join('\n\n')
 
 function credited(words: string, from?: string): string {
@@ -74,6 +78,7 @@ const text = (markdown: string, file: string) =>
     .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
     .replace(/!\[([^\]]*)\]\(film:([^)]+)\)/g, (_, words: string, name: string) => watch(words, name))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/<!--\s*colour\s*-->/g, colourSoon && `> **Note:** ${colourSoon}`)
     .replace(/<!--\s*editor\s*-->/g, editorSoon && `> **Note:** ${editorSoon}`)
     .replace(/^> \[!(\w+)\]\s*\n> ?/gm, (_, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}:** `)
     .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => {

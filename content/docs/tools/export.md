@@ -4,6 +4,7 @@ description: Save your edit for Final Cut Pro, DaVinci Resolve or Premiere, and 
 group: tools
 order: 110
 nav: export
+also: premiere, davinci, davinci resolve, resolve, final cut, xml, fcpxml
 ---
 
 Use it when you want to finish the edit yourself in Final Cut Pro, DaVinci Resolve, Premiere or Avid. Your agent does the rough cut, and you get a real timeline to open, not a flat video.

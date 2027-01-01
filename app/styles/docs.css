@@ -298,8 +298,10 @@ html:not(.js) .docs-search-button {
 /* previous and next */
 .docs-steps {
   display: grid;
-  gap: 1rem;
+  gap: 1rem 2rem;
   margin-top: 4rem;
+  border-top: 1px solid var(--surface1);
+  padding-top: 1.25rem;
 }
 @media (min-width: 640px) {
   .docs-steps {
@@ -307,13 +309,12 @@ html:not(.js) .docs-search-button {
   }
 }
 .docs-step {
-  @apply px-corners;
   display: block;
-  background: var(--mantle);
-  padding: 1rem 1.25rem;
 }
-.docs-step:hover {
-  background: var(--surface0);
+.docs-step:hover strong {
+  color: var(--sky-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .docs-step span {
   display: block;
@@ -370,7 +371,70 @@ html:not(.js) .docs-search-button {
   }
 }
 
-/* what you could make, as a list to read down */
+/* what came of it: the trailer big, the short as tall as it is, two wide ones under the trailer */
+.docs-home-make > p {
+  max-width: 65ch;
+  margin-top: 0.5rem;
+  color: var(--subtext1);
+}
+.docs-made {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 1.25rem 1rem;
+  margin-top: 1.5rem;
+}
+.docs-made .picture {
+  position: relative;
+}
+.docs-made .picture:first-child {
+  grid-column: 1 / -1;
+}
+.docs-made .picture:nth-child(2) {
+  grid-row: 2 / 4;
+}
+.docs-made figcaption {
+  margin-top: 0.5rem;
+}
+.docs-made a {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.docs-made .picture:hover a {
+  color: var(--sky-ink);
+}
+/* the picture opens it too */
+.docs-made a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.docs-home-make .docs-made-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  max-width: none;
+  margin-top: 1rem;
+}
+@media (min-width: 768px) {
+  .docs-made {
+    /* the short is as tall as the trailer and what's under it */
+    grid-template-columns: 1fr 1fr 0.94fr;
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem 1.5rem;
+  }
+  .docs-made .picture:first-child {
+    grid-column: 1 / 3;
+  }
+  .docs-made .picture:nth-child(2) {
+    grid-area: 1 / 3 / 3;
+  }
+}
+
+/* and the rest, as a list to read down */
 .docs-home-make ul {
   margin-top: 1rem;
 }
@@ -677,6 +741,27 @@ html:not(.js) .copy {
   margin: 0.55rem 0.55rem 0 0;
 }
 
+/* too narrow for a long command: it wraps, with its button under it */
+@media (max-width: 639px) {
+  .doc :where(.code, .result) pre {
+    white-space: pre-wrap;
+  }
+  .doc :where(.code, .result) pre code {
+    overflow-wrap: anywhere;
+  }
+  .code {
+    flex-direction: column;
+  }
+  .code > pre {
+    align-self: stretch;
+    padding-bottom: 0.25rem;
+  }
+  .code > .copy {
+    align-self: flex-end;
+    margin: 0 0.55rem 0.55rem;
+  }
+}
+
 .doc .note {
   max-width: 68ch;
   border-left: 4px solid var(--note);
@@ -756,15 +841,94 @@ html:not(.js) .copy {
 .tool-list > div {
   display: grid;
   gap: 0 1.5rem;
-  padding: 0.375rem 0;
+  padding: 0.625rem 0;
   scroll-margin-top: 7rem;
+}
+.tool-list small {
+  margin-left: 0.5ch;
+  color: var(--subtle-ink);
+  font-size: 13px;
 }
 @media (min-width: 640px) {
   .tool-list > div {
     grid-template-columns: 11.5rem minmax(0, 1fr);
   }
+  .tool-say {
+    grid-column: 2;
+  }
+}
+/* what to say: all of it is the button that copies it */
+.tool-say button {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  @apply px-corners;
+  --px-step: 2px;
+  background: color-mix(in oklab, var(--mauve), var(--crust) 86%);
+  padding: 0.375rem 0.75rem;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html:not(.js) .tool-say button {
+  cursor: auto;
+}
+html:not(.js) .tool-say-copy {
+  display: none;
+}
+.tool-say button:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--mauve), var(--crust) 80%);
+  outline-offset: -2px;
+}
+.tool-say-copy {
+  flex: none;
+  font-size: 13px;
 }
 /* the one a link led to */
 .doc :where(.tool-list > div, .option):target {
   background: var(--surface0);
+}
+
+/* ---------- on paper ----------
+   Just the page: black on white, commands whole, nothing to press. */
+@media print {
+  html[data-flavor]:has(.docs) {
+    --text: #000; --subtext1: #222; --subtle-ink: #444;
+    --sky-ink: #00507a; --peach-ink: #8a2200; --green-ink: #0e5600; --mauve-ink: #eee;
+    --crust: #fff; --mantle: #fff; --base: #fff;
+    --surface0: #ccc; --surface1: #aaa; --surface2: #888;
+  }
+  body:has(.docs) > :not(.docs),
+  .docs :is(.docs-side, .docs-contents, .docs-contents-fold, .docs-for-agents, .docs-steps, .docs-edit, .copy, .tool-say-copy, .film-bar, .film-start) {
+    display: none;
+  }
+  .docs {
+    display: block;
+    padding: 0;
+  }
+  .doc pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .doc .ask-text {
+    border-left: 4px solid #888;
+    clip-path: none;
+    color: #000;
+  }
+  /* one still on its way on screen would print as its mosaic */
+  .docs .picture-frame[data-waiting] img {
+    opacity: 1;
+  }
+  .docs :is(figure, .ask, .option, tr) {
+    break-inside: avoid;
+  }
+  .docs :is(h2, h3) {
+    break-after: avoid;
+  }
 }

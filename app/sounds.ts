@@ -22,3 +22,4 @@ const all = new Map<string, Sound>(
 export const sound = (name: string): Sound | undefined => all.get(name)
 
 export const soundUrl = (name: string) => `/media/sounds/${name}.m4a?v=${all.get(name)?.version}`
+export const soundNames = () => [...all.keys()]
