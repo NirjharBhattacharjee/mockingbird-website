@@ -40,15 +40,13 @@
   text-decoration: underline 1px;
   text-underline-offset: 4px;
 }
-/* set like the block of names at the foot of a film poster */
 .footer-credits {
   max-width: 78ch;
-  margin: clamp(4rem, 12vh, 7rem) auto 0;
+  margin-top: clamp(4rem, 12vh, 7rem);
   color: var(--subtext1);
   font-size: 0.8125rem;
   line-height: 1.9;
-  text-align: center;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .footer-credits a {
   text-decoration: underline 1px var(--surface2);

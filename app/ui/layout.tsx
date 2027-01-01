@@ -135,8 +135,7 @@ const WORDMARK = layout('mockingbird')
   .map(({ x, y }) => `M${x} ${y}h1v1h-1z`)
   .join('')
 
-// The last frame of every page: the name, where to go, and the small print at
-// the foot of a film poster.
+// The last frame of every page: the name, where to go, and the small print.
 export function Footer() {
   return () => (
     <footer id="footer" class="footer">
