@@ -72,7 +72,7 @@ Open a new terminal window, so that it knows the new command. Then type:
 mockingbird setup
 ```
 
-It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, says which of them you have, and asks if it may add itself. Press Enter for yes. Then close your agent and open it again, because most agents only look for new tools when they start.
+It finds Claude Code, Cursor, Codex, Gemini CLI and, on a Mac, VS Code. It says which of them you have, and asks if it may add itself. Press Enter for yes. Then close your agent and open it again, because most agents only look for new tools when they start.
 
 For OpenCode, any other agent, or the lines to add by hand, see [Connect your agent](connect.md).
 
