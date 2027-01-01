@@ -9,6 +9,7 @@ import { hash } from './noise.ts'
 import { type Palette, type RGB, mix } from './palette.ts'
 import type { Pen } from './pen.ts'
 import { measure } from './pixel-font.ts'
+import { WORDS } from './quiet.ts'
 
 /** the film's meter, quiet to loud: how much of the section's color */
 const METER = [0.13, 0.18, 0.24, 0.3, 0.37, 0.45]
@@ -61,7 +62,7 @@ interface Frame {
   bg: RGB
   /** the color of a film's meter */
   hue: RGB
-  /** the cells with words over them */
+  /** which cells have words over them or near them (quiet.ts) */
   words: Uint8Array | null
   /** how much the meter idles without a film, 0 to 1 */
   idle: number
@@ -198,8 +199,8 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal, ca
       if (h < 0.1) continue
       warmth = true
       heat[i] = h * cool
-      // not even the pointer draws over the words
-      if (words?.[i]) continue
+      // near the words the pointer still leaves its light, and over them not even that
+      if (words?.[i] === WORDS) continue
       square(i % cols, Math.floor(i / cols), h > 0.85 ? crest : h > 0.6 ? lit : h > 0.35 ? mid : dim)
     }
     flush(ctx)

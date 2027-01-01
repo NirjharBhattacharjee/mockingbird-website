@@ -30,13 +30,22 @@
   padding-block: clamp(3rem, 7.5vh, 5.5rem);
 }
 
-/* the title, and what it means beside it: low, so the work starts at once */
+/* the title, and what it means beside it: low, so the work starts at once. Both
+   start on the same line, and the words at the same place in every section. */
 @media (min-width: 1024px) {
+  .section-head {
+    --beside: clamp(20rem, 36vw, 31.2rem);
+  }
   .section-head:not(.section-head-shape) .section-words {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 52ch);
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) var(--beside);
+    align-items: start;
     gap: 0 4rem;
+  }
+  /* a title in one line, as wide as it comes */
+  .section:is(.section-motion, .section-flavours) .section-words {
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--beside));
+    column-gap: 2.5rem;
   }
   .section-head:not(.section-head-shape) :is(.section-lede, .section-soon, .section-actions) {
     grid-column: 2;

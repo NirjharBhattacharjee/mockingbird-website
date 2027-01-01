@@ -34,12 +34,11 @@
   letter-spacing: -0.06em;
 }
 
-/* the film comes first on a phone, and what it's about after it */
 .top-grid {
   display: grid;
 }
 .top-grid > h1 {
-  margin-block: 1rem 1.25rem;
+  margin-block: 1rem 0.75rem;
   color: var(--text);
   font-size: clamp(1.875rem, 3.2vw, 2.875rem);
   font-weight: 800;
@@ -48,17 +47,14 @@
   text-wrap: balance;
 }
 .top-say {
-  order: 1;
   max-width: 66ch;
-  margin-top: 1.5rem;
   color: var(--subtext1);
   font-size: clamp(1rem, 1.25vw, 1.125rem);
   line-height: 1.6;
   text-wrap: pretty;
 }
 .top-get {
-  order: 1;
-  margin-top: 1.5rem;
+  margin-block: 1.25rem 1.5rem;
 }
 .top-actions {
   display: flex;
@@ -72,8 +68,15 @@
   font-size: 0.875rem;
   line-height: 1.55;
 }
-.top-caption strong {
+/* a tab on the window's top edge, in the window's own colour, past its stepped corner */
+.top-soon {
+  justify-self: start;
+  margin-left: 1rem;
+  padding: 0.2rem 0.7rem;
+  background: var(--base);
   color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 .top-get a:not([class]) {
   text-decoration: underline;
@@ -88,24 +91,13 @@
   .section-top {
     padding-top: calc(0.75rem + var(--bird) * 1.275 - var(--wpx) * 3);
   }
-  .top-say,
-  .top-get {
-    order: 0;
-    margin-top: 0;
-  }
-  .top-grid > h1 {
-    margin-bottom: 0.75rem;
-  }
-  .top-get {
-    margin-block: 1.25rem 1.75rem;
-  }
 }
 @media (min-width: 1024px) {
   .top-grid {
     grid-template-columns: minmax(0, 1fr) 24.5rem;
     column-gap: 3rem;
   }
-  .top-grid > :is(.top-word, .landing, .top-caption) {
+  .top-grid > :is(.top-word, .top-soon, .landing, .top-caption) {
     grid-column: 1 / -1;
   }
   .top-get {

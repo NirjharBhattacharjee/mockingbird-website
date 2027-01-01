@@ -54,25 +54,6 @@
 .section-colour .film-credit {
   color: var(--subtext1);
 }
-.grade-settings {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem 2rem;
-  max-width: 30rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.875rem;
-}
-.grade-settings > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.grade-settings dt { color: var(--subtext1); }
-.grade-settings dd {
-  color: var(--text);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 .grade-wheel {
   display: grid;
   justify-items: center;

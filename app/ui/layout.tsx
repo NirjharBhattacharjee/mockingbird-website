@@ -52,7 +52,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
   return () => {
     let { home, current } = handle.props
     return (
-      <header class="nav" data-over={home ? '' : undefined}>
+      <header class="nav" data-over={home ? '' : undefined} data-sticks="">
         {/* past the bar and, in the docs, the menu: 50 links and more */}
         <a href="#main" class="skip">
           Skip to the page
@@ -135,8 +135,7 @@ const WORDMARK = layout('mockingbird')
   .map(({ x, y }) => `M${x} ${y}h1v1h-1z`)
   .join('')
 
-// The last frame of every page: the name, where to go, and the small print at
-// the foot of a film poster.
+// The last frame of every page: the name, where to go, and the small print.
 export function Footer() {
   return () => (
     <footer id="footer" class="footer">

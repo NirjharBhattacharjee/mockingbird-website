@@ -2,7 +2,7 @@ import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { timecode } from './lib/clock.ts'
 import { prefersReducedMotion } from './lib/events.ts'
-import { along, clipAt, cut, length, nextStop, placeAt, playingTime, seen, stops, timeAt, type Block, type Clip } from './lib/dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, seen, starts, stops, timeAt, type Block, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
 const COMES_UP = 0.3
@@ -42,15 +42,16 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     let top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY - room - parseFloat(getComputedStyle(el).scrollMarginTop)
     let screen = seen(innerHeight - room - dock.offsetHeight)
     end = root.scrollHeight - innerHeight
-    clips = cut(sections.map(top), end, (i, px) => playingTime(sections[i].innerText, px / screen))
+    let tops = sections.map(top)
+    clips = cut(starts(tops, screen), end, (i, px) => playingTime(sections[i].innerText, px / screen))
     let all = (what: string) => [...document.querySelectorAll<HTMLElement>(what)].filter((el) => el.checkVisibility())
     let still = all('main [data-stop="still"]').map(top)
     let blocks = all(BLOCKS).map((el): Block => [top(el), top(el) + el.offsetHeight])
-    places = stops([...clips.map((clip) => clip.from), ...all('main [data-stop=""]').map(top)], still, blocks, end, screen)
+    places = stops([0, ...tops.slice(1), ...all('main [data-stop=""]').map(top)], still, blocks, end, screen)
     for (let [i, { from, to }] of clips.entries()) {
       links[i].style.left = `${along(from, end) * 100}%`
       links[i].style.width = `${along(to - from, end) * 100}%`
-      // its name hangs over it from the side that has the room
+      // its name starts at the side that has the room
       links[i].toggleAttribute('data-late', from > end / 2)
     }
     total.textContent = timecode(length(clips))

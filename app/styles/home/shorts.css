@@ -57,15 +57,25 @@
     order: 2;
   }
 }
-/* side by side, and as tall as each other: 2.4 to 1 beside 9 to 16 */
+/* side by side, and as tall as each other: 2.4 to 1 beside 9 to 16. Under the
+   wide one, what to know about captions, and then about the short. */
 @media (min-width: 768px) {
   .short-pair {
-    grid-template-columns: minmax(0, 2.4fr) minmax(12.5rem, 0.5625fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(12.5rem, 0.5625fr);
     grid-template-rows: auto 1fr;
   }
+  .short-wide {
+    grid-column: 1 / 3;
+  }
   .short-pair .film {
-    grid-area: 1 / 2 / 3 / 3;
-    width: 100%;
+    display: contents;
+  }
+  .short-pair .film-player {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: start;
+  }
+  .short-pair .film figcaption {
+    margin-top: 0;
   }
 }
 /* it only follows the short, so without JavaScript its still says more */

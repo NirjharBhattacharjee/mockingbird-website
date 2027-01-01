@@ -27,7 +27,7 @@ export function Shorts() {
         <p class="short-captions">
           Captions come three words at a time, with the one being said <mark>lit</mark>. If a word was heard wrong, tell the agent how it’s spelled.
         </p>
-        <Film name="tears-short" sizes="250px" caption="The short, 4 minutes and 18 seconds after it was asked for" />
+        <Film name="tears-short" sizes="250px" caption="The short, made in 4 min 18 s" />
         <ShortWindow />
       </div>
     </Section>

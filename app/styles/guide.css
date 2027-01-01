@@ -53,6 +53,7 @@
 }
 .guide-film {
   grid-column: 1 / -1;
+  margin-inline: 0;
 }
 .guide-text + .guide-film,
 .guide-film + .guide-text {

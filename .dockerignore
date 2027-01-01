@@ -6,6 +6,7 @@ design
 .agents
 .claude
 look
+dist
+ready
 .worktrees
-scripts
 spec
