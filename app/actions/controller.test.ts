@@ -5,6 +5,7 @@ import { movedPaths } from '../docs-moved.ts'
 import { RELEASE, whatsOut } from '../release.ts'
 import { router } from '../router.ts'
 import { routes } from '../routes.ts'
+import { tools } from '../tools.ts'
 import { SECTIONS } from './home/sections.ts'
 
 const get = (path: string) => router.fetch(new URL(path, 'http://localhost'))
@@ -20,6 +21,17 @@ describe('root controller', () => {
     // every section, in order
     assert.deepEqual([...body.matchAll(/data-scene="([^"]+)"/g)].map((m) => m[1]), SECTIONS.map((s) => s.id))
     assert.equal(body.match(/<h1[\s>]/g)?.length, 1)
+  })
+
+  it('links every tool to its own page', async () => {
+    let body = await (await get(routes.home.href())).text()
+    let crew = body.slice(body.indexOf('id="tools"'), body.indexOf('id="local"'))
+    let linked = [...crew.matchAll(/href="(\/docs\/tools\/[^"]+)"[^>]*>([^<]+)</g)].map(([, href, name]) => [name, href])
+    assert.deepEqual(linked.map(([name]) => name).sort(), tools().map((tool) => tool.name).sort())
+    for (let [name, href] of linked) {
+      assert.equal(href, `/docs/tools/${name}`)
+      assert.equal((await get(href)).status, 200, href)
+    }
   })
 
   it('says what is out on every page, and never a date for what is not', async () => {
