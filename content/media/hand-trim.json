@@ -1,0 +1,22 @@
+{
+  "alt": "A clip picked on the timeline, with a bright handle at each end, its sound wave picked with it, and the playhead over its middle",
+  "width": 1800,
+  "height": 396,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "8eec7c04",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASogAAcAPt1gqU2opaQiMAgBEBuJZQCABK/4DyTz30QA3r7iAAD+wSRXbgYc/GNQbsb22sUSyWSPFOeJNbvYW3xSQfMAH3VFSfgZ8v5sSQkepsWpPqEmy8GUk4Y8AA==",
+    "latte": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASogAAcAPt1gqU2opaQiMAgBEBuJYwCdMoGv/gPKDrxwuCVWzAD+yWFrj5JUctA14e9PIEz/2fFTmCrqCsECUCms+nKqLXkJtdg026auNp6w6cJ8AVaG6bhRz0b+RATIJ8rUsdxizAAAAA=="
+  }
+}

@@ -93,3 +93,68 @@
   }
   .track-names label { padding-inline: 0.25rem; }
 }
+
+/* ---------- what you do by hand, up close ---------- */
+.hand-jobs {
+  display: grid;
+  gap: clamp(2.5rem, 7vh, 4rem);
+  margin-top: clamp(4rem, 10vh, 6rem);
+}
+.hand-jobs li {
+  display: grid;
+  align-items: center;
+  gap: 1rem 3.5rem;
+}
+.hand-jobs h3 {
+  color: var(--text);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.hand-jobs p {
+  max-width: 46ch;
+  margin-top: 0.6rem;
+  color: var(--subtext1);
+  text-wrap: pretty;
+}
+.hand-jobs + .film-credit { margin-top: 1rem; }
+
+.hand-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3rem;
+  margin-top: clamp(3rem, 8vh, 5rem);
+}
+.hand-keys > div {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.hand-keys dt {
+  display: flex;
+  gap: 0.4rem;
+}
+.hand-keys kbd {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.8rem;
+  font-size: 16px;
+}
+.hand-keys dd { color: var(--subtext1); }
+.hand-safe {
+  margin-top: 1.5rem;
+  color: var(--text);
+}
+
+@media (min-width: 1024px) {
+  .hand-jobs li { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+}
+/* a phone gets the part that matters, big enough to read */
+@media (max-width: 767px) {
+  .hand-jobs .picture-frame { aspect-ratio: 2 / 1 !important; }
+  .hand-jobs img { object-position: 0 50%; }
+  .hand-trim img { object-position: 61% 50%; }
+}
+.hand-keys kbd { white-space: nowrap; }
+.tracks .film-credit { margin-top: 0.75rem; }
