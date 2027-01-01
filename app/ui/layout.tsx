@@ -4,6 +4,7 @@ import { FlavorButton } from '../actions/public/flavor-button.tsx'
 import { FONT_ROWS, layout, measure } from '../actions/public/lib/pixel-font.ts'
 import { NavGround } from '../actions/public/nav-ground.tsx'
 import { CREDITS } from '../credits.ts'
+import { guides } from '../guides.ts'
 import { RELEASE, whatsOut } from '../release.ts'
 import { links } from './links.ts'
 
@@ -117,7 +118,8 @@ export function Tabs(handle: Handle<{ name: string; label: string; tabs: Tab[] }
   }
 }
 
-const LINKS: [string, [string, string][]][] = [
+const LINKS = (): [string, [string, string][]][] => [
+  ['Good questions', guides().map(({ nav, path }) => [nav, path])],
   ['Start', [['Install it', links.start], ['Make your first edit', links.firstEdit], ['Things you can make', links.make], ['Fix a problem', links.troubleshooting]]],
   ['Look closer', [['The editor', links.editor], ['Every tool', links.tools], ['What stays on your computer', links.privacy], ['Why it’s free', links.philosophy]]],
   ['Take part', [['The code', links.repo], ['Releases', links.releases], ['Report a problem', links.newIssue], ['Help build it', links.contributing]]],
@@ -139,7 +141,7 @@ export function Footer() {
         </svg>
         <div class="footer-links">
           <p>The video editor you talk to. Free, all of it, for everyone.</p>
-          {LINKS.map(([title, items]) => (
+          {LINKS().map(([title, items]) => (
             <div>
               <h2>{title}</h2>
               <ul>

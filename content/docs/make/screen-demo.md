@@ -4,6 +4,7 @@ description: Cut the waiting out of a screen recording, zoom in on what matters,
 group: make
 order: 60
 nav: A product demo
+also: screen recording, product demo, tutorial, speed up, timelapse
 ---
 
 Give your agent the recording and say what the viewer should understand. It finds the moments when something happens, speeds through the rest, zooms in, and covers anything private.
@@ -68,6 +69,7 @@ Put a box around the button I press, and use our purple, #8839ef.
 - Our first zoom went past the bottom of the screen and showed an empty strip. Ask for a still of each zoom, and look before you share it.
 - The check for private things can miss some. Watch the whole video yourself.
 - If you sped something up, say so in the demo.
+- Your recording isn't changed. Each step makes a new file.
 
 ## Next
 

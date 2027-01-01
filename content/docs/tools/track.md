@@ -4,6 +4,7 @@ description: Keep a blur on a moving face, or make a title follow someone. See a
 group: tools
 order: 80
 nav: track
+also: blur face, blur a face, hide a face, follow
 ---
 
 Use it to hide a face or a number plate that moves, or to make a title stick to someone as they walk. You say what to follow, and mockingbird finds it again in every moment of the shot.
