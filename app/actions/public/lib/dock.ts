@@ -6,6 +6,13 @@
 const WORDS_A_SECOND = 10
 const A_SCREEN = 6
 
+/**
+ * How much of the page you see at once, px, between the nav and the dock. A
+ * window with no height (a hidden one, or a robot's) counts as a low one:
+ * screen by screen, it would never get to the end of the page.
+ */
+export const seen = (px: number) => Math.max(100, px)
+
 /** How long a part of the page is on for: `text` is what it says, and `screens` how many screens tall it is. */
 export const playingTime = (text: string, screens: number) =>
   Math.max((text.match(/\S+/g)?.length ?? 0) / WORDS_A_SECOND, screens * A_SCREEN)

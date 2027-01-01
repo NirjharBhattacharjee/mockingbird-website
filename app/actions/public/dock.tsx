@@ -2,7 +2,7 @@ import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { timecode } from './lib/clock.ts'
 import { prefersReducedMotion } from './lib/events.ts'
-import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt, type Block, type Clip } from './lib/dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, seen, stops, timeAt, type Block, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
 const COMES_UP = 0.3
@@ -40,7 +40,7 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     let room = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
     /** how far to scroll to bring it to its place under the nav, as the browser counts it */
     let top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY - room - parseFloat(getComputedStyle(el).scrollMarginTop)
-    let screen = innerHeight - room - dock.offsetHeight
+    let screen = seen(innerHeight - room - dock.offsetHeight)
     end = root.scrollHeight - innerHeight
     clips = cut(sections.map(top), end, (i, px) => playingTime(sections[i].innerText, px / screen))
     let all = (what: string) => [...document.querySelectorAll<HTMLElement>(what)].filter((el) => el.checkVisibility())
