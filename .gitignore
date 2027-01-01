@@ -4,4 +4,5 @@ public/styles.css
 .DS_Store
 *.mov
 .claude/worktrees/
+.worktrees/
 .claude/settings.local.json
