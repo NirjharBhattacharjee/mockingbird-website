@@ -75,3 +75,39 @@
     padding-top: calc(2.75rem + var(--bird) * 1.275 - var(--wpx) * 3);
   }
 }
+
+/* The window the wordmark lands in. Without JavaScript, or with reduced motion,
+   it's simply the finished edit. */
+.landing {
+  position: relative;
+  scroll-margin-top: 6rem;
+}
+.landing-before {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .landing-before {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  html.js .landing[data-landed] .landing-before {
+    visibility: hidden;
+  }
+}
+/* the pixels that have landed, one canvas pixel each */
+.landing > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* the ones in the air, over the page and under the nav */
+.pixel-air {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}

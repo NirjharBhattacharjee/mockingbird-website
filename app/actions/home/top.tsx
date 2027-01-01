@@ -33,7 +33,12 @@ export function Top() {
         </div>
       </div>
       <div class="page">
-        <Picture name="editor" eager />
+        {/* the request on top, the finished edit under it: the wordmark's pixels
+            land in between (public/lib/landing.ts) */}
+        <div id="app" class="landing px-corners">
+          <Picture name="editor" class="landing-after" eager />
+          <Picture name="ask" class="landing-before" alt="" eager />
+        </div>
       </div>
     </section>
   )
