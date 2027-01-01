@@ -73,8 +73,6 @@ I like it, but it's too much. Half of that.
 Keep the orange in the bar scene. It was lit by lamps.
 ```
 
-## Every setting
-
 <!-- options: color_grade -->
 
 ## Good to know

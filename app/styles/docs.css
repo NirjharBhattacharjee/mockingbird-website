@@ -822,6 +822,25 @@ html:not(.js) .copy {
   font-size: 0.8125rem;
 }
 
+/* every setting: a heading that opens them, with how many there are */
+.doc .settings {
+  margin: 3rem 0 1rem;
+}
+.doc .settings > summary {
+  padding: 0.25rem 0;
+  color: var(--text);
+  font-size: 1.5625rem;
+}
+.doc .settings h2 {
+  display: inline;
+  margin: 0;
+}
+.doc .settings > summary > span {
+  margin-left: 0.5ch;
+  color: var(--subtle-ink);
+  font-size: 1rem;
+}
+
 /* a tool's options: a list, so it reads the same on a phone */
 :where(.doc) .option {
   border-top: 1px solid var(--surface0);

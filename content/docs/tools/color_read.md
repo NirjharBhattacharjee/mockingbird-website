@@ -67,8 +67,6 @@ Our logo is #e4002b. Check that it's that red in every shot.
 Show me these shots the way the camera filmed them.
 ```
 
-## Every setting
-
 <!-- options: color_read -->
 
 ## Good to know

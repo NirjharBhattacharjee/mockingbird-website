@@ -41,8 +41,6 @@ There are three ways to add a word, and your agent picks one:
 | `Catppuccin (a colour theme)` | The same, with a note on what it is |
 | `Tom => Thom` | When you hear the first, write the second |
 
-## Every setting
-
 <!-- options: dictionary_add
 entry: The word, in one of the three ways above.
 -->
