@@ -1,5 +1,5 @@
 ---
-title: Check a finished video
+title: Check a video's size and loudness
 description: Read a video's size, length and loudness, to check your own before you post it or to match one you like.
 group: tools
 order: 40
@@ -35,7 +35,7 @@ loudness -14.0 LUFS, true peak -1.9 dBTP
 cuts: call `scenes` on the same file
 ```
 
-It's upright, 25 seconds long, and as loud as the apps play it. The true peak is the loudest instant. Below -1, it won't crackle after an app has squeezed the file.
+It's upright, 25 seconds long, and as loud as the apps play it. LUFS is how loud a whole video feels, and the apps play at about -14. The true peak is the loudest instant. Below -1, it won't crackle after an app has squeezed the file.
 
 The last line is a hint to your agent: [`scenes`](scenes.md) says how fast the video is cut.
 

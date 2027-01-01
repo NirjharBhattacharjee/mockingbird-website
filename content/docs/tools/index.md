@@ -1,6 +1,6 @@
 ---
-title: The tools
-description: What your agent can do with mockingbird, from listening to your footage to making the finished video.
+title: Every tool, and what to say to use it
+description: "The video editing tools mockingbird gives Claude Code, Codex, Cursor and other MCP agents: what each one does and how an edit uses them."
 group: tools
 order: 0
 nav: All the tools
@@ -19,10 +19,10 @@ It helps to know [what they can do](#every-tool), because then you know what to 
 ## How an edit goes
 
 1. **Watch and listen.** An agent can't watch a video, so `transcribe` gives it the words with their times, and `frames` gives it stills.
-2. **Cut.** `edit` keeps the cut in a project file and changes it a step at a time. Your footage isn't touched.
+2. **Cut.** `edit` changes the cut a step at a time. It keeps it in a project file, `project.json`, a small list of what plays when. Your footage isn't touched.
 3. **Dress it.** `captions`, `motion`, `music` and the colour tools add the rest.
 4. **Check.** `measure`, `audio_stats` and `scopes` measure what the agent can't see or hear.
-5. **Make it.** `render` makes a quick draft, then the finished MP4.
+5. **Make it.** `render` turns the edit into a video: a quick preview, then the full MP4. The tool calls the preview a draft.
 
 ## Every tool
 
@@ -55,6 +55,7 @@ margin: How much of each pause to leave in, in seconds, so the cut doesn't feel 
 - Every tool runs on your computer. None of them sends your footage anywhere.
 - What a tool tells your agent, such as the words in your video, goes wherever your agent sends it. See [what stays on your computer](../help/privacy.md).
 - A tool never writes over a video you already have.
+- If you're a developer, [MCP.md](https://github.com/NirjharBhattacharjee/mockingbird/blob/main/docs/MCP.md) in mockingbird's repository goes deeper. Your agent gets every option from the tools themselves.
 
 ## Where to go next
 

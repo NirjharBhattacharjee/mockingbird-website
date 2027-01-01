@@ -58,5 +58,5 @@ mockingbird dictionary remove Thom
 
 ## Next
 
-- [See the words it knows](index.md#dictionary_list)
+- [See the words it knows](dictionary_list.md)
 - [Captions that light up word by word](captions.md)

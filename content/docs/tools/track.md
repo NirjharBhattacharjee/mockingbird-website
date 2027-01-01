@@ -1,5 +1,5 @@
 ---
-title: Follow something in a shot
+title: Blur or follow a moving face
 description: Keep a blur on a moving face, or make a title follow someone. See a real shot with the blur staying in place.
 group: tools
 order: 80

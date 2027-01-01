@@ -1,5 +1,5 @@
 ---
-title: Turn speech into text
+title: Turn speech into text, with times
 description: Get every word in a recording with the time it's said, so your agent can find, quote and cut what people say.
 group: tools
 order: 10
@@ -64,7 +64,7 @@ Captions are made from the same times. That's how the word being said lights up:
 
 ## Change how it works
 
-- **The language.** mockingbird works it out, but it guesses wrong when two are mixed in one sentence. Say "it's in Bangla" or "I switch between German and English" (`language`).
+- **The language.** mockingbird expects English, and translates anything else into it without saying so. Say "it's in Bangla", or "I switch between German and English" (`language`). It can work the language out if you ask, but it guesses wrong when two are mixed in one sentence.
 - **Only a part of it.** "Just the last ten minutes" saves the wait on a long recording (`from` and `to`).
 - **The words in your edit.** Ask "read me the cut as it is now", and your agent gets what's left after the cuts, clip by clip, in place of the whole recording (`project`).
 
@@ -72,7 +72,7 @@ Captions are made from the same times. That's how the word being said lights up:
 
 ## Good to know
 
-- This minute took 34 seconds the first time and 9 the next. An hour of English takes a few minutes, and other languages take longer.
+- This minute took 34 seconds the first time and 9 the next. On a Mac with an Apple chip, 27 minutes of English took four and a half. Other languages take longer.
 - It can mishear a name or a rare word. Heard from the middle of this scene, "kindred" came back as "kinrid". Say "it's kindred, not kinrid" and it's right everywhere, captions included.
 - Tell it how to spell your name once, and it remembers. See [`dictionary_add`](dictionary_add.md).
 - It often leaves out "um" and repeated words, so your agent can't cut those by quoting them.
