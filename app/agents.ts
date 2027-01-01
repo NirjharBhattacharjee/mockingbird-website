@@ -59,7 +59,7 @@ export const AGENTS: Agent[] = [
     name: 'OpenCode',
     logo: { file: 'opencode', plain: true },
     where: 'In a terminal.',
-    command: 'opencode mcp add mockingbird -- mockingbird mcp',
+    command: 'opencode mcp add mockingbird --global -- mockingbird mcp',
     editor: inEditor,
   },
   {
