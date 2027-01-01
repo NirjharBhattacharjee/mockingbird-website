@@ -1,0 +1,22 @@
+{
+  "alt": "The clip with the bowl is now the first of the three",
+  "width": 1624,
+  "height": 378,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "1130d785",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABwAwCdASogAAcAPt0+s1SooiWjmAEQG4llALsAG58dQtY9IAAA/u7LGYgFeKpmbH9olRR9syXbzATu772LycAOTuN3hJNo9w3/Wi+vvbUTCFuZ5Tf9mvkhdKcExAFAYAgGAAAA",
+    "latte": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAwCdASogAAcALqVut1ujKKioiICkSygE6AHo+OHvbgAA/vcqsaf4a3ReR76AQOxjNrSlAfYcLlFQHwsJGo2gDCy2cgnW4wnVlS25qVLtY1rfLruEXcyuObUSB1Uc5QAAAA=="
+  }
+}
