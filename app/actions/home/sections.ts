@@ -22,7 +22,7 @@ export const SECTIONS = [
   { id: 'motion', label: 'Graphics', hue: 'red', shape: 'motion' },
   { id: 'tools', label: 'Tools', hue: 'teal', shape: 'pipeline' },
   { id: 'agents', label: 'Your agent', hue: 'lavender', shape: 'agents' },
-  { id: 'flavours', label: 'Flavours', hue: 'mauve', shape: 'wheel' },
+  { id: 'flavours', label: 'Flavours', hue: 'mauve', shape: 'flavours' },
   { id: 'local', label: 'Stays local', hue: 'yellow', shape: 'lock' },
   { id: 'install', label: 'Install', hue: 'green', shape: 'terminal' },
   { id: 'questions', label: 'Questions', hue: 'blue', shape: 'bird' },
