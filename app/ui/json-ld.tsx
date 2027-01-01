@@ -2,12 +2,14 @@
 // it beside the thing it describes, and say only what the page shows:
 //
 //   <JsonLd data={faqPage(QUESTIONS)} />
-//   <JsonLd data={videoObject({ name, description, thumbnail, video, uploaded, seconds })} />
+//   <JsonLd data={filmObject('sintel-trailer')} />
 
 import { type Handle, unsafeHTML } from 'remix/component'
 
+import { film, filmUrl } from '../films.ts'
 import { SITE_URL, pageUrl } from '../pages.ts'
 import { versioned } from '../versioned.ts'
+import { posterUrl } from './film.tsx'
 import { links } from './links.ts'
 
 type Thing = { '@type': string } & Record<string, unknown>
@@ -93,3 +95,9 @@ export const videoObject = ({ name, description, thumbnail, video, uploaded, sec
   uploadDate: `${uploaded}T00:00:00Z`,
   duration: `PT${Math.round(seconds)}S`,
 })
+
+/** One of the site's own films, called what the page calls it. */
+export function filmObject(name: string, caption = film(name).title): Thing {
+  let { alt, seconds } = film(name)
+  return videoObject({ name: caption, description: alt, thumbnail: posterUrl(name), video: filmUrl(name, 'h264.mp4'), uploaded: '2027-01-01', seconds })
+}

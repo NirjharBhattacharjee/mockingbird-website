@@ -75,6 +75,18 @@ describe('structured data', () => {
     }
   })
 
+  it('tells of every film that can be played on a docs page or a guide', async () => {
+    let told = 0
+    for (let path of sitePages().filter((path) => path !== '/')) {
+      let html = await page(path)
+      let films = [...html.matchAll(/<figure[^>]* data-film="([^"]+)"/g)].map(([, name]) => name)
+      let videos = things(html).filter((thing) => thing['@type'] === 'VideoObject')
+      assert.deepEqual(videos.map(({ contentUrl }) => String(contentUrl).match(/films\/(.+)\.h264/)?.[1]), films, path)
+      told += films.length
+    }
+    assert.ok(told >= 8)
+  })
+
   it('says nothing on a page that is not there', async () => {
     assert.deepEqual(things(await page('/nope')), [])
   })
