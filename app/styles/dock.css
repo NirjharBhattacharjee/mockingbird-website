@@ -49,6 +49,17 @@ html[data-flying] .dock {
   margin-right: 1rem;
   border-inline: 1px solid var(--surface0);
   background: var(--crust);
+  cursor: pointer;
+  user-select: none;
+  /* a finger along it scrubs, and one that goes up or down scrolls */
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+}
+.dock[data-dragging] .dock-track {
+  cursor: ew-resize;
+}
+.dock[data-dragging] .dock-clip {
+  pointer-events: none;
 }
 .dock-clip {
   position: absolute;
@@ -95,8 +106,10 @@ html[data-flying] .dock {
   outline-offset: -1px;
   z-index: 1;
 }
-/* the name of the one you point at, over it */
-.dock-clip:is(:hover, :focus-visible)::after {
+/* the name of the one you point at, over it, and of the one you drag through */
+.dock-clip:focus-visible::after,
+.dock[data-dragging] .dock-clip[aria-current]::after,
+.dock:not([data-dragging]) .dock-clip:hover::after {
   content: attr(data-name) / "";
   position: absolute;
   bottom: calc(100% + 14px);
