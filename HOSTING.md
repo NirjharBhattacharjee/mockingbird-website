@@ -49,7 +49,7 @@ No Chrome? Ask from the terminal. This should print `200` and the home page's ti
 curl -s -w '\n%{http_code}\n' --resolve mockingbirdvoice.org:80:185.199.108.153 http://mockingbirdvoice.org/ | grep -oE '<title>[^<]+|^200$'
 ```
 
-Chrome says "Not secure", because GitHub can only get a certificate after step 5. Everything else should look and work as it does today.
+Chrome says "Not secure", because GitHub can only get a certificate after step 5. Everything else should look and work as it did in step 1.
 
 ### 5. Change the DNS records
 
