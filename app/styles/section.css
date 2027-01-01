@@ -1,6 +1,7 @@
 /* A section of the home page: app/ui/section.tsx. What only one of them needs
    goes in its own file, so two people never edit the same one. */
 @import "./home/top.css";
+@import "./home/window.css";
 @import "./home/edit.css";
 @import "./home/hands.css";
 @import "./home/colour.css";

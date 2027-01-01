@@ -1,0 +1,239 @@
+/* The app's window on the first screen: app/actions/home/window.tsx. The
+   picture leaves out what moves in the app; it's drawn over it here, in the
+   picture's own 1600 by 1000 px. --u is one of them. */
+.live.film-player {
+  container-type: inline-size;
+  background: none;
+}
+.live > * {
+  --u: calc(100cqw / 1600);
+}
+.live > :not(figure, span:last-child) {
+  position: absolute;
+}
+/* Laid out --times too big, then scaled down to fit: browsers round small boxes
+   to whole pixels, and a system font is spaced for its size, so set smaller than
+   the 13px it was photographed at it would come out wider. */
+.live .live-large {
+  --times: 1.2;
+  --u: calc(100cqw / 1600 * var(--times));
+  transform-origin: 0 0;
+  scale: calc(1 / var(--times));
+}
+.live :is(.live-now, .live-code) {
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(13 * var(--u));
+  font-variant-numeric: tabular-nums;
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.live-code {
+  font-weight: 600;
+}
+
+/* ---------- the film, in the app's preview ---------- */
+.live-film {
+  overflow: hidden;
+  border-radius: calc(8 * var(--u));
+}
+/* a pixel over at the right and the bottom: browsers round where a film ends */
+.live-film video {
+  display: block;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  max-width: none;
+  object-fit: cover;
+}
+.live .film-start {
+  padding: calc(16 * var(--u));
+}
+.live .film-start-face {
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 16px;
+}
+
+/* ---------- the bar under it ---------- */
+.live-bar i,
+.live-head {
+  position: absolute;
+  pointer-events: none;
+}
+/* the app's knob stops inside its track at both ends */
+.live-line {
+  --x: calc(6 * var(--u) + (100% - 12 * var(--u)) * var(--at));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% * var(--times));
+  height: calc(100% * var(--times));
+  pointer-events: none;
+}
+.live-done {
+  top: calc(10 * var(--u));
+  left: 0;
+  width: var(--x);
+  height: calc(4 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: var(--mauve);
+}
+.live-knob {
+  top: calc(6 * var(--u));
+  left: var(--x);
+  width: calc(12 * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mauve);
+  translate: -50%;
+}
+
+/* ---------- the timeline ---------- */
+.live-head {
+  inset-block: 0;
+  left: calc(100% * var(--at));
+  width: calc(2 * var(--u));
+  min-width: 1px;
+  background: var(--red);
+  translate: -50%;
+}
+.live-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(10 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: calc(2 * var(--u)) calc(2 * var(--u)) 50% 50%;
+  background: inherit;
+  translate: -50%;
+}
+/* pressed play: it glides back to the start while the film loads */
+.live[data-state="loading"] .live-head {
+  transition: left 0.3s ease-out;
+}
+
+/* The sliders lie over what they move, unseen: they have the pointer, and the
+   first has the keyboard. Their thumbs are as wide as the app's own, so a press
+   lands where it points. */
+.live input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.live-tracks input {
+  cursor: ew-resize;
+}
+.live input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: 100%;
+}
+.live input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 100%;
+  border: 0;
+}
+.live-bar input {
+  --thumb: calc(12 * var(--u));
+}
+.live-tracks input {
+  --thumb: 1px;
+}
+.live-bar:has(input:focus-visible) {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.live-button {
+  display: grid;
+  place-items: center;
+  border-radius: calc(6 * var(--u));
+  color: var(--subtext1);
+  cursor: pointer;
+}
+.live-button:hover {
+  background: color-mix(in oklab, var(--surface0), transparent 30%);
+  color: var(--text);
+}
+.live .live-button svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.live .live-filled {
+  color: var(--text);
+}
+.live .live-filled svg {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  fill: currentColor;
+}
+
+/* out of reach until the wordmark's pixels have landed */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .landing:not([data-landed]) .live :is(button, input) {
+    visibility: hidden;
+  }
+}
+
+/* On a phone the whole app is as wide as a hand, so pressing play moves the
+   camera in on the preview: 552 by 345 of the app's px, from 1049, 68. */
+@media (max-width: 767px) {
+  .live.film-player {
+    transform-origin: 0 0;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .live.film-player:is([data-state="loading"], [data-state="playing"], [data-state="paused"]) {
+    transform: scale(2.8986) translate(-65.5625%, -6.8%);
+  }
+  .live .live-large {
+    --times: 4.5;
+  }
+  .live .film-start {
+    padding: 0.25rem;
+  }
+  .live .film-start-face {
+    padding: 0.25rem 0.5rem;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .live .film-start svg {
+    width: 12px;
+    height: 12px;
+  }
+  /* the button stays its own size while the camera moves */
+  .live .film-start-face {
+    transform-origin: 0 100%;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .live[data-state="loading"] .film-start-face {
+    transform: scale(0.345);
+  }
+  /* room for a finger */
+  .live-button::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  .live-bar input {
+    top: -4px;
+    height: calc(100% + 4px);
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .live.film-player {
+    transition: none;
+  }
+}

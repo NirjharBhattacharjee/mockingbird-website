@@ -1,6 +1,6 @@
 import { clientEntry, ref, type Handle } from 'remix/component'
 
-import { clock } from './lib/clock.ts'
+import { clock, tenths, timecode } from './lib/clock.ts'
 
 /** How far an arrow key goes, in seconds. */
 const STEP = 5
@@ -9,21 +9,27 @@ type State = 'poster' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed'
 
 const START: Partial<Record<State, string>> = { loading: 'Loading', ended: 'Watch again', failed: "It didn't load. Try again" }
 
-// Runs one film's controls (app/ui/film.tsx). The server draws them; this only
-// sets what state they're in, and film.css does the rest.
+// Runs one film's controls (app/ui/film.tsx, or the app's window on the home
+// page, which has its play button and its slider twice). The server draws them;
+// this only sets what state they're in, and the styles do the rest.
 function run(player: HTMLElement, signal: AbortSignal) {
   let find = <T extends HTMLElement>(name: string) => player.querySelector<T>(`[data-film-${name}]`)
+  let all = <T extends HTMLElement>(name: string) => [...player.querySelectorAll<T>(`[data-film-${name}]`)]
   let video = find<HTMLVideoElement>('video')!
-  let scrub = find<HTMLInputElement>('scrub')!
+  let scrubs = all<HTMLInputElement>('scrub')
   let now = find<HTMLElement>('now')!
+  let code = find<HTMLElement>('code')
   let start = find<HTMLButtonElement>('start')!
   let label = find<HTMLElement>('start-label')!
-  let toggle = find<HTMLButtonElement>('toggle')!
+  let toggles = all<HTMLButtonElement>('toggle')
   let mute = find<HTMLButtonElement>('mute')!
   let captions = find<HTMLButtonElement>('captions')
   let full = find<HTMLButtonElement>('full')!
   let track = video.textTracks[0]
-  let length = Number(scrub.max)
+  let length = Number(scrubs[0].max)
+  /** where the playhead stands while nothing plays, s */
+  let rest = Number(scrubs[0].defaultValue)
+  let write = now.dataset.filmNow === 'tenths' ? tenths : clock
   let state: State = 'poster'
   let frame = 0
 
@@ -31,14 +37,17 @@ function run(player: HTMLElement, signal: AbortSignal) {
     state = next
     player.dataset.state = next
     label.textContent = START[next] ?? 'Play'
-    toggle.setAttribute('aria-label', next === 'playing' || next === 'loading' ? 'Pause' : 'Play')
+    for (let toggle of toggles) toggle.setAttribute('aria-label', next === 'playing' || next === 'loading' ? 'Pause' : 'Play')
   }
 
   function show(time: number) {
-    scrub.value = String(time)
-    scrub.setAttribute('aria-valuetext', `${clock(time)} of ${clock(length)}`)
+    for (let scrub of scrubs) {
+      scrub.value = String(time)
+      scrub.setAttribute('aria-valuetext', `${clock(time)} of ${clock(length)}`)
+    }
     player.style.setProperty('--at', String(time / length))
-    now.textContent = clock(time)
+    now.textContent = write(time)
+    if (code) code.textContent = timecode(time)
   }
 
   function follow() {
@@ -49,9 +58,12 @@ function run(player: HTMLElement, signal: AbortSignal) {
 
   async function play() {
     if (state === 'failed') video.load()
-    if (state !== 'paused') become('loading')
+    if (state !== 'paused') {
+      become('loading')
+      show(video.currentTime)
+    }
     // the big button is about to go, and the focus with it
-    if (document.activeElement === start) toggle.focus({ preventScroll: true })
+    if (document.activeElement === start) toggles[0].focus({ preventScroll: true })
     try {
       await video.play()
     } catch (error) {
@@ -74,9 +86,12 @@ function run(player: HTMLElement, signal: AbortSignal) {
     captions.setAttribute('aria-pressed', String(on))
   }
 
+  // the app's window fills the screen with its film alone
+  let filmOnly = full.dataset.filmFull === 'film'
   function fullScreen() {
     if (document.fullscreenElement) return document.exitFullscreen()
-    if (player.requestFullscreen) return player.requestFullscreen()
+    let what = filmOnly ? video : player
+    if (what.requestFullscreen) return what.requestFullscreen()
     // an iPhone only fills the screen with the film itself
     ;(video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.()
   }
@@ -85,15 +100,15 @@ function run(player: HTMLElement, signal: AbortSignal) {
     target.addEventListener(type, listener, { signal, capture })
 
   captionsTo(captions?.getAttribute('aria-pressed') === 'true')
-  show(0)
+  show(rest)
 
   on(start, 'click', play)
-  on(toggle, 'click', flip)
-  on(video, 'click', flip)
+  for (let toggle of toggles) on(toggle, 'click', flip)
+  on(video, 'click', () => video.controls || flip())
   on(mute, 'click', () => (video.muted = !video.muted))
   on(full, 'click', fullScreen)
   if (captions) on(captions, 'click', () => captionsTo(track.mode !== 'showing'))
-  on(scrub, 'input', () => seek(scrub.valueAsNumber))
+  for (let scrub of scrubs) on(scrub, 'input', () => seek(scrub.valueAsNumber))
 
   on(video, 'playing', () => {
     become('playing')
@@ -105,7 +120,7 @@ function run(player: HTMLElement, signal: AbortSignal) {
   })
   on(video, 'ended', () => {
     become('ended')
-    show(0)
+    show(rest)
   })
   // the last of its files failed too, or the film stopped arriving
   let last = [...video.querySelectorAll('source')].at(-1)
@@ -117,7 +132,9 @@ function run(player: HTMLElement, signal: AbortSignal) {
     mute.setAttribute('aria-label', video.muted ? 'Turn the sound on' : 'Turn the sound off')
   })
   on(document, 'fullscreenchange', () => {
-    full.setAttribute('aria-label', document.fullscreenElement === player ? 'Leave full screen' : 'Full screen')
+    let filled = document.fullscreenElement === (filmOnly ? video : player)
+    full.setAttribute('aria-label', filled ? 'Leave full screen' : 'Full screen')
+    if (filmOnly) video.controls = filled
   })
   // one film at a time: another one with sound started
   on(document, 'play', ({ target }) => {

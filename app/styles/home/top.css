@@ -76,6 +76,19 @@
   }
 }
 
+.top-caption {
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: 14px;
+  line-height: 1.6;
+}
+/* too small a window for a finger to drag in */
+@media (max-width: 767px) {
+  .top-caption > span:first-child {
+    display: none;
+  }
+}
+
 /* The window the wordmark lands in. Without JavaScript, or with reduced motion,
    it's simply the finished edit. */
 .landing {
