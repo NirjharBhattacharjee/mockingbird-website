@@ -7,9 +7,11 @@
 //   ```result                    what the tool gives back
 //   ![caption](shot:editor)      a picture from content/media
 //   ![caption](sound:music-evening)   a sound to play, from content/sounds
+//   ![caption](film:sintel-trailer)   a film to play, from content/films, with its credit
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
 //   <!-- tools -->               every tool, group by group
+//   <!-- colour -->              the same for the tools that match and grade shots
 //   <!-- editor -->              that the editor isn't out yet, for as long as that's so (app/release.ts)
 //
 // The same blocks as text, for agents, are in app/docs-plain.ts.
@@ -19,12 +21,14 @@
 import { renderToString } from 'remix/component/server'
 
 import { type Credit, credit } from './credits.ts'
-import { toolHref } from './docs.ts'
+import { toolAsk, toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
+import { film, filmNames } from './films.ts'
 import { media, pictureNames } from './media.ts'
-import { editorSoon } from './release.ts'
+import { colourSoon, editorSoon, toolSoon } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
+import { Film } from './ui/film.tsx'
 import { Picture } from './ui/picture.tsx'
 
 /** Told what's wrong with a page. */
@@ -95,7 +99,7 @@ function option(one: ToolOption, id: string): string {
   let facts = [
     one.choices.length ? `${one.type}${one.type === 'One of' ? '' : ':'} ${one.choices.map(code).join(', ')}` : escapeHtml(one.type),
     one.limits && escapeHtml(one.limits),
-    one.default && `default: ${escapeHtml(one.default)}`,
+    one.default && `default: ${withCode(one.default)}`,
   ].filter(Boolean)
   return [
     `<div class="option" id="${id}"><dt>${code(one.name)}${one.needed ? '<span class="option-needed">needed</span>' : ''}</dt>`,
@@ -138,12 +142,17 @@ function optionList(name: string, say: string, problem: Problem): string {
   return all.length ? list(all, name) : '<p>It has no options.</p>'
 }
 
+/** What to say, as one button that copies itself. The first <span> is what docs-actions.tsx changes to "Copied". */
+const say = (text: string) =>
+  `<dd class="tool-say"><button type="button" data-copy><span class="tool-say-copy" aria-live="polite">Copy</span><span class="sr-only"> what to say: </span><span data-text>${escapeHtml(text)}</span></button></dd>`
+
 const everyTool = () =>
   TOOL_GROUPS.map((group) => {
-    let rows = tools().filter((one) => one.group === group).map(
-      (one) =>
-        `<div id="${one.name}"><dt><a href="${toolHref(one.name)}">${code(one.name)}</a></dt><dd>${escapeHtml(one.summary)}</dd></div>`,
-    )
+    let rows = tools().filter((one) => one.group === group).map((one) => {
+      let soon = one.isNew && toolSoon ? ' <small>next release</small>' : ''
+      let words = toolAsk(one.name)
+      return `<div id="${one.name}"><dt><a href="${toolHref(one.name)}">${code(one.name)}</a></dt><dd>${escapeHtml(one.summary)}${soon}</dd>${words ? say(words) : ''}</div>`
+    })
     return `<h3>${group}</h3><dl class="tool-list">${rows.join('')}</dl>`
   }).join('')
 
@@ -155,10 +164,10 @@ const Credited = ({ title, by, href, licence, licenceHref }: Credit) => (
 
 /** What a picture or a sound says under it, with the credit of the film it's from. */
 const captioned = (words: string, from?: string) => {
-  let film = credit(from ?? '')
+  let whose = credit(from ?? '')
   return (
     <>
-      {words} {film && Credited(film)}
+      {words} {whose && Credited(whose)}
     </>
   )
 }
@@ -178,8 +187,17 @@ async function player(name: string, words: string, problem: Problem): Promise<st
   return ''
 }
 
+async function watch(name: string, words: string, problem: Problem): Promise<string> {
+  if (!filmNames().includes(name)) problem(`there's no film called ${name} in content/films`)
+  else if (!words) problem(`the film ${name} needs a caption: ![caption](film:${name})`)
+  // a tall one is narrower than the page, and knows its own sizes
+  else return renderToString(<Film name={name} caption={words} sizes={film(name).height > film(name).width ? undefined : DOC_SIZES} asText />)
+  return ''
+}
+
 async function picture(src: string, words: string, problem: Problem): Promise<string> {
   if (src.startsWith('sound:')) return player(src.slice(6), words, problem)
+  if (src.startsWith('film:')) return watch(src.slice(5), words, problem)
   let name = src.replace(/^shot:/, '')
   if (name === src) problem(`a picture is written ![caption](shot:name), not ${src}`)
   else if (!pictureNames().includes(name)) problem(`there's no picture called ${name} in content/media`)
@@ -215,6 +233,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
     })
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionList(name, say, problem))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/<!--\s*colour\s*-->/g, colourSoon && note('NOTE', `${colourSoon}</p>`))
     .replace(/<!--\s*editor\s*-->/g, editorSoon && note('NOTE', `${editorSoon}</p>`))
 
   // pictures draw with the site's own <Picture>, which takes a promise
@@ -224,6 +243,6 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
     parts[i + 1] = ''
   }
   html = parts.join('')
-  if (/<img src="(shot|sound):/.test(html)) problem('give a picture or a sound a paragraph of its own')
+  if (/<img src="(shot|sound|film):/.test(html)) problem('give a picture, a sound or a film a paragraph of its own')
   return { html, problems }
 }

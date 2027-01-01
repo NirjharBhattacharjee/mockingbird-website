@@ -4,6 +4,7 @@ import type { DocPage } from '../docs.ts'
 import type { Doc } from '../docs-markdown.ts'
 import { plainHref } from '../docs-plain.ts'
 import { DocsFrame } from '../ui/docs-frame.tsx'
+import { FilmPlayers } from './public/film-player.tsx'
 
 const SITE_REPO = 'https://github.com/NirjharBhattacharjee/mockingbird-website'
 
@@ -68,6 +69,7 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
           </details>
         )}
         <article class="doc" innerHTML={unsafeHTML(doc.html)} />
+        {doc.html.includes('data-film=') && <FilmPlayers path={doc.path} />}
         <nav aria-label="Previous and next page" class="docs-steps">
           <Step to={doc.previous} rel="prev" />
           <Step to={doc.next} rel="next" />

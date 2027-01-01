@@ -20,6 +20,8 @@ export interface FilmProps {
   sizes?: string
   /** Load the poster at once: only for what's on screen when the page opens. */
   eager?: boolean
+  /** In HTML that's put in a page as text: the page runs it, with <FilmPlayers />. */
+  asText?: boolean
   class?: string
 }
 
@@ -81,7 +83,7 @@ export const frame = (name: string): Vars => {
  */
 export function Film(handle: Handle<FilmProps>) {
   return () => {
-    let { name, caption, eager, class: className } = handle.props
+    let { name, caption, eager, asText, class: className } = handle.props
     let it = film(name)
     let tall = it.height > it.width
     let words = filmWords(name)
@@ -111,7 +113,7 @@ export function Film(handle: Handle<FilmProps>) {
             </noscript>
           </div>
           <FilmBar seconds={it.seconds} cuts={it.cuts} captions={it.captions} />
-          <FilmPlayer />
+          {!asText && <FilmPlayer />}
         </div>
         <figcaption>
           <span class="film-title">{caption ?? it.title}</span> <span class="film-length">{clock(it.seconds)}</span>

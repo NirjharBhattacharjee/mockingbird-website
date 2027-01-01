@@ -4,6 +4,7 @@ description: What to do when mockingbird won't install or start, your agent can'
 group: help
 order: 10
 nav: Troubleshooting
+also: error, not working, crash, stuck, timeout, timed out, antivirus, permission denied, blocked, bug, not responding
 ---
 
 Start here. It checks every part, and says how to fix what's broken:

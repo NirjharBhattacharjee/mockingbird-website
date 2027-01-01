@@ -1,12 +1,12 @@
 ---
-title: Change the colour
-description: "The colour pages in mockingbird's editor: Basic, Hex, Curves, Finish and Match, how to compare, and how to keep a grade."
+title: Colour grade a clip by hand
+description: Change a clip's light and colour yourself with Basic, Hex, Curves, Finish and Match, compare before and after, and save the grade.
 group: editor
 order: 50
 nav: Change the colour
 ---
 
-Your agent can grade the whole video. These five pages are for when you want to push it further, or start from what you see.
+Grading is changing the light and colour of a picture. Your agent can do it for the whole video. These five pages are for when you want to do a clip yourself.
 
 <!-- editor -->
 
@@ -53,6 +53,8 @@ Drag it. Hold Shift for small steps, and double-click to put it back. A dot on a
 Hold the `\` key to see the clip without your changes. The before and after button under the video splits the picture in two.
 
 Nothing is kept until you press **Save grade**. **Discard** goes back to what was saved. To use the same grade everywhere, open the menu next to them and choose **Apply to every clip**.
+
+The same menu has **Reset the whole grade**, which takes all of it off, and **Colour notes**, the things about colour you asked your agent to remember. You can forget one there.
 
 ## When your agent changed the colour
 
