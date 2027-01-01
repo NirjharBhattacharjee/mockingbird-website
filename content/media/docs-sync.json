@@ -1,0 +1,15 @@
+{
+  "alt": "The same moment from two recordings: a wide shot of two people on a bridge, and a closer one of them",
+  "width": 2096,
+  "height": 500,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "0611f4a3",
+  "credit": "tears",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwAwCdASogAAgAPt1kqU2opaQiMAgBEBuJQBbZApd9PnSkRn+4MAD7faqFbR+RvuevpLkwdsyrTxZNliFgjW12UWlFKmA47ls0rKwKYCsnojyrYva1LCYeW1i5UNvneo32TrtP0yNhhb5xW3ihW21ytjgfeYdGP1bFvz5c/OkxROajQNwAAA=="
+  }
+}
