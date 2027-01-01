@@ -1,5 +1,6 @@
-// A chunky 12-row pixel font with just the letters "mockingbird" needs.
-// Rows 0-2 are ascenders, 3-9 the x-height, 10-11 descenders.
+// A chunky 12-row pixel font with just the letters "mockingbird" needs, and
+// the digits for a clock. Rows 0-2 are ascenders, 3-9 the x-height, 10-11
+// descenders. Digits stand as tall as an ascender.
 
 type Glyph = Record<number, string>
 
@@ -14,6 +15,17 @@ const GLYPHS: Record<string, Glyph> = {
   b: { 0: 'xx....', 1: 'xx....', 2: 'xx....', 3: 'xxxxx.', 4: 'xx..xx', 5: 'xx..xx', 6: 'xx..xx', 7: 'xx..xx', 8: 'xx..xx', 9: 'xxxxx.' },
   r: { 3: 'xx.xxx', 4: 'xxx...', 5: 'xx....', 6: 'xx....', 7: 'xx....', 8: 'xx....', 9: 'xx....' },
   d: { 0: '....xx', 1: '....xx', 2: '....xx', 3: '.xxxxx', 4: 'xx..xx', 5: 'xx..xx', 6: 'xx..xx', 7: 'xx..xx', 8: 'xx..xx', 9: '.xxxxx' },
+  '0': { 0: '.xxxx.', 1: 'xx..xx', 2: 'xx..xx', 3: 'xx..xx', 4: 'xx..xx', 5: 'xx..xx', 6: 'xx..xx', 7: 'xx..xx', 8: 'xx..xx', 9: '.xxxx.' },
+  '1': { 0: '..xx..', 1: 'xxxx..', 2: '..xx..', 3: '..xx..', 4: '..xx..', 5: '..xx..', 6: '..xx..', 7: '..xx..', 8: '..xx..', 9: 'xxxxxx' },
+  '2': { 0: '.xxxx.', 1: 'xx..xx', 2: '....xx', 3: '....xx', 4: '...xx.', 5: '..xx..', 6: '.xx...', 7: 'xx....', 8: 'xx....', 9: 'xxxxxx' },
+  '3': { 0: '.xxxx.', 1: 'xx..xx', 2: '....xx', 3: '....xx', 4: '.xxxx.', 5: '....xx', 6: '....xx', 7: '....xx', 8: 'xx..xx', 9: '.xxxx.' },
+  '4': { 0: 'xx..xx', 1: 'xx..xx', 2: 'xx..xx', 3: 'xx..xx', 4: 'xx..xx', 5: '.xxxxx', 6: '....xx', 7: '....xx', 8: '....xx', 9: '....xx' },
+  '5': { 0: 'xxxxxx', 1: 'xx....', 2: 'xx....', 3: 'xx....', 4: 'xxxxx.', 5: '....xx', 6: '....xx', 7: '....xx', 8: 'xx..xx', 9: '.xxxx.' },
+  '6': { 0: '.xxxx.', 1: 'xx..xx', 2: 'xx....', 3: 'xx....', 4: 'xxxxx.', 5: 'xx..xx', 6: 'xx..xx', 7: 'xx..xx', 8: 'xx..xx', 9: '.xxxx.' },
+  '7': { 0: 'xxxxxx', 1: '....xx', 2: '....xx', 3: '...xx.', 4: '...xx.', 5: '..xx..', 6: '..xx..', 7: '..xx..', 8: '..xx..', 9: '..xx..' },
+  '8': { 0: '.xxxx.', 1: 'xx..xx', 2: 'xx..xx', 3: 'xx..xx', 4: '.xxxx.', 5: 'xx..xx', 6: 'xx..xx', 7: 'xx..xx', 8: 'xx..xx', 9: '.xxxx.' },
+  '9': { 0: '.xxxx.', 1: 'xx..xx', 2: 'xx..xx', 3: 'xx..xx', 4: 'xx..xx', 5: '.xxxxx', 6: '....xx', 7: '....xx', 8: 'xx..xx', 9: '.xxxx.' },
+  ':': { 2: 'xx', 3: 'xx', 6: 'xx', 7: 'xx' },
 }
 
 export const FONT_ROWS = 12
