@@ -61,6 +61,7 @@ const TYPED = [
   ['windows', 'start/requirements'],
   ['mac intel', 'start/requirements'],
   ['how do i install', 'start/install'],
+  ['do you want to proceed', 'start/first-edit'],
   ['uninstall', 'start/install#remove-it'],
   ['update', 'start/install#update-it'],
   ['claude', 'start/claude-code'],
