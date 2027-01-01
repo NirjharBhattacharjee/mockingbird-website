@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { along, clipAt, cut, length, nextStop, placeAt, playingTime, seen, stops, timeAt, type Block } from './dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, seen, starts, stops, timeAt, type Block } from './dock.ts'
 
 describe("the dock, the page's timeline", () => {
   /** A page of three sections that play at 100, 50 and 200 px a second. */
@@ -11,6 +11,15 @@ describe("the dock, the page's timeline", () => {
     assert.equal(playingTime(' five  words,\nhalf a second ', 0), 0.5)
     assert.equal(playingTime('word '.repeat(300), 2), 30)
     assert.equal(playingTime('', 2), 12)
+  })
+
+  it('starts a section once its heading is past the middle of the screen', () => {
+    assert.deepEqual(starts([-80, 1200, 3000], 800), [0, 800, 2600])
+    // the second is only 200 px tall: gone to, it's still the one you're in
+    let tops = [-80, 1200, 1400, 3000]
+    assert.deepEqual(starts(tops, 800), [0, 800, 1300, 2600])
+    let clips = cut(starts(tops, 800), 4000, (_, px) => px)
+    assert.deepEqual(tops.map((top) => clipAt(clips, top)), [0, 1, 2, 3])
   })
 
   it('cuts the page into clips with no gaps', () => {

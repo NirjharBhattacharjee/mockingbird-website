@@ -17,6 +17,14 @@ export const seen = (px: number) => Math.max(100, px)
 export const playingTime = (text: string, screens: number) =>
   Math.max((text.match(/\S+/g)?.length ?? 0) / WORDS_A_SECOND, screens * A_SCREEN)
 
+/**
+ * How far you've scrolled when each section starts: once its heading is past the
+ * middle of the screen. That's before the section is at its place under the nav
+ * (`tops`), by half of the `screen` you see. Never by more than half of the
+ * section before it, though: the one you've gone to is the one you're in.
+ */
+export const starts = (tops: number[], screen: number) => tops.map((top, i) => (i ? top - Math.min(screen, top - tops[i - 1]) / 2 : 0))
+
 export interface Clip {
   /** px you've scrolled when its section starts */
   from: number
@@ -27,13 +35,13 @@ export interface Clip {
 }
 
 /**
- * The page cut into clips, one per section. `tops` is how far to scroll to bring
- * each section to its place under the nav, `end` how far the page scrolls, and
- * `lasts` how long a section plays when it's so many px long. They follow on
- * from each other: the first starts with the page, and the last runs to its end.
+ * The page cut into clips, one per section. `starts` is how far you've scrolled
+ * when each section starts, `end` how far the page scrolls, and `lasts` how long
+ * a section plays when it's so many px long. They follow on from each other: the
+ * first starts with the page, and the last runs to its end.
  */
-export function cut(tops: number[], end: number, lasts: (section: number, px: number) => number): Clip[] {
-  let from = tops.map((top, i) => (i ? Math.min(end, Math.max(0, top)) : 0))
+export function cut(starts: number[], end: number, lasts: (section: number, px: number) => number): Clip[] {
+  let from = starts.map((start, i) => (i ? Math.min(end, Math.max(0, start)) : 0))
   let at = 0
   return from.map((start, i) => {
     let to = from[i + 1] ?? end
