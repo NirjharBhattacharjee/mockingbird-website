@@ -100,6 +100,11 @@ export function renderMarkdown(markdown: string): Pick<Doc, 'html' | 'toc'> {
     })
     .replace(/href="([^"]+)"/g, (_, href: string) => `href="${rewriteHref(href)}"`)
     .replace(/<img src="([^"]+)"/g, (_, src: string) => `<img loading="lazy" src="${rewriteSrc(src)}"`)
+    // code and wide tables scroll sideways on their own, so a keyboard has to reach them
+    .replace(/<pre>/g, '<pre tabindex="0">')
+    .replace(/<table>/g, '<table tabindex="0">')
+    // a table's empty corner cell isn't a heading of anything
+    .replace(/<th([^>]*)><\/th>/g, '<td$1></td>')
     // the first h1 is the page title, which the page draws itself
     .replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
   return { html, toc }
