@@ -34,7 +34,7 @@ Press the **Settings** icon.
 
 ![Six themes, and a choice of fonts](shot:settings)
 
-- **Theme:** There are five, and **System**, which follows your computer. Latte is light. Frappé, Macchiato, Mocha and Classic are dark.
+- **Theme:** Latte is light. Frappé, Macchiato and Mocha are dark. **System** and **Classic** are light or dark when your computer is.
 - **Font:** pick one from the list, or type the name of a font you have installed.
 
 You see a change at once, and it's saved for you. These only change the editor, never your video.
