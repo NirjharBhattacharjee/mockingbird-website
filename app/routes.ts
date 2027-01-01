@@ -12,4 +12,5 @@ export const routes = route({
   docsPlain: get('/docs.md'),
   docs: get('/docs(/*path)'),
   guide: get('/:page'),
+  guidePlain: get('/:page.md'),
 })

@@ -1,7 +1,9 @@
 import { unsafeHTML, type Handle } from 'remix/component'
 
+import { film, filmUrl } from '../films.ts'
 import type { Guide, GuideSection } from '../guides.ts'
-import { Film } from '../ui/film.tsx'
+import { Film, posterUrl } from '../ui/film.tsx'
+import { JsonLd, article, videoObject } from '../ui/json-ld.tsx'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { Document } from './document.tsx'
 import { DocsActions } from './public/docs-actions.tsx'
@@ -13,15 +15,28 @@ const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { day: 
 export function GuidePage(handle: Handle<{ guide: Guide; sections: GuideSection[] }>) {
   return () => {
     let { guide, sections } = handle.props
+    let films = sections.flatMap(({ parts }) => parts.flatMap((part) => (typeof part === 'string' ? [] : [part])))
     return (
       <Document title={guide.search} description={guide.description} path={guide.path}>
+        <JsonLd
+          data={[
+            article(guide),
+            ...films.map(({ film: name, caption }) => {
+              let { alt, seconds } = film(name)
+              return videoObject({ name: caption, description: alt, thumbnail: posterUrl(name), video: filmUrl(name, 'h264.mp4'), uploaded: '2027-01-01', seconds })
+            }),
+          ]}
+        />
         <Nav />
         <main class="guide page">
           <header class="guide-head">
             <h1>{guide.title}</h1>
             <p class="guide-answer">{guide.answer}</p>
             <p class="guide-checked">
-              Checked on <time dateTime={guide.checked}>{day(guide.checked)}</time>.
+              Checked on <time dateTime={guide.checked}>{day(guide.checked)}</time>.{' '}
+              <a href={`${guide.path}.md`} data-rmx-document="">
+                Read it as Markdown
+              </a>
             </p>
           </header>
           {sections.map(({ heading, parts }) => (

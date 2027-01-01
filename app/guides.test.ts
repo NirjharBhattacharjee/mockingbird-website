@@ -20,12 +20,16 @@ describe('the pages that answer a question', () => {
       for (let [, to] of guide.body.matchAll(/\]\((\/[^)#]*)/g)) assert.ok(pages.includes(to), `it links to ${to}, which isn't a page`)
     })
 
-    it(`${guide.path} is linked from every page`, async () => {
+    it(`${guide.path} is there for agents, and linked from every page`, async () => {
+      let plain = await ask(`${guide.path}.md`)
+      assert.equal(plain.status, 200)
+      assert.ok((await plain.text()).startsWith(`# ${guide.title}\n`))
+      assert.ok((await (await ask('/llms.txt')).text()).includes(`${guide.path}.md`))
       assert.ok((await (await ask('/docs')).text()).includes(`href="${guide.path}"`))
     })
   }
 
   it('leaves other addresses a 404', async () => {
-    assert.equal((await ask('/nope')).status, 404)
+    for (let path of ['/nope', '/nope.md']) assert.equal((await ask(path)).status, 404)
   })
 })

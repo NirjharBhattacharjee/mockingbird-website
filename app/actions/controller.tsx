@@ -3,7 +3,7 @@ import { createController } from 'remix/router'
 import { assets } from '../assets.ts'
 import { movedTo } from '../docs-moved.ts'
 import { loadDoc } from '../docs-markdown.ts'
-import { llms, llmsFull, plainPage } from '../docs-plain.ts'
+import { llms, llmsFull, plainGuide, plainPage } from '../docs-plain.ts'
 import { searchIndex } from '../docs-search.ts'
 import { docPages } from '../docs.ts'
 import { drawGuide, guideAt } from '../guides.ts'
@@ -16,12 +16,14 @@ import { HomePage } from './home/page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
 
 /** A page for agents. Search engines are told the one for people is the page. */
+function markdown(text: string | undefined, href = ''): Response {
+  if (!text) return new Response('There is no page here. Every page is listed at /llms.txt\n', { status: 404 })
+  return new Response(text, { headers: { 'Content-Type': 'text/markdown; charset=utf-8', Link: `<${pageUrl(href)}>; rel="canonical"` } })
+}
+
 function plain(path: string): Response {
   let page = docPages().find((one) => one.path === path)
-  if (!page) return new Response('There is no page here. Every page is listed at /llms.txt\n', { status: 404 })
-  return new Response(plainPage(page), {
-    headers: { 'Content-Type': 'text/markdown; charset=utf-8', Link: `<${pageUrl(page.href)}>; rel="canonical"` },
-  })
+  return markdown(page && plainPage(page), page?.href)
 }
 
 const asText = (text: string) => new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
@@ -70,6 +72,10 @@ export default createController(routes, {
       let guide = guideAt(`/${context.params.page}`)
       if (!guide) return context.render(<NotFoundPage />, { status: 404 })
       return context.render(<GuidePage guide={guide} sections={(await drawGuide(guide)).sections} />)
+    },
+    guidePlain({ params }) {
+      let guide = guideAt(`/${params.page}`)
+      return markdown(guide && plainGuide(guide), guide?.path)
     },
   },
 })
