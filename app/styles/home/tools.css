@@ -1,98 +1,101 @@
-/* #tools: app/actions/home/tools.tsx. End credits: what each tool does on the
-   left, its name on the right, and the pixels' ring beside them. */
+/* #tools: app/actions/home/tools.tsx. The pixels' ring beside the heading, and
+   under it the four jobs on it. Choosing one turns the ring to it. */
 .crew-parts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
-  margin: 0 0 2.5rem;
+  display: grid;
+  gap: 2rem;
+  margin: 0;
   border: 0;
   padding: 0;
+  min-inline-size: 0;
 }
 .crew-parts label {
+  display: block;
+  width: fit-content;
   cursor: pointer;
-  padding: 0.5rem 0.85rem;
-  color: var(--subtext1);
-  font-size: 1.125rem;
+  padding-bottom: 0.3rem;
+  color: var(--part);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
   font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
   box-shadow: inset 0 -4px transparent;
 }
-.crew-parts label:hover {
-  color: var(--text);
-}
-.crew-parts label:has(:checked) {
-  color: var(--part);
+.crew-parts label:is(:hover, :has(:checked)) {
   box-shadow: inset 0 -4px var(--part);
 }
 .crew-parts label:has(:focus-visible) {
   outline: 2px solid var(--sky);
   outline-offset: 2px;
 }
-
-.crew {
-  display: grid;
-  gap: 3.5rem;
+.crew-parts p {
+  max-width: 48ch;
+  margin-top: 0.75rem;
+  color: var(--text);
 }
-.crew :where(.crew-part, .crew-rest) {
-  display: grid;
-  gap: 3.5rem;
+.crew-parts .crew-soon {
+  color: var(--subtle-ink);
+  font-size: 0.875rem;
 }
-.crew :where(h3, dl > div) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--names);
-  column-gap: var(--axis);
-  --names: 8.5rem;
-  --axis: 1rem;
+.crew-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
 }
-.crew h3 {
-  margin-bottom: 0.9rem;
-  color: var(--lit, var(--text));
-  font-size: 1.375rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-.crew h3::before {
-  content: "";
-}
-.crew dl > div {
-  align-items: baseline;
-  padding-block: 0.35rem;
-  line-height: 1.45;
-}
-.crew dd {
-  order: -1;
+.crew-names a {
+  display: block;
+  padding-block: 0.2rem;
   color: var(--subtext1);
   font-size: 0.875rem;
-  text-align: right;
-  text-wrap: balance;
-}
-.crew dt {
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-.crew dt a {
-  color: var(--lit, var(--text));
   text-decoration: underline transparent;
   text-underline-offset: 4px;
-  transition: color 0.3s;
 }
-.crew dt a:hover {
+.crew-names a:is(:hover, :focus-visible) {
+  color: var(--part, var(--text));
   text-decoration-color: currentColor;
 }
-.crew dt small {
-  color: var(--subtle-ink);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  white-space: nowrap;
+.crew-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.5rem;
+  margin-top: 2rem;
+  color: var(--subtext1);
+  font-size: 0.875rem;
 }
-
-/* the part that's chosen is lit */
-#tools:has(label:nth-of-type(1) :checked) .crew-part:nth-child(1),
-#tools:has(label:nth-of-type(2) :checked) .crew-part:nth-child(2),
-#tools:has(label:nth-of-type(3) :checked) .crew-part:nth-child(3),
-#tools:has(label:nth-of-type(4) :checked) .crew-part:nth-child(4) {
-  --lit: var(--part);
+/* on a phone the jobs are tabs, close enough to the ring to see it turn */
+@media (max-width: 639px) {
+  .crew-parts {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .crew-parts > div {
+    display: contents;
+  }
+  .crew-parts h3 {
+    grid-row: 1;
+  }
+  .crew-job {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .crew-parts > div:not(:has(:checked)) > .crew-job {
+    visibility: hidden;
+  }
+  .crew-parts label:not(:has(:checked)) {
+    color: var(--subtle-ink);
+  }
+}
+@media (min-width: 640px) {
+  .crew-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 3rem;
+  }
+}
+@media (min-width: 1100px) {
+  .crew-parts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* the ring is wider than the box it's drawn in: keep it on the screen */
@@ -102,58 +105,5 @@
 @media (min-width: 768px) {
   .section-tools .section-stage {
     width: 80%;
-  }
-}
-@media (max-width: 1023px) {
-  /* one part at a time, or it's a very long phone screen */
-  #tools:has(label:nth-of-type(1) :checked) .crew-part:not(:nth-child(1)),
-  #tools:has(label:nth-of-type(2) :checked) .crew-part:not(:nth-child(2)),
-  #tools:has(label:nth-of-type(3) :checked) .crew-part:not(:nth-child(3)),
-  #tools:has(label:nth-of-type(4) :checked) .crew-part:not(:nth-child(4)) {
-    display: none;
-  }
-}
-
-/* wide: the ring stays beside the credits while they roll past it */
-@media (min-width: 1024px) {
-  .section-tools {
-    --ring: clamp(300px, 32vw, 440px);
-    --ring-top: max(7rem, (100vh - var(--ring)) / 2);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--ring);
-    gap: clamp(3.5rem, 9vh, 6rem) clamp(3rem, 6vw, 6rem);
-    padding-inline: max(1rem, (100% - 1320px) / 2);
-  }
-  .section-tools > .section-head,
-  .section-tools > .section-body {
-    display: contents;
-  }
-  .section-tools .section-stage,
-  .crew-parts {
-    grid-area: 1 / 2 / 3 / 3;
-    position: sticky;
-    top: var(--ring-top);
-    align-self: start;
-  }
-  .crew-parts {
-    top: calc(var(--ring-top) + var(--ring) * 0.85);
-    margin: calc(var(--ring) * 0.85) 0 0;
-  }
-  .crew {
-    grid-area: 2 / 1;
-  }
-  .crew :where(h3, dl > div) {
-    --names: 14.5rem;
-    --axis: 2rem;
-  }
-  .crew h3 {
-    font-size: 1.75rem;
-    white-space: nowrap;
-  }
-  .crew dt {
-    font-size: 1.125rem;
-  }
-  .crew dd {
-    font-size: 1rem;
   }
 }

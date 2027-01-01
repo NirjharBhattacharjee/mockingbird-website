@@ -4,14 +4,8 @@
   display: grid;
   gap: 1.5rem;
 }
-.short-pair .film {
-  width: min(100%, 15rem);
-}
-.short-wide figcaption {
-  max-width: 65ch;
-  margin-top: 0.75rem;
-  color: var(--subtext1);
-  font-size: 0.875rem;
+.short-wide .film-frame {
+  cursor: pointer;
 }
 .short-window {
   position: absolute;
@@ -21,7 +15,7 @@
   pointer-events: none;
 }
 .short-captions {
-  max-width: 30ch;
+  max-width: 50ch;
   color: var(--text);
   font-size: clamp(1.25rem, 2vw, 1.75rem);
   font-weight: 800;
@@ -35,16 +29,39 @@
   color: var(--crust);
 }
 
+/* a phone: the wide film from edge to edge, and under it the short, with the words beside it */
 @media (max-width: 767px) {
+  .short-pair {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .short-wide,
+  .short-pair .film figcaption {
+    grid-column: 1 / -1;
+  }
+  .short-wide .film-frame {
+    margin-inline: -1rem;
+    clip-path: none;
+  }
+  .short-pair .film {
+    display: contents;
+  }
+  .short-pair .film figcaption {
+    margin-top: 0;
+  }
   .short-captions {
     order: 1;
+    font-size: 1.0625rem;
+  }
+  .short-pair .film figcaption {
+    order: 2;
   }
 }
+/* side by side, and as tall as each other: 2.4 to 1 beside 9 to 16 */
 @media (min-width: 768px) {
   .short-pair {
-    grid-template-columns: minmax(0, 1fr) clamp(13rem, 23vw, 19rem);
+    grid-template-columns: minmax(0, 2.4fr) minmax(12.5rem, 0.5625fr);
     grid-template-rows: auto 1fr;
-    gap: 2rem clamp(1.5rem, 3vw, 3rem);
   }
   .short-pair .film {
     grid-area: 1 / 2 / 3 / 3;

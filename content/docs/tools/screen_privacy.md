@@ -49,11 +49,7 @@ Checked again, the covered video had nothing left to find.
 - **Names.** It only knows to look for a name if you say it. "Also look for Mira" finds every line with that name in it, including the start of an address that's still being typed.
 - **How often it looks.** "Check every second" is slower and misses less. It looks every 5 seconds if you don't say.
 
-<!-- options: screen_privacy
-from: Where to start, in seconds. The beginning, if you don't say.
-to: Where to stop, in seconds. The end, if you don't say.
-names: Names or words to look for as well, such as a client's.
--->
+<!-- options: screen_privacy -->
 
 ## Good to know
 

@@ -36,7 +36,7 @@ Your videos need space of their own. mockingbird also keeps working files, so th
 
 An agent is an AI that can do things on your computer as well as chat. mockingbird has no AI of its own, so you need one. It works with Claude Code, Codex, Cursor, Gemini CLI, OpenCode, VS Code, and any other agent that can use tools over MCP, the usual way to give an agent new abilities.
 
-If you don't have one, start with [Claude Code](https://claude.com/claude-code). It's the one that made the videos on this site. A chat on a website or a phone can't do this, because it can't reach the files on your computer.
+If you don't have one, start with [Claude Code](https://claude.com/claude-code). It's the one that made the videos on this site. Its maker, Anthropic, asks for a paid plan or account. A chat on a website or a phone can't do this, because it can't reach the files on your computer.
 
 ## What it costs
 

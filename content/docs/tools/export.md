@@ -37,7 +37,7 @@ with `captions`); the ducking of 1 sounds under the speech; the sounds'
 volumes (OTIO has no standard gain; FCPXML keeps them).
 ```
 
-You get two files and a list of what an editor can't take. Which one to open:
+You get two files, and your agent gets a list of what an editor can't take. Which one to open:
 
 | Your editor | File |
 |---|---|
