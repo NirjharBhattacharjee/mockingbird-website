@@ -25,6 +25,7 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/actions/home-page.tsx`: the home page: the hero, then one full-height `Scene` per section, rendered on the server
 - `app/actions/docs-page.tsx`, `app/docs.ts`, `app/docs-markdown.ts`: the `/docs` pages, rendered with `Bun.markdown`
 - `content/docs/`: one Markdown file per page. `start/install.md` is served at `/docs/start/install`, and a folder's `index.md` at the folder. The front matter (`title`, `description`, `group`, `order`, optional `nav`, explained at the top of `app/docs.ts`) puts the page in the sidebar; there's no list to add it to. Don't write the title again as a heading. Link to another page by its file (`../tools/edit.md`), so the link works on GitHub too. `bun run test` says what's wrong with a page
+- `content/tools/tools.json`, `app/tools.ts`: the tools the app gives an agent, exactly as the app lists them, and our group and summary for each. `bun run tools:sync` refreshes the list from an installed mockingbird
 - `app/ui/`: server-only layout pieces (nav, scene, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)

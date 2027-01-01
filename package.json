@@ -9,6 +9,7 @@
     "css:watch": "tailwindcss -i app/styles/app.css -o public/styles.css --watch",
     "test": "NODE_ENV=test bun --bun remix test",
     "typecheck": "tsc --noEmit",
+    "tools:sync": "bun scripts/tools-sync.ts",
     "look": "bun scripts/look.ts",
     "check": "bun scripts/check.ts",
     "share": "bun scripts/share.ts",
