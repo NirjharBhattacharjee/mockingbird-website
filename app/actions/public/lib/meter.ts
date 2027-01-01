@@ -4,6 +4,7 @@
 // levels were worked out beforehand (levels.ts), so the film's sound is never
 // touched, and a muted film moves it just the same.
 
+import { prefersReducedMotion } from './events.ts'
 import { type Levels, readLevels } from './levels.ts'
 
 /** What someone may lay along the bottom edge, px: the film's meter rises from behind it. */
@@ -38,8 +39,8 @@ export function createMeter(signal: AbortSignal) {
   let loud = new Float32Array(0)
 
   document.addEventListener('playing', async ({ target }) => {
-    // the site's loops are silent
-    if (!(target instanceof HTMLVideoElement) || !target.matches('[data-film-video]')) return
+    // with reduced motion it stays as it is; and the site's loops are silent
+    if (prefersReducedMotion() || !(target instanceof HTMLVideoElement) || !target.matches('[data-film-video]')) return
     if (target !== video) levels = null
     video = target
     let its = await levelsFor(target.currentSrc).catch(() => null)
