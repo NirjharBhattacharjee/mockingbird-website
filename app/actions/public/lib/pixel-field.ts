@@ -574,17 +574,13 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   }
 
   /** The shape's turn around its vertical axis this frame. */
-  function turn(f: Formation, now: number, dt: number, half: number, cx: number, cy: number) {
+  function turn(f: Formation, now: number, half: number, cx: number, cy: number) {
     let m = f.motion
     if (reduced || !m) return 0
     let held =
       m.holdOnTouch && pointer && Math.abs(pointer.x - cx) < half * f.cell && Math.abs(pointer.y - cy) < (f.size.h / 2) * f.cell
-    let goal = held
-      ? Math.round(f.angle / (2 * Math.PI)) * 2 * Math.PI
-      : m.spin
-        ? f.angle + m.spin * (dt / 1000)
-        : (m.sway ?? 0) * Math.sin(now / 1400)
-    f.angle += (goal - f.angle) * (m.spin && !held ? 1 : 0.08)
+    let goal = held ? 0 : (m.sway ?? 0) * Math.sin(now / 1400)
+    f.angle += (goal - f.angle) * 0.08
     return f.angle
   }
 
@@ -607,7 +603,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cell = f.cell
     let target = cell - f.gap
     let half = f.size.w / 2
-    let a = turn(f, now, dt, half, cx, cy)
+    let a = turn(f, now, half, cx, cy)
     let cos = Math.cos(a)
     let sin = Math.sin(a)
     let tilt = f.motion?.tilt ?? 0

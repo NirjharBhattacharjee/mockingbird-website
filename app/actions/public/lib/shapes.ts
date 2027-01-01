@@ -67,12 +67,11 @@ export function sampleLogo(img: HTMLImageElement, w: number): { w: number; h: nu
 
 /**
  * How a scene's shape moves in 3D: `sway` turns it back and forth around its
- * vertical axis (radians), `spin` turns it continuously (radians a second),
- * and `holdOnTouch` eases it to face you while the pointer is over it.
+ * vertical axis (radians), and `holdOnTouch` eases it to face you while the
+ * pointer is over it. None goes all the way round: edge-on it's only a line.
  */
 export interface Motion {
   sway?: number
-  spin?: number
   holdOnTouch?: boolean
   /** a fixed lean toward you around the horizontal axis, radians */
   tilt?: number
@@ -87,13 +86,13 @@ export const SWAY: Motion = { sway: 0.22, holdOnTouch: true }
 export const MOTION: Record<string, Motion> = {
   // the bird in the middle sways; the four stages orbit it once every 24s
   pipeline: { sway: 0.6, tilt: 0.55, orbit: (2 * Math.PI) / 24 },
-  // the lock turns on its own, leans so you see its top, and holds still
-  // facing you while you touch it
-  lock: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
+  // the lock swings far enough to show its side, leans so you see its top, and
+  // holds still facing you while you touch it
+  lock: { sway: 0.75, tilt: 0.26, holdOnTouch: true },
   // the road stays put: you're driving down it
   road: {},
-  // the film strip turns like the lock
-  film: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
+  // the film strip swings like the lock
+  film: { sway: 0.75, tilt: 0.26, holdOnTouch: true },
   // the colour wheel only sways: you're reading it
   wheel: { sway: 0.3, tilt: 0.16, holdOnTouch: true },
 }
