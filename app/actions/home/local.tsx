@@ -22,67 +22,59 @@ export function Local() {
     <Section
       id="local"
       title="Your footage stays on your computer"
-      lede="mockingbird never uploads it, and there’s no account to make. Pull the plug and see what stops."
-    >
-      <div class="plug">
+      lede="mockingbird never uploads it. If your agent runs in the cloud, it does see the words and some stills, because that’s how it decides. Pull the plug and see what stops."
+      actions={
         <label class="plug-switch">
           <input type="checkbox" role="switch" />
           <span aria-hidden="true" class="plug-track" />
           Turn off the internet
         </label>
+      }
+    >
+      <div class="plug-scene">
+        <div>
+          <h3 class="plug-place">On your computer</h3>
+          <ul class="plug-jobs">
+            {JOBS.map((job) => (
+              <li>{job}</li>
+            ))}
+            <li>Runs your agent, if its model is here too</li>
+          </ul>
+        </div>
 
-        <div class="plug-scene">
-          <div>
-            <h3 class="plug-place">On your computer</h3>
-            <ul class="plug-jobs">
-              {JOBS.map((job) => (
-                <li>{job}</li>
-              ))}
-              <li>Runs your agent, if its model is here too</li>
-            </ul>
-          </div>
+        <div class="plug-cable" aria-hidden="true">
+          <span class="plug-wire" />
+          {pixels(PLUG, 'plug-end')}
+          {pixels(SOCKET, 'plug-socket')}
+          <span class="plug-wire" />
+        </div>
 
-          <div class="plug-cable" aria-hidden="true">
-            <span class="plug-wire" />
-            {pixels(PLUG, 'plug-end')}
-            {pixels(SOCKET, 'plug-socket')}
-            <span class="plug-wire" />
-          </div>
-
-          <div class="plug-cloud">
-            <h3 class="plug-place">On the internet</h3>
-            <p class="plug-agent">Your agent, if its model is in the cloud</p>
-            <p class="plug-when-on">It’s sent the words of your video, the stills it looks at and the names of files.</p>
-            <p class="plug-when-off">It stops. Nothing else does.</p>
-          </div>
+        <div class="plug-cloud">
+          <h3 class="plug-place">On the internet</h3>
+          <p class="plug-agent">Your agent, if its model is in the cloud</p>
+          <p class="plug-when-on">It’s sent the words of your video, the stills it looks at and the names of files.</p>
+          <p class="plug-when-off">It stops. Nothing else does.</p>
         </div>
       </div>
 
-      <div class="local-facts">
-        <div>
-          <h3>What it downloads</h3>
-          <p>
-            A speech model (1.1 GB on a Mac with Apple silicon, 0.2 GB on others) and a small Chrome that draws captions and graphics. On a Mac or
-            Windows also ffmpeg, if you don’t have it. That’s once, when you install it. It never checks for updates.
-          </p>
-        </div>
-        <div>
-          <h3>What your agent sees</h3>
-          <p>
-            What it asks for: words, stills, measurements, file names. An agent in the cloud sends them to the company that runs it. With a model on
-            your own computer, they stay there.
-          </p>
-        </div>
-        {!RELEASE.editor && (
+      {!RELEASE.editor && (
+        <div class="local-fix">
+          <h3>Two things to fix in {RELEASE.version}</h3>
           <div>
-            <h3>One thing to fix in {RELEASE.version}</h3>
             <p>
-              On a Mac or Linux, a part made by Microsoft tells Microsoft your computer’s model and system, and how its speech detector ran. No footage,
-              sound or words. The next release turns it off. <a href={links.issue(1027)} class="link">How to turn it off now</a>
+              On a Mac or Linux, the part that finds speech and people tells Microsoft an id for your computer, what kind of computer it is, and how its
+              models ran. And if mockingbird crashes, Bun, the program it runs on, sends its makers a report. We found no footage, sound or words of
+              yours in either.
+            </p>
+            <p>
+              The next release turns both off, though on Windows a crash can still be reported.{' '}
+              <a href={`${links.privacy}#what-version-100-sends`} class="link">
+                Turn them off now
+              </a>
             </p>
           </div>
-        )}
-      </div>
+        </div>
+      )}
       <p class="mt-8">
         <a href={links.privacy} class="link">
           Everything it reads, keeps and sends

@@ -1,6 +1,5 @@
-import type { RemixNode } from 'remix/component'
+import type { Handle, RemixNode } from 'remix/component'
 
-import { RELEASE, whatsOut } from '../../release.ts'
 import { breakable } from '../../ui/command.tsx'
 import { Tabs } from '../../ui/layout.tsx'
 import { install, links } from '../../ui/links.ts'
@@ -8,23 +7,29 @@ import { Section } from '../../ui/section.tsx'
 import { CopyButton } from '../public/copy-button.tsx'
 import { PickSystem } from '../public/pick-system.tsx'
 
-const WAYS: { id: string; label: string; first: RemixNode; command: string; prompt?: string }[] = [
+// How to open a terminal is the same here as in content/docs/start/install.md.
+const SYSTEMS: { id: string; label: string; first: RemixNode; command: string; prompt: string }[] = [
   {
     id: 'mac',
     label: 'Mac',
-    first: 'Open Terminal and paste this. It uses Homebrew, and offers to install that if you don’t have it.',
+    first: 'Press Cmd+Space, type Terminal and press Enter. Paste this in the window that opens, and press Enter again. It uses Homebrew, and offers to install that if you don’t have it.',
     command: install.script,
     prompt: '$',
   },
   {
     id: 'linux',
     label: 'Linux',
-    first: 'Install git, curl, unzip and ffmpeg 8 or newer with your package manager. Then paste this into a terminal.',
+    first: 'Get git, curl, unzip and ffmpeg 8 or newer with your package manager. Then open a terminal, paste this and press Enter.',
     command: install.script,
     prompt: '$',
   },
-  { id: 'windows', label: 'Windows', first: 'Open PowerShell and paste this.', command: install.powershell, prompt: '>' },
-  { id: 'agent', label: 'Ask your agent', first: 'Paste this to an agent that can run commands. It does the steps below for you.', command: install.agent },
+  {
+    id: 'windows',
+    label: 'Windows',
+    first: 'Open the Start menu, type PowerShell and press Enter. Paste this in the window that opens, and press Enter again. It needs an ordinary PC (x64, not ARM).',
+    command: install.powershell,
+    prompt: '>',
+  },
 ]
 
 // What `mockingbird doctor` printed for 1.0.0 on a Mac, the lines that matter most.
@@ -38,70 +43,50 @@ const DOCTOR: [string, string][] = [
 
 export function Install() {
   return () => (
-    <Section id="install" title="Install it with one line" lede="Free, for macOS, Linux and Windows. Have about 3 GB of space ready.">
+    <Section
+      id="install"
+      title="Install it in three steps"
+      lede="Free, for Mac, Linux and Windows. It takes about 3 GB of space, and a few minutes at your computer."
+    >
       <Tabs
         name="install"
         label="Your computer"
-        tabs={WAYS.map(({ label, first, command, prompt }) => ({
-          label,
-          color: 'var(--green-ink)',
-          body: (
-            <>
-              <p class="max-w-[65ch] text-soft">{first}</p>
-              <div class="install-line">
-                <code>
-                  {prompt && (
-                    <span aria-hidden="true" class="install-prompt">
-                      {prompt}{' '}
-                    </span>
-                  )}
-                  {breakable(command)}
-                </code>
-                <CopyButton text={command} label="Copy" />
+        tabs={[
+          ...SYSTEMS.map(({ id, label, first, command, prompt }) => ({
+            label,
+            color: 'var(--green-ink)',
+            body: (
+              <ol class="install-steps">
+                <Step title="Install it" command={command} prompt={prompt}>
+                  {first}
+                </Step>
+                <Step title="Connect your agent" command={install.setup} prompt={prompt}>
+                  Open a new terminal window for this. It finds most agents, and asks before it adds itself to each. Then close your agent and open
+                  it again.
+                </Step>
+                <Step title="Check it" command="mockingbird doctor" prompt={prompt} after={id === 'mac' && <Doctor />}>
+                  It looks at every part. If something’s missing, it says how to fix it.
+                </Step>
+              </ol>
+            ),
+          })),
+          {
+            label: 'Ask your agent',
+            color: 'var(--green-ink)',
+            body: (
+              <div class="install-steps">
+                <Step title="Let your agent do it" command={install.agent}>
+                  Paste this to an agent that can run commands, as Claude Code and Codex can. It does all three steps for you.
+                </Step>
               </div>
-            </>
-          ),
-        }))}
+            ),
+          },
+        ]}
       />
-      <PickSystem name="install" tabs={WAYS.map((way) => way.id)} />
+      <PickSystem name="install" tabs={SYSTEMS.map((system) => system.id)} />
 
-      <div class="install-next">
-        <ol>
-          <li>
-            <h3>Let it finish</h3>
-            <p>It fetches the speech model and everything else it needs, and skips what you already have. Run the same line again to update.</p>
-          </li>
-          <li>
-            <h3>
-              Type <code>{install.setup}</code>
-            </h3>
-            <p>Do this in a new terminal window. It finds the agents you have and asks before it adds itself to each. Then restart your agent.</p>
-          </li>
-          <li>
-            <h3>
-              Type <code>mockingbird doctor</code>
-            </h3>
-            <p>It checks every part. If something’s missing, it says how to fix it.</p>
-          </li>
-        </ol>
-        <figure>
-          <pre tabIndex={0} aria-label="What mockingbird doctor prints">
-            {DOCTOR.map(([part, found]) => (
-              <>
-                <span class="text-green">✓</span> {part.padEnd(24)}
-                <span class="install-found">
-                  {found}
-                  {'\n'}
-                </span>
-              </>
-            ))}
-          </pre>
-          <figcaption>Some of what doctor says on a Mac where everything works.</figcaption>
-        </figure>
-      </div>
-
-      <p class="mt-10 max-w-[65ch] text-soft">
-        {!RELEASE.editor && <>{whatsOut} </>}
+      <p class="install-after">
+        Everything there?{' '}
         <a href={links.firstEdit} class="link">
           Make your first edit
         </a>
@@ -109,3 +94,50 @@ export function Install() {
     </Section>
   )
 }
+
+/** What to do on the left, and what to type on the right. In a list it's a numbered step. */
+function Step(handle: Handle<{ title: string; command: string; prompt?: string; after?: RemixNode; children?: RemixNode }>) {
+  return () => {
+    let { title, command, prompt, after, children } = handle.props
+    let Tag = (prompt ? 'li' : 'div') as 'li'
+    return (
+      <Tag>
+        <div>
+          <h3>{title}</h3>
+          <p>{children}</p>
+        </div>
+        <div class="install-type">
+          <div class="install-line">
+            <code>
+              {prompt && (
+                <span aria-hidden="true" class="install-prompt">
+                  {prompt}{' '}
+                </span>
+              )}
+              {breakable(command)}
+            </code>
+            <CopyButton text={command} label="Copy" />
+          </div>
+          {after}
+        </div>
+      </Tag>
+    )
+  }
+}
+
+const Doctor = () => () => (
+  <figure>
+    <pre tabIndex={0} aria-label="What mockingbird doctor prints">
+      {DOCTOR.map(([part, found]) => (
+        <>
+          <span class="text-green">✓</span> {part.padEnd(24)}
+          <span class="install-found">
+            {found}
+          </span>
+          {'\n'}
+        </>
+      ))}
+    </pre>
+    <figcaption>Some of what it says on a Mac where everything works.</figcaption>
+  </figure>
+)

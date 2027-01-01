@@ -198,8 +198,8 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal, ca
       if (h < 0.1) continue
       warmth = true
       heat[i] = h * cool
-      // where there's reading to do, not even the pointer draws over the words
-      if (calm && words?.[i]) continue
+      // not even the pointer draws over the words
+      if (words?.[i]) continue
       square(i % cols, Math.floor(i / cols), h > 0.85 ? crest : h > 0.6 ? lit : h > 0.35 ? mid : dim)
     }
     flush(ctx)
