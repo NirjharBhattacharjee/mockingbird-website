@@ -14,11 +14,13 @@ mockingbird runs on your own computer, so the computer matters a little. You don
 | Computer | Does it work? |
 |---|---|
 | Mac with an Apple chip (M1 or newer) | Yes |
-| Mac with an Intel chip | Yes |
+| Mac with an Intel chip | No. Version 1.0.0 [stops when it starts](../help/troubleshooting.md#cannot-find-module--onnxruntime_bindingnode). |
 | Linux on a PC (x64) | Yes, from about Ubuntu 22.04 or Debian 12 on. Not Alpine. |
 | Linux on ARM | Yes, with [one thing missing](#linux-on-arm) |
 | Windows on a PC (x64) | Yes |
 | Windows on ARM | Not yet |
+
+To see which chip your Mac has, open the Apple menu and choose **About This Mac**.
 
 On a Mac with an Apple chip, mockingbird uses a bigger speech model that gets more words right. Everywhere else it uses a smaller one, because the big one would be slow there. You can [pick another](https://github.com/NirjharBhattacharjee/mockingbird/blob/main/docs/MODELS.md).
 

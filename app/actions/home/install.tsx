@@ -16,7 +16,7 @@ const SYSTEMS: { id: string; label: string; first: string; also?: string; comman
   {
     id: 'mac',
     label: 'Mac',
-    first: 'Press Cmd+Space, type Terminal and press Enter. Paste this in the window that opens, and press Enter again.',
+    first: 'Press Cmd+Space, type Terminal and press Enter. Paste this in the window that opens, and press Enter again. It needs a Mac with an Apple chip (M1 or newer).',
     also: 'It gets its parts with Homebrew, a free program for installing others. If you don’t have that, it offers to get it first, which asks for your Mac’s password and adds 5 to 15 minutes.',
     command: install.script,
     prompt: '$',
