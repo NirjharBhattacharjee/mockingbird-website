@@ -2,6 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { DOC_GROUPS, docPages, parsePage } from './docs.ts'
+import { toolSoon } from './release.ts'
 import { loadDoc, renderMarkdown, rewriteHref } from './docs-markdown.ts'
 
 const front = (lines: string) => parsePage('make/pauses.md', `---\n${lines}\n---\n\nText.\n`)
@@ -28,6 +29,12 @@ describe('a page\'s front matter', () => {
 
     assert.match(page('Codex').body, /```sh\nmockingbird setup\n```[\s\S]*`~\/.codex\/config.toml`:\n\n```toml\n\[mcp_servers/)
     assert.match(page('Codecks').problems[0], /no agent called "Codecks"/)
+  })
+
+  it('says so first when a tool isn\'t out yet', () => {
+    let soon = (file: string) => parsePage(file, `---\n${GOOD}\n---\n\nText.\n`).body.includes(toolSoon)
+    assert.ok(soon('tools/color_grade.md'))
+    assert.equal(soon('tools/captions.md'), !toolSoon)
   })
 
   it('says what to fix', () => {
