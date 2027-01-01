@@ -10,9 +10,12 @@
 //   order: 20            (its place in the group)
 //   nav: Pauses          (optional: a shorter name for the sidebar)
 //   ---
+//
+// <!-- agent: Codex --> in a page becomes the steps to connect that agent (app/agents.ts).
 
 import { readdirSync, readFileSync } from 'node:fs'
 
+import { agentSteps } from './agents.ts'
 import { tool } from './tools.ts'
 
 export const DOC_GROUPS = {
@@ -84,6 +87,11 @@ export function parsePage(file: string, source: string): DocPage {
     order = 999
   }
   let nav = given.nav === undefined ? title : (words('nav') ?? title)
+  body = body.replace(/<!--\s*agent:\s*(.+?)\s*-->/g, (_, name: string) => {
+    let steps = agentSteps(name)
+    if (!steps) problems.push(`there's no agent called "${name}" in app/agents.ts`)
+    return steps ?? ''
+  })
   return { path, href: docHref(path), file, title, description, group, order: order as number, nav, body, problems }
 }
 

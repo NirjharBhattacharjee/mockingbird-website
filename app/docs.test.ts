@@ -23,6 +23,13 @@ describe('a page\'s front matter', () => {
     assert.equal(parsePage('editor/index.md', '').href, '/docs/editor')
   })
 
+  it('writes out how to connect an agent', () => {
+    let page = (name: string) => parsePage('a.md', `---\n${GOOD}\n---\n<!-- agent: ${name} -->`)
+
+    assert.match(page('Codex').body, /```sh\nmockingbird setup\n```[\s\S]*`~\/.codex\/config.toml`:\n\n```toml\n\[mcp_servers/)
+    assert.match(page('Codecks').problems[0], /no agent called "Codecks"/)
+  })
+
   it('says what to fix', () => {
     let first = (lines: string) => front(lines).problems[0]
 
