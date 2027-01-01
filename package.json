@@ -12,6 +12,7 @@
     "docs:sync": "bun scripts/docs-sync.ts",
     "look": "bun scripts/look.ts",
     "check": "bun scripts/check.ts",
+    "share": "bun scripts/share.ts",
     "icons": "bun scripts/icons.ts"
   },
   "dependencies": {
