@@ -25,7 +25,7 @@ export const SECTIONS = [
   { id: 'flavours', label: 'Flavours', hue: 'mauve', shape: 'flavours' },
   { id: 'local', label: 'Stays local', hue: 'yellow', shape: 'lock' },
   { id: 'install', label: 'Install', hue: 'green', shape: 'terminal' },
-  { id: 'questions', label: 'Questions', hue: 'blue', shape: 'bird' },
+  { id: 'questions', label: 'Questions', hue: 'blue', shape: 'questions' },
   { id: 'involved', label: 'Get involved', hue: 'red', shape: 'heart' },
   { id: 'fly', label: 'Fly', hue: 'blue', shape: 'road' },
 ] as const satisfies readonly SectionInfo[]
