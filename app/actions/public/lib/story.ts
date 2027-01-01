@@ -43,14 +43,20 @@ export const BEATS = 6
 /** Where the scroll ends, in beats: the last one stays a little while. */
 export const REACH = BEATS - 0.35
 
+/** Where the words of each beat come: a little before it, and sooner for the second, which starts while the film shrinks. */
+const STARTS = [0, 0.8, 1.95, 2.95, 3.95, 4.95]
+
+/** The beat whose words show. */
+export const beatAt = (p: number) => STARTS.findLastIndex((start) => p >= start)
+
 /** Where the picture stands best, in beats: the arrow keys stop at these. */
-export const STOPS = [0.35, 1.41, 1.99, 2.6, 3.9, 4.36, 4.9, 5.5]
+export const STOPS = [0.35, 1.36, 1.99, 2.6, 3.9, 4.36, 4.9, 5.5]
 
 /** What the clock says at each of these points. In between it runs evenly. */
 const CLOCK: [beat: number, seconds: number][] = [
   [0.1, 0],
-  [0.9, 11],
-  [1, 12.4],
+  [0.7, 11],
+  [0.82, 12.4],
   // it has the words, and looks at the film twice from end to end
   [1.46, 13.5],
   [1.54, 14.7],
@@ -86,8 +92,8 @@ const SPREAD = 0.05
 const FLIGHT = 0.11
 
 /** When it listens from one end of the film to the other, and how long a word takes to come down, in beats. */
-export const LISTENS = [1, 1.3]
-const POUR = 0.0022
+export const LISTENS = [0.84, 1.14]
+const POUR = 0.0018
 const FALL = 0.09
 
 /** A still of the wall: 128 by 56. */

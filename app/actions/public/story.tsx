@@ -5,7 +5,7 @@ import { onTheme } from './lib/events.ts'
 import { WORDS_EVENT } from './lib/quiet.ts'
 import { createStoryCanvas } from './lib/story-canvas.ts'
 import { createStoryClock } from './lib/story-clock.ts'
-import { BEATS, LISTENS, LOOKS, REACH, type StoryData, chase, clamp01, clockAt, stepAt } from './lib/story.ts'
+import { BEATS, LISTENS, LOOKS, REACH, type StoryData, beatAt, chase, clamp01, clockAt, stepAt } from './lib/story.ts'
 
 export interface StoryFiles {
   /** The edit, as numbers. */
@@ -117,7 +117,7 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     last = now
     let goal = scrolled()
     let next = chase(p, goal, dt)
-    let beat = Math.min(BEATS - 1, Math.floor(goal + 0.05))
+    let beat = beatAt(goal)
     if (beat !== on) {
       beats[on].classList.remove('on')
       beats[(on = beat)].classList.add('on')
@@ -129,7 +129,7 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
       p = next
       stale = false
       write(seconds)
-      hear(p > LISTENS[0] && p < LOOKS[0] + 0.1)
+      hear(p > LISTENS[0] && p < LOOKS[LOOKS.length - 1])
       show.draw(p)
       end(p > 5.04)
     }
