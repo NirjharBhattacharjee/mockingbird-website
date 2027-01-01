@@ -15,7 +15,7 @@ interface Beat {
   title: string
   body: RemixNode
   /** What it shows where the story can't run. */
-  picture?: string
+  picture: string
 }
 
 // What happened when this was really asked for, in order. The times and the
@@ -37,16 +37,19 @@ const BEATS: Beat[] = [
     at: '4:55',
     title: 'It picks its shots',
     body: '21 moments out of 15 minutes, in the order that tells your story.',
+    picture: 'picks',
   },
   {
     at: '5:29',
     title: 'It cuts',
     body: 'The 21 clips land on a timeline. The voices are the film’s own, and so is the music. Captions and a title go on top.',
+    picture: 'timeline',
   },
   {
     at: '7:04',
     title: 'It checks its own work',
     body: '“Three things to fix: the chase music is too quiet to build, one sky shot is nearly empty, and the sound stops dead on the last frame.”',
+    picture: 'fixes',
   },
   {
     at: '8:35',
@@ -87,7 +90,7 @@ export function Edit() {
                 <p class="story-at">{beat.at}</p>
                 <h3>{beat.title}</h3>
                 <p class="story-body">{beat.body}</p>
-                {beat.picture && <Picture name={beat.picture} sizes="(min-width: 1024px) 60vw, calc(100vw - 2rem)" />}
+                <Picture name={beat.picture} sizes="(min-width: 1400px) 968px, (min-width: 1024px) 68vw, calc(100vw - 2rem)" />
               </li>
             ))}
           </ol>

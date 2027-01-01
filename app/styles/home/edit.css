@@ -1,6 +1,6 @@
 /* #edit: app/actions/home/edit.tsx */
 
-/* Where the story can't run it's a list, with a picture to some of the beats. */
+/* Where the story can't run it's a list, with a picture to each of the beats. */
 .story-beats {
   display: grid;
   gap: 4rem;
@@ -29,6 +29,16 @@
 }
 .story-beat .picture {
   margin-top: 1.5rem;
+}
+@media (min-width: 1024px) {
+  :is(html:not(.js) .story, .story:not([data-live])) .story-beat {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  :is(html:not(.js) .story, .story:not([data-live])) .picture {
+    grid-area: 1 / 2 / 4;
+    margin-top: 0;
+  }
 }
 .story-picture,
 .story-clock,
