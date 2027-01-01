@@ -20,6 +20,8 @@ Take the first two minutes of this recording and play them 8 times as fast.
 
 ## A real run
 
+First, a steady copy of a recording of our own screen, 3 minutes and 20 seconds long.
+
 ```call
 { "screen_normalize": { "path": "screen-recording.mp4", "out": "steady.mp4" } }
 ```
@@ -47,10 +49,7 @@ Two minutes of waiting became 15 seconds of video, in 4 seconds.
 - **The part you want.** "From 0:30 to 1:10".
 - **Frame rate.** It's 30 pictures a second. Say "60 frames a second" if the rest of your video is.
 
-<!-- options: screen_normalize
-fps: Pictures a second in the new video.
-speed: How many times as fast to play. 2 is double speed, 0.5 is half.
--->
+<!-- options: screen_normalize -->
 
 ## Good to know
 

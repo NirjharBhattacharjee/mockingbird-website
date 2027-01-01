@@ -36,7 +36,7 @@ We saved a grade as `city-sunset.cube`, then brought it back in the way you'd br
 }
 ```
 
-We left out where it's kept. From now on any video can use it by name. Here it is on a shot from Tears of Steel:
+From now on any video can use it, by the name of the file. Here it is on a shot from Tears of Steel:
 
 ![A shot as the camera recorded it, and with the LUT on it](shot:docs-lut-result)
 
@@ -55,8 +55,6 @@ Make me a colour picture I can grade in Lightroom, then use it on this video.
 ```
 
 Save it as a PNG at the same size, or the colours won't line up.
-
-## Every setting
 
 <!-- options: color_lut -->
 

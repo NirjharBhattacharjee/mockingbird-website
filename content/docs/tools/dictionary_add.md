@@ -27,25 +27,19 @@ In Tears of Steel a man called Thom is told "You're a jerk, Thom." No one can he
 added Thom
 ```
 
-We made the same captions again:
+Your agent added it, and we made the same captions again:
 
 ![The caption before and after: Tom, then Thom](shot:docs-dictionary-name)
 
 ## Change how it works
 
-There are three ways to add a word, and your agent picks one:
+There are three ways to add a word. Your agent picks one from what you say, and it's the tool's only setting:
 
 | Entry | When |
 |---|---|
 | `Catppuccin` | Spell it this way when you hear it |
 | `Catppuccin (a colour theme)` | The same, with a note on what it is |
 | `Tom => Thom` | When you hear the first, write the second |
-
-## Every setting
-
-<!-- options: dictionary_add
-entry: The word, in one of the three ways above.
--->
 
 ## Good to know
 

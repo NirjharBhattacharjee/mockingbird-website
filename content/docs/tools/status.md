@@ -16,6 +16,8 @@ Is mockingbird ready? If something is missing, tell me how to fix it.
 
 ## A real run
 
+On our computer, everything was in place.
+
 ```call
 { "status": {} }
 ```
@@ -28,15 +30,15 @@ Is mockingbird ready? If something is missing, tell me how to fix it.
 (shortened)
 ```
 
-Everything here is in place. This is what each part is for:
+This is what each part is for, with the name your agent sees:
 
 | If this is missing | You can't |
 |---|---|
-| `transcriptionModel` or `whisperServer` | turn speech into text, or make captions from it |
-| `ffmpeg` | read, cut or make a video |
-| `chrome` | draw titles and graphics, make music, or zoom in a screen recording |
+| What hears speech (`transcriptionModel`, `whisperServer`) | turn speech into text, or make captions from it |
+| What reads and makes video (`ffmpeg`) | read, cut or make a video |
+| What draws (`chrome`) | draw titles and graphics, make music, or zoom in a screen recording |
 
-`dictionaryWords` is how many names you've taught it to spell.
+It also says how many names you've taught it to spell.
 
 ## Good to know
 
