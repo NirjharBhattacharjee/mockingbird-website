@@ -45,13 +45,7 @@ demo.mp4 (00:15, 1920x1200, 30 fps), drawn in 34.3 s; fonts: Inter
 - **The marks.** There are six: a box, a spotlight that darkens the rest, a ring for a click, text, a solid cover and a blur.
 - **The colours.** "Use our purple, #8839ef, for the boxes." The text, its background and the font can change too.
 
-<!-- options: screen_render
-path: The recording.
-out: Where to save the new video.
-fps: Pictures a second. 30, if you don't say.
-duration: Stop after this many seconds.
-easing: How the camera moves from place to place. Smooth starts and stops gently.
--->
+<!-- options: screen_render -->
 
 ## Good to know
 

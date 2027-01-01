@@ -37,7 +37,9 @@ It answers with a sheet, each shot before and after:
 
 ![The sheet: each shot as it was filmed on the left, and graded on the right](shot:docs-grade-sheet)
 
-The haze is gone, the faces have light on them, and the three shots sit together. It also says what it did to each shot, and what it isn't sure of. This is part of what it said about the second one:
+The haze is gone, the faces have light on them, and the three shots sit together.
+
+It also says what it did to each shot, and what it isn't sure of. About the second one it said: this is darker than most, so it's a night, or something dark fills the picture, or the camera was set too dark. Only someone who was there can answer that. Your agent looks at the picture, and asks you if it can't tell.
 
 ```result
 "film": "natural",
@@ -48,8 +50,6 @@ The haze is gone, the faces have light on them, and the three shots sit together
    The grade brought it up 1.0."
 ]
 ```
-
-The three numbers are how bright the dark, middle and light parts are, before and after. A doubt is a question only someone who was there can answer. Your agent looks at the picture, and asks you if it can't tell.
 
 ## Change how it works
 
@@ -72,8 +72,6 @@ I like it, but it's too much. Half of that.
 ```ask
 Keep the orange in the bar scene. It was lit by lamps.
 ```
-
-## Every setting
 
 <!-- options: color_grade -->
 

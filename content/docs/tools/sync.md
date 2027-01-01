@@ -47,8 +47,8 @@ It compares the first two minutes of each recording. If one was started much lat
 ## Good to know
 
 - It took 3 seconds.
-- Look at the score. Under about 0.3 the sound didn't match, and the answer is a guess. Your agent is told so as well.
-- Keep both recordings running for a while. It only finds a gap of up to half the shorter recording. With a second recording of just 20 seconds, the same 11.5 seconds came back wrong, with a score of 0.27.
+- It gives the match a score. This one got 0.88. Under about 0.3 the sound didn't match, and the answer is a guess. Your agent is told so as well.
+- Keep both recordings running for a while. It only finds a gap of up to half the shorter recording. With a second recording of just 20 seconds, the same 11.5 seconds came back wrong, and its score was 0.27.
 - Both have to hear the same thing. A screen recording without sound can't be lined up this way.
 
 ## Next

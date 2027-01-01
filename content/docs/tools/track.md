@@ -21,7 +21,7 @@ Put my name next to me and keep it there while I walk.
 
 ## A real run
 
-Fifteen seconds of Tears of Steel. Your agent takes a still, sees where his face is, and draws a box round it. The numbers are parts of the picture, so 0.32 is about a third of the way across:
+Fifteen seconds of Tears of Steel. Your agent takes a still, sees where his face is, and draws a box round it.
 
 ```call
 { "track": { "path": "~/Movies/bridge.mp4", "from": 5.1, "to": 20, "box": { "x": 0.32, "y": 0.05, "w": 0.09, "h": 0.24 } } }
@@ -34,7 +34,7 @@ Fifteen seconds of Tears of Steel. Your agent takes a still, sees where his face
 (73 more)],"worst":0.68}
 ```
 
-That's where his face is, five times a second. Your agent gives those points to a blur, and the blur goes where he goes:
+It finds his face again five times a second. Your agent gives those places to a blur, and the blur goes where he goes:
 
 ![Four moments of the same shot. He turns, leans and steps, and stays blurred](shot:docs-track)
 
@@ -43,14 +43,12 @@ That's where his face is, five times a second. Your agent gives those points to 
 - **What to follow, and from when.** "Start when she comes through the door" (`from` and `to`). Your agent draws the box from a still (`box`).
 - **A person's outline.** "Put the title behind me" needs the shape of a person in place of a box (`matte`). That takes one more download, and your agent tells you how to get it.
 
-<!-- options: track
-path: The video to look in.
--->
+<!-- options: track -->
 
 ## Good to know
 
 - This took 7 seconds for 15 seconds of video. The most it follows in one go is two minutes.
-- `worst` says how sure it was at its least sure moment. Under about 0.5 it probably lost what it was following. A small dog turning round fast came back as 0.25, and the box had wandered off.
+- It says how sure it was at its least sure moment (`worst`). Here that was 0.68. Under about 0.5 it probably lost what it was following. A small dog turning round fast came back as 0.25, and the box had wandered off.
 - Keep it to one shot. After a cut, whatever it was following is somewhere else.
 - When a blur hides someone who mustn't be seen, watch the finished video all the way through. Stills can miss a moment where the face slips out.
 
