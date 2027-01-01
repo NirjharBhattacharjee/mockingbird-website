@@ -115,3 +115,42 @@
     padding-inline: 0.25rem;
   }
 }
+
+/* Match: the still on the left, what it did on the right */
+.grade-match {
+  display: grid;
+  gap: 2rem 3.5rem;
+  margin-top: clamp(4rem, 10vh, 6rem);
+}
+.grade-match .film-credit { margin-top: 0.75rem; }
+.grade-match .picture { margin-top: 1.5rem; }
+.grade-match .compare .picture { margin-top: 0; }
+.grade-closer {
+  margin-top: 1.25rem;
+  color: var(--text);
+  font-weight: 700;
+}
+.grade-closer strong {
+  display: block;
+  color: var(--hue-ink);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+@media (min-width: 1024px) {
+  .grade-match { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); }
+  .grade-match-words {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 2rem;
+  }
+  .grade-closer {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  /* taller than the film, to stand beside the words: its sides are cropped */
+  .grade-match .compare .picture-frame {
+    aspect-ratio: 5 / 4 !important;
+  }
+}
