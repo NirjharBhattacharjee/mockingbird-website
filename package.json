@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "docs:sync": "bun scripts/docs-sync.ts",
     "look": "bun scripts/look.ts",
-    "check": "bun scripts/check.ts"
+    "check": "bun scripts/check.ts",
+    "share": "bun scripts/share.ts",
+    "indexnow": "bun scripts/indexnow.ts",
+    "icons": "bun scripts/icons.ts"
   },
   "dependencies": {
     "remix": "^3.0.0"

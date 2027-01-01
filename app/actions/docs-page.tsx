@@ -2,7 +2,6 @@ import { type Handle, unsafeHTML } from 'remix/component'
 
 import { DOCS, type Doc, docHref, docsBlob } from '../docs.ts'
 import { Footer, Nav } from '../ui/layout.tsx'
-import { links } from '../ui/links.ts'
 import { cx } from './public/lib/events.ts'
 import { Document } from './document.tsx'
 
@@ -76,20 +75,4 @@ export function DocsPage(handle: Handle<{ doc: Doc }>) {
       </Document>
     )
   }
-}
-
-export function NotFoundPage() {
-  return () => (
-    <Document title="Not found — mockingbird">
-      <Nav />
-      <main class="mx-auto max-w-[1200px] px-4 pt-40 pb-40">
-        <h1 class="text-[38px] font-extrabold tracking-[-0.035em] text-text">There's no page here</h1>
-        <p class="mt-3 text-[17px] text-soft">
-          Check the address, or start from the <a class="link" href={links.docs}>user guide</a> or the{' '}
-          <a class="link" href="/">home page</a>.
-        </p>
-      </main>
-      <Footer />
-    </Document>
-  )
 }
