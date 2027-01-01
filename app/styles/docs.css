@@ -783,6 +783,8 @@ html:not(.js) .copy {
   }
   :where(.doc) .code > pre {
     align-self: stretch;
+  }
+  :where(.doc) .code > pre:not(:last-child) {
     padding-bottom: 0.25rem;
   }
   :where(.doc) .code > .copy {
