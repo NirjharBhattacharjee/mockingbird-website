@@ -1,0 +1,15 @@
+{
+  "alt": "One full-size frame of the recording: the chat on the left, the finished draft playing on the right, the timeline below.",
+  "width": 1920,
+  "height": 1200,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "4b98bd21",
+  "credit": "sintel",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASogABQAPt1kq08opaQiKAqpEBuJZwDMWBI9fIvUykjQHfdQAAD+4+n6bz2Hty+5+J4Pk8nQBAS60jY3GuAMBMFwAv8OhAQK1G8qH5aa6rotz2n7pNb72UKgtUu9XvzlG8QyM4megagAAA=="
+  }
+}

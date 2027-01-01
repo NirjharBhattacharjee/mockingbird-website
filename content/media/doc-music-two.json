@@ -1,0 +1,21 @@
+{
+  "alt": "The sound waves of two 30 second pieces of music. Ambient is smooth and even. Lo-fi starts small and grows, with a thump at regular steps.",
+  "width": 1600,
+  "height": 520,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "df945284",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACQBACdASogAAoAPt1iqUyopiQiMAgBEBuJZQCdMvSP/bf4D3gKa9zQRm6VhwAA/uo1U+U7yTa0TqUyCcwWRzxfoQHAlgHiUNhyzsPC7OSrPi/KFfGpGKLg0KbsTw7cY4aoTj4i61i+REgNaA1Ms5cOY4r0kwh04hkRuKIcAAA=",
+    "latte": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwAwCdASogAAoALqVut1ujKKioiICkSgCw/f/gfMJhCp6bAzHfkAD+9Ul4GwqT8OgZuNKr3a/bE8BM40kg1YD4I4YPBuK+adx4zD9SV+ITFyaTfqevJJ7sFq9aq4AA"
+  }
+}
