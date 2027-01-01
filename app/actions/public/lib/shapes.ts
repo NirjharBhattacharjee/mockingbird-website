@@ -150,7 +150,7 @@ export const MOTION: Record<string, Motion> = {
 
 /**
  * Each section's world, by its shape: how its ambient pixels move.
- * flock drifts across in formation, rise floats up (dust, embers), orbit
+ * flock is birds crossing the sky, rise floats up (dust, embers), orbit
  * circles the middle, fall rains down like a scrolling log, motes drift out
  * and get pulled back (nothing leaves), rush streams out to the sides.
  */

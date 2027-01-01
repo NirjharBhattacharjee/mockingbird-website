@@ -35,12 +35,16 @@ function run(root: HTMLElement, signal: AbortSignal) {
       // a new tab is still a new tab
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
+      // on a phone the film can be below the words
+      player.scrollIntoView({ block: 'nearest' })
       scrub.value = String(from)
       scrub.dispatchEvent(new Event('input', { bubbles: true }))
       if (video.paused && player.dataset.state === 'paused') video.play().catch(() => {})
     }, { signal })
   }
   for (let type of ['playing', 'pause', 'seeked', 'ended']) video.addEventListener(type, light, { signal })
+  // another tab was picked over this one
+  document.addEventListener('change', () => root.getClientRects().length || video.pause(), { signal })
   signal.addEventListener('abort', () => cancelAnimationFrame(frame))
 }
 

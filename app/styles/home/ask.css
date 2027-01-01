@@ -1,1 +1,130 @@
-/* #ask: app/actions/home/ask.tsx */
+/* #ask: app/actions/home/ask.tsx. Four requests, as big as a picture, each
+   beside the film that came back. */
+.ask-names {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 2.5rem;
+  border: 0;
+  padding: 0;
+}
+.ask-names label {
+  cursor: pointer;
+  padding: 0.5rem 0.25rem;
+  color: var(--subtext1);
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: inset 0 -4px transparent;
+}
+.ask-names label:hover {
+  color: var(--text);
+}
+.ask-names label:has(:checked) {
+  color: var(--sky-ink);
+  box-shadow: inset 0 -4px var(--sky-ink);
+}
+.ask-names label:has(:focus-visible) {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.ask-one {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 5rem;
+}
+.ask-one blockquote {
+  margin-bottom: 1.75rem;
+  color: var(--text);
+  font-size: clamp(1.375rem, 2.75vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.ask-one blockquote a {
+  color: var(--sky-ink);
+  text-decoration: underline 3px color-mix(in oklab, var(--sky-ink), transparent 55%);
+  text-underline-offset: 0.2em;
+  transition: background-color 0.15s;
+}
+.ask-one blockquote a:hover {
+  text-decoration-color: currentColor;
+}
+.ask-one blockquote a[data-now] {
+  background: var(--sky-ink);
+  color: var(--crust);
+  text-decoration-color: transparent;
+}
+.ask-one .film {
+  width: 100%;
+}
+.ask-one .film[data-film="tears-short"] {
+  width: min(100%, 18rem);
+  margin-inline: 0;
+}
+.ask-took {
+  margin-top: 1.5rem;
+  color: var(--subtext1);
+}
+.ask-took strong {
+  color: var(--text);
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+.ask-said {
+  max-width: 52ch;
+  margin-top: 0.5rem;
+  color: var(--subtext1);
+}
+.ask-said q,
+.ask-more q {
+  color: var(--text);
+}
+.ask-more {
+  max-width: 65ch;
+  color: var(--subtext1);
+}
+
+@media (min-width: 1024px) {
+  .ask-one {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 4vw, 4rem);
+  }
+  /* a tall film leaves room beside it */
+  .ask-got:has([data-film="tears-short"]) {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+  }
+  .ask-got [data-film="tears-short"] {
+    grid-row: 1 / 3;
+  }
+  .ask-got:has([data-film="tears-short"]) strong {
+    display: block;
+  }
+}
+
+/* One at a time. Without JavaScript they follow each other instead. */
+@media (scripting: enabled) {
+  .ask-names {
+    display: flex;
+  }
+  #ask:has(label:nth-of-type(1) :checked) .ask-one:not(:nth-of-type(1)),
+  #ask:has(label:nth-of-type(2) :checked) .ask-one:not(:nth-of-type(2)),
+  #ask:has(label:nth-of-type(3) :checked) .ask-one:not(:nth-of-type(3)),
+  #ask:has(label:nth-of-type(4) :checked) .ask-one:not(:nth-of-type(4)) {
+    display: none;
+  }
+}
+
+/* room under the controls when a press brings the film into view */
+.ask-one .film-player {
+  scroll-margin-bottom: 1rem;
+}
+/* copying needs JavaScript */
+@media (scripting: none) {
+  .ask-words button {
+    display: none;
+  }
+}

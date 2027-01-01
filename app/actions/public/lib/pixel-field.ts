@@ -1,8 +1,8 @@
 // The pixel field: one fixed canvas behind the whole home page, on a grid of
 // square cells.
 //
-// - Background dots twinkle. The bottom edge is a level meter that idles in
-//   the hero.
+// - Background dots twinkle, and keep clear of the page's words (quiet.ts). The
+//   bottom edge is a level meter that idles in the hero.
 // - The pointer lights nearby cells, a click sends out a square ripple.
 // - In the hero, a pool of pixels spells the "mockingbird" wordmark. It
 //   cycles color while idle, glitches when you hover it, and pixels shy away
@@ -20,12 +20,14 @@
 // (sizes snap to whole pixels, brightness drops in steps with depth), and a
 // shared wave field ripples them under the pointer.
 
+import { createAmbient } from './ambient.ts'
 import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './events.ts'
 import { type Palette, type RGB, type Role, bands, hex, mix, readPalette, rgb } from './palette.ts'
 import { FLAP, LIFT, type BirdCell, divePose, flapFrame, turnBird } from './bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
 import { createLanding } from './landing.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
+import { createQuiet } from './quiet.ts'
 import { AMBIENT, type Ambient, type Cell, MOTION, type Motion, RING, SWAY, buildShape, loadShapeFonts, outline, sampleLogo } from './shapes.ts'
 
 const WORD = 'mockingbird'
@@ -61,14 +63,6 @@ interface Formation {
   /** the section's world: its hue and how its ambient pixels move */
   hue?: RGB
   ambient?: Ambient
-}
-
-interface Mote {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  kind?: Ambient
 }
 
 /** how far toward the background each depth step pulls a pixel's color */
@@ -187,7 +181,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // the current world's background tint (eases between worlds) and its
   // ambient pixels
   let tint: RGB | null = null
-  let motes: Mote[] = Array.from({ length: 240 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }))
+  let ambient = createAmbient()
   let diveFrames = new Map<string, BirdCell<Role>[]>()
   let lastP = 0
   // how far through its dive the bird is: it follows your scroll on the perch,
@@ -210,6 +204,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // first starts checked)
   let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
   let pointer: { x: number; y: number } | null = null
+
+  // the cells with words over them
+  let main = document.querySelector('main')
+  let wordsAt = main && createQuiet(main, signal)
+  let words: Uint8Array | null = null
 
   let heat = new Float32Array(0)
   // the wave field: two height buffers, stepped with a damped wave equation
@@ -652,20 +651,12 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     return rows * 0.22 * envelope * idle * show
   }
 
-  // Each section's world: the background takes a faint tint of its hue,
-  // and its ambient pixels move its own way (AMBIENT in shapes.ts).
-  function respawn(m: Mote, kind: Ambient, cx: number, cy: number) {
-    let r = Math.random
-    let span = Math.min(W, H)
-    m.kind = kind
-    if (kind === 'rise') Object.assign(m, { x: r() * W, y: H + r() * H * 0.4, vx: 0, vy: -(0.3 + r() * 0.7) })
-    else if (kind === 'fall') Object.assign(m, { x: Math.floor(r() * cols) * C, y: -r() * H, vx: 0, vy: 1.5 + r() * 2.5 })
-    else if (kind === 'orbit') Object.assign(m, { x: r() * Math.PI * 2, y: span * (0.25 + r() * 0.22), vx: 0.002 + r() * 0.004, vy: 0 })
-    else if (kind === 'motes') Object.assign(m, { x: cx + (r() - 0.5) * 40, y: cy + (r() - 0.5) * 40, vx: (r() - 0.5) * 3, vy: (r() - 0.5) * 3 })
-    else if (kind === 'rush') Object.assign(m, { x: cx, y: H * (0.55 + r() * 0.45), vx: (r() < 0.5 ? -1 : 1) * (1 + r() * 2), vy: 0 })
-    else Object.assign(m, { x: -r() * W * 0.5, y: H * (0.15 + r() * 0.5), vx: 0.8 + r() * 0.5, vy: r() * Math.PI * 2 })
-  }
+  /** Whether there are words over this point of the screen. */
+  const underWords = (x: number, y: number) =>
+    words !== null && x >= 0 && y >= 0 && x < W && y < H && words[Math.floor(y / C) * cols + Math.floor(x / C)] === 1
 
+  // Each section's world: the background takes a faint tint of its hue, and
+  // pixels drift across it in their own way (ambient.ts).
   function drawWorld(now: number) {
     let f = formations.get(active)
     let goal = f?.hue ? mix(palette.bg, f.hue, palette.light ? 0.1 : 0.07) : palette.bg
@@ -677,26 +668,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let r = f.anchor.getBoundingClientRect()
     let cx = r.left + r.width / 2
     let cy = r.top + r.height / 2
-    let color = css(mix(f.hue, palette.bg, 0.4))
-    let size = Math.max(2, Math.round(C * 0.5))
-    for (let m of motes) {
-      if (m.kind !== kind) respawn(m, kind, cx, cy)
-      if (kind === 'orbit') {
-        m.x += m.vx
-        paint(color, cx + Math.cos(m.x) * m.y, cy + Math.sin(m.x) * m.y * 0.45, size)
-        continue
-      }
-      if (kind === 'motes') {
-        // pulled back toward the middle: nothing leaves the frame
-        m.vx += (cx - m.x) * 0.0006
-        m.vy += (cy - m.y) * 0.0006
-      }
-      if (kind === 'rush') m.vx *= 1.03
-      m.x += m.vx
-      m.y += kind === 'flock' ? Math.sin(now / 700 + m.vy) * 0.4 : m.vy
-      if (m.x < -60 || m.x > W + 60 || m.y < -H || m.y > H + H * 0.5) respawn(m, kind, cx, cy)
-      paint(color, m.x, m.y, size, kind === 'fall' ? size * 3 : size)
-    }
+    // they fade in with the section
+    let color = css(mix(tint, mix(f.hue, palette.bg, 0.4), clamp01((now - morphAt) / MORPH_MS)))
+    ambient(kind, { W, H, cell: C, cx, cy, pointer, words: underWords }, now, (x, y, w, h) => paint(color, x, y, w, h))
   }
 
   function drawBackground(now: number, p: number, dive: number) {
@@ -725,7 +699,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           if (on && !reduced && hash(x, y, 3) < 0.25) on = Math.sin(t * (0.4 + hash(x, y, 4)) + r * 40) > -0.3
           tone = hash(x, y, 2) > 0.92 ? 1 : 0
         }
-        if (!on) continue
+        if (!on || words?.[y * cols + x]) continue
         let color = tone === 1 ? mid : dim
         if (streak && depth > mh + 1) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
         else square(x, y, color)
@@ -1184,6 +1158,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       startGlitch(now)
       nextAutoGlitch = now + 3500 + Math.random() * 4000
     }
+    words = wordsAt ? wordsAt(cols, rows, C) : null
     drawWorld(now)
     drawBackground(now, p, birdP)
     drawParticles(now, dt)
