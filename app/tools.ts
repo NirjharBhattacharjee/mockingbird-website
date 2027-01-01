@@ -1,6 +1,7 @@
 // The tools mockingbird gives an agent. content/tools/tools.json is what the app
 // itself lists (`bun run tools:sync` refreshes it). What a tool is called here in
 // plain words, and which group it's in, is ours: a test fails for one without.
+// So is what each setting does, in content/tools/settings.yaml.
 
 import { readFileSync } from 'node:fs'
 
@@ -139,7 +140,8 @@ const TYPES: Record<string, string> = {
 }
 
 function limits({ type, minimum, maximum, maxItems, maxLength }: Schema): string | undefined {
-  if (minimum !== undefined && maximum !== undefined) return `${minimum} to ${maximum}`
+  // "0.000976563 to 1" is more than anyone needs to know
+  if (minimum !== undefined && maximum !== undefined) return `${Number(minimum.toFixed(3))} to ${maximum}`
   if (minimum !== undefined) return `${minimum} or more`
   if (maximum !== undefined) return `up to ${maximum}`
   if (type === 'array' && maxItems) return `up to ${maxItems}`
@@ -193,3 +195,26 @@ function option(name: string, schema: Schema, needed: boolean): ToolOption {
 /** A tool's options, in the app's order. */
 export const options = ({ properties = {}, required = [] }: Schema): ToolOption[] =>
   Object.entries(properties).map(([name, schema]) => option(name, schema, required.includes(name)))
+
+/** What we say about a setting, by its name, or "clips.from" for one inside another. */
+type Said = Record<string, string | { words: string; default?: string }>
+
+const said = Bun.YAML.parse(readFileSync(new URL('../content/tools/settings.yaml', import.meta.url), 'utf8')) as Record<string, Said | undefined>
+
+const inOurWords = (all: ToolOption[], ours: Said, within = ''): ToolOption[] =>
+  all.map((one) => {
+    let name = within + one.name
+    let mine = ours[name]
+    return { ...one, ...(typeof mine === 'string' ? { words: mine } : mine), inside: inOurWords(one.inside, ours, `${name}.`) }
+  })
+
+/** A tool's settings, said for the person whose video it is. */
+export const settings = (tool: Tool): ToolOption[] => inOurWords(options(tool.inputSchema), said[tool.name] ?? {})
+
+/** The settings the app has that settings.yaml says nothing about, and what it says about ones that are gone: "render.clips.from". */
+export function settingsToFix(): { unsaid: string[]; gone: string[] } {
+  let names = (all: ToolOption[], within: string): string[] => all.flatMap((one) => [within + one.name, ...names(one.inside, `${within}${one.name}.`)])
+  let has = listed.tools.flatMap((tool) => names(options(tool.inputSchema), `${tool.name}.`))
+  let ours = Object.entries(said).flatMap(([tool, words]) => Object.keys(words ?? {}).map((name) => `${tool}.${name}`))
+  return { unsaid: has.filter((name) => !ours.includes(name)), gone: ours.filter((name) => !has.includes(name)) }
+}

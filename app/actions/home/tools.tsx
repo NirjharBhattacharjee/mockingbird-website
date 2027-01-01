@@ -1,6 +1,6 @@
 import type { Handle } from 'remix/component'
 
-import { docPages } from '../../docs.ts'
+import { toolHref } from '../../docs.ts'
 import { type ToolGroup, tools } from '../../tools.ts'
 import { Section } from '../../ui/section.tsx'
 import { CrewRing } from '../public/crew-ring.tsx'
@@ -51,11 +51,6 @@ export function Tools() {
 /** What each tool does on the left, its name on the right, like the end of a film. */
 function Credits(handle: Handle<{ groups: ToolGroup[] }>) {
   return () => {
-    let pages = new Set(docPages().map((page) => page.href))
-    let page = (name: string) => {
-      let href = `/docs/tools/${name.replaceAll('_', '-')}`
-      return pages.has(href) ? href : '/docs/tools'
-    }
     return handle.props.groups.map((group) => (
       <section>
         <h3>{group}</h3>
@@ -65,7 +60,7 @@ function Credits(handle: Handle<{ groups: ToolGroup[] }>) {
             .map(({ name, summary, isNew }) => (
               <div>
                 <dt>
-                  <a href={page(name)}>{name}</a>
+                  <a href={toolHref(name)}>{name}</a>
                   {isNew && <small> next release</small>}
                 </dt>
                 <dd>{summary}</dd>

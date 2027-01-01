@@ -61,11 +61,7 @@ Less like a museum, more like a field notebook that got rained on.
 Show it over my footage, with the real chapter names.
 ```
 
-## Every setting
-
-<!-- options: look
-file: The style your agent wrote for this video.
--->
+<!-- options: look -->
 
 ## Good to know
 

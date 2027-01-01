@@ -25,7 +25,13 @@ Find where I talk about the price, and cut a clip of just that.
 
 ## A real run
 
-The same minute from Sintel as on the other pages:
+A minute from Sintel: two people talking by a fire. Your agent gets every line, with the time it starts. These are three of them:
+
+| Time | What's said |
+|---|---|
+| 0:02 | This blade has a dark past. It has shed much innocent blood. |
+| 0:24 | What brings you to the land of the Gatekeepers? |
+| 0:30 | I'm searching for someone. |
 
 ```call
 { "transcribe": { "path": "~/Movies/fireside.mp4", "language": "en" } }
@@ -44,7 +50,7 @@ spirit? A dragon. A dangerous quest for a lone hunter. I've been
 alone for as long as I can remember.
 ```
 
-That's enough to choose moments by. To cut on a word, your agent asks for the time of each one:
+That's enough to choose moments by. To cut on a word, your agent asks for the time of each one. "Fool", for example, is said from 13.81 to 13.90 seconds.
 
 ```call
 { "transcribe": { "path": "~/Movies/fireside.mp4", "from": 10, "to": 25, "words": true, "language": "en" } }

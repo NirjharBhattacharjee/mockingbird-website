@@ -1,0 +1,384 @@
+# What every setting of every tool does for the video, in words for the person
+# whose video it is. tools.json beside this has the app's own words, which talk
+# to an AI, and `bun run tools:sync` replaces that file. It never touches this one.
+#
+#   tool:
+#     setting: What it does.
+#     setting.inside: What a setting inside it does.
+#     other: { words: What it does., default: what you get when nobody says }
+#
+# A default is only written here when the app's own isn't plain. A test fails for
+# a setting without words, and for words about a setting that's gone.
+
+# ---------- watch and listen ----------
+
+transcribe:
+  path: The recording to write out.
+  project: Your edit, to read the words that are left after the cuts.
+  from: Where to start listening, in seconds.
+  to: Where to stop, in seconds.
+  words: A time for every single word, to cut exactly between two of them.
+  language: { words: "The language people speak, as a short code: `en` is English, `bn` Bangla, `de` German, `hi` Hindi. `auto` works it out, and can get it wrong when people mix two.", default: English, unless you set another }
+  model: Another speech model to listen with, such as one made for Bangla. You download it first.
+  silence: "For your edit: how quiet counts as a gap between words, in dB, from -90 to -10. Lower suits a quiet room, and higher a room with a fan."
+
+frames:
+  path: The video to look at.
+  every: Seconds between two stills.
+  sheet: All the stills in one picture, each with its time under it.
+  from: Where to start looking, in seconds.
+  to: Where to stop, in seconds.
+
+scenes:
+  path: The video to look through.
+  from: Where to start looking, in seconds.
+  to: Where to stop, in seconds.
+  threshold: How different two pictures must be to count as a cut. Lower finds more.
+
+measure:
+  path: The video to measure.
+
+# ---------- cut ----------
+
+edit:
+  project: The edit to work on, a small file called `project.json`. If there's none yet, this starts one.
+  ops: "The changes to make, in order: add, move, split, trim or remove a clip, cut or fix words, or change a setting."
+  from: The edit to copy, when you want to try another version and keep the first.
+
+pauses:
+  path: The video or sound file to listen to.
+  from: Where to start listening, in seconds.
+  to: Where to stop, in seconds.
+  noise: How quiet counts as a pause, in dB. Raise it when there's a fan or traffic behind the voice.
+  shortest: The shortest pause to tell your agent about, in seconds.
+  minPause: The shortest pause to cut, in seconds.
+  margin: How much of each pause to leave on both sides of a cut, in seconds, so it doesn't feel rushed.
+
+sync:
+  paths: The recordings to line up. The others are lined up with the first.
+  window: How much of each recording to compare, in seconds, from 10 to 1200. Make it more than twice the time between the two starts.
+
+track:
+  path: The video to look in.
+  from: When to start following, in seconds.
+  to: When to stop, in seconds.
+  box: A box round what to follow, as it looks at the start. All four numbers are parts of the picture, so 0.5 is half of it.
+  box.x: How far the box is from the left edge.
+  box.y: How far it is from the top.
+  box.w: How wide it is.
+  box.h: How high it is.
+  matte: Finds the shape of a person instead of following a box, and saves it as a video under this name. A title can then go behind them.
+
+render:
+  project: The edit to make a video of. Captions, music and effects are already in it.
+  draft: A quick preview at half the size, to check the cut first.
+  soundOnly: The sound by itself, to check voices and music without waiting for the picture.
+  sound: The old name for `soundOnly`.
+  out: { words: Where to save the video., default: beside the recording or the edit }
+  path: The recording to cut from, when there's no edit.
+  clips: The parts of the recording to keep, in order.
+  clips.from: Where the part starts in the recording, in seconds.
+  clips.to: Where it ends, in seconds.
+  clips.focus: The spot to keep in view when the picture is cropped. Both numbers are parts of the picture, so 0.5 is half.
+  clips.focus.x: How far it is from the left edge.
+  clips.focus.y: How far it is from the top.
+  clips.zoom: How close to go in on that spot, from 1 to 4. A little, such as 1.1 on every other clip, hides a jump.
+  clips.fit: Shows the whole picture with empty space round it, where a crop would fill the frame.
+  clips.background: The colour of that empty space.
+  clips.effects: Effects for this part, such as a blur or cleaner sound.
+  vertical: An upright video for Shorts, Reels and TikTok, 1080 by 1920.
+  split: Two parts of one recording, one above the other in an upright video, such as a screen and a webcam.
+  split.top: What goes in the upper half. All four numbers are parts of the picture, so 0.5 is half.
+  split.top.x: How far that part is from the left edge.
+  split.top.y: How far it is from the top.
+  split.top.w: How wide it is.
+  split.top.h: How high it is.
+  split.bottom: What goes in the lower half, in the same way.
+  split.bottom.x: How far that part is from the left edge.
+  split.bottom.y: How far it is from the top.
+  split.bottom.w: How wide it is.
+  split.bottom.h: How high it is.
+  captions: Captions you have already, as SRT text timed to the finished video. An edit makes its own.
+  captionsY: How far down the captions sit. 0 is the top and 1 is the bottom.
+  captionStyle: How captions and titles look. Name one of the four styles, or set the parts yourself.
+  captionStyle.preset: The style to start from.
+  captionStyle.font: The font.
+  captionStyle.weight: How bold the letters are. 400 is normal and 700 is bold.
+  captionStyle.upper: Everything in capitals.
+  captionStyle.tracking: Extra space between the letters.
+  captionStyle.fill: The colour of the letters.
+  captionStyle.stroke: The colour of the line round them.
+  captionStyle.active: The colour of the word being said.
+  captionStyle.pill: The colour of a box behind the word being said.
+  captionStyle.outline: How thick the line round the letters is, from 0 to 0.5 of their height.
+  captionStyle.shadow: A soft shadow under the letters.
+  captionStyle.maxChars: About how many letters fit on one line.
+  captionStyle.pop: How much the word being said grows, from 1 (not at all) to 1.4.
+  captionStyle.keyword: The colour of a word your agent marked as important. It's also drawn a little bigger.
+  captionStyle.look: Takes the font and colour from the look you agreed on, so captions and graphics match.
+  texts: Words on screen for a while, such as a title in the first seconds.
+  texts.text: What it says.
+  texts.from: When it appears, in seconds.
+  texts.to: When it goes, in seconds.
+  texts.y: How far down it sits. 0 is the top and 1 is the bottom.
+  inserts: Pictures or videos shown over the main one while the voice goes on, often called b-roll.
+  inserts.path: The picture or video to show.
+  inserts.from: When it appears, in seconds.
+  inserts.to: When it goes, in seconds.
+  inserts.box: Shows it small, in a box of its own, where the whole frame would be filled. The box can follow something that moves.
+  inserts.blend: How it mixes with the picture under it. `normal` covers it, and `screen` lets only its bright parts show.
+  inserts.effects: Effects for this picture or video alone, such as taking out a green screen.
+  adjust: Effects on the whole picture for a few seconds. Text stays as it is.
+  adjust.from: When they start, in seconds.
+  adjust.to: When they stop, in seconds.
+  adjust.effects: The effects, in order.
+  audio: Music and sound effects to mix under the speech.
+  audio.path: The sound file.
+  audio.at: When it starts in the finished video, in seconds.
+  audio.volume: How loud it is. 1 is as recorded, and about 0.15 suits music under a voice.
+  audio.loop: Plays it again and again until the video ends.
+  audio.duck: Turns it down while someone speaks.
+  ducking: How music gives way when someone speaks.
+  ducking.threshold: { words: How loud the voice must be before the music goes down. Lower reacts to quieter words., default: "0.04" }
+  ducking.ratio: { words: "How far the music goes down, from 1 (not at all) to 20.", default: "8" }
+  ducking.attack: { words: "How fast it goes down, in thousandths of a second.", default: "100" }
+  ducking.release: { words: "How slowly it comes back, in thousandths of a second.", default: "500" }
+
+export:
+  project: The edit to save for another editor.
+  format: "Which file you get: `fcpxml` for Final Cut Pro, `otio` for Premiere, or both. DaVinci Resolve opens either."
+  out: { words: The folder to save in., default: beside the edit }
+
+# ---------- words ----------
+
+captions:
+  project: Your edit. The captions are made from what's left after the cuts.
+  path: The video with the speech in it, when there's no edit.
+  clips: The parts of that video you're keeping, in order, so the captions fit the cut.
+  clips.from: Where the part starts, in seconds.
+  clips.to: Where it ends, in seconds.
+  perCue: The most words on screen at once, from 1 to 8.
+  lit: Lights up each word as it's said.
+  upper: Everything in capitals.
+  maxSeconds: How long one caption may stay before the next one comes, in seconds, from 0.3 to 10.
+  pauseSeconds: How long a silence has to be before a new caption starts, in seconds, from 0.05 to 5.
+  language: { words: "The language people speak, as a short code: `en` is English, `bn` Bangla, `de` German, `hi` Hindi. `auto` works it out, and can get it wrong when people mix two.", default: English, unless you set another }
+  model: Another speech model to listen with, such as one made for Bangla. You download it first.
+
+dictionary_add:
+  entry: The word, in one of the three ways above.
+
+# ---------- colour ----------
+
+color_read:
+  project: The edit to look at.
+  clips: Only these clips, each as a large still.
+  camera: { words: "Shows the shots as the camera recorded them, without any grade.", default: no }
+  things: "Things whose real colour you know, such as a white shirt or your logo. Each one is measured."
+  things.name: What it is, in a word. Use the same word for the same thing in two shots, and the two are compared.
+  things.clip: The clip it's in.
+  things.x: How far it is from the left edge. 0.5 is the middle.
+  things.y: How far it is from the top.
+  things.at: When to look, in seconds of the recording.
+  things.is: "Its real colour: `white`, `grey`, or a colour code such as `#e4002b`."
+
+color_grade:
+  project: The edit to grade, every clip in one go.
+  clips: { words: "Only these clips, even if they have a grade already.", default: every clip without a look of its own }
+  film: { words: "The look. `natural` is like real light, with soft highlights. `warm` has golden skin and cool shadows. `moody` is dark, with cold, quiet colour. `crisp` is bright and clean. `all` shows you the four and changes nothing. `off` only puts right what the camera got wrong.", default: "the look it had before, or `natural`" }
+  light: { words: "What made the picture orange or blue. `keep` is for real light, such as a lamp or a sunset. `white` is for a camera that was set wrong. `auto` takes out just a little, because it can't tell.", default: "what was said last time, or `auto`" }
+  white: Something in the picture that's really white or grey, such as paper or a shirt. The colours are set right by it.
+  white.x: How far it is from the left edge. 0.5 is the middle.
+  white.y: How far it is from the top.
+  white.clip: { words: The clip it's in., default: the first one chosen }
+  white.at: { words: "When to look, in seconds of the recording.", default: the moment shown on the sheet }
+  strength: { words: "How strong the grade is. 0 is none of it, 0.5 is half and 1 is all.", default: "what it was before, or `1`" }
+  cast: "A tint the camera added by mistake, and how much of it to take out. The amounts are in stops, a photographer's measure of light: one stop is twice as much."
+  cast.orange: How much orange to take out.
+  cast.blue: How much blue to take out.
+  cast.green: How much green to take out.
+  cast.magenta: How much pink to take out.
+  exposure: "Makes a shot brighter or darker, in stops. 1 doubles the light, -1 halves it, and 0 puts it back."
+  places: "Which clips were filmed in the same room and the same light, so each place gets one grade."
+  places.clips: The clips filmed there.
+  places.film: The look for this place.
+  places.strength: How strong its grade is, from 0 to 1.
+  places.light: "What made the picture orange or blue there: real light (`keep`) or the camera (`white`)."
+  places.cast: A tint the camera added there by mistake, in stops.
+  places.cast.orange: How much orange to take out.
+  places.cast.blue: How much blue to take out.
+  places.cast.green: How much green to take out.
+  places.cast.magenta: How much pink to take out.
+  places.exposure: How much brighter or darker to make it, in stops.
+  places.relight: How much light to put on the faces there, in stops.
+  relight: "Puts light on people who stand in the shade in front of something bright. It follows their faces. 1 to 1.5 stops is usual, and 0 takes it off."
+  clip: A part of one recording to grade by itself, without an edit.
+  clip.path: The recording.
+  clip.from: Where the part starts, in seconds.
+  clip.to: Where it ends, in seconds.
+  base: The grade that part has already, so what you set by hand is kept.
+
+color_match:
+  reference: The picture or video with the look you want.
+  reference.path: The file.
+  reference.from: Where to start looking in a video, in seconds.
+  reference.to: Where to stop, in seconds.
+  clip: The shot to give that look.
+  clip.path: The file.
+  clip.from: Where the shot starts, in seconds.
+  clip.to: Where it ends, in seconds.
+  base: { words: "The grade the shot has already. Its brightness, warmth and last touches are kept.", default: none }
+  mode: "`editable` gives you settings you can change afterwards. `exact` puts the whole look in one file, a LUT, with nothing to change but its strength."
+  strength: How much of the look to take. 0 is none of it, 0.5 is half and 1 is all.
+  skinLock: How far skin may move towards another colour, in degrees round the colour wheel. Lower keeps faces as they are.
+  contentTolerance: How much to ignore what's in the picture, such as a green field. 0 copies every colour it has, and 1 only what all its shots share.
+  smoothness: How gentle the change is. 0 follows the picture closely, and 1 keeps only broad, even changes.
+
+color_lut:
+  op: "What to do. `list` shows the looks you have, `import` brings one in and `export` saves a grade as a file. `hald` makes the picture with every colour, to grade in another app."
+  path: The file to bring in, or where to save the new one.
+  name: What to call the look you're bringing in.
+  grade: The grade to save as a file.
+  format: "The kind of file to save. `cube` is a LUT, which most editors open. `cdl` is a short list of numbers that colourists send each other, and holds less."
+  size: How finely a `cube` file describes the colours. Bigger is finer.
+  force: Saves a `cdl` file even if part of the grade doesn't fit in it. That part is left out.
+  level: { words: How big the picture with every colour is., default: "`8`, which is 512 by 512" }
+
+color_notes:
+  said: What to remember, in your own words.
+  project: The edit with a grade you liked.
+  clip: The clip whose grade you liked. Its look is remembered for later videos.
+  remove: The number of a note to forget.
+
+scopes:
+  path: The video to measure.
+  from: Where to start, in seconds.
+  to: Where to stop, in seconds.
+  every: Seconds between two looks at the picture.
+  targets: "Shows what's usual for someone talking to a camera, beside each number."
+  grade: Measures the picture as it would look with this grade, before it's on your video.
+  detail: More numbers, for red, green and blue apart and for each part of the colour wheel.
+  reference: A video or picture to compare with. The answer says what's different.
+  reference.path: The file.
+  reference.from: Where to start in it, in seconds.
+  reference.to: Where to stop, in seconds.
+  images: Draws the measurements as pictures, the way colourists look at them.
+
+# ---------- sound ----------
+
+audio_stats:
+  path: The video or sound file to measure.
+  from: Where to start, in seconds.
+  to: Where to stop, in seconds.
+
+music:
+  script: The piece of music, written as code by your agent.
+  duration: How long it is, in seconds, up to two hours.
+  out: Where to save the sound file.
+  tempo: How fast it is, in beats a minute, from 30 to 240.
+  key: The musical key, such as "A minor". Minor keys often sound sadder.
+  energy: How busy the music is, from 0 to 1. It can be one number, or a line that rises and falls through the piece.
+  seed: Another number gives you another take on the same piece.
+
+# ---------- motion and looks ----------
+
+motion:
+  script: The title or graphic, written by your agent as a small web page.
+  path: The video to draw over.
+  captions: Captions with their times, as an SRT file, for a graphic that follows the words.
+  size: How wide and high the graphic is in pixels, when there's no video under it.
+  duration: How long it is, in seconds. Only needed when there's no video under it.
+  fps: Pictures a second, from 1 to 120. More looks smoother and takes longer to draw.
+  out: Where to save the new video.
+  seed: Another number changes what's left to chance, such as where sparks fly.
+  start: Draws only from this second on, to check one moment. It has no sound.
+
+look:
+  file: The style your agent wrote for this video.
+  page: A board your agent made for your video, with its real names and pictures.
+  board: Words for a simple board, when there's no page.
+  board.title: The title on it.
+  board.points: Up to three short labels, of 24 letters at most.
+  board.stat: One number to show big.
+  board.stat.value: The number.
+  board.stat.unit: What comes after it, such as `%`.
+  board.stat.label: What the number is about.
+  path: Your footage, to see the look on top of it.
+  duration: How long the board's clip is, in seconds, from 1 to 60.
+  size: { words: "How wide and high it is in pixels. For a short, 1080x1920.", default: "1920x1080" }
+  out: Where to save it.
+
+# ---------- screen recordings ----------
+
+screen_watch:
+  path: The recording.
+  out: Where to save the sheet, a PNG picture.
+  from: { words: "Where to start, in seconds.", default: the beginning }
+  to: { words: "Where to stop, in seconds.", default: the end }
+  every: Seconds between two stills.
+  columns: { words: How many stills go side by side., default: "4" }
+
+screen_changes:
+  path: The recording.
+  from: { words: "Where to start, in seconds.", default: the beginning }
+  to: { words: "Where to stop, in seconds.", default: the end }
+  every: Seconds between two looks at the screen.
+  threshold: How much of the picture has to change before it counts, in percent. Lower finds smaller changes.
+
+screen_frames:
+  path: The recording.
+  outDir: A new folder for the pictures.
+  times: The moments to save, in seconds.
+
+screen_privacy:
+  path: The recording.
+  from: { words: "Where to start, in seconds.", default: the beginning }
+  to: { words: "Where to stop, in seconds.", default: the end }
+  every: Seconds between two looks. Fewer seconds miss less, and take longer.
+  names: Names or words to look for as well, such as a client's.
+
+screen_normalize:
+  path: The recording.
+  out: Where to save the steady copy.
+  from: Where to start, in seconds.
+  to: Where to stop, in seconds.
+  fps: Pictures a second in the new video.
+  speed: How many times as fast to play. 2 is double speed, and 0.5 is half.
+
+screen_render:
+  path: The recording.
+  out: Where to save the new video.
+  fps: { words: Pictures a second., default: "30" }
+  duration: Stops after this many seconds.
+  easing: How the camera moves from place to place. `smooth` starts and stops gently, and `linear` keeps one speed.
+  look: The colours and the font of everything drawn on top.
+  look.background: The colour round the recording, when the camera shows past its edge.
+  look.accent: The colour of boxes and rings.
+  look.mask: The colour of a cover.
+  look.text: The colour of the text.
+  look.pill: The colour behind each line of text.
+  look.shade: How dark it gets outside a spotlight.
+  look.font: { words: The font of the text. It has to be on your computer., default: Inter }
+  camera: Where the camera looks, and when. It glides from one place to the next.
+  camera.at: When it gets there, in seconds.
+  camera.x: The middle of the view, in pixels from the left of the recording.
+  camera.y: The same, in pixels from the top.
+  camera.zoom: How close it is. 1 shows the whole screen and 2 makes everything twice as big.
+  overlays: What's drawn on top, such as a box, a cover or a line of text.
+  overlays.kind: "What to draw. `box` is a frame, `spotlight` darkens the rest, `click` is a ring and `text` is words. `mask` is a solid cover. `blur` hides less well."
+  overlays.from: When it appears, in seconds.
+  overlays.to: When it goes, in seconds.
+  overlays.x: How far it is from the left, in pixels of the recording. Text is placed on the finished video instead, and stays put when the camera moves.
+  overlays.y: The same, from the top.
+  overlays.w: How wide it is, in pixels. Not for text or a ring.
+  overlays.h: How high it is, in pixels. Not for text or a ring.
+  overlays.text: What the text says, up to 1000 letters.
+  overlays.color: Its own colour, as a code such as `#8839ef`.
+  overlays.size: How big the text is, from 8 to 160.
+  overlays.radius: How strong a blur is, or how big a ring grows, from 1 to 200.
+
+# ---------- set up ----------
+
+guide:
+  topic: Which notes to read.
+  section: Only the part with this in its heading, such as "Frame".

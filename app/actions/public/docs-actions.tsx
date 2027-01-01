@@ -29,6 +29,20 @@ async function copy(button: HTMLElement) {
   delete button.dataset.said
 }
 
+/** Opens everything a page keeps folded, for developers, or closes it all again. */
+function foldAll(button: HTMLElement) {
+  let folds = [...document.querySelectorAll<HTMLDetailsElement>('.doc .fold')]
+  let open = folds.some((fold) => !fold.open)
+  for (let fold of folds) fold.open = open
+  button.textContent = open ? 'Hide the details' : 'Show all the details'
+}
+
+/** A link or a search result that leads to the line that opens something opens it. */
+function openTarget() {
+  let fold = document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest<HTMLDetailsElement>('.doc .fold')
+  if (fold) fold.open = true
+}
+
 /** Marks the heading you're reading in "On this page". */
 function follow(signal: AbortSignal) {
   let links = [...document.querySelectorAll<HTMLAnchorElement>('.docs-contents a')]
@@ -54,11 +68,13 @@ function listen(signal: AbortSignal) {
     if (at.top < top || at.bottom > bottom) menu.scrollTop += at.top - (top + bottom) / 2
   }
   follow(signal)
+  openTarget()
+  addEventListener('hashchange', openTarget, { signal })
   document.addEventListener(
     'click',
     (e) => {
-      let button = e.target instanceof Element && e.target.closest<HTMLElement>('[data-copy]')
-      if (button) copy(button)
+      let button = e.target instanceof Element && e.target.closest<HTMLElement>('[data-copy], [data-folds]')
+      if (button) 'folds' in button.dataset ? foldAll(button) : copy(button)
     },
     { signal },
   )

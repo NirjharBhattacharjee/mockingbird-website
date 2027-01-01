@@ -20,6 +20,47 @@ interface Ask {
 
 const ASKS: Ask[] = [
   {
+    name: 'A calm piece',
+    film: 'spring-calm',
+    asked: [
+      'Make a calm 30 second piece from ',
+      ['the sunrise over the valley', 0.1, 8],
+      ' near the end of Spring. Match the colour from shot to shot, give it a warm film look, and put ',
+      ['soft music underneath that builds a little', 8, 22],
+      '. No captions.',
+    ],
+    took: '4 min 6 s',
+    said: 'The sunrise runs from about 5:36 to 6:08, with a wide valley view just after it. I’ll look closely at how those shots move.',
+  },
+  {
+    name: 'A short',
+    film: 'tears-short',
+    asked: [
+      'Make a 25 second vertical short from the opening scene on the bridge, where ',
+      ['they argue about his robot hand', 0, 4],
+      '. ',
+      ['Keep whoever is talking in frame', 4.8, 17.9],
+      ', add punchy word-by-word captions, and ',
+      ['end on the best line', 22.1, 25],
+      '.',
+    ],
+    took: '4 min 18 s',
+    said: 'The robot hand is hers, not his.',
+  },
+  {
+    name: 'A title',
+    film: 'charge-title',
+    asked: [
+      'Make a 12 second opening title for Charge. Use the robot’s close-ups, put the word CHARGE on screen in ',
+      ['big moving type that hits with the cuts', 2, 7.5],
+      ', and add a small readout that ',
+      ['counts the power up from 0 to 100%', 0.5, 8.5],
+      '. Dark, warm, a bit industrial.',
+    ],
+    took: '9 min 7 s',
+    said: 'The old robot by the fire gives me everything: its 2% display, eyes, chest cell, hand and face.',
+  },
+  {
     name: 'A trailer',
     film: 'sintel-trailer',
     asked: [
@@ -38,47 +79,6 @@ const ASKS: Ask[] = [
     took: '8 min 35 s',
     said: 'Good news: the film’s side channels carry its real score and the centre carries the voices, so the trailer can build on Sintel’s own music.',
   },
-  {
-    name: 'A short',
-    film: 'tears-short',
-    asked: [
-      'Make a 25 second vertical short from the opening scene on the bridge, where ',
-      ['they argue about his robot hand', 0, 4],
-      '. ',
-      ['Keep whoever is talking in frame', 4.8, 17.9],
-      ', add punchy word-by-word captions, and ',
-      ['end on the best line', 22.1, 25],
-      '.',
-    ],
-    took: '4 min 18 s',
-    said: 'The robot hand is hers, not his.',
-  },
-  {
-    name: 'A calm piece',
-    film: 'spring-calm',
-    asked: [
-      'Make a calm 30 second piece from ',
-      ['the sunrise over the valley', 0.1, 8],
-      ' near the end of Spring. Match the colour from shot to shot, give it a warm film look, and put ',
-      ['soft music underneath that builds a little', 8, 22],
-      '. No captions.',
-    ],
-    took: '4 min 6 s',
-    said: 'The last valley still looks teal beside the golden shots, and the music is louder than “soft”.',
-  },
-  {
-    name: 'A title',
-    film: 'charge-title',
-    asked: [
-      'Make a 12 second opening title for Charge. Use the robot’s close-ups, put the word CHARGE on screen in ',
-      ['big moving type that hits with the cuts', 2, 7.5],
-      ', and add a small readout that ',
-      ['counts the power up from 0 to 100%', 0.5, 8.5],
-      '. Dark, warm, a bit industrial.',
-    ],
-    took: '9 min 7 s',
-    said: 'The old robot by the fire gives me everything: its 2% display, eyes, chest cell, hand and face.',
-  },
 ]
 
 const words = (asked: Ask['asked']) => asked.map((part) => (typeof part === 'string' ? part : part[0])).join('')
@@ -88,7 +88,7 @@ export function Ask() {
     <Section
       id="ask"
       title="Ask the way you’d ask an editor"
-      lede="There are no commands to learn. These four were typed just like this. Press the underlined words to see what became of them."
+      lede="No commands to learn. Each of these was typed just like this, and this is what came back."
     >
       <fieldset class="ask-names">
         <legend class="sr-only">What was asked for</legend>
@@ -100,7 +100,7 @@ export function Ask() {
         ))}
       </fieldset>
       {ASKS.map(({ name, film, asked, took, said }) => (
-        <article class="ask-one" aria-label={name} data-cues="">
+        <article class="ask-one" aria-label={name} data-cues="" data-film={film}>
           <div class="ask-words">
             <blockquote>
               {asked.map((part) => {
@@ -116,7 +116,7 @@ export function Ask() {
             <CopyButton text={words(asked)} label="Copy this request" />
           </div>
           <div class="ask-got">
-            <Film name={film} sizes="(min-width: 1024px) 620px, calc(100vw - 2rem)" />
+            <Film name={film} sizes="(min-width: 1400px) 690px, (min-width: 1024px) 50vw, calc(100vw - 2rem)" />
             <p class="ask-took">
               <strong>{took}</strong> to a draft you can watch
             </p>
@@ -128,8 +128,7 @@ export function Ask() {
         </article>
       ))}
       <p class="ask-more">
-        It doesn’t have to be a whole edit. Try <q>Cut the pauses and add captions</q>, <q>Make a 30 second vertical short from the best moment</q>{' '}
-        or <q>Add calm background music under the talking</q>.
+        Smaller jobs work too: <q>Cut the pauses and add captions</q>, or <q>Add calm background music under the talking</q>.
       </p>
     </Section>
   )

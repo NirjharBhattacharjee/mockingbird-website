@@ -4,12 +4,13 @@
 //   ```ask                       what you'd say to your agent
 //   ```reply                     what it says back, in Markdown
 //   ```call                      a tool it uses: { "pauses": { "path": "talk.mp4" } }
-//   ```result                    what the tool gives back
+//   ```result                    what the tool gives back. Both are for developers, so a docs page
+//                                folds them: what they show has to be said in the text as well
 //   ![caption](shot:editor)      a picture from content/media
 //   ![caption](sound:music-evening)   a sound to play, from content/sounds
 //   ![caption](film:sintel-trailer)   a film to play, from content/films, with its credit
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
-//   <!-- options: pauses -->     that tool's options, from the app itself
+//   <!-- options: pauses -->     "Every setting": that tool's, in the words of content/tools/settings.yaml
 //   <!-- tools -->               every tool, group by group
 //   <!-- colour -->              the same for the tools that match and grade shots
 //   <!-- editor -->              that the editor isn't out yet, for as long as that's so (app/release.ts)
@@ -27,7 +28,7 @@ import { film, filmNames } from './films.ts'
 import { media, pictureNames } from './media.ts'
 import { colourSoon, editorSoon, toolSoon } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
-import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
+import { TOOL_GROUPS, type ToolOption, listedTools, settings, tool, tools } from './tools.ts'
 import { Film } from './ui/film.tsx'
 import { Picture } from './ui/picture.tsx'
 
@@ -50,8 +51,10 @@ const ask = (text: string) =>
 
 const reply = (markdown: string) => `<div class="reply"><p class="block-name">Your agent</p>${Bun.markdown.html(markdown)}</div>`
 
-const result = (text: string) =>
-  `<div class="result"><p class="block-name">What comes back</p><pre tabindex="0"><code>${escapeHtml(text)}</code></pre></div>`
+/** Something to open. It's drawn open, and a docs page closes it (app/docs-markdown.ts). */
+const fold = (kind: string, name: string, inner: string) => `<details class="fold ${kind}" open><summary>${name}</summary>${inner}</details>`
+
+const result = (text: string) => fold('result', 'What comes back', `<pre tabindex="0"><code>${escapeHtml(text)}</code></pre>`)
 
 /** JSON with what fits on a line kept on one. */
 export function tidy(value: unknown, indent = ''): string {
@@ -91,19 +94,22 @@ function call(text: string, problem: Problem): string {
     for (let key of Object.keys(given)) if (!Object.hasOwn(schema.properties ?? {}, key)) problem(`${name} has no option called ${key}`)
     for (let key of schema.required ?? []) if (!Object.hasOwn(given, key)) problem(`${name} needs ${key}`)
   }
-  let body = Object.keys(given).length ? `<pre tabindex="0"><code>${coloured(tidy(given))}</code></pre>` : ''
-  return `<div class="call"><p class="block-name">Your agent uses ${code(name)}</p>${body}</div>`
+  let body = Object.keys(given).length ? `<pre tabindex="0"><code>${coloured(tidy(given))}</code></pre>` : '<p>Only the name of the tool.</p>'
+  return fold('call', `What your agent sends to ${code(name)}`, body)
 }
+
+/** A number, a size or one of the choices is something to type, so it's `code`. The rest is a sentence. */
+const defaultOf = ({ default: value = '', choices }: ToolOption) => (choices.includes(value) || /^[-#]?\d[\w.]*$|^#/.test(value) ? code(value) : withCode(value))
 
 function option(one: ToolOption, id: string): string {
   let facts = [
     one.choices.length ? `${one.type}${one.type === 'One of' ? '' : ':'} ${one.choices.map(code).join(', ')}` : escapeHtml(one.type),
     one.limits && escapeHtml(one.limits),
-    one.default && `default: ${withCode(one.default)}`,
+    one.default && `default: ${defaultOf(one)}`,
   ].filter(Boolean)
   return [
     `<div class="option" id="${id}"><dt>${code(one.name)}${one.needed ? '<span class="option-needed">needed</span>' : ''}</dt>`,
-    one.words && `<dd>${withCode(one.words)}</dd>`,
+    `<dd>${withCode(one.words)}</dd>`,
     `<dd class="option-facts">${facts.join(' · ')}</dd>`,
     one.inside.length && `<dd><details><summary>What goes in ${code(one.name)}</summary>${list(one.inside, id)}</details></dd>`,
     '</div>',
@@ -114,32 +120,12 @@ function option(one: ToolOption, id: string): string {
 
 const list = (all: ToolOption[], id: string) => `<dl class="options">${all.map((one) => option(one, `${id}-${one.name}`)).join('')}</dl>`
 
-/** A tool's options. `say` is what the page puts in place of the app's own words: "minPause: The shortest pause to cut." */
-export function toolOptions(name: string, say: string, problem: Problem): ToolOption[] | undefined {
+/** The heading is in the line that opens the list, with how many settings there are beside it. */
+function optionList(name: string, problem: Problem): string {
   let found = tool(name)
-  if (!found) {
-    problem(`there's no tool called ${name}: the app has ${listedTools().join(', ')}`)
-    return
-  }
-  let all = options(found.inputSchema)
-  let words: Record<string, string> = {}
-  try {
-    words = (Bun.YAML.parse(say) ?? {}) as Record<string, string>
-  } catch {
-    problem(`the words for ${name}'s options can't be read: write "option: what it does", with quotes around any with a colon in them`)
-  }
-  for (let key of Object.keys(words)) if (!all.some((one) => one.name === key)) problem(`${name} has no option called ${key}`)
-  for (let one of all) {
-    one.words = String(words[one.name] ?? one.words)
-    if (!one.words) problem(`the app doesn't say what ${name}'s ${one.name} does, so say it: <!-- options: ${name}\n${one.name}: ...\n-->`)
-  }
-  return all
-}
-
-function optionList(name: string, say: string, problem: Problem): string {
-  let all = toolOptions(name, say, problem)
-  if (!all) return ''
-  return all.length ? list(all, name) : '<p>It has no options.</p>'
+  if (!found) problem(`there's no tool called ${name}: the app has ${listedTools().join(', ')}`)
+  let all = found ? settings(found) : []
+  return all.length ? fold('settings', `<h2>Every setting</h2> <span>${all.length}</span>`, list(all, name)) : ''
 }
 
 /** What to say, as one button that copies itself. The first <span> is what docs-actions.tsx changes to "Copied". */
@@ -232,7 +218,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
       if (!NOTES[kind]) problem(`[!${kind}] isn't a kind of note: use ${Object.keys(NOTES).join(', ')}`)
       return note(kind, inner)
     })
-    .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionList(name, say, problem))
+    .replace(/<!--\s*options:\s*(\w+)\s*-->/g, (_, name: string) => optionList(name, problem))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
     .replace(/<!--\s*colour\s*-->/g, colourSoon && note('NOTE', `${colourSoon}</p>`))
     .replace(/<!--\s*editor\s*-->/g, editorSoon && note('NOTE', `${editorSoon}</p>`))
