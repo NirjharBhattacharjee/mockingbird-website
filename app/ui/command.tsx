@@ -21,7 +21,7 @@ export function Command(handle: Handle<CommandProps>) {
     let { command, foot, prompt = '$ ', label = 'Copy command' } = handle.props
     return (
       <>
-        <pre class="border border-surface0 bg-mantle px-4 py-3 text-[14px] leading-relaxed break-words whitespace-pre-wrap text-text">
+        <pre class="border border-surface0 bg-mantle px-4 py-3 text-[0.875rem] leading-relaxed break-words whitespace-pre-wrap text-text">
           {command.split('\n').map((line, i) => (
             <>
               {i > 0 && '\n'}
@@ -32,7 +32,7 @@ export function Command(handle: Handle<CommandProps>) {
         </pre>
         <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
           <CopyButton text={command} label={label} />
-          {foot && <span class="text-[14px] text-overlay">{foot}</span>}
+          {foot && <span class="text-[0.875rem] text-overlay">{foot}</span>}
         </div>
       </>
     )

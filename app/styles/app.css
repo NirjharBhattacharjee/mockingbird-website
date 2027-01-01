@@ -140,7 +140,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply font-mono text-[16px] leading-[1.65];
+    @apply font-mono text-[1rem] leading-[1.65];
   }
   ::selection {
     background: var(--surface1);
@@ -153,7 +153,7 @@
 
 /* ---------- components ---------- */
 @utility btn {
-  @apply inline-flex items-center gap-2 px-4 py-2.5 text-[15px] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
+  @apply inline-flex items-center gap-2 px-4 py-2.5 text-[0.9375rem] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
 }
 @utility btn-primary {
   @apply btn bg-[var(--sky-ink)] text-ink hover:bg-[color-mix(in_oklab,var(--sky-ink),white_18%)];
@@ -165,11 +165,11 @@
   @apply text-sky underline decoration-1 underline-offset-4 hover:decoration-2;
 }
 @utility kbd {
-  @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[13px] font-bold text-text;
+  @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[0.8125rem] font-bold text-text;
 }
 /* a small button with its key: "[t] Mocha" */
 @utility chip {
-  @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[15px] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
+  @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[0.9375rem] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
 }
 
 /* ---------- tabs: radio inputs, so they work without JavaScript ----------
@@ -188,7 +188,7 @@
   cursor: pointer;
   border: 1px solid var(--surface1);
   padding: 0.3rem 0.75rem;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--subtext1);
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
