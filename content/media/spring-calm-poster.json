@@ -1,0 +1,15 @@
+{
+  "alt": "Mist rolls through a mountain valley in low sun. A girl in a red jacket lifts a glowing staff, the clouds become trees, and she looks out over the peaks with her dog. Soft music, nobody speaks.",
+  "width": 2048,
+  "height": 858,
+  "widths": [
+    640,
+    1280
+  ],
+  "folder": "films",
+  "version": "5fc3e91d",
+  "credit": "spring",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASogAA0APt1ep00opSOiMAgBEBuJYgCdMoR4GCxpFJqtQF3MoQAA4fy9zdWYWJSM1ITCv5ziYbzT6ypKzjzFV7lwyHrOhorTcGxsaoU4ws23etSkX3a4hpq0Rf4toiyYGvT+LzmaeTYgxmK2zjFnLSRoAAA="
+  }
+}
