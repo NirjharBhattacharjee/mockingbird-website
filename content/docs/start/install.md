@@ -12,7 +12,7 @@ You paste one command, then tell mockingbird which agents may use it. It usually
 ## What you need
 
 - **An agent** on this computer, such as Claude Code, Codex, Cursor or Gemini CLI. mockingbird has no AI of its own. If you don't have one, [get Claude Code first](claude-code.md).
-- **A computer** that's a Mac, Linux, or Windows on an ordinary PC (not ARM).
+- **A computer**: a Mac with an Apple chip (M1 or newer), Linux, or Windows on an ordinary PC (not ARM).
 - **About 3 GB** of free space.
 
 On Linux, install git, curl, unzip and ffmpeg with your package manager first. [System requirements](requirements.md) has the details for each computer.
