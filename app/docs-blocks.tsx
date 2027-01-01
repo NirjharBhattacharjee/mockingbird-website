@@ -225,7 +225,8 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
       if (language === 'reply') return reply(text)
       if (language === 'call') return call(text, problem)
       if (language === 'result') return result(text)
-      return `<div class="code"><pre tabindex="0"><code data-text>${inner.trimEnd()}</code></pre>${copyButton('the code')}</div>`
+      // on a phone a long address wraps, after a / if it can
+      return `<div class="code"><pre tabindex="0"><code data-text>${inner.trimEnd().replace(/\/(?=\w)/g, '/<wbr>')}</code></pre>${copyButton('the code')}</div>`
     })
     .replace(/<blockquote>\s*<p>\[!(\w+)\]\s*([\s\S]*?)<\/blockquote>/g, (_, kind: string, inner: string) => {
       if (!NOTES[kind]) problem(`[!${kind}] isn't a kind of note: use ${Object.keys(NOTES).join(', ')}`)
