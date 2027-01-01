@@ -19,7 +19,7 @@ import type { Browser, Page } from 'playwright-core'
 
 import { movedPaths, movedTo } from '../app/docs-moved.ts'
 import { serveFiles } from './files.ts'
-import { type Flavour, openChrome, pool, startSite } from './site.ts'
+import { type Flavour, FLAVOURS, openChrome, pool, startSite } from './site.ts'
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 // the home page gets every width; the others the two that break first
@@ -182,8 +182,9 @@ try {
   doing = 'following the links'
   pages = await crawl(site.url, only.length ? only : ['/'])
   if (only.length) pages = pages.filter((path) => only.includes(path))
-  let visits = pages.flatMap((path) =>
-    WIDTHS[path === '/' ? 'home' : 'other'].map((width, i) => ({ path, width, flavour: (i % 2 ? 'mocha' : 'latte') as Flavour })),
+  // the flavours take turns: all four on the home page, and each on many others
+  let visits = pages.flatMap((path, n) =>
+    WIDTHS[path === '/' ? 'home' : 'other'].map((width, i) => ({ path, width, flavour: FLAVOURS[(n + i) % 4] })),
   )
   doing = 'visiting the pages'
   await pool(visits, 6, (v) => visit(chrome, site.url, v))
