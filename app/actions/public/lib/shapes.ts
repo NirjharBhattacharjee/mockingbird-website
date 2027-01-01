@@ -12,9 +12,10 @@ import { hands } from './shapes/hands.ts'
 import { motion } from './shapes/motion.ts'
 import { questions } from './shapes/questions.ts'
 import { shorts } from './shapes/shorts.ts'
+import { wheel } from './shapes/wheel.ts'
 
 /** The shapes with a file of their own. */
-export const SHAPES: Record<string, Shape> = { agents, ask, flavours, hands, motion, questions, shorts }
+export const SHAPES: Record<string, Shape> = { agents, ask, flavours, hands, motion, questions, shorts, wheel }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -102,9 +103,10 @@ export const MOTION: Record<string, Motion> = {
   lock: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
   // the road stays put: you're driving down it
   road: {},
-  // the film strip and the colour wheel turn like the lock
+  // the film strip turns like the lock
   film: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
-  wheel: { spin: 0.35, tilt: 0.26, holdOnTouch: true },
+  // the colour wheel only sways: you're reading it
+  wheel: { sway: 0.3, tilt: 0.16, holdOnTouch: true },
 }
 
 /**
@@ -192,25 +194,6 @@ export function buildShape(name: string, size: number, logo: HTMLImageElement | 
       return rasterize(size, [icon(ICON.terminal, 'green')])
     case 'film':
       return extrude(rasterize(size, [icon(ICON.film, 'sky', 0.98)]), Math.max(4, Math.round(size * 0.08)))
-    case 'wheel': {
-      // A colour wheel like a grade's: six hues round a ring, and the
-      // balance point in the middle.
-      let hues: Role[] = ['red', 'peach', 'yellow', 'green', 'sky', 'mauve']
-      let face = rasterize(size, [
-        ...hues.map((role, i): Layer => ({
-          role,
-          draw: (ctx, s) => {
-            let a = (i * Math.PI) / 3 - Math.PI / 2
-            ctx.beginPath()
-            ctx.arc(s / 2, s / 2, s * 0.44, a + 0.04, a + Math.PI / 3 - 0.04)
-            ctx.arc(s / 2, s / 2, s * 0.26, a + Math.PI / 3 - 0.06, a + 0.06, true)
-            ctx.fill()
-          },
-        })),
-        { role: 'lavender', draw: (ctx, s) => (ctx.beginPath(), ctx.arc(s / 2, s / 2, s * 0.08, 0, Math.PI * 2), ctx.fill()) },
-      ])
-      return extrude(face, Math.max(4, Math.round(size * 0.08)))
-    }
     case 'lock': {
       // A padlock: a riveted body with a keyhole shaped like the bird, and a
       // shackle (group 1, so it can lift) with a peach highlight down one side.
