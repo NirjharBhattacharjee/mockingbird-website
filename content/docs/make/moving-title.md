@@ -4,6 +4,7 @@ description: Ask for an animated title or opening in your own words, timed to yo
 group: make
 order: 80
 nav: A moving title
+also: title, titles, text on screen, intro, lower third, animation, text
 ---
 
 Say the words, the mood and what should move. Your agent writes the title as a small web page, and mockingbird draws it over your video frame by frame. There's no template, so it can look like anything.
@@ -22,7 +23,7 @@ Put my name and "Product designer" in the lower left for the first 5 seconds. Si
 
 ## What you get
 
-![The finished title: 12 seconds, drawn over shots from the film](shot:charge-title-poster)
+![The finished title, drawn over shots from the film](film:charge-title)
 
 ```reply
 - **The word:** each letter of CHARGE slams down full height on its own cut. It lands white-hot, throws sparks and cools to an ember outline.
@@ -39,7 +40,7 @@ The timing is written down in the title's own page. This line says when each let
 const LAND = [2, 3, 4, 5, 5.5, 6]; // each letter lands on a cut
 ```
 
-So when you ask for a change in the timing, your agent changes a number and draws it again. The draft we were shown was ready after 9 minutes and 7 seconds. It was the third, because the agent had found things to fix in the first two:
+So when you ask for a change in the timing, your agent changes a number and draws it again. The preview we were shown was ready after 9 minutes and 7 seconds. It was the third, because the agent had found things to fix in the first two:
 
 ```reply
 Two small blemishes are left: a hard edge in the glow under the head, and one frame where the type touches the readout. I'll fix both and redraw.
@@ -59,7 +60,7 @@ Same title, but in our font, ~/Fonts/Brand.ttf, and in blue.
 
 - Name a mood and a material, such as "warm, industrial, like hot metal". It helps more than "cool" or "modern".
 - Fast flashes are hard on the eyes, and can be dangerous for some people. Ask your agent to keep them soft.
-- Before a video with titles is made at full quality, mockingbird asks for your own yes.
+- You're asked to say yes to the titles before the full video is made.
 - Play it once with the sound on. Your agent checks stills, not movement.
 
 ## Next

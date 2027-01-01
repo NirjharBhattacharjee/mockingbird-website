@@ -1,5 +1,5 @@
 ---
-title: Fix a caption
+title: Fix a wrong word in the captions
 description: Correct a word that was heard wrong, and move the captions up or down, in mockingbird's editor.
 group: editor
 order: 40

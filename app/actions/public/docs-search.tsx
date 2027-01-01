@@ -56,7 +56,8 @@ export const DocsSearch = clientEntry(import.meta.url, function DocsSearch(handl
     if (failed) return 'Search didn’t load. Check your connection and open it again.'
     if (!input?.value.trim()) return 'A tool, a word, or what you want to do.'
     if (!entries) return 'Loading…'
-    return found.length ? `${found.length} ${found.length === 1 ? 'result' : 'results'}` : 'Nothing has all of those words. Try just one.'
+    if (found[0]?.partly) return 'Nothing has all of those words. These come closest.'
+    return found.length ? `${found.length} ${found.length === 1 ? 'result' : 'results'}` : 'Nothing here has that. Try another word for it.'
   }
 
   handle.queueTask(() => {

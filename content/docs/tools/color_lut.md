@@ -4,6 +4,7 @@ description: Bring in a LUT you bought or made, put it on your shots, and save y
 group: tools
 order: 43
 nav: color_lut
+also: lut, luts, cube
 ---
 
 A LUT is a small file that holds a look. Use this when you have one you like, or want to take a grade to another app.

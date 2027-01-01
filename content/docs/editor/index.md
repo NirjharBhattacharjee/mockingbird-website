@@ -1,6 +1,6 @@
 ---
-title: The editor
-description: A tour of mockingbird's editor, where you talk to your agent, watch the video, and change the cut and the colour by hand.
+title: A tour of mockingbird's editor
+description: Open mockingbird's editor, and see where you talk to your agent, watch the video, and change the cut and the colour by hand.
 group: editor
 order: 0
 nav: A tour
@@ -16,7 +16,7 @@ You don't need it to use mockingbird, because your agent can edit without it. It
 
 ## Open it
 
-Type this in a terminal:
+Type this in a [terminal](../start/install.md#1-install-it):
 
 ```sh
 mockingbird workspace
@@ -28,7 +28,7 @@ The link is new each time. If the page says mockingbird has started again with a
 
 ## On the left: your threads
 
-A **project** is a folder with your footage and the videos you make from it. A **thread** is one conversation about a video, and it works on its own copy of the edit. So you can try two different cuts, and keep the one you like.
+A **project** is a folder with your footage and the videos you make from it. A **thread** is one conversation about a video, and it works on its own copy of the edit, so you can try two different cuts and keep the one you like. A new project starts with one thread.
 
 Every project's threads are in one list. One that waits for an answer from you moves to the top, under **Needs you**.
 
@@ -42,7 +42,7 @@ Say what you want in the box at the bottom. The conversation shows what the agen
 
 | Tab | What it's for |
 |---|---|
-| Video | Watch the preview or the finished video |
+| Video | Watch the preview, which is quick and half size, or the full video |
 | Files | Your footage, pictures, music, fonts and finished videos |
 | Side chat | [Ask something else](side-chat.md) while the agent works |
 | Changes | [What was changed](versions.md), with pictures, and a way back |
