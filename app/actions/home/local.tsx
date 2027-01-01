@@ -22,7 +22,7 @@ export function Local() {
     <Section
       id="local"
       title="Your footage stays on your computer"
-      lede="mockingbird never uploads it. If your agent runs in the cloud, it does see the words and some stills, because that’s how it decides. Pull the plug and see what stops."
+      lede="The video file is never uploaded. Your agent reads what’s said in it and looks at some stills. With an agent in the cloud, like Claude Code, those go to the company behind it. Pull the plug and see what stops."
       actions={
         <label class="plug-switch">
           <input type="checkbox" role="switch" />
@@ -59,15 +59,14 @@ export function Local() {
 
       {!RELEASE.editor && (
         <div class="local-fix">
-          <h3>Two things to fix in {RELEASE.version}</h3>
+          <h3>What {RELEASE.version} does send</h3>
           <div>
             <p>
-              On a Mac or Linux, the part that finds speech and people tells Microsoft an id for your computer, what kind of computer it is, and how its
-              models ran. And if mockingbird crashes, Bun, the program it runs on, sends its makers a report. We found no footage, sound or words of
-              yours in either.
+              Two parts in it, made by other companies, report home. On a Mac or Linux, one tells Microsoft an id for your computer, what kind it is and how
+              well that part ran. The other sends a report if mockingbird crashes. We found nothing from your videos in either.
             </p>
             <p>
-              The next release turns both off, though on Windows a crash can still be reported.{' '}
+              The next release turns both off, except crash reports on Windows.{' '}
               <a href={`${links.privacy}#what-version-100-sends`} class="link">
                 Turn them off now
               </a>
