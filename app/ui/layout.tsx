@@ -52,6 +52,10 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
     let { home, current } = handle.props
     return (
       <header class="nav" data-over={home ? '' : undefined}>
+        {/* past the bar and, in the docs, the menu: 50 links and more */}
+        <a href="#main" class="skip">
+          Skip to the page
+        </a>
         <ReleaseStrip />
         <nav aria-label="Main" class="flex h-14 items-center gap-3 px-4">
           <a

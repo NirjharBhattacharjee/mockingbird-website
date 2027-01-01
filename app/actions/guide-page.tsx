@@ -28,7 +28,7 @@ export function GuidePage(handle: Handle<{ guide: Guide; sections: GuideSection[
           ]}
         />
         <Nav />
-        <main class="guide page">
+        <main id="main" tabIndex={-1} class="guide page">
           <header class="guide-head">
             <h1>{guide.title}</h1>
             <p class="guide-answer">{guide.answer}</p>

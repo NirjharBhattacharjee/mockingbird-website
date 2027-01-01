@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return () => (
     <Document title="Page not found | mockingbird" noindex>
       <Nav />
-      <main class="not-found page">
+      <main id="main" tabIndex={-1} class="not-found page">
         <div>
           <h1 class="section-title">There’s no page here</h1>
           <p class="section-lede">The address may have changed, or have a letter wrong in it.</p>

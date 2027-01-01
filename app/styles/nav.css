@@ -13,6 +13,27 @@ html.js .nav[data-over]:not([data-ground]) {
   background: transparent;
   pointer-events: none;
 }
+/* the first thing Tab comes to, and out of sight until then */
+.skip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0.5rem;
+  translate: 0 -120%;
+  padding: 0.75rem 1.25rem;
+  background: var(--sky-ink);
+  color: var(--crust);
+  font-weight: 700;
+  pointer-events: auto;
+}
+.skip:focus {
+  top: 0.5rem;
+  translate: none;
+}
+/* where it leads, which is the whole page: no frame round that */
+#main:focus {
+  outline: 0;
+}
 .nav-link {
   display: inline-flex;
   align-items: center;

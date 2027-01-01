@@ -153,6 +153,7 @@ async function useHome(chrome: Browser, site: string) {
   await page.evaluate(() => Object.assign(window, { stayed: true }))
   await page.locator('a[href="/docs"]').first().click()
   await works("the link to the docs doesn't open them in place", () => !!document.querySelector('link[rel="canonical"][href$="/docs"]') && 'stayed' in window)
+  await works("the page a link swaps in doesn't get the keyboard's focus", () => document.activeElement?.matches('main h1') ?? false)
   doing = 'closing the home page'
   await context.close()
 }
