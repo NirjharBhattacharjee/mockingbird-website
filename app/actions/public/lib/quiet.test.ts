@@ -9,7 +9,7 @@ const LINES = [
 ]
 /** The marked cells, as "x,y". */
 const marked = (scroll: number, cols = 10, rows = 20, cell = 10) => {
-  let grid = mark(new Uint8Array(cols * rows).fill(1), LINES, cols, rows, cell, scroll)
+  let grid = mark(new Uint8Array(cols * rows), LINES, cols, rows, cell, scroll)
   return [...grid].flatMap((on, i) => (on ? [`${i % cols},${Math.floor(i / cols)}`] : []))
 }
 
@@ -23,7 +23,12 @@ describe('where the words are', () => {
     assert.ok(!marked(100).includes('2,10'))
   })
 
-  it('clears what has scrolled away, and stays inside the grid', () => {
+  it('adds to what another part of the page has marked', () => {
+    let grid = mark(new Uint8Array(200).fill(1, 0, 5), LINES, 10, 20, 10, 0)
+    assert.equal(grid.filter(Boolean).length, 5 + 12)
+  })
+
+  it('leaves out what has scrolled away, and stays inside the grid', () => {
     assert.deepEqual(marked(400), [])
     // the wide line, cut off at the grid's right edge
     assert.equal(marked(800).length, 30)
