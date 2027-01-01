@@ -36,6 +36,12 @@ export interface StoryData {
 
 export const BEATS = 6
 
+/** Where the scroll ends, in beats: the last one stays a little while. */
+export const REACH = BEATS - 0.35
+
+/** Where the picture stands best, in beats: the arrow keys stop at these. */
+export const STOPS = [0.35, 1.24, 1.97, 2.6, 3.9, 4.36, 4.9, 5.5]
+
 /** What the clock says at each of these points. In between it runs evenly. */
 const CLOCK: [beat: number, seconds: number][] = [
   [0.1, 0],
