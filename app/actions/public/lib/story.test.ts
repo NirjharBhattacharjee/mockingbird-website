@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { LISTENS, LOOKS, type StoryData, chase, clockAt, heard, sentences, stepAt, stills, typeset, wall } from './story.ts'
+import { LISTENS, LOOKS, type StoryData, chase, clockAt, heard, nearest, sayings, sentences, stepAt, stills, typeset, wall } from './story.ts'
 
 const data: StoryData = JSON.parse(readFileSync(new URL('../../../../public/media/story/story.json', import.meta.url), 'utf8'))
 const all = stills(data)
@@ -87,6 +87,22 @@ describe('what it heard', () => {
     assert.equal(sentences(words, 7), 7, first)
     assert.equal(sentences(words, 9), 7, first)
     assert.equal(sentences(words, words.length), words.length)
+  })
+})
+
+describe('a closer look', () => {
+  it('knows what is said at a moment, a sentence at a time', () => {
+    let all = sayings(data)
+    assert.equal(all[0].text, 'This blade has a dark past.')
+    assert.equal(all.map((one) => one.text).join(' '), data.said.map(([, word]) => word).join(' '))
+    all.forEach(({ from, to, text }, i) => assert.ok(from < to && from >= (all[i - 1]?.from ?? 0), text))
+  })
+
+  it('finds the still taken nearest to it', () => {
+    for (let at of [0, 141, 300.4, 887]) {
+      let gap = Math.abs(all[nearest(all, at)].at - at)
+      assert.ok(all.every((one) => Math.abs(one.at - at) >= gap), `${at}`)
+    }
   })
 })
 

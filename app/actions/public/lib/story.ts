@@ -5,6 +5,8 @@
 // How far you've scrolled is counted in beats: 1.5 is halfway through the
 // second. The clock is the edit's own, in seconds since the request was sent.
 
+import { clock } from './clock.ts'
+
 export interface Clip {
   /** where it lands in the trailer, and for how long, s */
   at: number
@@ -142,6 +144,21 @@ export interface Word {
   lands: number
 }
 
+/** What's said in the film, sentence by sentence: from when to when, s. A word's time is where it starts. */
+export function sayings({ said }: StoryData) {
+  let all: { from: number; to: number; text: string }[] = []
+  said.forEach(([at, word], i) => {
+    if (!i || /[.?!]$/.test(said[i - 1][1])) all.push({ from: at, to: at + 0.5, text: word })
+    else Object.assign(all[all.length - 1], { to: at + 0.5, text: `${all[all.length - 1].text} ${word}` })
+  })
+  return all
+}
+
+/** The still that was taken nearest to a moment of the film. */
+export function nearest(all: Still[], at: number) {
+  return all.reduce((best, still, i) => (Math.abs(still.at - at) < Math.abs(all[best].at - at) ? i : best), 0)
+}
+
 /**
  * What it heard, a time and a sentence after another. They come out of the film
  * as it gets to them, and no faster than you can see them go.
@@ -149,8 +166,7 @@ export interface Word {
 export function heard({ film, said }: StoryData): Word[] {
   let words = said.flatMap(([at, text], i) => {
     let starts = !i || /[.?!]$/.test(said[i - 1][1])
-    let time = `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, '0')}`
-    return starts ? [{ text: time, at, time: true }, { text, at, time: false }] : [{ text, at, time: false }]
+    return starts ? [{ text: clock(at), at, time: true }, { text, at, time: false }] : [{ text, at, time: false }]
   })
   let next = 0
   return words.map((word) => {
