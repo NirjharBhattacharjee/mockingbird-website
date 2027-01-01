@@ -23,6 +23,8 @@ export interface StoryData {
   batches: { at: number; from: number; every: number; count: number }[]
   /** when each word it heard is said, s */
   words: number[]
+  /** the ones spoken in the film, without the song at its end */
+  said: [at: number, word: string][]
   clips: Clip[]
   /** how loud the trailer's sounds are, ten times a second, 0 to 99 */
   voice: number[]
@@ -40,7 +42,7 @@ export const BEATS = 6
 export const REACH = BEATS - 0.35
 
 /** Where the picture stands best, in beats: the arrow keys stop at these. */
-export const STOPS = [0.35, 1.24, 1.97, 2.6, 3.9, 4.36, 4.9, 5.5]
+export const STOPS = [0.35, 1.41, 1.99, 2.6, 3.9, 4.36, 4.9, 5.5]
 
 /** What the clock says at each of these points. In between it runs evenly. */
 const CLOCK: [beat: number, seconds: number][] = [
@@ -48,17 +50,17 @@ const CLOCK: [beat: number, seconds: number][] = [
   [0.9, 11],
   [1, 12.4],
   // it has the words, and looks at the film twice from end to end
-  [1.28, 13.5],
-  [1.38, 14.7],
-  [1.48, 15.2],
+  [1.46, 13.5],
+  [1.54, 14.7],
+  [1.6, 15.2],
   // then thinks, finds the cuts, and looks closer six times
-  [1.54, 84.5],
-  [1.56, 88],
-  [1.61, 89.2],
-  [1.66, 90.8],
-  [1.71, 91.9],
-  [1.76, 93.1],
-  [1.81, 94],
+  [1.64, 84.5],
+  [1.66, 88],
+  [1.695, 89.2],
+  [1.73, 90.8],
+  [1.765, 91.9],
+  [1.8, 93.1],
+  [1.835, 94],
   [2, 95],
   [2.05, 171.1],
   [2.4, 295.4],
@@ -77,9 +79,14 @@ const CLOCK: [beat: number, seconds: number][] = [
 ]
 
 /** When each batch of stills comes in, and how long the whole batch and one still take, in beats. */
-export const LOOKS = [1.28, 1.38, 1.56, 1.61, 1.66, 1.71, 1.76, 1.81]
+export const LOOKS = [1.46, 1.54, 1.66, 1.695, 1.73, 1.765, 1.8, 1.835]
 const SPREAD = 0.05
 const FLIGHT = 0.11
+
+/** When it listens from one end of the film to the other, and how long a word takes to come down, in beats. */
+export const LISTENS = [1, 1.3]
+const POUR = 0.0022
+const FALL = 0.09
 
 /** A still of the wall: 128 by 56. */
 const ASPECT = 128 / 56
@@ -122,6 +129,64 @@ export function stills({ batches }: StoryData): Still[] {
       return { at: from + i * every, leaves, lands: leaves + FLIGHT }
     }),
   )
+}
+
+export interface Word {
+  text: string
+  /** when it's said, s */
+  at: number
+  /** the time a sentence starts, written before it */
+  time: boolean
+  /** when it sets off from the film, and lands in its line, in beats */
+  leaves: number
+  lands: number
+}
+
+/**
+ * What it heard, a time and a sentence after another. They come out of the film
+ * as it gets to them, and no faster than you can see them go.
+ */
+export function heard({ film, said }: StoryData): Word[] {
+  let words = said.flatMap(([at, text], i) => {
+    let starts = !i || /[.?!]$/.test(said[i - 1][1])
+    let time = `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, '0')}`
+    return starts ? [{ text: time, at, time: true }, { text, at, time: false }] : [{ text, at, time: false }]
+  })
+  let next = 0
+  return words.map((word) => {
+    let leaves = Math.max(next, lerp(LISTENS[0], LISTENS[1], word.at / film))
+    next = leaves + POUR
+    return { ...word, leaves, lands: leaves + FALL }
+  })
+}
+
+/**
+ * The biggest type that lets words into a box as one text: how many letters fit
+ * in a line, and which line and letter each word starts at. `wide` and `tall`
+ * are a letter's size for type 1px high.
+ */
+export function typeset(words: string[], width: number, height: number, wide: number, tall: number, smallest = 13, largest = 44) {
+  for (let size = largest; ; size--) {
+    let cols = Math.floor(width / (wide * size))
+    let row = 0
+    let col = 0
+    let places = words.map((word) => {
+      if (col && col + word.length > cols) {
+        row++
+        col = 0
+      }
+      let place = { row, col }
+      col += word.length + 1
+      return place
+    })
+    if ((row + 1) * tall * size <= height || size <= smallest) return { size, rows: row + 1, places }
+  }
+}
+
+/** How many of the first `n` words are whole sentences: where there's no room for them all, it stops at the end of one. */
+export function sentences(words: Word[], n: number) {
+  while (n > 0 && n < words.length && !words[n].time) n--
+  return n
 }
 
 /** The biggest stills that let all `n` into a box, side by side. */

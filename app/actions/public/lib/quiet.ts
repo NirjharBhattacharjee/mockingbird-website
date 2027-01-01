@@ -6,7 +6,7 @@
 //
 // What scrolls with the page is measured from its top. Something that stands
 // still while the page goes by has data-sticks, and its words are measured from
-// its own corner.
+// its own corner. Words that are drawn in a picture have data-quiet over them.
 
 /** Sent to something with data-sticks when it shows other words. */
 export const WORDS_EVENT = 'mb:words'
@@ -27,21 +27,25 @@ interface Line {
 /** Lines of text inside `root`, top to bottom, from `from` px down the screen. */
 function measure(root: HTMLElement, from: number): Line[] {
   let lines: Line[] = []
+  let add = (r: DOMRect) => {
+    if (r.width < 2 || r.height < 2) return
+    lines.push({ top: r.top - from - AROUND, bottom: r.bottom - from + AROUND, left: r.left - AROUND, right: r.right + AROUND })
+  }
+  let mine = (el: HTMLElement) => {
+    let holder = el.closest<HTMLElement>('[data-sticks]')
+    if (holder && holder !== root) return false
+    // one of several that take turns in the same place
+    return !holder || el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  }
   let range = document.createRange()
   let texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   for (let node = texts.nextNode(); node; node = texts.nextNode()) {
     let el = node.parentElement
-    if (!el || !node.nodeValue?.trim() || el.closest(UNSEEN)) continue
-    let holder = el.closest<HTMLElement>('[data-sticks]')
-    if (holder && holder !== root) continue
-    // one of several that take turns in the same place
-    if (holder && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    if (!el || !node.nodeValue?.trim() || el.closest(UNSEEN) || !mine(el)) continue
     range.selectNode(node)
-    for (let r of range.getClientRects()) {
-      if (r.width < 2 || r.height < 2) continue
-      lines.push({ top: r.top - from - AROUND, bottom: r.bottom - from + AROUND, left: r.left - AROUND, right: r.right + AROUND })
-    }
+    for (let r of range.getClientRects()) add(r)
   }
+  for (let el of root.querySelectorAll<HTMLElement>('[data-quiet]')) if (mine(el)) add(el.getBoundingClientRect())
   return lines.sort((a, b) => a.top - b.top)
 }
 

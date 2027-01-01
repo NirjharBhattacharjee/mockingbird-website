@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { LOOKS, type StoryData, chase, clockAt, stepAt, stills, wall } from './story.ts'
+import { LISTENS, LOOKS, type StoryData, chase, clockAt, heard, sentences, stepAt, stills, typeset, wall } from './story.ts'
 
 const data: StoryData = JSON.parse(readFileSync(new URL('../../../../public/media/story/story.json', import.meta.url), 'utf8'))
 const all = stills(data)
@@ -60,6 +60,56 @@ describe('the edit it tells', () => {
 
   it('has ten levels for each second of sound', () => {
     for (let wave of [data.voice, data.score, data.hit, data.dragon]) assert.equal(wave.length, data.length * 10)
+  })
+})
+
+describe('what it heard', () => {
+  let words = heard(data)
+
+  it('is every word spoken in the film, each sentence after its time', () => {
+    assert.ok(data.said.every(([at]) => data.words.includes(at)))
+    assert.equal(words.filter((word) => !word.time).length, data.said.length)
+    assert.equal(words.slice(0, 7).map((word) => word.text).join(' '), '1:46 This blade has a dark past.')
+    words.forEach((word, i) => assert.equal(word.time, !i || /[.?!]$/.test(words[i - 1].text), word.text))
+  })
+
+  it('comes down in order once the film has been listened to there, and before the first still', () => {
+    words.forEach(({ text, at, leaves, lands }, i) => {
+      assert.ok(leaves >= (words[i - 1]?.leaves ?? 0), text)
+      assert.ok(leaves >= LISTENS[0] + ((LISTENS[1] - LISTENS[0]) * at) / data.film - 1e-9, text)
+      assert.ok(lands < LOOKS[0], text)
+    })
+  })
+
+  it('stops at the end of a sentence where there is no room for more', () => {
+    let first = 'the first, with its time, is seven words long'
+    assert.equal(sentences(words, 6), 0, first)
+    assert.equal(sentences(words, 7), 7, first)
+    assert.equal(sentences(words, 9), 7, first)
+    assert.equal(sentences(words, words.length), words.length)
+  })
+})
+
+describe('its type', () => {
+  // a letter of the site's font is 0.6 of its size wide
+  let fit = (words: string[], width: number, height: number) => typeset(words, width, height, 0.6, 1.5)
+  let words = heard(data).map((word) => word.text)
+
+  it('fills the box, as big as it goes, without a word over its edge or another', () => {
+    for (let [width, height] of [[1320, 500], [1160, 260], [358, 380]]) {
+      let { size, rows, places } = fit(words, width, height)
+      assert.ok(rows * size * 1.5 <= height, `${rows} lines of ${size}px in ${height}`)
+      places.forEach(({ row, col }, i) => {
+        assert.ok((col + words[i].length) * 0.6 * size <= width, words[i])
+        let next = places[i + 1]
+        if (next?.row === row) assert.equal(next.col, col + words[i].length + 1)
+      })
+    }
+  })
+
+  it('stops at the biggest and the smallest it may be', () => {
+    assert.equal(fit(['one', 'two'], 1000, 1000).size, 44)
+    assert.equal(fit(words, 100, 100).size, 13)
   })
 })
 

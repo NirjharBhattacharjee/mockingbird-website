@@ -5,7 +5,7 @@ import { onTheme } from './lib/events.ts'
 import { WORDS_EVENT } from './lib/quiet.ts'
 import { createStoryCanvas } from './lib/story-canvas.ts'
 import { createStoryClock } from './lib/story-clock.ts'
-import { BEATS, REACH, type StoryData, chase, clamp01, clockAt, stepAt } from './lib/story.ts'
+import { BEATS, LISTENS, LOOKS, REACH, type StoryData, chase, clamp01, clockAt, stepAt } from './lib/story.ts'
 
 export interface StoryFiles {
   /** The edit, as numbers. */
@@ -40,6 +40,7 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
   let log = [...story.querySelectorAll<HTMLElement>('.story-step')]
   let canvas = story.querySelector<HTMLCanvasElement>('.story-picture')!
   let answer = story.querySelector<HTMLElement>('.story-answer')!
+  let heard = story.querySelector<HTMLElement>('.story-heard')!
   let time = createStoryClock(story.querySelector<HTMLCanvasElement>('.story-clock')!)
 
   let data: StoryData | null = null
@@ -72,6 +73,8 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     stale = true
     if (!show) return
     show.resize({ width: box.width, height: box.height, words, narrow: matchMedia(NARROW).matches })
+    let said = show.speech()
+    Object.assign(heard.style, { top: `${said.y}px`, width: `${said.w}px`, height: `${said.h}px` })
     let cut = show.timeline()
     for (let [name, px] of Object.entries({ words: words[BEATS - 1], left: cut.left, bottom: cut.bottom, cut: cut.height })) {
       answer.style.setProperty(`--${name}`, `${Math.round(px)}px`)
@@ -98,6 +101,13 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     reworded()
   }
 
+  /** What it heard is part of the picture: this says when, and where. */
+  function hear(here: boolean) {
+    if (heard.hidden !== here) return
+    heard.hidden = !here
+    reworded()
+  }
+
   function tick(now: number) {
     frame = 0
     if (signal.aborted || !show || !near) return
@@ -117,6 +127,7 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
       p = next
       stale = false
       write(seconds)
+      hear(p > LISTENS[0] && p < LOOKS[0] + 0.1)
       show.draw(p)
       end(p > 5.04)
     }
