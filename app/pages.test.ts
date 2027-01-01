@@ -19,6 +19,19 @@ describe('crawling', () => {
     }
   })
 
+  it('gives each page a title and a description of its own, short enough to show whole', async () => {
+    let seen = new Set<string>()
+    for (let path of sitePages()) {
+      let html = (await (await ask(path)).text()).replaceAll('&amp;', '&')
+      let title = html.match(/<title>([^<]+)</)?.[1] ?? ''
+      let description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ''
+      assert.ok(title.length > 10 && title.length < 60, `${path}: "${title}" has ${title.length} characters`)
+      assert.ok(description.length > 20 && description.length < 155, `${path}: "${description}" has ${description.length} characters`)
+      for (let words of [title, description]) assert.ok(!seen.has(words), `${path} repeats "${words}"`)
+      seen.add(title).add(description)
+    }
+  })
+
   it('points robots.txt at the sitemap', async () => {
     let body = await (await ask('/robots.txt')).text()
     assert.ok(body.includes(`Sitemap: ${SITE_URL}/sitemap.xml`))
@@ -38,7 +51,7 @@ describe('crawling', () => {
   it('sends every other address of a page to its one address, for good', async () => {
     let moves = {
       '/docs/': 'http://localhost/docs',
-      '/docs/start/?a=1': 'http://localhost/docs/start?a=1',
+      '/docs/tools/?a=1': 'http://localhost/docs/tools?a=1',
       'http://localhost//elsewhere.com/': 'http://localhost/elsewhere.com',
       'https://www.mockingbirdvoice.org/docs/': `${SITE_URL}/docs`,
       'https://www.mockingbirdvoice.org/': `${SITE_URL}/`,

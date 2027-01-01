@@ -184,7 +184,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let motes: Mote[] = Array.from({ length: 240 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }))
   let diveFrames = new Map<string, BirdCell<Role>[]>()
   let lastP = 0
-  // when an engine tab was picked, and where each stage is on screen
+  // when a tab of the ring was picked, and where each stage is on screen
   let pickedAt = -1e9
   let stageAt: { x: number; y: number; r: number }[] = []
   // the lock's shackle: how far it's open (a share of the lock's height)
@@ -197,8 +197,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let particles: Particle[] = []
   let active = ''
   let morphAt = 0
-  // the engine stage its tabs point at (the first starts checked)
-  let highlight = 1
+  // the stage of the ring its tabs point at, if the section has them (the
+  // first starts checked)
+  let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
   let pointer: { x: number; y: number } | null = null
 
   let heat = new Float32Array(0)
@@ -240,14 +241,12 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let shape = scene.dataset.shape
       if (!stage || !shape) continue
       let r = stage.getBoundingClientRect()
-      // dense: cells about 0.6 of the grid, so a shape has thousands of
-      // pixels; the road and heart are finer still
-      let fine = shape === 'road' || shape === 'heart' ? 0.45 : 0.6
-      let cell = Math.max(3, Math.round((C * fine) / density))
-      // fits the screen above the panel that peeks in at the bottom; the
-      // road is a landscape that runs on under it
-      let fit = shape === 'road' ? 1.05 : 0.66
-      let size = Math.max(8, Math.floor(Math.min(r.width * 0.88, r.height * fit) / cell))
+      // dense: cells about 0.45 of the grid, so a shape has thousands of pixels
+      let cell = Math.max(3, Math.round((C * 0.45) / density))
+      // it fills the box beside its heading; the road is a landscape that runs
+      // on past the bottom of the screen
+      let room = shape === 'road' ? Math.min(r.width * 0.88, r.height * 1.05) : Math.min(r.width, r.height) * 0.96
+      let size = Math.max(8, Math.floor(room / cell))
       let cells = buildShape(shape, size, logo)
       // shuffle, so a morph sends pixels criss-crossing like a flock
       cells.sort((a, b) => hash(a.x, a.y, 11) - hash(b.x, b.y, 11))
@@ -493,25 +492,25 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     )
   }
 
-  // Touching an engine stage picks its tab. That's an interaction, not an
+  // Touching a stage of the ring picks its tab. That's an interaction, not an
   // animation, so it works with reduced motion too.
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (active !== 'engine') return
+      if (active !== 'tools') return
       if (e.target instanceof Element && e.target.closest('a, button, input, label, .panel')) return
       let hit = stageAt.findIndex((st) => Math.hypot(e.clientX - st.x, e.clientY - st.y) < st.r)
-      if (hit >= 0) document.querySelectorAll<HTMLInputElement>('#engine input[name="engine"]')[hit]?.click()
+      if (hit >= 0) document.querySelectorAll<HTMLInputElement>('#tools input[name="tools"]')[hit]?.click()
     },
     { signal },
   )
 
-  // The engine's tabs light up their stage of the ring.
+  // The tools' tabs light up their stage of the ring.
   document.addEventListener(
     'change',
     (e) => {
       let input = e.target as HTMLInputElement
-      if (input.name !== 'engine') return
+      if (input.name !== 'tools') return
       highlight = Number(input.value) + 1
       pickedAt = performance.now()
       requestDraw()
@@ -740,7 +739,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     // front (angle π/2, nearest you) the short way round and holds it 4s.
     // With reduced motion the picked stage just sits in front.
     let orbit = f.motion?.orbit
-    let front = Math.PI / 2 - ((highlight - 1) * Math.PI) / 2
+    let front = Math.PI / 2 - ((Math.max(highlight, 1) - 1) * Math.PI) / 2
     if (orbit && reduced) f.orbit = front
     else if (orbit) {
       if (now - pickedAt < 4000) f.orbit += wrap(front - f.orbit) * 0.08
@@ -819,7 +818,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let dim = cover
       if (c) {
         goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[c.role]
-        if (highlight && c.group && f.anchor.closest('#engine') && c.group !== highlight) dim = DIM_STEPS
+        if (highlight && c.group && orbit && c.group !== highlight) dim = DIM_STEPS
         if (!reduced && k === 1 && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) goal = palette.crest
         // a pulse runs round the orbit, see → cut → draw → grade, and each
         // stage flares as it passes

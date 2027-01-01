@@ -10,6 +10,14 @@ export const pageUrl = (path: string) => new URL(path, SITE_URL).href
 
 export const sitePages = (): string[] => ['/', ...docPages().map((page) => page.href)]
 
+/** The pages above a page, and the page itself, for its breadcrumbs. */
+export function trail(path: string): { name: string; path: string }[] {
+  let doc = docPages().find((page) => page.href === path)
+  if (!doc) return []
+  let docs = { name: 'Docs', path: '/docs' }
+  return [{ name: 'mockingbird', path: '/' }, docs, ...(path === docs.path ? [] : [{ name: doc.title, path }])]
+}
+
 /** Which of the share pictures a page has: a docs page has its group's. */
 export const shareOf = (path: string): ShareName => docPages().find((page) => page.href === path)?.group ?? 'home'
 

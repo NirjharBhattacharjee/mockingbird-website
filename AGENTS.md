@@ -22,18 +22,18 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 
 - `app/routes.ts`, `app/router.ts`, `app/actions/controller.tsx`: route contract, router, actions
 - `app/actions/document.tsx`: the `<html>` shell (fonts, `/styles.css`, `/theme-init.js`, import map)
-- `app/actions/home-page.tsx`: the home page: the hero, then one full-height `Scene` per section, rendered on the server
+- `app/actions/home/`: the home page, one file per section. `sections.ts` is their order, names, colours and pixel shapes, `page.tsx` puts them together, and `app/ui/section.tsx` is the layout they share
 - `app/actions/docs-page.tsx`, `app/docs.ts`, `app/docs-markdown.ts`: the `/docs` pages, rendered with `Bun.markdown`
 - `content/docs/`: one Markdown file per page. `start/install.md` is served at `/docs/start/install`, and a folder's `index.md` at the folder. The front matter (`title`, `description`, `group`, `order`, optional `nav`, explained at the top of `app/docs.ts`) puts the page in the sidebar; there's no list to add it to. Don't write the title again as a heading. Link to another page by its file (`../tools/edit.md`), so the link works on GitHub too. `bun run test` says what's wrong with a page
 - `content/tools/tools.json`, `app/tools.ts`: the tools the app gives an agent, exactly as the app lists them, and our group and summary for each. `bun run tools:sync` refreshes the list from an installed mockingbird
-- `app/ui/`: server-only layout pieces (nav, scene, tabs, footer) and `links.ts`
+- `app/ui/`: server-only pieces (nav, section, picture, command, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)
   - `lib/shapes.ts`: each scene's shape, drawn from Nerd Font icons or canvas paths
   - `lib/pixel-font.ts`: the "mockingbird" pixel font
   - `lib/flight.ts`: the last scene's fly-the-bird mode: input, motion, the back-view sprites and notes
   - `lib/events.ts`: window events the hydrated pieces use to talk to each other
-- `app/styles/app.css`: Tailwind entry, fonts, Catppuccin flavors as CSS variables, tabs, docs prose, motion
+- `app/styles/app.css`: Tailwind entry, fonts, Catppuccin flavors as CSS variables, tabs, docs prose, motion. `section.css` is the home page's layout
 - `public/`: static files served as-is. `public/styles.css` is generated, don't edit it
 
 The tests run under Bun (`bun --bun remix test`) because the docs need `Bun.markdown`.

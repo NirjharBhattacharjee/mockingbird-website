@@ -6,7 +6,7 @@ import { loadDoc } from '../docs.ts'
 import { robots, sitemap } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { DocsPage } from './docs-page.tsx'
-import { HomePage } from './home-page.tsx'
+import { HomePage } from './home/page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
 
 export default createController(routes, {
