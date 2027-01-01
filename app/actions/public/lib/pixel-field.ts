@@ -1,8 +1,8 @@
 // The pixel field: one fixed canvas behind the whole home page, on a grid of
 // square cells.
 //
-// - Background dots twinkle. The bottom edge is a level meter that idles in
-//   the hero.
+// - Background dots twinkle, and keep clear of the page's words (quiet.ts). The
+//   bottom edge is a level meter that idles in the hero.
 // - The pointer lights nearby cells, a click sends out a square ripple.
 // - In the hero, a pool of pixels spells the "mockingbird" wordmark. It
 //   cycles color while idle, glitches when you hover it, and pixels shy away
@@ -26,6 +26,7 @@ import { FLAP, LIFT, type BirdCell, divePose, flapFrame, turnBird } from './bird
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
 import { createLanding } from './landing.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
+import { createQuiet } from './quiet.ts'
 import { AMBIENT, type Ambient, type Cell, MOTION, type Motion, RING, SWAY, buildShape, loadShapeFonts, outline, sampleLogo } from './shapes.ts'
 
 const WORD = 'mockingbird'
@@ -210,6 +211,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // first starts checked)
   let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
   let pointer: { x: number; y: number } | null = null
+
+  // the cells with words over them
+  let main = document.querySelector('main')
+  let wordsAt = main && createQuiet(main, signal)
+  let words: Uint8Array | null = null
 
   let heat = new Float32Array(0)
   // the wave field: two height buffers, stepped with a damped wave equation
@@ -666,6 +672,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     else Object.assign(m, { x: -r() * W * 0.5, y: H * (0.15 + r() * 0.5), vx: 0.8 + r() * 0.5, vy: r() * Math.PI * 2 })
   }
 
+  /** Whether there are words over this point of the screen. */
+  const underWords = (x: number, y: number) =>
+    words !== null && x >= 0 && y >= 0 && x < W && y < H && words[Math.floor(y / C) * cols + Math.floor(x / C)] === 1
+
   function drawWorld(now: number) {
     let f = formations.get(active)
     let goal = f?.hue ? mix(palette.bg, f.hue, palette.light ? 0.1 : 0.07) : palette.bg
@@ -683,7 +693,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       if (m.kind !== kind) respawn(m, kind, cx, cy)
       if (kind === 'orbit') {
         m.x += m.vx
-        paint(color, cx + Math.cos(m.x) * m.y, cy + Math.sin(m.x) * m.y * 0.45, size)
+        let ox = cx + Math.cos(m.x) * m.y
+        let oy = cy + Math.sin(m.x) * m.y * 0.45
+        if (!underWords(ox, oy)) paint(color, ox, oy, size)
         continue
       }
       if (kind === 'motes') {
@@ -695,7 +707,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       m.x += m.vx
       m.y += kind === 'flock' ? Math.sin(now / 700 + m.vy) * 0.4 : m.vy
       if (m.x < -60 || m.x > W + 60 || m.y < -H || m.y > H + H * 0.5) respawn(m, kind, cx, cy)
-      paint(color, m.x, m.y, size, kind === 'fall' ? size * 3 : size)
+      if (!underWords(m.x, m.y)) paint(color, m.x, m.y, size, kind === 'fall' ? size * 3 : size)
     }
   }
 
@@ -725,7 +737,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           if (on && !reduced && hash(x, y, 3) < 0.25) on = Math.sin(t * (0.4 + hash(x, y, 4)) + r * 40) > -0.3
           tone = hash(x, y, 2) > 0.92 ? 1 : 0
         }
-        if (!on) continue
+        if (!on || words?.[y * cols + x]) continue
         let color = tone === 1 ? mid : dim
         if (streak && depth > mh + 1) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
         else square(x, y, color)
@@ -1184,6 +1196,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       startGlitch(now)
       nextAutoGlitch = now + 3500 + Math.random() * 4000
     }
+    words = wordsAt ? wordsAt(cols, rows, C) : null
     drawWorld(now)
     drawBackground(now, p, birdP)
     drawParticles(now, dt)
