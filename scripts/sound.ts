@@ -3,13 +3,15 @@
 //   bun scripts/sound.ts music-evening evening.wav
 //   bun scripts/sound.ts fire-before --credit sintel --mono --kbps 64 fire.mp4
 //
-// Writes public/media/sounds/<name>.m4a and content/sounds/<name>.json. Needs ffmpeg.
+// Writes public/media/sounds/<name>.m4a, its .levels for the level meter, and content/sounds/<name>.json. Needs ffmpeg.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+
+import { writeSoundLevels } from './levels.ts'
 
 const { values, positionals } = parseArgs({
   args: process.argv.slice(2),
@@ -32,4 +34,5 @@ execFileSync('ffmpeg', [...quiet, '-y', '-i', input, '-vn', '-map_metadata', '-1
 const seconds = Number(execFileSync('ffprobe', [...quiet, '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }))
 const about = { seconds: Math.round(seconds * 10) / 10, credit: values.credit, version: createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8) }
 writeFileSync(join(folders.about, `${name}.json`), `${JSON.stringify(about, null, 2)}\n`)
+writeSoundLevels(name)
 console.log(`${name}: ${about.seconds} s, ${Math.round(statSync(file).size / 1000)} kB`)

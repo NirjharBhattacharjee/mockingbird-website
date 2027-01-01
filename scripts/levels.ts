@@ -1,17 +1,17 @@
 // Works out how loud a film's low, middle and high notes are all the way
 // through, for the level meter behind the page to play along with.
 //
-//   bun scripts/levels.ts                  every film with sound
+//   bun scripts/levels.ts                  every film with sound, and every sound
 //   bun scripts/levels.ts sintel-trailer   just that one
 //
 // Writes public/media/films/<name>.levels, which app/actions/public/lib/levels.ts
-// reads, and the film's new version. scripts/film.ts does the same for a film it
-// makes. Needs ffmpeg.
+// reads, and the film's new version. A sound's go beside it in the same way.
+// scripts/film.ts and scripts/sound.ts do the same for what they make. Needs ffmpeg.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 
 /** How many bands, from LOW to HIGH Hz, each as wide to the ear as the next. */
 const BANDS = 16
@@ -27,6 +27,7 @@ const RANGE = 48
 
 const root = new URL('..', import.meta.url).pathname
 const films = join(root, 'public/media/films')
+const sounds = join(root, 'public/media/sounds')
 
 /** A Fourier transform in place, for a power of two samples. */
 function fft(re: Float64Array, im: Float64Array) {
@@ -95,11 +96,16 @@ export function levelsOf(sound: Float32Array): Uint8Array {
 }
 
 /** Writes a film's levels, from its own sound. */
-export function writeLevels(name: string) {
-  let raw = execFileSync('ffmpeg', ['-v', 'error', '-i', join(films, `${name}.h264.mp4`), '-vn', '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 2 ** 30 })
+export const writeLevels = (name: string) => write(join(films, `${name}.h264.mp4`), join(films, `${name}.levels`))
+
+/** Writes the levels of a sound. */
+export const writeSoundLevels = (name: string) => write(join(sounds, `${name}.m4a`), join(sounds, `${name}.levels`))
+
+function write(from: string, to: string) {
+  let raw = execFileSync('ffmpeg', ['-v', 'error', '-i', from, '-vn', '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 2 ** 30 })
   let levels = levelsOf(new Float32Array(new Uint8Array(raw).buffer))
-  writeFileSync(join(films, `${name}.levels`), levels)
-  console.log(`${name}.levels: ${(levels.length / 1000).toFixed(1)} kB`)
+  writeFileSync(to, levels)
+  console.log(`${basename(to)}: ${(levels.length / 1000).toFixed(1)} kB`)
 }
 
 /** Changes when any of a film's files does. */
@@ -115,8 +121,9 @@ export function versionOf(name: string): string {
 if (import.meta.main) {
   let about = (name: string) => join(root, 'content/films', `${name}.json`)
   let names = process.argv.slice(2)
-  if (!names.length) names = readdirSync(join(root, 'content/films')).map((file) => file.replace('.json', ''))
-  for (let name of names) {
+  let its = (folder: string) => readdirSync(join(root, folder)).map((file) => file.replace('.json', '')).filter((name) => !names.length || names.includes(name))
+  for (let name of its('content/sounds')) writeSoundLevels(name)
+  for (let name of its('content/films')) {
     let film = JSON.parse(readFileSync(about(name), 'utf8'))
     if (film.loop) continue
     writeLevels(name)

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
@@ -8,6 +10,18 @@ import { crossed, readLevels } from './levels.ts'
 /** Two bands, ten steps a second: a low note, then both, then nothing. */
 const small = readLevels(new Uint8Array([2, 10, 255, 0, 255, 255, 0, 0, 0, 0]))
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.001, `${a} is not ${b}`)
+
+describe('a sound in the docs', () => {
+  it('has its levels beside it', () => {
+    let folder = new URL('../../../../public/media/sounds/', import.meta.url)
+    let files = readdirSync(folder)
+    for (let sound of files.filter((file) => file.endsWith('.m4a'))) {
+      let levels = sound.replace('.m4a', '.levels')
+      assert.ok(files.includes(levels), `run: bun scripts/levels.ts ${sound.replace('.m4a', '')}`)
+      readLevels(new Uint8Array(readFileSync(new URL(levels, folder))))
+    }
+  })
+})
 
 describe("a film's levels", () => {
   it('is smooth between two steps and two bands', () => {
