@@ -8,6 +8,7 @@
     "css": "tailwindcss -i app/styles/app.css -o public/styles.css --minify",
     "export": "bun run css && NODE_ENV=production bun scripts/export.ts",
     "files": "bun scripts/files.ts",
+    "ready": "bun run css && NODE_ENV=production bun scripts/ready.ts",
     "css:watch": "tailwindcss -i app/styles/app.css -o public/styles.css --watch",
     "test": "NODE_ENV=test bun --bun remix test",
     "typecheck": "tsc --noEmit",

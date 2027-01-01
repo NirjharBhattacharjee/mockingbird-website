@@ -56,6 +56,7 @@ the server on change, so reload the browser after an edit.
 | `bun run typecheck` | Type-check |
 | `bun run export` | The whole site as plain files, in `dist/` |
 | `bun run files` | Serves `dist/` the way GitHub Pages would |
+| `bun run ready` | Every page, script and style, compressed, in `ready/`, for the server to send as they are. The `Dockerfile` runs it |
 | `bun run check` | Every page in a real Chrome. `--dist` checks the exported files, `--url` a running site |
 | `bun run look` | Pictures of the pages in Chrome, for looking at a change |
 | `bun run share` | Draws the pictures shown when a page is shared |
