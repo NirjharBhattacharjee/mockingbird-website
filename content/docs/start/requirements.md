@@ -15,7 +15,7 @@ mockingbird runs on your own computer, so the computer matters a little. You don
 |---|---|
 | Mac with an Apple chip (M1 or newer) | Yes |
 | Mac with an Intel chip | No. Version 1.0.0 [stops when it starts](../help/troubleshooting.md#cannot-find-module--onnxruntime_bindingnode). |
-| Linux on a PC (x64) | Yes, from about Ubuntu 22.04 or Debian 12 on. Not Alpine. |
+| Linux on a PC (x64) | Yes, from Ubuntu 24.04 or Debian 13 on. Older ones come with [an ffmpeg that's too old](#other-programs). Not Alpine. |
 | Linux on ARM | Yes, with [one thing missing](#linux-on-arm) |
 | Windows on a PC (x64) | Yes |
 | Windows on ARM | Not yet |
@@ -56,7 +56,7 @@ mockingbird costs nothing, and has no paid version. Your agent is made by anothe
 sudo apt install git curl unzip ffmpeg
 ```
 
-ffmpeg does the cutting. Version 8.0 or newer is best: an older one runs, but some videos can come out wrong. The one from your package manager may be older, and `ffmpeg -version` says which you have.
+ffmpeg does the cutting. You need version 6 or newer, because an older one can't measure sound the way mockingbird does, and every video with sound fails. Ubuntu 22.04 and Debian 12 have an older one. Version 8 is best: with 6 and 7, some videos can come out wrong. `ffmpeg -version` says which you have.
 
 ## Linux on ARM
 
