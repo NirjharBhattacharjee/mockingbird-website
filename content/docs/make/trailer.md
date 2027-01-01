@@ -18,7 +18,7 @@ Those four things, the opening, the middle, the end and the length, do most of t
 
 ## What you get
 
-![The finished trailer: 40 seconds from a 15-minute film](shot:sintel-trailer-poster)
+![The finished trailer, cut from a 15-minute film](film:sintel-trailer)
 
 It's made of 21 clips. This is how the agent described it:
 
@@ -28,8 +28,6 @@ It's made of 21 clips. This is how the agent described it:
 - **15–28 s, the chase:** quick cuts go from the market to the rooftops to the big dragon taking Scales, ending on her scream.
 - **28–40 s, the dragon:** the old man says "You are closer than you know", then there's a quiet beat, the fire blast and the fight. The dragon rises out of the dark and **SINTEL** lands over its face in ember-coloured letters.
 ```
-
-You can [watch it on the front page](/#edit).
 
 ## How it went
 

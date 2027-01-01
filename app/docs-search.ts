@@ -12,7 +12,7 @@ import { tools } from './tools.ts'
 const words = (html: string) =>
   textOf(
     html
-      .replace(/<button[\s\S]*?<\/button>|<a class="anchor"[\s\S]*?<\/a>|<!--[\s\S]*?-->|<dl class="tool-list">[\s\S]*?<\/dl>/g, '')
+      .replace(/<button[\s\S]*?<\/button>|<video[\s\S]*?<\/video>|<noscript>[\s\S]*?<\/noscript>|<a class="anchor"[\s\S]*?<\/a>|<!--[\s\S]*?-->|<dl class="tool-list">[\s\S]*?<\/dl>/g, '')
       .replace(/<\/(p|li|dt|dd|td|th|pre|div|summary|figcaption|h\d)>/g, ' '),
   )
     .replace(/\s+/g, ' ')
@@ -22,10 +22,12 @@ export async function searchEntries(): Promise<Entry[]> {
   let entries: Entry[] = tools().map(({ name, summary }) => ({ href: toolHref(name), title: 'Tools', heading: name, text: summary }))
   for (let page of docPages()) {
     let { href, title, description } = page
+    // the sidebar's name for it, and what its own file says people call it
+    let also = [page.nav, page.also].filter(Boolean).join(', ')
     // the first page is drawn from the others, so there's nothing more in it to find
     let html = page.path ? (await loadDoc(page.path))!.html : ''
     let [top, ...sections] = html.split(/(?=<h[23] id=")/)
-    entries.push({ href, title, text: `${description} ${words(top)}`.trim() })
+    entries.push({ href, title, text: `${description} ${words(top)}`.trim(), also })
     for (let section of sections) {
       let [, id, heading, rest] = section.match(/^<h\d id="([^"]+)">([\s\S]*?)<\/h\d>([\s\S]*)$/)!
       entries.push({ href: `${href}#${id}`, title, heading: words(heading), text: words(rest) })

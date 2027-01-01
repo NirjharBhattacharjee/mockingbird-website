@@ -38,7 +38,7 @@ export function Loop(handle: Handle<LoopProps>) {
             <Icon name="pause" />
           </button>
           <noscript>
-            <style>{'[data-loop-video], .loop-toggle { display: none !important }'}</style>
+            <style>{'html:not(.js) :is([data-loop-video], .loop-toggle) { display: none !important }'}</style>
             <video controls poster={posterUrl(name)} {...shared}>
               {sources(name)}
             </video>

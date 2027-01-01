@@ -26,6 +26,8 @@ It helps to know [what they can do](#every-tool), because then you know what to 
 
 ## Every tool
 
+Under each is something you could say that makes your agent use it. Press the words to copy them, and put in your own file.
+
 <!-- tools -->
 
 ## What one looks like at work

@@ -4,6 +4,7 @@ description: Turn part of a long video into a vertical short with captions, for 
 group: make
 order: 10
 nav: A vertical short
+also: tiktok, reels, instagram, youtube shorts, shorts, vertical, 9:16, portrait, clips, podcast, podcast clips, highlights
 ---
 
 Tell your agent which video, which part, and how long the short should be. It picks the lines, keeps whoever is talking in the tall frame, adds the captions and gives you an MP4 that's ready to post.
@@ -24,15 +25,13 @@ Find the three best moments in ~/Movies/podcast.mp4 and make a vertical short of
 
 ## What you get
 
-![The finished short: 25 seconds, 1080 by 1920](shot:tears-short-poster)
+![The finished short, 1080 by 1920](film:tears-short)
 
 The preview we were shown was ready after 4 minutes and 18 seconds. It was the third. The agent had fixed this on the way:
 
 ```reply
 Two fixes are needed: the cover shots aren't following the speaker, and one caption shows stray symbols. I'm reframing those shots and correcting the caption.
 ```
-
-You can [watch it on the front page](/#shorts).
 
 ## How it went
 

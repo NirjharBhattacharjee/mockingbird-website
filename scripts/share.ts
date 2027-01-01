@@ -39,6 +39,7 @@ const PIECES: Record<ShareName, Piece[]> = {
     { from: [590, 1440, 1706, 530], to: [540, 412, 660] },
   ],
   help: [{ from: [690, 420, 1580, 1170], to: [500, 50, 700], breaks: 130 }],
+  claude: [{ from: [560, 130, 2640, 1700], to: [470, 90, 900], breaks: 130 }],
 }
 
 const cells = (word: string, size: number) => {

@@ -4,6 +4,7 @@ description: "Two cameras, or a camera and a separate microphone: line them up b
 group: tools
 order: 70
 nav: sync
+also: multicam, two cameras, external mic, microphone, out of sync, audio out of sync
 ---
 
 Use it when you filmed one thing with two cameras, or recorded the sound on something else. mockingbird compares what both of them heard and says how far apart they started.

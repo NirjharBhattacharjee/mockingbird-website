@@ -5,12 +5,14 @@
 import { credit } from './credits.ts'
 import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
 import { rewriteHref } from './docs-markdown.ts'
-import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
+import { DOC_GROUPS, type DocPage, docPages, toolAsk, toolHref } from './docs.ts'
+import { film, filmNames, filmUrl } from './films.ts'
+import { type Guide, guides } from './guides.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
-import { editorSoon, whatsOut } from './release.ts'
+import { colourSoon, editorSoon, whatsOut } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
-import { TOOL_GROUPS, type ToolOption, tools } from './tools.ts'
+import { TOOL_GROUPS, type Tool, type ToolOption, tools } from './tools.ts'
 
 /** A page's address as Markdown: /docs/tools → /docs/tools.md, and #every-tool stays on the end. */
 export const plainHref = (href: string) => href.replace(/^(\/docs[^#]*)/, '$1.md')
@@ -34,12 +36,16 @@ const optionLines = (all: ToolOption[], indent = ''): string =>
 const everyTool = () =>
   TOOL_GROUPS.map((group) => {
     let rows = tools().filter((one) => one.group === group)
-    return `### ${group}\n\n${rows.map((one) => `- [\`${one.name}\`](${pageUrl(plainHref(toolHref(one.name)))}): ${one.summary}`).join('\n')}`
+    let line = ({ name, summary }: Tool) => {
+      let words = toolAsk(name)
+      return `- [\`${name}\`](${pageUrl(plainHref(toolHref(name)))}): ${summary}.${words ? ` Say: "${words}"` : ''}`
+    }
+    return `### ${group}\n\n${rows.map(line).join('\n')}`
   }).join('\n\n')
 
 function credited(words: string, from?: string): string {
-  let film = credit(from ?? '')
-  return film ? `${words.replace(/[^.!?]$/, '$&.')} From [${film.title}](${film.href}), © ${film.by}, [${film.licence}](${film.licenceHref}).` : words
+  let whose = credit(from ?? '')
+  return whose ? `${words.replace(/[^.!?]$/, '$&.')} From [${whose.title}](${whose.href}), © ${whose.by}, [${whose.licence}](${whose.licenceHref}).` : words
 }
 
 function picture(words: string, name: string): string {
@@ -49,6 +55,12 @@ function picture(words: string, name: string): string {
 }
 
 const player = (words: string, name: string) => `[Listen](${pageUrl(soundUrl(name))}): ${credited(words, sound(name)?.credit)}`
+
+function watch(words: string, name: string): string {
+  if (!filmNames().includes(name)) return words
+  let { alt, seconds, credit: whose } = film(name)
+  return `[Watch](${pageUrl(filmUrl(name, 'h264.mp4'))}): ${credited(`${words} (${Math.round(seconds)} seconds)`, whose)}\n\nWhat happens in it: ${alt}`
+}
 
 function block(language: string, text: string): string {
   if (language === 'ask') return `You say:\n\n${quote(text)}`
@@ -64,7 +76,9 @@ const text = (markdown: string, file: string) =>
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionLines(toolOptions(name, say, ignore) ?? []) || 'It has no options.')
     .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
     .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
+    .replace(/!\[([^\]]*)\]\(film:([^)]+)\)/g, (_, words: string, name: string) => watch(words, name))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/<!--\s*colour\s*-->/g, colourSoon && `> **Note:** ${colourSoon}`)
     .replace(/<!--\s*editor\s*-->/g, editorSoon && `> **Note:** ${editorSoon}`)
     .replace(/^> \[!(\w+)\]\s*\n> ?/gm, (_, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}:** `)
     .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => {
@@ -73,13 +87,16 @@ const text = (markdown: string, file: string) =>
     })
 
 /** A page as Markdown that reads well on its own, with full addresses. */
-export function plainPage({ title, description, body, file }: DocPage): string {
+export function plainPage({ title, description, body, file }: Pick<DocPage, 'title' | 'description' | 'body' | 'file'>): string {
   // a block between ``` is taken as it is, and nothing in it is changed
   let parts = body.split(/^```([^\n`]*)\n([\s\S]*?)\n```$/m)
   let out = ''
   for (let i = 0; i < parts.length; i += 3) out += text(parts[i], file) + (i + 1 < parts.length ? block(parts[i + 1].trim(), parts[i + 2]) : '')
   return `# ${title}\n\n> ${description}\n\n${out.trim()}\n`
 }
+
+/** One of the pages that answer a question (app/guides.ts), the same way. */
+export const plainGuide = ({ title, answer, body }: Guide) => plainPage({ title, description: answer, body, file: 'index.md' })
 
 const about = () => `# mockingbird
 
@@ -94,9 +111,10 @@ export function llms(): string {
     let pages = docPages().filter((page) => page.group === group)
     return `## ${name}\n\n${pages.map((page) => `- [${page.title}](${pageUrl(plainHref(page.href))}): ${page.description}`).join('\n')}\n`
   })
-  return [about(), `All of these pages in one file: ${pageUrl('/llms-full.txt')}\n`, ...groups].join('\n')
+  let answers = guides().map((guide) => `- [${guide.title}](${pageUrl(`${guide.path}.md`)}): ${guide.description}`)
+  return [about(), `## Questions people ask\n\n${answers.join('\n')}\n`, `All of these pages in one file: ${pageUrl('/llms-full.txt')}\n`, ...groups].join('\n')
 }
 
 /** /llms-full.txt: every page, one after another. */
 export const llmsFull = () =>
-  [about(), ...docPages().map((page) => `Address: ${pageUrl(page.href)}\n\n${plainPage(page)}`)].join('\n---\n\n')
+  [about(), ...guides().map((guide) => `Address: ${pageUrl(guide.path)}\n\n${plainGuide(guide)}`), ...docPages().map((page) => `Address: ${pageUrl(page.href)}\n\n${plainPage(page)}`)].join('\n---\n\n')
