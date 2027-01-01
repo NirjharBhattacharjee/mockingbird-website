@@ -24,7 +24,7 @@
 
 import { createAmbient } from './ambient.ts'
 import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './events.ts'
-import { type Palette, type RGB, bands, hex, mix, readPalette } from './palette.ts'
+import { type Palette, type RGB, hex, mix, readPalette } from './palette.ts'
 import { createHeroBird } from './hero-bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
 import { cellSize, createGround } from './ground.ts'
@@ -34,10 +34,10 @@ import { createPen } from './pen.ts'
 import { hash } from './noise.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
 import { createQuiet } from './quiet.ts'
+import { WORD, createGlitches, wordBands } from './word.ts'
 import { AT_REST, type Cell, type Life, type Part } from './shape-kit.ts'
 import { AMBIENT, type Ambient, MOTION, type Motion, RING, SHAPES, SOLID, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
 
-const WORD = 'mockingbird'
 const WORD_COLS = measure(WORD)
 const MORPH_MS = 900
 /** how far through the hero (0-1) you scroll before the wordmark lets go: as
@@ -45,10 +45,6 @@ const MORPH_MS = 900
 const WORD_UNTIL = 0.3
 /** the nav's height, px */
 const NAV = 96
-/** the wordmark cycles through the bird's own colors, ordered so neighbors blend */
-const ACCENTS = ['sky', 'teal', 'blue', 'lavender', 'mauve'] as const
-const ACCENT_MS = 2600
-
 interface FieldOptions {
   birdSrc?: string
   signal: AbortSignal
@@ -100,13 +96,6 @@ interface Particle {
   /** drawn size in px at the start of the flight, and as last drawn */
   fromSize: number
   size: number
-}
-
-interface Glitch {
-  until: number
-  mode: 'dither' | 'shift'
-  dx: number
-  row: number
 }
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
@@ -213,10 +202,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let bounded = false
   // how far down the road you've come, in dash lengths
   let roadAt = 0
-  let glitches = new Map<number, Glitch>()
+  let glitches = createGlitches()
   let bootAt = 0
   let lastHover = 0
-  let nextAutoGlitch = 0
   let running = false
   let drawQueued = false
 
@@ -369,7 +357,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     }
     if (!landing.moving) return
     ax.clearRect(0, 0, W, H)
-    let wb = wordBands(now)
+    let wb = wordBands(palette, now, reduced)
     let hot = formations.get('top')!.cells.map((c) => wb[c.letter ?? 0][c.group ?? 0])
     // changed your mind halfway: hurry it along
     landing.step(landing.place === to ? dt : dt * 3, hot, (color, x, y, size) => paint(css(color), x, y, size))
@@ -459,17 +447,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     ;[wave, wavePrev] = [wavePrev, wave]
   }
 
-  function startGlitch(now: number, strong = false) {
-    for (let k = 0; k < (strong ? 3 : 1); k++) {
-      glitches.set(Math.floor(Math.random() * WORD.length), {
-        until: now + 90 + Math.random() * 120,
-        mode: Math.random() < 0.5 ? 'dither' : 'shift',
-        dx: Math.random() < 0.5 ? -1 : 1,
-        row: 3 + Math.floor(Math.random() * 7),
-      })
-    }
-  }
-
   function overWord(x: number, y: number) {
     let f = formations.get('top')
     if (active !== 'top' || !f || landing?.moving) return false
@@ -492,7 +469,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         let now = performance.now()
         if (overWord(e.clientX, e.clientY)) {
           if (now - lastHover > 70) {
-            startGlitch(now)
+            glitches.start(now)
             lastHover = now
           }
           return
@@ -531,7 +508,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
         let shape = formations.get(active)
         if (shape?.pose && hits(shape, e.clientX, e.clientY)) pressedAt = now
-        if (overWord(e.clientX, e.clientY)) startGlitch(now, true)
+        if (overWord(e.clientX, e.clientY)) glitches.start(now, true)
       },
       { signal },
     )
@@ -617,21 +594,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     return f.angle
   }
 
-  /**
-   * Each letter's band colors right now. The accent cycles while idle, and
-   * each new color passes through the word left to right, like a voice.
-   */
-  function wordBands(now: number) {
-    if (reduced) return Array.from(WORD, () => bands(palette, palette.sky))
-    let phase = now / ACCENT_MS
-    let i = Math.floor(phase)
-    let a = palette[ACCENTS[i % ACCENTS.length]]
-    let b = palette[ACCENTS[(i + 1) % ACCENTS.length]]
-    // the pass takes the last quarter of each cycle: letters start 0.012
-    // apart and take 0.125 each, so the last one (0.87) lands by 0.995
-    return Array.from(WORD, (_, letter) => bands(palette, mix(a, b, clamp01((phase - i - 0.75 - letter * 0.012) * 8))))
-  }
-
   function drawParticles(now: number, dt: number) {
     let f = formations.get(active)
     if (!f) return
@@ -647,7 +609,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       return
     }
     drawnAt = cy
-    let wb = isWord ? wordBands(now) : null
+    let wb = isWord ? wordBands(palette, now, reduced) : null
     let cell = f.cell
     let target = cell - f.gap
     let half = f.size.w / 2
@@ -705,7 +667,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     // (not while flying: the panel is hidden then)
     let panel = flight.on ? undefined : f.anchor.parentElement?.querySelector('.panel')?.getBoundingClientRect()
     let cover = panel ? Math.round(DIM_STEPS * clamp01((r.height * 0.85 - panel.top) / (r.height * 0.6))) : 0
-    for (let [letter, g] of glitches) if (g.until < now) glitches.delete(letter)
+    glitches.tidy(now)
 
     let look = pointer ? { x: clamp((pointer.x - cx) / (half * cell * 2), 1), y: clamp((pointer.y - cy) / (half * cell * 2), 1) } : AT_REST.look
     let parts = f.pose?.(reduced ? AT_REST : { now, pressed: now - pressedAt, look })
@@ -825,10 +787,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
 
       if (c && 'letter' in c && c.letter !== undefined) {
-        let g = glitches.get(c.letter)
-        if (g && k === 1) {
-          if (g.mode === 'dither' && (c.x + c.y) % 2) return
-          if (g.mode === 'shift' && c.y >= g.row) x += g.dx * cell
+        let moved = k === 1 ? glitches.shift(c.letter, c.x, c.y) : undefined
+        if (moved === null) return
+        if (moved !== undefined) {
+          x += moved * cell
           color = mix(color, palette.crest, 0.4)
         }
       }
@@ -911,10 +873,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let goal = p < WORD_UNTIL || reduced ? p : 1
     birdP = reduced || !bootAt ? goal : goal > birdP ? Math.min(goal, birdP + dt * 0.0007) : Math.max(goal, birdP - dt * 0.0009)
 
-    if (!reduced && active === 'top' && now - bootAt > 2000 && now > nextAutoGlitch) {
-      startGlitch(now)
-      nextAutoGlitch = now + 3500 + Math.random() * 4000
-    }
+    if (!reduced && active === 'top' && now - bootAt > 2000) glitches.idle(now)
     words = wordsAt ? wordsAt(cols, rows, C) : null
     drawWorld(now)
     // while the bird drops, the stars stretch into vertical streaks
