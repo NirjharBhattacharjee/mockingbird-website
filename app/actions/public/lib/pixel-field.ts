@@ -2,7 +2,8 @@
 // square cells.
 //
 // - Background dots twinkle, and keep clear of the page's words (quiet.ts). The
-//   bottom edge is a level meter that idles in the hero.
+//   bottom edge is a level meter that idles in the hero, and plays along with
+//   a film that's playing (meter.ts).
 // - The pointer lights nearby cells, a click sends out a square ripple.
 // - In the hero, a pool of pixels spells the "mockingbird" wordmark. It
 //   cycles color while idle, glitches when you hover it, and pixels shy away
@@ -26,6 +27,7 @@ import { type Palette, type RGB, type Role, bands, hex, mix, readPalette, rgb } 
 import { FLAP, LIFT, type BirdCell, divePose, flapFrame, turnBird } from './bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
 import { createLanding } from './landing.ts'
+import { createMeter } from './meter.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
 import { createQuiet } from './quiet.ts'
 import { AMBIENT, type Ambient, type Cell, MOTION, type Motion, RING, SWAY, buildShape, loadShapeFonts, outline, sampleLogo } from './shapes.ts'
@@ -67,6 +69,8 @@ interface Formation {
 
 /** how far toward the background each depth step pulls a pixel's color */
 const DEPTH = [0, 0.16, 0.32, 0.48]
+/** the film's meter, quiet to loud: how much of the section's color */
+const METER = [0.13, 0.18, 0.24, 0.3, 0.37, 0.45]
 // how many steps a shape dims in as the text panel covers it (to 40%)
 const DIM_STEPS = 7
 
@@ -91,6 +95,16 @@ interface Particle {
   /** drawn size in px at the start of the flight, and as last drawn */
   fromSize: number
   size: number
+}
+
+/** A background dot, on the grid. */
+interface Star {
+  x: number
+  y: number
+  bright: boolean
+  /** how fast it twinkles, if it does, and where in its twinkle it starts */
+  rate: number
+  phase: number
 }
 
 interface Glitch {
@@ -182,6 +196,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // ambient pixels
   let tint: RGB | null = null
   let ambient = createAmbient()
+  let meter = createMeter(signal)
+  let meterHue: RGB | null = null
+  let stars: Star[] = []
+  /** each cell's place in the meter's dither */
+  let cellNoise = new Float32Array(0)
   let diveFrames = new Map<string, BirdCell<Role>[]>()
   let lastP = 0
   // how far through its dive the bird is: it follows your scroll on the perch,
@@ -331,6 +350,15 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     glow.width = Math.ceil(W / 4)
     glow.height = Math.ceil(H / 4)
     gx.filter = 'blur(3px)'
+    stars = []
+    cellNoise = new Float32Array(cols * rows)
+    for (let x = 0; x < cols; x++) {
+      for (let y = 0; y < rows; y++) {
+        let r = (cellNoise[y * cols + x] = hash(x, y))
+        if (r >= 0.018) continue
+        stars.push({ x, y, bright: hash(x, y, 2) > 0.92, rate: hash(x, y, 3) < 0.25 ? 0.4 + hash(x, y, 4) : 0, phase: r * 40 })
+      }
+    }
     heat = new Float32Array(cols * rows)
     wave = new Float32Array(cols * rows)
     wavePrev = new Float32Array(cols * rows)
@@ -644,13 +672,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     paint(color, x * C, y * C, C - gap)
   }
 
-  function meterHeight(x: number, t: number, show: number) {
-    // two slow waves, breathing
-    let idle = 0.45 + 0.3 * Math.sin(x * 0.11 + t * 0.6) * Math.sin(x * 0.037 - t * 0.35)
-    let envelope = Math.sin((Math.PI * (x + 0.5)) / cols) ** 0.6
-    return rows * 0.22 * envelope * idle * show
-  }
-
   /** Whether there are words over this point of the screen. */
   const underWords = (x: number, y: number) =>
     words !== null && x >= 0 && y >= 0 && x < W && y < H && words[Math.floor(y / C) * cols + Math.floor(x / C)] === 1
@@ -673,7 +694,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     ambient(kind, { W, H, cell: C, cx, cy, pointer, words: underWords }, now, (x, y, w, h) => paint(color, x, y, w, h))
   }
 
-  function drawBackground(now: number, p: number, dive: number) {
+  function drawBackground(now: number, dt: number, p: number, dive: number) {
     let t = reduced ? 0 : now / 1000
     let dim = rgb(palette.dim)
     let mid = rgb(palette.mid)
@@ -683,26 +704,30 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     // while the bird drops, the stars stretch into vertical streaks
     let streak = reduced ? 0 : Math.max(0, Math.sin((Math.PI * (dive - 0.3)) / 0.35)) * (dive > 0.3 && dive < 0.65 ? 1 : 0)
 
+    let { heights, loud, on } = meter.step(reduced ? 0 : now, dt, cols, rows, C, show)
+    // a film's meter takes the section's color, and is brighter where it's louder
+    let hue = formations.get(active)?.hue ?? palette.sky
+    meterHue = meterHue ? mix(meterHue, hue, 0.1) : hue
+    let ramp = on ? METER.map((share) => css(mix(tint ?? palette.bg, meterHue!, share))) : []
+
+    for (let star of stars) {
+      let { x, y, bright, rate, phase } = star
+      if (rows - y <= heights[x] + 1 && heights[x] > 0.5) continue
+      if (rate && !reduced && Math.sin(t * rate + phase) <= -0.3) continue
+      if (words?.[y * cols + x]) continue
+      let color = bright ? mid : dim
+      if (streak) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
+      else square(x, y, color)
+    }
     for (let x = 0; x < cols; x++) {
-      let mh = meterHeight(x, t, show)
-      for (let y = 0; y < rows; y++) {
-        let r = hash(x, y)
-        let depth = rows - y
-        let on = false
-        let tone = 0
-        if (depth <= mh + 1 && mh > 0.5) {
-          let q = 1 - (depth - 1) / Math.max(mh, 1)
-          on = r < 0.18 + 0.78 * q
-          tone = q > 0.75 ? 1 : 0
-        } else {
-          on = r < 0.018
-          if (on && !reduced && hash(x, y, 3) < 0.25) on = Math.sin(t * (0.4 + hash(x, y, 4)) + r * 40) > -0.3
-          tone = hash(x, y, 2) > 0.92 ? 1 : 0
-        }
-        if (!on || words?.[y * cols + x]) continue
-        let color = tone === 1 ? mid : dim
-        if (streak && depth > mh + 1) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
-        else square(x, y, color)
+      let mh = heights[x]
+      if (mh <= 0.5) continue
+      for (let depth = 1; depth <= mh + 1 && depth <= rows; depth++) {
+        let y = rows - depth
+        // thick at the bottom, thinning out toward the top
+        let q = 1 - (depth - 1) / Math.max(mh, 1)
+        if (words?.[y * cols + x] || cellNoise[y * cols + x] >= (on ? 0.1 + 0.7 * q : 0.18 + 0.78 * q)) continue
+        square(x, y, on ? ramp[Math.round(loud[x] * (0.4 + 0.6 * q) * (METER.length - 1))] : q > 0.75 ? mid : dim)
       }
     }
 
@@ -1160,7 +1185,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     }
     words = wordsAt ? wordsAt(cols, rows, C) : null
     drawWorld(now)
-    drawBackground(now, p, birdP)
+    drawBackground(now, dt, p, birdP)
     drawParticles(now, dt)
     drawFlight(now, dt)
     // after the shapes, so a bounded shape's waves use this frame's outline
