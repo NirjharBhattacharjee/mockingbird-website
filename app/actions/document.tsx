@@ -67,8 +67,9 @@ export function Document(handle: Handle<DocumentProps>) {
           {/* blocking on purpose: sets the saved flavor and grid size before first paint */}
           <script src={versioned('/theme-init.js')}></script>
           <ImportMap value={importMap} />
+          {/* after the styles and the first picture: the page reads without them, and a slow phone can't fetch it all at once */}
           {preloads.map((preloadHref) => (
-            <link key={preloadHref} rel="modulepreload" href={preloadHref} />
+            <link key={preloadHref} rel="modulepreload" href={preloadHref} fetchPriority="low" />
           ))}
           <script type="module" src={href}></script>
         </head>
