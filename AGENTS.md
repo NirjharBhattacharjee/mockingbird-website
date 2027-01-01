@@ -51,6 +51,7 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `bun run indexnow` tells search engines which pages changed. It only shows what it would send, until you add `--send`
 - `scripts/export.ts`: `bun run export` writes the whole site to `dist/` as plain files, by asking the app for its pages and following what they load. A new page needs nothing there. `scripts/files.ts` serves it the way GitHub Pages would, and `bun run check --dist` opens every page of it
 - `app/films.ts`, `content/films/`: the finished videos, made with `bun scripts/film.ts`, which writes `public/media/films/`. `bun scripts/levels.ts` works out their loudness for the level meter behind the page. `<Film name />` (`app/ui/film.tsx`) plays one with sound, `<Loop name />` (`app/ui/loop.tsx`) plays a silent one by itself. A page that shows either needs `<Pictures />` too
+- `app/recordings.ts`, `content/recordings/`: somebody using each tab of the editor's bottom panel, made with `bun scripts/recording.ts`, which writes `public/media/hands/`. `home/hands.tsx` shows them, and `app/actions/public/recordings.tsx` plays the open one
 - `app/ui/`: server-only pieces (`layout.tsx` has the nav, footer and tabs; section, picture, compare, film, loop, dock) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)

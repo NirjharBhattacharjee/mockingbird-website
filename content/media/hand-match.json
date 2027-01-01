@@ -1,0 +1,20 @@
+{
+  "alt": "On the Match page somebody picks a picture of a green valley and presses Match. The orange sky over the city in the film turns pale and green like the valley, and the editor says it's 36% closer to the reference.",
+  "width": 1760,
+  "height": 910,
+  "widths": [
+    1000,
+    1600
+  ],
+  "folder": "hands",
+  "version": "9415b548",
+  "flavours": [
+    "mocha",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAABwBACdASogABEAPt1aqU6opKOiMBgIARAbiWcAxNg0XaC3fUYlYtwMgcIQAAD+9W1NPEP0vk57IT7rFY7TH1/hpw0cTK83rHNC5IzPKy0+E7LXeRxNPmSJTXUVe2yOYIJntgrfaztTqbE+k1YqThVwkuBqwH4nuiVOcDHwEQ4HwVsQs75B8VAbuSagAAAA",
+    "latte": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBACdASogABEAPt1eqU4opSOiMBgIARAbiWcAyNQ0XcWjs29lksJFoEJEIAD+9gev6UbdowQayd5lRe1n/hz0N+FurctTSeV1jfAznwnGg023J6PaoSn7EGeV6FUk/68IvlctYIyxrZ2YFS1FtHZBOzMXzF3k/GGAV7T6tCqe24snRKf+G2zgqDgQPGeipHVnahxK2EAAAA=="
+  }
+}

@@ -5,7 +5,7 @@
    said "this one" or "here" with those says it again, in your highlight colour. */
 @media (forced-colors: active) {
   /* the one that's chosen */
-  html :is(.tablist, .track-names, .ask-names, .crew-parts, .agent-names) label:has(input:checked),
+  html :is(.tablist, .ask-names, .crew-parts, .agent-names) label:has(input:checked),
   .slices label:has(:checked) .slice-name,
   .film-buttons [aria-pressed="true"],
   .dock-clip[aria-current] span,
@@ -18,9 +18,6 @@
   }
   .dock-clip[aria-current] {
     color: HighlightText;
-  }
-  .track-names label:not(:has(:checked)) {
-    border-color: transparent;
   }
   /* where you are, and the line you drag */
   .film-playhead,
@@ -43,11 +40,10 @@
   .motion-code li[data-now] {
     outline: 2px solid Highlight;
   }
-  /* the track you picked, and the piece a short keeps */
-  .track-light {
+  /* what's happening on the editor's timeline */
+  .hand-steps [data-on] {
     forced-color-adjust: none;
-    outline: 3px solid Highlight;
-    outline-offset: -3px;
+    border-color: Highlight;
   }
   /* the switch: its square is a background */
   .plug-track {

@@ -1,0 +1,11 @@
+{
+  "alt": "On the Timeline page somebody drags a clip's end to the left, and every clip after it moves up. They go somewhere else, press S, and the clip there is two. Then they pick the word Tom in the list of captions, make it Thom, and the caption in the film changes.",
+  "credit": "tears",
+  "steps": [
+    0,
+    4.73,
+    8.13
+  ],
+  "seconds": 15.633333,
+  "version": "9fbbcb66"
+}

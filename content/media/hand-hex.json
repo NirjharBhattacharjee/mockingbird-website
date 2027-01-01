@@ -1,0 +1,20 @@
+{
+  "alt": "On the Hex page somebody drags inside the hexagon for the shadows, towards teal, and then in the one for the midtones, towards violet. The brown sky in the film turns to dusk.",
+  "width": 1760,
+  "height": 910,
+  "widths": [
+    1000,
+    1600
+  ],
+  "folder": "hands",
+  "version": "6bccf752",
+  "flavours": [
+    "mocha",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBACdASogABEAPt1kqk+opaOiKAqpEBuJZQDH5DTdzqgIRrbmI+19PrAAAP72ht/9tbM1yQMgGfsYygl97Z8pmkC+K4hO+/v09wwj6YTFJdF9gJHo6jZZxZR8XUxrhY5oc7Xeg1UoMn1lkcWSv1cVjSnSbshWJleqWx08pK4qFymj2ZodBQYrLGVZkyiRS29Va6E5+AA=",
+    "latte": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADQBACdASogABEAPt1iqU+opSOiKAqpEBuJZQC/ODTc+S/1noR0NSrXGF9SzDI44AD++LD/+ddSvq5avpM4G76ZyXHOc4eY1lrJZuZJcs+rw7rrp1DdDay6L7ASPR1HM8AZ4pL+qlZ0Ma87Dseowvw/oDpgwWxLP8FsvzjgGL43hspkDGYxnpdQ9D2YBLO2gN1z0pOgTwl9yifjgAA="
+  }
+}

@@ -6,6 +6,7 @@ import { describe, it } from 'remix/test'
 import { filmNames } from './films.ts'
 import { FLAVOURS, media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { sitePages } from './pages.ts'
+import { RECORDED, recordingFile, recordingNames, SHAPES } from './recordings.ts'
 import { router } from './router.ts'
 import { SHARES } from './share.ts'
 import { soundNames } from './sounds.ts'
@@ -43,6 +44,7 @@ describe('nothing left behind', () => {
     let owned = new Set([
       ...pictureNames().flatMap(filesOf),
       ...filmNames().flatMap((name) => ['av1.mp4', 'h264.mp4', 'vtt', 'levels'].map((type) => `/media/films/${name}.${type}`)),
+      ...recordingNames().flatMap((name) => SHAPES.flatMap((shape) => RECORDED.flatMap((flavour) => (['av1', 'h264'] as const).map((codec) => recordingFile(name, shape, flavour, codec))))),
       ...soundNames().flatMap((name) => [`/media/sounds/${name}.m4a`, `/media/sounds/${name}.levels`]),
     ])
     let files = [...new Bun.Glob('**/*').scanSync(new URL('../public/media', import.meta.url).pathname)]
