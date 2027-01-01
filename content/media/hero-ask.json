@@ -1,0 +1,21 @@
+{
+  "alt": "The same window right after the request was sent: no film yet, and nothing on the timeline",
+  "width": 3200,
+  "height": 1664,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "shots",
+  "version": "f34c9976",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASogABEAPt1cpkyopSOiMAgBEBuJZQDIXCP04KYg9ZZsKAAA/uRXcRvPbz3KaQfacH0olQL0+DpuGxhZf5a7iTDjP2YlcjSZ7TxpkYw9CPAAAA==",
+    "latte": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASogABEAPt1cpkyopSOiMAgBEBuJYwC/7CPqT5oiVLyaQLDLCwAA/t/qJmlojdB8r6wGONx+cqvU1+QzBTvcGerSG9JSpl7oFlDk8HyFudmsHEyUUjWPWbhB90QZ9kEo+fwAAA=="
+  }
+}

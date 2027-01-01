@@ -40,7 +40,7 @@ export function Top() {
         <div id="app" class="landing px-corners" data-stop="">
           <AppWindow />
           <div aria-hidden="true">
-            <Picture name="ask" class="landing-before" alt="" eager />
+            <Picture name="hero-ask" narrow="hero-phone-ask" class="landing-before" alt="" eager />
           </div>
         </div>
         <p class="top-caption">

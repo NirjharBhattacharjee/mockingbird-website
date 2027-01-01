@@ -25,6 +25,13 @@
   image-rendering: pixelated;
 }
 [data-flavor="latte"] .picture-frame { background-image: var(--mosaic-any, var(--mosaic-latte, var(--mosaic-mocha))); }
+/* a phone has a picture of its own here, in its own shape */
+@media (max-width: 767px) {
+  .picture-frame[data-narrow] {
+    aspect-ratio: var(--narrow) !important;
+    background-image: none;
+  }
+}
 
 .picture-frame :where(picture, img) {
   display: block;

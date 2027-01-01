@@ -1,0 +1,22 @@
+{
+  "alt": "The editor in a narrow window: the finished trailer with the caption Scales!, and its clips, voices, captions and sounds on the timeline under it",
+  "width": 1170,
+  "height": 1743,
+  "widths": [
+    720,
+    1170
+  ],
+  "folder": "shots",
+  "version": "356a1ca2",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRlwBAABXRUJQVlA4IFABAABwBwCdASogADAAPt1ipU+opSMiKrgMARAbiWQAsR/WqTdc+EnjZAzbJsJpBMBGynz4pQvaiheUpQb3WlTEoTpSOKgiAAD+8RviQ6XbhPO09DGVnji0uZ4PaOFJoWYfzYVj4CFk81Jv5+xI4TYopv93PBzobn5ZtnnjWfDigxzPwRh0NK/Nwko5uOviAifOO69c5DyVkHHfUqfbGs7vM/2gVl/gI4snkzDzENLg7ZNBxr97Q0tB7DkT6GwrPxo0Ron1gtcy2BKRVcaaAcigY5ch/LAmAtvBcNBD7M3vWQlbpRp1EvigK9SWDm16Qyp0mfDNrRo8L2W9zHMD29/12Wbk9+EgoavagoAXm3DspdPxNf4tzmSO1uqcIXJo96ZnLm7kNIuSUrELzlr+DszRXMmTEMP/5hK4e/RmeqY6O6MmZYv1epa8zJostPbLlb75wAA=",
+    "latte": "data:image/webp;base64,UklGRnoBAABXRUJQVlA4IG4BAACQBwCdASogADAAPt1epk+opKMiKrgMARAbiWYAsQ1G3AEsp8v4r26RZiykYrPyZCY2G6S297uVjR/E4tfZgeAsof8jAgAA+Xj9vH1FVoQ6JryWPcu2sby2JLwd5cNTLnvAWwVQJLET69G+c2rxOz9kVjC6uaO9dpVj4a4q/e+Sc2x3Vn1Bf/uChj+vi/B75brpCR5MfdzZQRlYFsMfdDc73N9asXrfLY/aL9lbUsWQe39qIalzNtlXux5GrfisizucfnNP+2+8Jmds/cllNJnXVh1ypVubVlHhs/GuPMzEBA4Y36NvAc19/LAA7lWV9KxQbwJGhcRmvSt5Asa5pnItc8Lv9tHJnCXVWxYefBPp78XZpH6pWaWv9zpKU6WfzzDJmq+idX2c4Fyxb8n1j+IY7aL2qIqWtq1gdLaj+LM2rXkKbLVp6mmnQcJPCOv96PFbwjAgf2X3dPTgBIwNeAfl1troEcz4MnMtMLxZyAA="
+  }
+}
