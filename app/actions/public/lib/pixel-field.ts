@@ -27,6 +27,7 @@ import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './even
 import { type Palette, type RGB, hex, mix, readPalette } from './palette.ts'
 import { createHeroBird } from './hero-bird.ts'
 import { BACK_FRAMES, NOTE, createFlight } from './flight.ts'
+import { createGlow } from './glow.ts'
 import { cellSize, createGround } from './ground.ts'
 import { createInk, solid } from './ink.ts'
 import { createLanding } from './landing.ts'
@@ -126,7 +127,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   document.body.prepend(canvas)
   signal.addEventListener('abort', () => canvas.remove())
   let ctx = canvas.getContext('2d')!
-  // the shape layer, and its small blurred copy (the glow)
+  // the shape layer, and its glow
   let fg = document.createElement('canvas')
   let fx = fg.getContext('2d')!
   let ink = createInk()
@@ -134,8 +135,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let { css, paint, flush } = pen
   let ground = createGround(pen, signal)
   let sheet: ImageData | null = null
-  let glow = document.createElement('canvas')
-  let gx = glow.getContext('2d')!
+  let glow = createGlow()
   let glowOn = true
   // 1 normally; drops to 0.6 (bigger, fewer pixels) if frames run slow
   let density = 1
@@ -310,9 +310,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     fg.height = H
     ink.resize(W, H)
     sheet = new ImageData(new Uint8ClampedArray(ink.pixels.buffer), W, H)
-    glow.width = Math.ceil(W / 4)
-    glow.height = Math.ceil(H / 4)
-    gx.filter = 'blur(3px)'
+    glow.resize(W, H)
     ground.resize(cols, rows, C, gap)
     wave = new Float32Array(cols * rows)
     wavePrev = new Float32Array(cols * rows)
@@ -888,12 +886,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (part && sheet) fx.putImageData(sheet, 0, 0, part.x, part.y, part.w, part.h)
     if (ink.blank) return
     if (glowOn) {
-      gx.clearRect(0, 0, glow.width, glow.height)
-      gx.drawImage(fg, 0, 0, glow.width, glow.height)
+      let light = glow.draw(fg)
       ctx.save()
       ctx.globalCompositeOperation = palette.light ? 'multiply' : 'lighter'
       ctx.globalAlpha = palette.light ? 0.45 : 0.9
-      ctx.drawImage(glow, 0, 0, W, H)
+      ctx.drawImage(light, 0, 0, W, H)
       ctx.restore()
     }
     // whole pixels stay sharp on a screen with more of them
