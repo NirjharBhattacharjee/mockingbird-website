@@ -58,6 +58,42 @@
 .guide-film + .guide-text {
   margin-top: 2.5rem;
 }
+/* on a phone each row is a few lines: the name with what's beside it, then the rest */
+@media (max-width: 639px) {
+  .guide :where(table, thead, tbody) {
+    display: block;
+  }
+  .guide tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 0.25rem 1.25rem;
+    border-top: 1px solid var(--surface0);
+    padding-block: 0.875rem;
+  }
+  .guide tbody tr:last-child {
+    border-bottom: 1px solid var(--surface0);
+  }
+  .guide :where(th, td) {
+    border: 0;
+    padding: 0;
+  }
+  .guide th {
+    background: none;
+    color: var(--subtle-ink);
+    font-weight: 400;
+  }
+  .guide td:first-child {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .guide :is(th, td):nth-child(2) {
+    max-width: 20ch;
+    text-align: right;
+  }
+  .guide :is(th, td):nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
 @media (min-width: 1024px) {
   .guide-section {
     display: grid;
