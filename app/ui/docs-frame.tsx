@@ -77,7 +77,7 @@ export function DocsFrame(handle: Handle<{ page: DocPage; title: string; aside?:
               <Menu here={page} />
             </nav>
           </div>
-          <main class="min-w-0">{children}</main>
+          <main id="main" tabIndex={-1} class="min-w-0">{children}</main>
           {aside}
         </div>
         <Footer />

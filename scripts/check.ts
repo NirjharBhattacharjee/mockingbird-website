@@ -5,7 +5,7 @@
 // - a page that scrolls sideways, from a small phone to a wide screen
 // - what axe finds wrong for people who use a keyboard or a screen reader
 // - an old address that doesn't lead to the new one, or a missing page that isn't a 404
-// - a home page whose pixels, flavour button or links don't work
+// - a home page whose pixels, flavour button, bird or links don't work
 //
 //   bun scripts/check.ts            every page
 //   bun scripts/check.ts /docs /    just these
@@ -127,7 +127,7 @@ async function visitMoved(chrome: Browser, site: string) {
   if (nowhere.status !== 404 || !(await nowhere.text()).includes('content="noindex"')) problem('/docs/nowhere', "isn't answered with the 404 page")
 }
 
-/** Uses the home page with motion on: the pixels, the flavour button, and a link that swaps the page in place. */
+/** Uses the home page with motion on: the pixels, the flavour button, the bird, and a link that swaps the page in place. */
 async function useHome(chrome: Browser, site: string) {
   doing = 'opening the home page with motion on'
   let context = await chrome.newContext({ viewport: { width: 1440, height: 900 } })
@@ -149,10 +149,21 @@ async function useHome(chrome: Browser, site: string) {
     .waitForFunction((before) => document.documentElement.dataset.flavor !== before, flavour, { timeout: 5000 })
     .catch(() => problem('using /', "the flavour button doesn't change the flavour"))
 
+  doing = 'flying the bird'
+  await page.evaluate(() => document.getElementById('fly')!.scrollIntoView({ behavior: 'instant' }))
+  await page.locator('[data-fly]').click()
+  for (let flaps = 0; flaps < 40; flaps++) {
+    await page.keyboard.press(' ')
+    await page.waitForTimeout(25)
+  }
+  await page.keyboard.press('Escape')
+  await works('the bird never lands', () => !('flying' in document.documentElement.dataset))
+
   doing = 'following the link to the docs'
   await page.evaluate(() => Object.assign(window, { stayed: true }))
   await page.locator('a[href="/docs"]').first().click()
   await works("the link to the docs doesn't open them in place", () => !!document.querySelector('link[rel="canonical"][href$="/docs"]') && 'stayed' in window)
+  await works("the page a link swaps in doesn't get the keyboard's focus", () => document.activeElement?.matches('main h1') ?? false)
   doing = 'closing the home page'
   await context.close()
 }
