@@ -37,7 +37,7 @@ export function Top() {
       <div class="page">
         {/* the request on top, the finished edit under it: the wordmark's pixels
             land in between (public/lib/landing.ts) */}
-        <div id="app" class="landing px-corners">
+        <div id="app" class="landing px-corners" data-stop="">
           <AppWindow />
           <Picture name="ask" class="landing-before" alt="" eager />
         </div>
