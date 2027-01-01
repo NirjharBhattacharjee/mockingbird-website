@@ -37,12 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: docker build -t mockingbird-website .
-      - name: Smoke test /healthz
+      # a tenth of a processor, as on Render's free plan
+      - name: The home page comes quickly from a small server
         run: |
-          docker run -d --rm -p 8080:8080 --name site mockingbird-website
-          for i in $(seq 1 20); do
-            curl -fsS http://localhost:8080/healthz && exit 0
-            sleep 1
-          done
-          docker logs site
-          exit 1
+          docker run -d --rm --cpus 0.1 -m 512m -p 8080:8080 --name site mockingbird-website
+          for i in $(seq 1 60); do curl -fsS http://localhost:8080/healthz && break; sleep 1; done
+          curl -fsS --compressed http://localhost:8080/ > home.html
+          files=$(grep -oE '(href|src)="/(styles|assets|theme)[^"]+"' home.html | cut -d'"' -f2 | sort -u)
+          start=$(date +%s%3N)
+          for file in / $files; do echo "url=http://localhost:8080$file"; echo "output=/dev/null"; done > visit.txt
+          curl -fsS --compressed --parallel --parallel-max 8 --config visit.txt
+          took=$(( $(date +%s%3N) - start ))
+          echo "The home page and the $(echo "$files" | wc -l) files it asks for: $took ms"
+          [ "$took" -lt 3000 ] || { docker logs site; exit 1; }
