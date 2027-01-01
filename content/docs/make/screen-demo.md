@@ -68,6 +68,7 @@ Put a box around the button I press, and use our purple, #8839ef.
 - Our first zoom went past the bottom of the screen and showed an empty strip. Ask for a still of each zoom, and look before you share it.
 - The check for private things can miss some. Watch the whole video yourself.
 - If you sped something up, say so in the demo.
+- Your recording isn't changed. Each step makes a new file.
 
 ## Next
 

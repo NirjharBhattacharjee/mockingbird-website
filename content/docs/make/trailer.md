@@ -33,7 +33,7 @@ You can [watch it on the front page](/#edit).
 
 ## How it went
 
-It looked at 318 stills before the first cut. The draft was ready after 8 minutes and 35 seconds, and it was the fourth one. It had found faults in the earlier ones itself:
+It looked at 318 stills before the first cut. The preview we were shown was ready after 8 minutes and 35 seconds. It was the fourth, because the agent had found faults in the earlier ones itself:
 
 ```reply
 The cut reads well. Three things to fix: the chase music is too quiet to build, one sky shot is nearly empty, and the sound stops dead on the last frame.
@@ -55,7 +55,7 @@ Make a 15 second version of this trailer too, and keep this one.
 
 - Listen to the places where the music changes. Your agent can measure how loud they are, but can't hear them.
 - If you're using someone else's film, check that you're allowed to. Ours asks for a credit, and the agent added one under the title.
-- If the film's music and voices are on one track, ask for [music of your own](background-music.md).
+- In most videos the music and the voices are mixed together and can't be pulled apart. Ask for [new music](background-music.md) between the lines instead.
 
 ## Next
 
