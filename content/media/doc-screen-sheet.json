@@ -1,0 +1,15 @@
+{
+  "alt": "Ten small pictures of the editor in rows of four, each with its time under it, from 00:00:00 to 00:03:00. The timeline fills up after the first and the film appears in the sixth.",
+  "width": 1280,
+  "height": 612,
+  "widths": [
+    800,
+    1280
+  ],
+  "folder": "shots",
+  "version": "4977ffa4",
+  "credit": "sintel",
+  "mosaic": {
+    "any": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQAwCdASogAA8APt1apkyopSOiMAgBEBuJZ2DrADc1kC6wpAD+8CAqOhiVBWR3Pz4bNAbhfWSBK5jus8tu1HhNvtn8pGKBzXo0GMPgwR38w86LEFHs7El+ZCRyuL5DJsebP0m9jOMRMSAA"
+  }
+}
