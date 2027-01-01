@@ -49,7 +49,7 @@ describe('crawling', () => {
       let response = await ask(path)
       let body = await response.text()
       assert.equal(response.status, 404)
-      assert.match(body, /There's no page here|There&#39;s no page here/)
+      assert.match(body, /There’s no page here|There&#39;s no page here/)
       assert.match(body, /<meta name="robots" content="noindex"/)
       assert.doesNotMatch(body, /rel="canonical"/)
     }

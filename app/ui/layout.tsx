@@ -1,7 +1,9 @@
 import type { Handle, RemixNode } from 'remix/component'
 
 import { FlavorButton } from '../actions/public/flavor-button.tsx'
+import { FONT_ROWS, layout, measure } from '../actions/public/lib/pixel-font.ts'
 import { NavGround } from '../actions/public/nav-ground.tsx'
+import { CREDITS } from '../credits.ts'
 import { RELEASE, whatsOut } from '../release.ts'
 import { links } from './links.ts'
 
@@ -115,42 +117,52 @@ export function Tabs(handle: Handle<{ name: string; label: string; tabs: Tab[] }
   }
 }
 
+const LINKS: [string, [string, string][]][] = [
+  ['Start', [['Install it', links.start], ['Make your first edit', links.firstEdit], ['Things you can make', links.make], ['Fix a problem', links.troubleshooting]]],
+  ['Look closer', [['The editor', links.editor], ['Every tool', links.tools], ['What stays on your computer', links.privacy], ['Why it’s free', links.philosophy]]],
+  ['Take part', [['The code', links.repo], ['Releases', links.releases], ['Report a problem', links.newIssue], ['Help build it', links.contributing]]],
+]
+
+/** The wordmark in the home page's own pixels, for where there's no canvas. */
+const WORDMARK = layout('mockingbird')
+  .map(({ x, y }) => `M${x} ${y}h1v1h-1z`)
+  .join('')
+
+// The last frame of every page: the name, where to go, and the small print at
+// the foot of a film poster.
 export function Footer() {
-  let columns: [string, [string, string][]][] = [
-    ['Explore', [['A real edit', '/#edit'], ['Colour', '/#colour'], ['Shorts', '/#shorts'], ['What to ask', '/#ask'], ['The tools', '/#tools'], ['Install', '/#install']]],
-    ['Docs', [['Install', links.start], ['Your first edit', links.firstEdit], ['The editor', links.editor], ['Things you can make', links.make], ['The tools', links.tools], ['Troubleshooting', links.troubleshooting]]],
-    ['Project', [['GitHub', links.repo], ['Releases', links.releases], [`Version ${RELEASE.version}`, links.release], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
-    ['Community', [['Issues', links.issues], ['Contributing', links.contributing], ['Philosophy', links.philosophy]]],
-  ]
   return () => (
-    <footer id="footer" class="relative z-10 border-t border-surface0 bg-crust">
-      <div class="mx-auto grid max-w-[1200px] gap-10 px-4 pt-16 pb-20 md:grid-cols-[1.3fr_repeat(4,1fr)]">
-        <div class="space-y-3">
-          <p class="text-[18px] font-extrabold text-sky">mockingbird</p>
-          <p class="text-[14px] text-overlay">
-            The video editor for AI agents.
-            <br />
-            Free, every feature. Your footage never leaves your computer.
-          </p>
-          <p class="text-[14px] text-green">No analytics or trackers on this site.</p>
+    <footer id="footer" class="footer">
+      <div class="page">
+        <svg class="footer-word" viewBox={`0 0 ${measure('mockingbird')} ${FONT_ROWS}`} shape-rendering="crispEdges" role="img" aria-label="mockingbird">
+          <path d={WORDMARK} />
+        </svg>
+        <div class="footer-links">
+          <p>The video editor you talk to. Free, all of it, for everyone.</p>
+          {LINKS.map(([title, items]) => (
+            <div>
+              <h2>{title}</h2>
+              <ul>
+                {items.map(([label, href]) => (
+                  <li>
+                    <a href={href}>{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        {columns.map(([title, items]) => (
-          <div>
-            <p class="mb-3 text-[14px] font-bold text-text">{title}</p>
-            <ul class="space-y-2 text-[14px]">
-              {items.map(([label, href]) => (
-                <li>
-                  <a href={href} class="text-soft hover:text-text">
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div class="mx-auto max-w-[1200px] border-t border-surface0 px-4 py-5 text-[13px] text-overlay">
-        MIT licensed. Made with open source, for everyone.
+        <p class="footer-credits">
+          The films on this site are{' '}
+          {Object.values(CREDITS).map((film, i, all) => (
+            <>
+              {i > 0 && (i === all.length - 1 ? ' and ' : ', ')}
+              <a href={film.href}>{film.title}</a> ({film.year}, {film.by}, <a href={film.licenceHref}>{film.licence}</a>)
+            </>
+          ))}
+          . The type is JetBrains Mono, and the colours are Catppuccin. mockingbird is open source under the <a href={links.license}>MIT licence</a>. This
+          site has no trackers, no cookies and no ads.
+        </p>
       </div>
     </footer>
   )
