@@ -26,12 +26,9 @@ describe('root controller', () => {
   it('links every tool to its own page', async () => {
     let body = await (await get(routes.home.href())).text()
     let crew = body.slice(body.indexOf('id="tools"'), body.indexOf('id="local"'))
-    let linked = [...crew.matchAll(/href="(\/docs\/tools\/[^"]+)"[^>]*>([^<]+)</g)].map(([, href, name]) => [name, href])
-    assert.deepEqual(linked.map(([name]) => name).sort(), tools().map((tool) => tool.name).sort())
-    for (let [name, href] of linked) {
-      assert.equal(href, `/docs/tools/${name}`)
-      assert.equal((await get(href)).status, 200, href)
-    }
+    let linked = [...crew.matchAll(/href="(\/docs\/tools\/[^"]+)"[^>]*>([^<]+)</g)].map(([, href, job]) => `${job} ${href}`)
+    assert.deepEqual(linked.sort(), tools().map(({ job, name }) => `${job} /docs/tools/${name}`).sort())
+    for (let { name } of tools()) assert.equal((await get(`/docs/tools/${name}`)).status, 200, name)
   })
 
   it('says what is out on every page, and never a date for what is not', async () => {
