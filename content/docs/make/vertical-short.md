@@ -24,15 +24,13 @@ Find the three best moments in ~/Movies/podcast.mp4 and make a vertical short of
 
 ## What you get
 
-![The finished short: 25 seconds, 1080 by 1920](shot:tears-short-poster)
+![The finished short, 1080 by 1920](film:tears-short)
 
 The draft we were shown was ready after 4 minutes and 18 seconds. It was the third. The agent had fixed this on the way:
 
 ```reply
 Two fixes are needed: the cover shots aren't following the speaker, and one caption shows stray symbols. I'm reframing those shots and correcting the caption.
 ```
-
-You can [watch it on the front page](/#shorts).
 
 ## How it went
 

@@ -74,7 +74,7 @@ The draft is half size, so it looks softer than the finished video will. Shall I
 Looks great. Make the full-quality version.
 ```
 
-![The finished trailer in the editor, 40 seconds and 21 clips](shot:editor)
+![The finished trailer, 21 clips long](film:sintel-trailer)
 
 ## Where to go next
 
