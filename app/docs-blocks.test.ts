@@ -17,6 +17,13 @@ describe('blocks on a docs page', () => {
     assert.match(html, /<button[^>]* data-copy/)
   })
 
+  it('has a copy button on a command, and none on what a terminal prints', async () => {
+    assert.match((await block('sh', 'mockingbird setup')).html, / data-copy/)
+    let { html } = await block('text', '✓ <models>')
+    assert.match(html, /✓ &lt;models&gt;/)
+    assert.doesNotMatch(html, / data-copy/)
+  })
+
   it('draws an answer as Markdown, with its links', async () => {
     let { html } = await block('reply', 'It is **done**. See [the cut](edit.md).')
 

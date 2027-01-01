@@ -103,7 +103,7 @@ It doesn’t make footage from a description, and it has no AI model of its own.
 
 ## Connect it
 
-[Install mockingbird](/docs/start/install), then let it find your agents. It asks before it adds itself to each:
+[Install mockingbird](/docs/start/install), then let it find your agents. It asks before it adds itself:
 
 ```sh
 mockingbird setup

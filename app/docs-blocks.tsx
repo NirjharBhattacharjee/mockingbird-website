@@ -4,6 +4,7 @@
 //   ```ask                       what you'd say to your agent
 //   ```reply                     what it says back, in Markdown
 //   ```call                      a tool it uses: { "pauses": { "path": "talk.mp4" } }
+//   ```text                      what a terminal prints, which nobody has to copy
 //   ```result                    what the tool gives back. Both are for developers, so a docs page
 //                                folds them: what they show has to be said in the text as well
 //   ![caption](shot:editor)      a picture from content/media
@@ -211,6 +212,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
       if (language === 'reply') return reply(text)
       if (language === 'call') return call(text, problem)
       if (language === 'result') return result(text)
+      if (language === 'text') return `<div class="code"><span class="sr-only">On the screen:</span><pre tabindex="0"><code>${inner.trimEnd()}</code></pre></div>`
       // on a phone a long address wraps, after a / if it can
       return `<div class="code"><pre tabindex="0"><code data-text>${inner.trimEnd().replace(/\/(?=\w)/g, '/<wbr>')}</code></pre>${copyButton('the code')}</div>`
     })
