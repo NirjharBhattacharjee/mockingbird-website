@@ -12,7 +12,7 @@ Three things carry it. Everything else stays quiet.
 2. **The dock is the page's timeline.** A slim bar along the bottom, drawn like the app's own timeline: one clip per section, a red playhead that follows your scroll, a time code. Drag it to scrub the page, or press play and it scrolls for you.
 3. **One key changes everything.** T switches the flavour of the page and of the app inside every picture. They're the same four Catppuccin flavours in both.
 
-What we kept from the old site, because it's who mockingbird is: the bird, the pixel wordmark, the neon glow, the shapes that morph from section to section, the ripples under your pointer, the Catppuccin flavours, and flying the bird at the end.
+What we kept from the old site, because it's who mockingbird is: the bird, the pixel wordmark, the neon glow, the shapes the pixels gather into, the ripples under your pointer, the Catppuccin flavours, and flying the bird at the end.
 
 ## Real things only
 
@@ -52,23 +52,33 @@ Write to one person who edits video and has never read a manual.
 
 One file per section in `app/actions/home/`, in the order of `sections.ts`. Two people never need the same file.
 
+It has three parts, so nobody has to work out what they can have today:
+
+- **What your agent does**, out now: `edit` to `motion`.
+- **The editor**, in the next release: `hands` and `flavours`. Each says so under its heading, until `app/release.ts` says it's out.
+- **How to get it**: `agents` to `fly`.
+
 | id | What it shows |
 |---|---|
-| `top` | The bird, the wordmark, what this is in one line, and the top of the app |
-| `edit` | One real edit, from the request to the finished trailer, inside the real app |
-| `hands` | The timeline, and what each track is for |
-| `colour` | A shot before and after, and the app's colour pages |
-| `shorts` | A vertical short with word by word captions |
+| `top` | The bird, the wordmark, what this is in one line, and a finished edit in the app |
+| `edit` | One real edit, from the request to the finished trailer |
 | `ask` | Things to ask for, each with what came back |
+| `shorts` | A vertical short with word by word captions |
+| `colour` | A shot before and after, and what the agent changed |
 | `motion` | Graphics written as code, and the frames they make |
-| `tools` | All the tools, each one a link to its page |
-| `agents` | The agents it works with, and how to connect yours |
+| `hands` | The editor: the timeline and the colour pages, by hand |
 | `flavours` | The four flavours, on the page and in the app |
+| `agents` | What an agent is, which ones work, and how to connect yours |
+| `tools` | The tools, each one a link to its page |
 | `local` | What stays on your computer |
 | `install` | How to install it |
 | `questions` | What people ask |
 | `involved` | How to help |
 | `fly` | Fly the bird |
+
+**Open on the work.** A heading is short, and the first picture or film is on the same screen as it. The best part comes early, so what follows has to be quick: if a section needs a third screen, something in it belongs in the docs.
+
+**A shape is an event.** The pixels gather into one only where `sections.ts` names it. Between those sections they scatter and go out, so it means something when they come back.
 
 ## What plays
 
