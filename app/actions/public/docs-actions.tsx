@@ -29,6 +29,14 @@ async function copy(button: HTMLElement) {
   delete button.dataset.said
 }
 
+/** Opens everything a page keeps folded, for developers, or closes it all again. */
+function foldAll(button: HTMLElement) {
+  let folds = [...document.querySelectorAll<HTMLDetailsElement>('.doc .fold')]
+  let open = folds.some((fold) => !fold.open)
+  for (let fold of folds) fold.open = open
+  button.textContent = open ? 'Hide the details' : 'Show all the details'
+}
+
 /** Marks the heading you're reading in "On this page". */
 function follow(signal: AbortSignal) {
   let links = [...document.querySelectorAll<HTMLAnchorElement>('.docs-contents a')]
@@ -57,8 +65,8 @@ function listen(signal: AbortSignal) {
   document.addEventListener(
     'click',
     (e) => {
-      let button = e.target instanceof Element && e.target.closest<HTMLElement>('[data-copy]')
-      if (button) copy(button)
+      let button = e.target instanceof Element && e.target.closest<HTMLElement>('[data-copy], [data-folds]')
+      if (button) 'folds' in button.dataset ? foldAll(button) : copy(button)
     },
     { signal },
   )
