@@ -57,6 +57,13 @@ export const SHARES = {
     credit: 'sintel',
     alt: 'Help, from the mockingbird docs, over the editor’s settings',
   },
+  claude: {
+    title: 'Edit video with Claude Code',
+    line: 'One real edit, in steps',
+    picture: 'fixes',
+    credit: 'sintel',
+    alt: 'Edit video with Claude Code, over the editor while the agent checks its own cut and lists three things to fix',
+  },
 } satisfies Record<string, Share>
 
 export type ShareName = keyof typeof SHARES
