@@ -34,7 +34,7 @@ function ReleaseStrip() {
   return () => (
     <a
       href={links.release}
-      class="group pointer-events-auto flex h-8 items-center justify-center gap-3 overflow-hidden border-b border-surface0 bg-crust px-4 text-[12px] whitespace-nowrap text-soft hover:text-text sm:text-[13px]"
+      class="group pointer-events-auto flex h-8 items-center justify-center gap-3 overflow-hidden border-b border-surface0 bg-crust px-4 text-[max(12px,min(0.75rem,3.2vw))] whitespace-nowrap text-soft hover:text-text sm:text-[0.8125rem]"
     >
       <span class="lg:hidden">{RELEASE.editor ? `${RELEASE.version} is out` : `${RELEASE.version} is out, the editor is next`}</span>
       <span class="max-lg:hidden">{whatsOut}</span>
@@ -53,6 +53,10 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
     let { home, current } = handle.props
     return (
       <header class="nav" data-over={home ? '' : undefined}>
+        {/* past the bar and, in the docs, the menu: 50 links and more */}
+        <a href="#main" class="skip">
+          Skip to the page
+        </a>
         <ReleaseStrip />
         <nav aria-label="Main" class="flex h-14 items-center gap-3 px-4">
           <a
@@ -66,7 +70,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
             aria-label="mockingbird home"
           >
             <img src={versioned('/brand/logo.webp')} alt="" width="28" height="36" class="pixelated h-9 w-auto" />
-            <span class="hidden text-[18px] font-extrabold tracking-tight text-sky sm:inline">mockingbird</span>
+            <span class="hidden text-[1.125rem] font-extrabold tracking-tight text-sky sm:inline">mockingbird</span>
           </a>
           <ul class="pointer-events-auto ml-auto flex items-center gap-1 sm:gap-3">
             <NavLink shortcut="d" href={links.docs} current={Boolean(current)}>

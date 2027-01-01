@@ -49,7 +49,7 @@
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: 0.35rem 2rem;
   align-content: start;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .grade-settings > div {
   display: flex;
@@ -91,7 +91,7 @@
   border: 0;
   border-top: 3px solid transparent;
   padding: 0 1.5rem 3px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .grade-pages .tablist label:has(input:checked) {
   border-color: var(--hue);
@@ -109,7 +109,7 @@
   color: var(--text);
 }
 @media (max-width: 767px) {
-  .grade-pages .tablist { margin-inline: -1rem; }
+  .grade-pages .tablist { flex-wrap: wrap; margin-inline: -1rem; }
   .grade-pages .tablist label {
     flex: 1 1 auto;
     padding-inline: 0.25rem;

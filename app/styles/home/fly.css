@@ -16,7 +16,7 @@
   display: grid;
   height: 40svh;
   padding-block: 6.5rem 1.5rem;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   text-align: center;
 }
@@ -36,7 +36,7 @@
 }
 .fly-start p {
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .fly-touch {
   display: none;
@@ -66,8 +66,9 @@
     margin-top: 0.75rem;
   }
 }
-/* a screen too low for words in its sky (a phone on its side): they come first */
-@media (max-height: 699px) {
+/* a screen too low for words in its sky (a phone on its side, or large text,
+   which is why it's in em): they come first */
+@media (max-height: 43.6875em) {
   .fly-words {
     position: static;
     height: auto;

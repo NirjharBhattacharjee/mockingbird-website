@@ -168,7 +168,10 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     { signal, passive: true },
   )
   stage.addEventListener('pointerleave', (event) => event.pointerType !== 'touch' && point(null), { signal })
-  stage.addEventListener('click', (event) => (event as PointerEvent).pointerType === 'touch' && point(event), { signal })
+  // Safari's click doesn't say what it was made with, but the press before it does
+  let touch = false
+  stage.addEventListener('pointerdown', (event) => (touch = event.pointerType === 'touch'), { signal })
+  stage.addEventListener('click', (event) => touch && point(event), { signal })
 
   // the last beat: the question, and the trailer
   let video = answer.querySelector<HTMLVideoElement>('[data-film-video]')!
@@ -179,6 +182,18 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     stage.toggleAttribute('data-end', here)
     if (!here) video.pause()
   }
+  // Tab goes to it from anywhere, so the story has to be there
+  answer.addEventListener(
+    'focusin',
+    () => {
+      if (stage.hasAttribute('data-end')) return
+      story.querySelector('.story-stop:last-of-type')!.scrollIntoView({ block: 'start', behavior: 'instant' })
+      p = scrolled()
+      stale = true
+      wake()
+    },
+    { signal },
+  )
   function reply(said: 'yes' | 'no', text: string) {
     answer.dataset.said = said
     says.textContent = text

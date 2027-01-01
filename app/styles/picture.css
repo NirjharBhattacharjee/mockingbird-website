@@ -36,7 +36,7 @@
   object-fit: cover;
   /* the alt text, while it loads or if it can't */
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 /* waiting to come on screen: only its mosaic shows */
 .picture-frame[data-waiting] img {
@@ -54,5 +54,5 @@
   margin-top: 0.75rem;
   max-width: 65ch;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
 }

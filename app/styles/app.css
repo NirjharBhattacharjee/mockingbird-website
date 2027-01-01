@@ -6,7 +6,9 @@
 @import "./film.css";
 @import "./dock.css";
 @import "./section.css";
+@import "./low.css";
 @import "./guide.css";
+@import "./contrast.css";
 
 /* ---------- fonts (self-hosted: the site makes no third-party requests) ----------
    JetBrains Mono Nerd Font, split in two: the text faces, and the icons as
@@ -78,12 +80,13 @@
 }
 /* Ink: the accents and the quiet greys as text. On the dark flavours they're
    the colours themselves. Latte's are too light to read on its own paper, so
-   there each is darkened until it passes 4.5:1. */
+   there each is darkened until it passes 4.5:1. The quietest grey is a little
+   lighter than overlay1, which is 4.1:1 on Frappé's panels. */
 :root,
 [data-flavor] {
   --sky-ink: var(--sky); --teal-ink: var(--teal); --blue-ink: var(--blue); --mauve-ink: var(--mauve); --lavender-ink: var(--lavender);
   --green-ink: var(--green); --peach-ink: var(--peach); --yellow-ink: var(--yellow); --red-ink: var(--red); --rosewater-ink: var(--rosewater);
-  --overlay-ink: var(--overlay1); --subtle-ink: var(--subtext0);
+  --overlay-ink: color-mix(in oklab, var(--overlay1), var(--subtext0)); --subtle-ink: var(--subtext0);
 }
 [data-flavor="latte"] {
   --sky-ink: #00679d; --teal-ink: #006d74; --blue-ink: #0f56e0; --mauve-ink: #802fe3; --lavender-ink: #4a58c0;
@@ -140,7 +143,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply font-mono text-[16px] leading-[1.65];
+    @apply font-mono text-[1rem] leading-[1.65];
   }
   ::selection {
     background: var(--surface1);
@@ -153,7 +156,7 @@
 
 /* ---------- components ---------- */
 @utility btn {
-  @apply inline-flex items-center gap-2 px-4 py-2.5 text-[15px] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
+  @apply inline-flex items-center gap-2 px-4 py-2.5 text-[0.9375rem] font-bold transition-[background-color,translate] duration-150 ease-out hover:-translate-y-px;
 }
 @utility btn-primary {
   @apply btn bg-[var(--sky-ink)] text-ink hover:bg-[color-mix(in_oklab,var(--sky-ink),white_18%)];
@@ -165,11 +168,11 @@
   @apply text-sky underline decoration-1 underline-offset-4 hover:decoration-2;
 }
 @utility kbd {
-  @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[13px] font-bold text-text;
+  @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[0.8125rem] font-bold text-text;
 }
 /* a small button with its key: "[t] Mocha" */
 @utility chip {
-  @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[15px] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
+  @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[0.9375rem] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
 }
 
 /* ---------- tabs: radio inputs, so they work without JavaScript ----------
@@ -188,7 +191,7 @@
   cursor: pointer;
   border: 1px solid var(--surface1);
   padding: 0.3rem 0.75rem;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--subtext1);
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
@@ -245,6 +248,10 @@
 
 /* without JS, show a text wordmark in place of the canvas one */
 html.js .no-js-only {
+  display: none;
+}
+/* and leave out the buttons that only a script can answer, and the flight */
+html:not(.js) :is(.needs-js, .nav button, .live-button, .section-fly) {
   display: none;
 }
 /* In Latte the logo's light facets need a dark edge to read (issue #3):

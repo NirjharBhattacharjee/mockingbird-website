@@ -31,7 +31,7 @@ html:not(.js) .film-frame noscript {
 .film figcaption {
   margin-top: 0.75rem;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .film-title {
   color: var(--text);
@@ -43,7 +43,7 @@ html:not(.js) .film-frame noscript {
 }
 .film-credit {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .film-credit a {
   text-decoration: underline;
@@ -87,7 +87,7 @@ html:not(.js) .film-frame noscript {
   padding: 0.75rem 1.25rem;
   background: var(--sky-ink);
   color: var(--crust);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   line-height: 1.5;
   transition: background-color 0.15s;
@@ -203,7 +203,7 @@ html:not(.js) .film-frame noscript {
   margin-right: auto;
   padding-left: 0.25rem;
   color: var(--subtext1);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

@@ -26,7 +26,7 @@
   padding-inline: 1.1rem;
   border-bottom: 3px solid transparent;
   color: var(--subtext1);
-  font-size: 16px;
+  font-size: 1rem;
   cursor: pointer;
 }
 .track-names label:hover { color: var(--text); }
@@ -93,6 +93,10 @@
   }
   .track-names label { padding-inline: 0.25rem; }
 }
+/* a phone with very large text */
+@media (max-width: 15em) {
+  .track-names { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- what you do by hand, up close ---------- */
 .hand-jobs {
@@ -128,18 +132,20 @@
 }
 .hand-keys > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem;
 }
 .hand-keys dt {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 .hand-keys kbd {
   min-width: 2.75rem;
   min-height: 2.75rem;
   padding-inline: 0.8rem;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .hand-keys dd { color: var(--subtext1); }
 .hand-safe {

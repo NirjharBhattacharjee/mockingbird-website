@@ -25,7 +25,7 @@ export function Fly() {
         </div>
       </section>
       <div id="fly-hud" hidden class="fixed inset-x-0 top-28 z-50 flex justify-center px-4">
-        <p class="flex items-center gap-4 border border-surface0 bg-mantle/90 px-3 py-2 text-[13px] backdrop-blur">
+        <p class="flex items-center gap-4 border border-surface0 bg-mantle/90 px-3 py-2 text-[0.8125rem] backdrop-blur">
           <span>
             Notes <output class="text-sky">0</output>
           </span>

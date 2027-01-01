@@ -25,7 +25,7 @@ export function HomePage() {
     <Document>
       <Nav home />
       <PixelField birdSrc={versioned('/brand/logo.webp')} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Top />
         <Edit />
         <Hands />

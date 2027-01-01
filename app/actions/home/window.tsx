@@ -72,7 +72,7 @@ export function AppWindow() {
       <button type="button" class="live-button" data-film-toggle="" aria-label="Play" aria-keyshortcuts="k" style={at(1060, 387.4, 28, 28)}>
         <Toggle />
       </button>
-      <span class="live-large live-now" data-film-now="tenths" style={at(1092, 393.7, 44, 15)}>
+      <span class="live-large live-now" data-film-now="tenths" aria-hidden="true" style={at(1092, 393.7, 44, 15)}>
         {tenths(AT)}
       </span>
       <button type="button" class="live-button" data-film-mute="" aria-label="Turn the sound off" aria-keyshortcuts="m" style={at(1416, 387.4, 28, 28)}>

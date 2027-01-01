@@ -1,0 +1,111 @@
+/* For people who set their own colours on their computer, or ask it for more
+   contrast. Last of the styles, so it has the last word. */
+
+/* Your own colours: the browser drops every background and shadow, so whatever
+   said "this one" or "here" with those says it again, in your highlight colour. */
+@media (forced-colors: active) {
+  /* the one that's chosen */
+  html :is(.tablist, .track-names, .ask-names, .crew-parts, .agent-names) label:has(input:checked),
+  .slices label:has(:checked) .slice-name,
+  .film-buttons [aria-pressed="true"],
+  .dock-clip[aria-current] span,
+  .docs-menu li a[aria-current],
+  .ask-one blockquote a[data-now] {
+    forced-color-adjust: none;
+    border-color: Highlight !important;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .dock-clip[aria-current] {
+    color: HighlightText;
+  }
+  .track-names label:not(:has(:checked)) {
+    border-color: transparent;
+  }
+  /* where you are, and the line you drag */
+  .film-playhead,
+  .film-playhead::before,
+  .story-head,
+  .story-head::before,
+  .live-head,
+  .live-head::before,
+  .live-done,
+  .live-knob,
+  .dock-head::before,
+  .dock-head::after,
+  .compare-line {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .compare-grip {
+    border: 2px solid;
+  }
+  .motion-code li[data-now] {
+    outline: 2px solid Highlight;
+  }
+  /* the track you picked, and the piece a short keeps */
+  .track-light {
+    forced-color-adjust: none;
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  /* the switch: its square is a background */
+  .plug-track {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    background-image: linear-gradient(CanvasText, CanvasText);
+  }
+  .plug:has(input:checked) .plug-track {
+    border-color: Highlight;
+    background-image: linear-gradient(Highlight, Highlight);
+  }
+  /* what you can press has an edge */
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .film-start-face,
+  .loop-toggle,
+  .skip {
+    border: 1px solid;
+  }
+  /* the words you searched for, which were black on black */
+  .docs-search mark {
+    forced-color-adjust: none;
+    color: LinkText;
+    text-decoration: underline 2px;
+  }
+  .docs-search-box {
+    border: 2px solid;
+    clip-path: none;
+  }
+  /* what Enter opens */
+  .docs-search-top:focus-within ~ ul li:first-child a {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* More contrast: the quiet greys become the text's own colour, the text goes
+   further from the page, and thin lines are drawn to be seen. */
+@media (prefers-contrast: more) and (forced-colors: none) {
+  /* twice, to come before the flavours in app.css */
+  [data-flavor][data-flavor] {
+    --text: #f5f7ff;
+    --subtext1: var(--text);
+    --subtext0: var(--text);
+    --subtle-ink: var(--text);
+    --overlay-ink: var(--text);
+    --surface2: var(--overlay1);
+  }
+  [data-flavor][data-flavor="latte"] {
+    --text: #1e2030;
+  }
+  .nav,
+  .dock,
+  .chip,
+  .copy,
+  .film-bar,
+  html .tablist label:not(:has(:checked)) {
+    border-color: var(--overlay1);
+  }
+}

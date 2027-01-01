@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt } from './dock.ts'
+import { along, clipAt, cut, length, nextStop, placeAt, playingTime, stops, timeAt, type Block } from './dock.ts'
 
 describe("the dock, the page's timeline", () => {
   /** A page of three sections that play at 100, 50 and 200 px a second. */
@@ -52,13 +52,18 @@ describe("the dock, the page's timeline", () => {
     assert.equal(along(0, 0), 0)
   })
 
-  it('stops at every cut, and on the way if a section is longer than the screen', () => {
-    assert.deepEqual(stops(page(), [], 3000, 1000), [0, 900, 2000, 3000])
-    assert.deepEqual(stops(page(), [], 3000, 600), [0, 450, 900, 1450, 2000, 2500, 3000])
+  it('stops at every cut, and once more for each thing that would be cut off', () => {
+    let blocks: Block[] = [[100, 300], [500, 800], [950, 1100], [1700, 1900], [2100, 2200]]
+    assert.deepEqual(stops([0, 900, 2000], [], blocks, 3000, 1000), [0, 900, 2000, 3000])
+    assert.deepEqual(stops([0, 900, 2000], [], blocks, 3000, 600), [0, 500, 900, 1700, 2000, 3000])
   })
 
-  it('stops only where a section says so, if it does', () => {
-    assert.deepEqual(stops(page(), [1600, 1900], 3000, 500), [0, 450, 900, 1600, 1900, 2000, 2500, 3000])
+  it('goes through what is taller than the screen, and misses none of it', () => {
+    assert.deepEqual(stops([0, 1500], [], [[0, 1200], [1220, 1260]], 1500, 500), [0, 425, 850, 1500])
+  })
+
+  it('stops only where something that stands still says so', () => {
+    assert.deepEqual(stops([0, 900, 2000], [1600, 1900], [[1000, 1200], [1650, 1850]], 3000, 500), [0, 900, 1600, 1900, 2000, 3000])
   })
 
   it('takes an arrow key to the stop before or after', () => {
