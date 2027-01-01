@@ -1,0 +1,23 @@
+{
+  "alt": "A clip picked on the timeline, with handles at both ends to trim it, the seconds it starts and ends at, and buttons to move or delete it",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "48d9bb83",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAADQBACdASogABQAPt1kqE+opaOiKAqpEBuJQBhuBr9OCSXGuy5Xh/xYlchCdEmJQAD+8R8VoP5kWofXrrr7EvDaxtc9CZZvQDJ/xrSqR1fDJ7ZkJkYV87yOjQTh98U0qmkQ3Dj96uNDjv9HWX0vmZCI0aJW0XFsSPwwZHSCdHOL+NH51LzlgqlXclK0dChNgw8SJXM/6RQ7xE6nVzeYAAAA",
+    "latte": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAACwBACdASogABQAPt1kqU+opaOiKAqpEBuJYgDA3DX1FozTLodoFT59R+MliFAAAP7wGdlVbTm5qtC0BXDZDeFG+Wfe9UMS12Mn3GI+J4Z0aqd7/UoKW9Ab2QgBUATwxcQkoA+gKmdUgFnQn/ATFMUkAGWsQ/80oYkl2yhdSgVv6+FPXwb/DhF3QbhU01Dk9phH5lqFAAHQq9KUbFCYHMAA"
+  }
+}
