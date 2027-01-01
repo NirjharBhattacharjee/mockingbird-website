@@ -72,6 +72,9 @@
   font-size: 0.875rem;
   line-height: 1.55;
 }
+.top-caption strong {
+  color: var(--text);
+}
 .top-get a:not([class]) {
   text-decoration: underline;
   text-underline-offset: 3px;

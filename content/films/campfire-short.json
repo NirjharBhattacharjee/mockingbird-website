@@ -1,0 +1,31 @@
+{
+  "title": "A short from Sintel",
+  "alt": "By a fire in a dark tent, an old man holds a blade and tells a young woman with red hair that it has a dark past. She's looking for someone: a dragon. Each word lights up in yellow as it's said, and it ends high over a city.",
+  "width": 720,
+  "height": 1280,
+  "seconds": 30.08,
+  "codecs": {
+    "av1": "av01.0.05M.10",
+    "h264": "avc1.64001f"
+  },
+  "cuts": [
+    0,
+    2.51,
+    4.76,
+    5.41,
+    7.03,
+    8.95,
+    12.03,
+    13.13,
+    16.88,
+    17.38,
+    19.03,
+    19.65,
+    22.53,
+    24.43,
+    26.88
+  ],
+  "captions": "drawn",
+  "credit": "sintel",
+  "version": "4ead06c0"
+}

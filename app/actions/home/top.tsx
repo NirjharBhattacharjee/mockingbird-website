@@ -1,4 +1,4 @@
-import { outToday, RELEASE } from '../../release.ts'
+import { outToday, RELEASE, windowSoon } from '../../release.ts'
 import { MadeFrom } from '../../ui/film.tsx'
 import { links } from '../../ui/links.ts'
 import { Picture } from '../../ui/picture.tsx'
@@ -34,7 +34,7 @@ export function Top() {
             </a>
           </div>
           <p>
-            <a href={links.release}>Version {RELEASE.version} is out</a>: {outToday}
+            <a href={links.release}>Version {RELEASE.version} is out</a>: {outToday} <a href="#today">See it at work</a>
           </p>
         </div>
         {/* the request on top, the finished edit under it: the wordmark's pixels
@@ -46,7 +46,12 @@ export function Top() {
           </div>
         </div>
         <p class="top-caption">
-          Everything on that timeline came from one request. Press play, or drag through it.
+          {windowSoon && (
+            <>
+              <strong>{windowSoon}</strong>{' '}
+            </>
+          )}
+          Everything on its timeline came from one request. Press play, or drag through it.
           <MadeFrom id="sintel" />
         </p>
       </div>

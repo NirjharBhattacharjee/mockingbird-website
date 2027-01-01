@@ -27,6 +27,7 @@ export const SECTIONS = [
   { id: 'motion', label: 'Graphics', hue: 'red', world: 'rise' },
   { id: 'hands', label: 'The editor', hue: 'lavender', world: 'rush', editor: true },
   { id: 'flavours', label: 'Flavours', hue: 'mauve', world: 'rise', editor: true },
+  { id: 'today', label: 'Today', hue: 'green', world: 'fall' },
   { id: 'agents', label: 'Your agent', hue: 'lavender', world: 'rise' },
   { id: 'tools', label: 'Tools', hue: 'teal', world: 'orbit', shape: 'pipeline' },
   { id: 'local', label: 'Stays local', hue: 'yellow', world: 'motes', shape: 'lock' },

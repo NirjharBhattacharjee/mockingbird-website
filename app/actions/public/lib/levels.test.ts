@@ -69,7 +69,8 @@ describe("a film's levels", () => {
     it(`has them for all of ${name}, in under 12 kB`, async () => {
       let file = await Bun.file(new URL(`../../../../public/media/films/${name}.levels`, import.meta.url)).bytes()
       assert.ok(file.length < 12_000)
-      assert.ok(Math.abs((file.length - 2) / file[0] / file[1] - film(name).seconds) < 0.1)
+      // the sound may end a moment before the picture
+      assert.ok(Math.abs((file.length - 2) / file[0] / file[1] - film(name).seconds) < 0.2)
       // it plays: loud somewhere
       assert.ok(Math.max(...file.slice(2)) > 200)
     })

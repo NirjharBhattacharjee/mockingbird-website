@@ -17,6 +17,7 @@ import { Local } from './local.tsx'
 import { Motion } from './motion.tsx'
 import { Questions } from './questions.tsx'
 import { Shorts } from './shorts.tsx'
+import { Today } from './today.tsx'
 import { Tools } from './tools.tsx'
 import { Top } from './top.tsx'
 
@@ -34,6 +35,7 @@ export function HomePage() {
         <Motion />
         <Hands />
         <Flavours />
+        <Today />
         <Agents />
         <Tools />
         <Local />
