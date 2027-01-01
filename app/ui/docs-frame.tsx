@@ -76,11 +76,8 @@ export function DocsFrame(handle: Handle<{ page: DocPage; title: string; aside?:
           {aside}
         </div>
         <Footer />
-        {/* a page opened from another one starts these again */}
-        <div key={page.path} hidden>
-          <DocsActions />
-          <Pictures />
-        </div>
+        <DocsActions path={page.path} />
+        <Pictures path={page.path} />
       </Document>
     )
   }

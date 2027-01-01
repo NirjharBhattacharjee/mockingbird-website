@@ -543,17 +543,17 @@ html:not(.js) .copy {
 .json-text { color: var(--green-ink); }
 .json-other { color: var(--peach-ink); }
 
-/* a command or a file, with its copy button in the corner */
+/* a command or a file, with its copy button beside it, never over it */
 .code {
-  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.code > pre {
+  flex: 1;
+  min-width: 0;
 }
 .code > .copy {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-}
-html.js .doc .code > pre {
-  padding-right: 5.5rem;
+  margin: 0.55rem 0.55rem 0 0;
 }
 
 .doc .note {

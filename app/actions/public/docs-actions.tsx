@@ -29,25 +29,28 @@ function follow(signal: AbortSignal) {
   addEventListener('scroll', mark, { passive: true, signal })
 }
 
+function listen(signal: AbortSignal) {
+  // the page you picked in the menu is here, so the menu can go
+  document.getElementById('docs-menu')?.hidePopover?.()
+  follow(signal)
+  document.addEventListener(
+    'click',
+    (e) => {
+      let button = e.target instanceof Element && e.target.closest<HTMLElement>('[data-copy]')
+      if (button) copy(button)
+    },
+    { signal },
+  )
+}
+
 // The docs are drawn as plain HTML (app/docs-blocks.tsx), so their buttons have
 // no code of their own. This listens for all of them, and renders nothing.
-export const DocsActions = clientEntry(import.meta.url, function DocsActions(_handle: Handle) {
+export const DocsActions = clientEntry(import.meta.url, function DocsActions(handle: Handle<{ path: string }>) {
+  // a new key for every page, so going from one to the next starts this again
+  // (keys only count among children, hence the fragment)
   return () => (
-    <span
-      hidden
-      mix={ref((_node, signal) => {
-        // the page you picked in the menu is here, so the menu can go
-        document.getElementById('docs-menu')?.hidePopover?.()
-        follow(signal)
-        document.addEventListener(
-          'click',
-          (e) => {
-            let button = e.target instanceof Element && e.target.closest<HTMLElement>('[data-copy]')
-            if (button) copy(button)
-          },
-          { signal },
-        )
-      })}
-    />
+    <>
+      <span key={handle.props.path} hidden mix={ref((_node, signal) => listen(signal))} />
+    </>
   )
 })
