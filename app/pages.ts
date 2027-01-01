@@ -10,6 +10,14 @@ export const pageUrl = (path: string) => new URL(path, SITE_URL).href
 
 export const sitePages = (): string[] => ['/', ...DOCS.map((doc) => docHref(doc.slug))]
 
+/** The pages above a page, and the page itself, for its breadcrumbs. */
+export function trail(path: string): { name: string; path: string }[] {
+  let doc = DOCS.find((doc) => docHref(doc.slug) === path)
+  if (!doc) return []
+  let docs = { name: 'Docs', path: '/docs' }
+  return [{ name: 'mockingbird', path: '/' }, docs, ...(path === docs.path ? [] : [{ name: doc.title, path }])]
+}
+
 const DOC_SHARES: Record<string, ShareName> = { '/docs': 'start', '/docs/start': 'start', '/docs/agent-install': 'start', '/docs/editor': 'editor', '/docs/engine': 'tools', '/docs/mcp': 'tools', '/docs/colour': 'tools' }
 
 /** Which of the share pictures a page has. */
