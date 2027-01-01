@@ -1,0 +1,22 @@
+{
+  "alt": "A timeline with three clips: a cooking fire, the girl, and a bowl, with their voices under them",
+  "width": 1624,
+  "height": 378,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "f58de8d3",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACQAwCdASogAAcAPt1qqU4opqQiMAgBEBuJZQC7AB6RBneJZ6kwAP7uyxpo6GiC6K1UrupJ90OVqwxAKJmlPdpCuuzn1dsYUDsEEIVCJ9gksTG6rGbrn+HFhCwUif9kdKDdaHwRbvTVSf4PKSOAAA==",
+    "latte": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAgCdASogAAcALqVut1ujKKioiICkSygFp0Ho9SJhMAD+9yqzWH3r1RxVFxIv3ucC+Ls78zKDQQBB3a4EFNcwVJEWwC6SqEyxEsiDqvrDYBjCntL/tftIFlI4kfUAAAA="
+  }
+}
