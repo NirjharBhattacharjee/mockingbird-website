@@ -8,7 +8,7 @@ The brief for everyone working on this site, people and agents. Read it before y
 
 Three things carry it. Everything else stays quiet.
 
-1. **Pixels become the app.** The wordmark's pixels fly apart and land as the editor's window, cell for cell, then resolve into the real screenshot. Every picture on the site arrives the same way: a mosaic that sharpens.
+1. **Pixels become the app.** The window opens on a request that has just been sent. The wordmark is spelled, its pixels rain down into that window, and within three seconds the finished film plays in it, silently, with its playhead running through the real timeline. Every picture on the site arrives the same way: a mosaic that sharpens.
 2. **The dock is the page's timeline.** A slim bar along the bottom, drawn like the app's own timeline: one clip per section, a red playhead that follows your scroll, a time code. Drag it to scrub the page, or press play and it scrolls for you.
 3. **One key changes everything.** T switches the flavour of the page and of the app inside every picture. They're the same four Catppuccin flavours in both.
 

@@ -7,7 +7,6 @@
 .section-top {
   --bird: calc(var(--px) * 16);
   position: relative;
-  z-index: 10;
   /* the nav's links, then the bird */
   padding-top: calc(4rem + var(--bird) * 1.275 - var(--wpx) * 3);
 }
@@ -123,10 +122,17 @@
   }
 }
 
-/* The window the wordmark lands in. Without JavaScript, or with reduced motion,
+/* the drops fall in front of the window, and behind the words */
+.top-grid > :is(h1, .top-say, .top-get) {
+  position: relative;
+  z-index: 21;
+}
+
+/* The window the wordmark rains into. Without JavaScript, or with reduced motion,
    it's simply the finished edit. */
 .landing {
   position: relative;
+  z-index: 10;
   scroll-margin-top: 6rem;
 }
 .landing-before {
@@ -137,6 +143,11 @@
     display: block;
     position: absolute;
     inset: 0;
+    /* whatever happens, the finished edit shows */
+    animation: landing-over 0s 8s forwards;
+  }
+  @keyframes landing-over {
+    to { visibility: hidden; }
   }
   html.js .landing[data-landed] .landing-before {
     visibility: hidden;
