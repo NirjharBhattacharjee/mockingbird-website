@@ -68,3 +68,9 @@
     width: 100%;
   }
 }
+/* it only follows the short, so without JavaScript its still says more */
+@media (scripting: none) {
+  .short-wide video {
+    display: none;
+  }
+}
