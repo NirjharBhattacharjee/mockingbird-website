@@ -26,25 +26,22 @@ We measured one shot from Tears of Steel as the camera recorded it, then again t
 { "scopes": { "path": "~/Movies/celia.mp4", "targets": true, "images": true } }
 ```
 
-| | As recorded | Graded | What it means |
-|---|---|---|---|
-| Brightness | 0.38 | 0.45 | The average, from 0 (black) to 1 (white) |
-| From dark to bright | 0.19 to 0.56 | 0.12 to 0.73 | How much of that range the picture uses |
-| Strength of colour | 0.10 | 0.11 | Finished films are usually between 0.07 and 0.22 |
-| Skin | 7.3° too red | 0.2° | How far it is from the line that skin of every colour sits close to |
+| | Before | After |
+|---|---|---|
+| Average brightness, from 0 to 1 | 0.38 | 0.45 |
+| Darkest to brightest parts | 0.19 to 0.56 | 0.12 to 0.73 |
+| Strength of the colours | 0.10 | 0.11 |
+| Skin, too red by | 7.3° | 0.2° |
 
-Before, nothing was really dark or really bright, and her skin was too red. After, the picture uses more of the range and the skin sits on the line.
+Before, nothing was really dark or really bright, and her skin was too red. After, the picture uses more of the range from black to white, and her skin is right. The strength of the colours was fine: finished films are usually between 0.07 and 0.22.
 
 ```result
 luma: mean 0.38, 5th to 95th percentile 0.19 to 0.56
 crushed blacks 0.0%, clipped whites 0.0% of pixels (aim: each under 1%)
 saturation: mean 0.10 (aim: 0.07 to 0.22 in finished films)
 skin: its hue 7.3° toward red of the skin-tone line (aim: from 5° toward red to 9° toward yellow)
-```
 
-And the same through the grade:
-
-```result
+(then through the grade)
 luma: mean 0.45, 5th to 95th percentile 0.12 to 0.73
 crushed blacks 0.1%, clipped whites 0.0% of pixels
 saturation: mean 0.11
