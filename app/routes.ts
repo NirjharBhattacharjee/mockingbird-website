@@ -7,5 +7,8 @@ export const routes = route({
   sitemap: get('/sitemap.xml'),
   home: '/',
   search: get('/search.json'),
+  llms: get('/llms.txt'),
+  llmsFull: get('/llms-full.txt'),
+  docsPlain: get('/docs.md'),
   docs: get('/docs(/*path)'),
 })
