@@ -6,9 +6,10 @@
 import type { Role } from './palette.ts'
 import { type Cell, FONT, type Layer, type Shape, extrude, glyph, rasterize } from './shape-kit.ts'
 import { ask } from './shapes/ask.ts'
+import { hands } from './shapes/hands.ts'
 
 /** The shapes with a file of their own. */
-export const SHAPES: Record<string, Shape> = { ask }
+export const SHAPES: Record<string, Shape> = { ask, hands }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -122,6 +123,7 @@ export const AMBIENT: Record<string, Ambient> = {
   road: 'rush',
   heart: 'rise',
   ask: 'flock',
+  hands: 'rush',
 }
 
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
