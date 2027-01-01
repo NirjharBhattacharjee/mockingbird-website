@@ -30,7 +30,7 @@ const ASKS: Ask[] = [
       '. No captions.',
     ],
     took: '4 min 6 s',
-    said: 'The last valley still looks teal beside the golden shots, and the music is louder than “soft”.',
+    said: 'The sunrise runs from about 5:36 to 6:08, with a wide valley view just after it. I’ll look closely at how those shots move.',
   },
   {
     name: 'A short',
