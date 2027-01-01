@@ -1,1 +1,86 @@
-/* #install: app/actions/home/install.tsx */
+/* install: app/actions/home/install.tsx */
+.install-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: 1.25rem;
+  border-block: 4px solid var(--hue);
+  padding-block: 1.5rem;
+}
+.install-line code {
+  color: var(--text);
+  font-size: clamp(1rem, 1.18vw, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.install-prompt {
+  color: var(--hue-ink);
+  user-select: none;
+}
+.install-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 2.5rem 4rem;
+  margin-top: clamp(3rem, 7vh, 4.5rem);
+}
+.install-next ol {
+  display: grid;
+  gap: 2rem;
+  counter-reset: step;
+}
+.install-next li {
+  position: relative;
+  padding-left: 3.5rem;
+  counter-increment: step;
+}
+.install-next li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--hue-ink);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.install-next h3 {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.install-next h3 code {
+  color: var(--hue-ink);
+}
+.install-next p {
+  margin-top: 0.5rem;
+  color: var(--subtext1);
+}
+.install-next pre {
+  overflow-x: auto;
+  color: var(--text);
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 2.1;
+}
+.install-next figcaption {
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: 14px;
+}
+@media (max-width: 899px) {
+  .install-line {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .install-line button {
+    justify-content: center;
+    min-height: 3rem;
+  }
+  .install-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

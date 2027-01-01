@@ -50,6 +50,7 @@ the server on change, so reload the browser after an edit.
 | `bun run start` | Production mode |
 | `bun run test` | Tests (under Bun, the docs need `Bun.markdown`) |
 | `bun run typecheck` | Type-check |
+| `bun run export` | The whole site as plain files, in `dist/` |
 
 ## ⌨️ On the page
 

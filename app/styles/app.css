@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./nav.css";
 @import "./picture.css";
 @import "./docs.css";
 @import "./film.css";
@@ -143,7 +144,8 @@
     background: var(--crust);
     color: var(--text);
     scroll-behavior: smooth;
-    scroll-padding-top: 7rem;
+    --nav-room: 7rem;
+    scroll-padding-top: var(--nav-room);
     -webkit-font-smoothing: antialiased;
   }
   body {
@@ -191,7 +193,7 @@
 @utility kbd {
   @apply inline-flex min-w-7 items-center justify-center border border-surface2 border-b-[3px] bg-surface0 px-1.5 py-0.5 text-[13px] font-bold text-text;
 }
-/* nav shortcuts: "[g] guide" */
+/* a small button with its key: "[t] Mocha" */
 @utility chip {
   @apply inline-flex min-h-10 items-center gap-1.5 border border-surface1 border-b-2 bg-[color-mix(in_oklab,var(--crust),transparent_15%)] px-3 text-[15px] text-soft transition-[color,border-color,translate] duration-100 hover:translate-y-px hover:border-sky hover:text-text;
 }
@@ -377,13 +379,11 @@ html.js [data-flies] {
   opacity: 0;
 }
 
-/* flying (public/lib/flight.ts): the page holds still and the panel steps aside */
+/* flying (public/lib/flight.ts): the page holds still */
 html[data-flying] {
   overflow: hidden;
   touch-action: none;
 }
-/* visibility, not opacity: the reveal animation holds the panel's opacity */
-html[data-flying] #fly .panel,
 html[data-flying] aside[aria-label="Sections"] {
   visibility: hidden;
 }

@@ -1,0 +1,98 @@
+/* One frame before and after: app/ui/compare.tsx. Without JavaScript it's two
+   pictures, one under the other. With it they lie on top of each other, and
+   --at is how far across the line is. */
+
+.compare {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+}
+.compare :is(input, .compare-line) {
+  display: none;
+}
+
+html.js .compare {
+  overflow: hidden;
+  gap: 0;
+}
+html.js .compare > .picture {
+  grid-area: 1 / 1;
+  position: relative;
+}
+html.js .compare-after {
+  clip-path: inset(0 0 0 var(--at));
+}
+html.js .compare figcaption {
+  position: absolute;
+  top: 1rem;
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  background: var(--mantle);
+  color: var(--text);
+  font-weight: 700;
+}
+html.js .compare-before figcaption { left: 1rem; }
+html.js .compare-after figcaption { right: 1rem; }
+
+html.js .compare-line {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  display: block;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--hue, var(--sky));
+  pointer-events: none;
+}
+.compare-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--hue, var(--sky));
+  color: var(--crust);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-indent: 0.15em;
+  line-height: 1;
+  clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+}
+
+/* Half a thumb wider than the pictures at each side, so the thumb's middle is
+   always exactly at the line. */
+html.js .compare input {
+  --thumb: 56px;
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: calc(var(--thumb) / -2);
+  display: block;
+  width: calc(100% + var(--thumb));
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.compare input::-webkit-slider-runnable-track { height: 100%; }
+.compare input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: 100%;
+}
+.compare input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 100%;
+  border: 0;
+}
+.compare:has(input:focus-visible) {
+  outline: 2px solid var(--sky);
+  outline-offset: 4px;
+}

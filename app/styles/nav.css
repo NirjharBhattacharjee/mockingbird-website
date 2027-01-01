@@ -1,0 +1,38 @@
+/* The bar on top of every page: Nav in app/ui/layout.tsx. */
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid var(--surface0);
+  background: var(--crust);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+/* the home page's first screen shows through it */
+html.js .nav[data-over]:not([data-ground]) {
+  border-color: transparent;
+  background: transparent;
+  pointer-events: none;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  color: var(--text);
+  font-size: 15px;
+}
+.nav-link:hover,
+.nav-link[aria-current] {
+  text-decoration: underline 2px var(--sky-ink);
+  text-underline-offset: 6px;
+}
+.nav-key {
+  color: var(--sky-ink);
+}
+/* the letters are for a keyboard: a small or a touch screen has the room for words only */
+@media (max-width: 767px), (hover: none) {
+  .nav .nav-key {
+    display: none;
+  }
+}
