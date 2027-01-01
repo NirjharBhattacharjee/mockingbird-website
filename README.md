@@ -3,7 +3,7 @@
 </h3>
 
 <p align="center">
-  The website for <a href="https://github.com/NirjharBhattacharjee/mockingbird">mockingbird</a>, the video editing engine for AI agents, and its editor.<br>
+  The website for <a href="https://github.com/NirjharBhattacharjee/mockingbird">mockingbird</a>, a free, open source video editor you talk to.<br>
   Live at <a href="https://mockingbirdvoice.org">mockingbirdvoice.org</a>.
 </p>
 
@@ -23,7 +23,8 @@
 The site explains mockingbird: an MCP server your agent drives to edit real
 footage on your computer, and an editor where you talk to that agent and see
 each change in pictures. The home page sits on a pixel canvas that changes
-shape as you scroll. The docs at [/docs](https://mockingbirdvoice.org/docs)
+shape as you scroll. It tells one real edit as you go, and a timeline along
+the bottom, the dock, follows you and can play the page. The docs at [/docs](https://mockingbirdvoice.org/docs)
 are one Markdown file per page in [`content/docs/`](content/docs). Edit one, or
 add one, and it's in the sidebar: the top of [`app/docs.ts`](app/docs.ts) says
 how. Docs for people working on mockingbird itself are in the
@@ -48,11 +49,18 @@ the server on change, so reload the browser after an edit.
 |---|---|
 | `bun run dev` | Dev server with CSS watch and restart on change |
 | `bun run start` | Production mode |
+| `bun run css` | Builds `public/styles.css` |
+| `bun run css:watch` | Builds it again on every change |
 | `bun run test` | Tests (under Bun, the docs need `Bun.markdown`) |
 | `bun run typecheck` | Type-check |
 | `bun run export` | The whole site as plain files, in `dist/` |
 | `bun run files` | Serves `dist/` the way GitHub Pages would |
 | `bun run check` | Every page in a real Chrome. `--dist` checks the exported files, `--url` a running site |
+| `bun run look` | Pictures of the pages in Chrome, for looking at a change |
+| `bun run share` | Draws the pictures shown when a page is shared |
+| `bun run icons` | Makes the icons from the logo |
+| `bun run tools:sync` | Refreshes the list of tools from an installed mockingbird |
+| `bun run indexnow` | Shows what it would tell search engines changed. `--send` tells them |
 
 ## ⌨️ On the page
 
@@ -60,6 +68,7 @@ the server on change, so reload the browser after an edit.
 |---|---|
 | **T** | Cycle the Catppuccin flavors |
 | **↑ / ↓** | Move between sections |
+| **/** | Search the docs |
 
 The page lists its other keys beside the controls they belong to.
 
@@ -76,6 +85,7 @@ From mockingbird's [philosophy](https://github.com/NirjharBhattacharjee/mockingb
 
 - [AGENTS.md](AGENTS.md): project layout and how Remix 3 works here
 - [CONTRIBUTING.md](CONTRIBUTING.md): checks to run, and how deploys work
+- [design/REDESIGN.md](design/REDESIGN.md): what the site is meant to be: the idea, the words, the look
 - [HOSTING.md](HOSTING.md): moving the site to GitHub Pages, step by step
 - [design/MOTION.md](design/MOTION.md): motion notes
 
