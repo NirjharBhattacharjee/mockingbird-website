@@ -1,0 +1,23 @@
+{
+  "alt": "The Basic page under the trailer's clips: sliders for exposure, contrast, highlights, whites, shadows and blacks, for temperature, tint, saturation, vibrance and density, six looks with Teal and orange picked, and a waveform",
+  "width": 2624,
+  "height": 664,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "7ba282e4",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAwCdASogAAgALqVut1ujKKioiICkSygABdG2zC8Dc4AA/vao1qYqvlTWU9uoeQWTuBPKWlDx6e90oIVjT7QsDoQ+NAaNl9g+gRFP7AQcJV6UoOb2X+SRbMaIAA==",
+    "latte": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASogAAgAPt1cpkyopSOiMAgBEBuJZwDE2GlfYgKj8LmTwAD++lfGJcmcPMAsN7nK5ZY0rmtnEqHaqTan8ifOvQFuTQzTPvbnQxNoyr44SP6V5YcSEDqEFOd2R1G9AAAA"
+  }
+}

@@ -1,0 +1,56 @@
+import * as assert from 'remix/assert'
+import { describe, it } from 'remix/test'
+
+import { llms, llmsFull, plainPage } from './docs-plain.ts'
+import { docPages, parsePage } from './docs.ts'
+import { router } from './router.ts'
+
+const get = (path: string) => router.fetch(new URL(path, 'http://localhost'))
+const plain = (body: string) =>
+  plainPage(parsePage('make/pauses.md', `---\ntitle: Pauses\ndescription: Cut them.\ngroup: make\norder: 1\n---\n${body}`))
+
+describe('the docs for agents', () => {
+  it('writes the blocks out as text', () => {
+    let text = plain(
+      [
+        '```ask\nCut the pauses.\nKeep the laugh.\n```',
+        '```reply\nDone.\n```',
+        '```call\n{ "pauses": { "path": "talk.mp4" } }\n```',
+        '```result\n3 pauses\n```',
+        '> [!TIP]\n> Say how tight.',
+        '<!-- options: pauses\npath: The video to listen to.\n-->',
+        '<!-- tools -->',
+      ].join('\n\n'),
+    )
+    assert.ok(text.startsWith('# Pauses\n\n> Cut them.\n\nYou say:\n\n> Cut the pauses.\n> Keep the laugh.\n'))
+    assert.ok(text.includes('Your agent says:\n\n> Done.\n'))
+    assert.ok(text.includes('Your agent uses `pauses`:\n\n```json\n{ "path": "talk.mp4" }\n```'))
+    assert.ok(text.includes('What comes back:\n\n```\n3 pauses\n```'))
+    assert.ok(text.includes('> **Tip:** Say how tight.'))
+    assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
+    assert.match(text, /- \[`render`\]\(https:\/\/\S+\): /)
+  })
+
+  it('gives links a full address, and leaves code alone', () => {
+    let text = plain('[Tools](../tools/index.md#every-tool) [Home](/) [Here](#here) [Out](https://x.org/a.md)\n\n```sh\necho "[a](b.md)"\n```')
+    assert.ok(text.includes('[Tools](https://mockingbirdvoice.org/docs/tools.md#every-tool) [Home](https://mockingbirdvoice.org/) [Here](#here) [Out](https://x.org/a.md)'))
+    assert.ok(text.includes('echo "[a](b.md)"'))
+  })
+
+  it('has every page at its address plus .md, in the list, and in the one file', async () => {
+    let list = llms()
+    let full = llmsFull()
+    for (let page of docPages()) {
+      let response = await get(`${page.href}.md`)
+      let text = await response.text()
+      assert.equal(response.status, 200, page.href)
+      assert.match(response.headers.get('Content-Type') ?? '', /^text\/markdown/)
+      assert.doesNotMatch(text, /<!--|\]\(shot:|```(ask|reply|call|result)|\]\((?!https?:|#|mailto:)/, page.file)
+      assert.ok(list.includes(`${page.href}.md): ${page.description}`), page.href)
+      assert.ok(full.includes(text), page.href)
+    }
+    assert.equal(await (await get('/llms.txt')).text(), list)
+    assert.equal(await (await get('/llms-full.txt')).text(), full)
+    assert.equal((await get('/docs/nothing.md')).status, 404)
+  })
+})

@@ -1,0 +1,23 @@
+{
+  "alt": "The agent watches the film: stills, cuts and words in the chat, and a note that it will find where each line is really spoken",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "bc5d090e",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAACQBACdASogABQAPsVSoUynpSMiN+gA8BiJZQDIXDVtXqfFJGZY7fdFCRxkA4AA/ulX9ZTt2Wl2Camcq+KtJBfNyqF8DQwBgalcTwcIf8Hy76yFQn29aXd/Plu+zuebHAiHNeIBXjU5BTx5PCeg6lU2VKJAAA==",
+    "latte": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABwBACdASogABQAPt1mq1EopSOiqAgBEBuJZQDLpFnl3fYhEv8g+7EOqcbRAAD+9Qa5Xnzbbin71UBD7qS7apV/gCKN52hsL7icbJZPLIK7OF0+vyR5UPPdhLaRtd49QWgPTAltTAJtWL+pkJeheK7uwOjlCLqFiFcTTdvqtvb3by/JmQ9VhRPU0QAAAA=="
+  }
+}

@@ -1,0 +1,68 @@
+/* The foot of every page: Footer in app/ui/layout.tsx. */
+.footer {
+  position: relative;
+  z-index: 10;
+  background: var(--crust);
+  padding-block: clamp(5rem, 16vh, 10rem) 6rem;
+}
+.footer-word {
+  display: block;
+  width: 100%;
+  fill: var(--sky);
+}
+.footer-links {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 2.5rem 3rem;
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+}
+.footer-links > p {
+  max-width: 24ch;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.footer-links h2 {
+  margin-bottom: 0.5rem;
+  color: var(--text);
+  font-weight: 700;
+}
+.footer-links a {
+  display: block;
+  padding-block: 0.3rem;
+  color: var(--subtext1);
+  font-size: 15px;
+}
+.footer a:hover {
+  color: var(--text);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+/* set like the block of names at the foot of a film poster */
+.footer-credits {
+  max-width: 78ch;
+  margin: clamp(4rem, 12vh, 7rem) auto 0;
+  color: var(--subtext1);
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: center;
+  text-wrap: balance;
+}
+.footer-credits a {
+  text-decoration: underline 1px var(--surface2);
+  text-underline-offset: 4px;
+}
+@media (max-width: 899px) {
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+  }
+  .footer-links > p {
+    grid-column: 1 / -1;
+  }
+  .footer-links a {
+    padding-block: 0.55rem;
+  }
+}

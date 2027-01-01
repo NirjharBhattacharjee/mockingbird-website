@@ -1,6 +1,7 @@
 import { clientEntry, on, type Handle } from 'remix/component'
 
-import { THEME_EVENT, cx, isPageShortcut, onTheme, prefersReducedMotion, storage } from './lib/events.ts'
+import { cx, isPageShortcut, onTheme } from './lib/events.ts'
+import { turnTo } from './lib/flavour.ts'
 import { musicPlaying, startMusic, stopMusic } from './lib/spooky-music.ts'
 
 type Flavor = 'mocha' | 'macchiato' | 'frappe' | 'latte' | 'halloween'
@@ -10,7 +11,6 @@ const LABELS: Record<Flavor, string> = { mocha: 'Mocha', macchiato: 'Macchiato',
 // then drops out (same date in public/theme-init.js). Delete it,
 // lib/spooky-music.ts and its CSS after that.
 if (new Date() < new Date(2026, 10, 1)) FLAVORS.unshift('halloween')
-const saved = storage('mb-flavor')
 
 function currentFlavor(): Flavor {
   let f = document.documentElement.dataset.flavor as Flavor | undefined
@@ -19,7 +19,7 @@ function currentFlavor(): Flavor {
 
 // Cycles the Catppuccin flavor. Also owns the page-wide letter shortcuts: T
 // for the flavor, M for the Halloween music, and the nav links marked with
-// data-key ("[g] guide").
+// data-key ("[d] Docs").
 // A second one on a page passes keys={false}, so a key press counts once.
 export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(handle: Handle<{ keys?: boolean }>) {
   let flavor: Flavor = 'mocha'
@@ -31,18 +31,7 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
     // switching is a click or key press, so the browser lets the music start
     if (next === 'halloween') startMusic()
     else stopMusic()
-    let commit = () => {
-      document.documentElement.dataset.flavor = next
-      saved.set(next)
-      window.dispatchEvent(new Event(THEME_EVENT))
-      handle.update()
-    }
-    if (!document.startViewTransition || prefersReducedMotion()) return commit()
-    // Pressing T quickly skips the previous transition, which rejects its
-    // promises. That's expected, so don't let it surface as an error.
-    let transition = document.startViewTransition(commit)
-    transition.ready.catch(() => {})
-    transition.finished.catch(() => {})
+    turnTo(next)
   }
 
   function cycle() {
@@ -102,7 +91,7 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
         </button>
       )}
       <button type="button" title="Change the flavor (T)" class="chip" aria-keyshortcuts="t" mix={on('click', cycle)}>
-        <span aria-hidden="true" class={cx('text-sky', flavor === 'halloween' && 'max-sm:hidden')}>
+        <span aria-hidden="true" class={cx('nav-key', flavor === 'halloween' && 'max-sm:hidden')}>
           [t]
         </span>
         <span aria-hidden="true" class="grid grid-cols-2 gap-px">
@@ -111,7 +100,7 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
           <i class="block size-[5px] bg-peach" />
           <i class="block size-[5px] bg-green" />
         </span>
-        <span>{LABELS[flavor].toLowerCase()}</span>
+        <span>{LABELS[flavor]}</span>
       </button>
     </span>
   )

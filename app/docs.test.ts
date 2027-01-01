@@ -1,8 +1,8 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { DOC_GROUPS, docPages, loadDoc, parsePage } from './docs.ts'
-import { renderMarkdown, rewriteHref } from './docs-markdown.ts'
+import { DOC_GROUPS, docPages, parsePage } from './docs.ts'
+import { loadDoc, renderMarkdown, rewriteHref } from './docs-markdown.ts'
 
 const front = (lines: string) => parsePage('make/pauses.md', `---\n${lines}\n---\n\nText.\n`)
 const GOOD = 'title: Cut the pauses\ndescription: Find the gaps and take them out.\ngroup: make\norder: 20'
@@ -38,8 +38,8 @@ describe('a page\'s front matter', () => {
 })
 
 describe('renderMarkdown', () => {
-  it('gives headings the anchors GitHub does', () => {
-    let { html } = renderMarkdown('## Setup\n\n## Setup\n\n### 3. Sound — the "mix"')
+  it('gives headings the anchors GitHub does', async () => {
+    let { html } = await renderMarkdown('## Setup\n\n## Setup\n\n### 3. Sound — the "mix"')
 
     let ids = [...html.matchAll(/<h\d id="([^"]+)"/g)].map((m) => m[1])
     assert.deepEqual(ids, ['setup', 'setup-1', '3-sound--the-mix'])
@@ -70,9 +70,9 @@ describe('the pages', () => {
   })
 
   for (let page of pages) {
-    it(`content/docs/${page.file}`, () => {
-      assert.deepEqual(page.problems, [], `content/docs/${page.file}: ${page.problems.join('; ')}`)
-      let { html } = loadDoc(page.path)!
+    it(`content/docs/${page.file}`, async () => {
+      let { html, problems } = (await loadDoc(page.path))!
+      assert.deepEqual(problems, [], `content/docs/${page.file}: ${problems.join('; ')}`)
       assert.doesNotMatch(html, /<h1/, 'start at ##: the title is drawn from the front matter')
       assert.doesNotMatch(html, /\b(commit|merge|worktree|SHA)\b/i, 'say it without git words')
       // an unrendered link or picture would show up as raw Markdown

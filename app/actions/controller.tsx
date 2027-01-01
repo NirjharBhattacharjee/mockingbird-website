@@ -2,12 +2,27 @@ import { createController } from 'remix/router'
 
 import { assets } from '../assets.ts'
 import { movedTo } from '../docs-moved.ts'
-import { loadDoc } from '../docs.ts'
-import { robots, sitemap } from '../pages.ts'
+import { loadDoc } from '../docs-markdown.ts'
+import { llms, llmsFull, plainPage } from '../docs-plain.ts'
+import { searchIndex } from '../docs-search.ts'
+import { docPages } from '../docs.ts'
+import { pageUrl, robots, sitemap } from '../pages.ts'
 import { routes } from '../routes.ts'
+import { DocsHome } from './docs-home.tsx'
 import { DocsPage } from './docs-page.tsx'
 import { HomePage } from './home/page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
+
+/** A page for agents. Search engines are told the one for people is the page. */
+function plain(path: string): Response {
+  let page = docPages().find((one) => one.path === path)
+  if (!page) return new Response('There is no page here. Every page is listed at /llms.txt\n', { status: 404 })
+  return new Response(plainPage(page), {
+    headers: { 'Content-Type': 'text/markdown; charset=utf-8', Link: `<${pageUrl(page.href)}>; rel="canonical"` },
+  })
+}
+
+const asText = (text: string) => new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 
 export default createController(routes, {
   actions: {
@@ -19,7 +34,7 @@ export default createController(routes, {
       return new Response('ok', { headers: { 'Cache-Control': 'no-store' } })
     },
     robots() {
-      return new Response(robots(), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+      return asText(robots())
     },
     sitemap() {
       return new Response(sitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8' } })
@@ -27,14 +42,27 @@ export default createController(routes, {
     home(context) {
       return context.render(<HomePage />)
     },
-    docs(context) {
+    async search() {
+      return Response.json(await searchIndex())
+    },
+    llms() {
+      return asText(llms())
+    },
+    llmsFull() {
+      return asText(llmsFull())
+    },
+    docsPlain() {
+      return plain('')
+    },
+    async docs(context) {
       let path = context.params.path ?? ''
-      let doc = loadDoc(path)
+      if (path.endsWith('.md')) return plain(path.slice(0, -3))
+      let doc = await loadDoc(path)
       // a page written since at an old address is the page people want
       let moved = !doc && movedTo(path)
       if (moved) return new Response(null, { status: 301, headers: { Location: moved } })
       if (!doc) return context.render(<NotFoundPage />, { status: 404 })
-      return context.render(<DocsPage doc={doc} />)
+      return context.render(doc.path ? <DocsPage doc={doc} /> : <DocsHome doc={doc} />)
     },
   },
 })

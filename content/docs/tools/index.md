@@ -8,7 +8,7 @@ nav: All the tools
 
 mockingbird gives your agent a set of tools. You don't call them yourself: you say what you want, and your agent picks.
 
-It helps to know what they can do, because then you know what to ask for.
+It helps to know [what they can do](#every-tool), because then you know what to ask for.
 
 ## Who does what
 
@@ -23,6 +23,32 @@ It helps to know what they can do, because then you know what to ask for.
 3. **Dress it.** `captions`, `motion`, `music` and the colour tools add the rest.
 4. **Check.** `measure`, `audio_stats` and `scopes` measure what the agent can't see or hear.
 5. **Make it.** `render` makes a quick draft, then the finished MP4.
+
+## Every tool
+
+<!-- tools -->
+
+## What one looks like at work
+
+Say you ask for the pauses to go. Your agent uses a tool:
+
+```call
+{ "pauses": { "path": "talk.mp4", "minPause": 0.5, "margin": 0.2 } }
+```
+
+mockingbird listens to the file and answers with every pause it found, and the stretches to keep. Your agent reads that, decides, and makes the cut. You see all of it in the editor, and none of it is yours to write.
+
+These are the settings that tool has, straight from the app:
+
+<!-- options: pauses
+path: The video or sound file to listen to.
+from: Where to start listening, in seconds.
+to: Where to stop, in seconds.
+noise: How quiet counts as a pause, in dB. Raise it when there's a fan or traffic behind the voice.
+shortest: The shortest pause to tell your agent about, in seconds.
+minPause: The shortest pause to cut, in seconds.
+margin: How much of each pause to leave in, in seconds, so the cut doesn't feel rushed.
+-->
 
 ## What to know
 

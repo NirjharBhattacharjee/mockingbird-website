@@ -1,0 +1,23 @@
+{
+  "alt": "A caption picked in the picture, and every word of the video listed below the timeline, to fix one that was heard wrong",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "f5b0307b",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "tears",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADwAwCdASogABQAPt1WpE2opCMiMBgMARAbiWUAyRA1fdl53lXQZ2AAAP7u7efA+ZFq6GE4oLVqxLyCxvtoN56ATgT0OPVDd0+U5h9vspcVrR7701o1qQaJb9L+YJJ5oCpBsizE/AqdeoI+fzO1dHRMunm38jKkoAA=",
+    "latte": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASogABQAPt1kqU+opaOiKAqpEBuJZQDH5DX90iCkkPXygxxOAAD+8BnZVW05uZu8rgFFvQlRJiHtofT3P0A52NDBPPLJgrWqZj5dp8HXjTiecGA/XDIKKUzQgcMRuALq7bAJvm6qEL3HZ/0/ZFGSF+9PsAA="
+  }
+}
