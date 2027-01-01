@@ -181,10 +181,11 @@
   fill: currentColor;
 }
 
-/* out of reach until the wordmark's pixels have landed */
+/* A pointer can't reach them until the wordmark's pixels have landed. The
+   keyboard can, and that brings the pixels down (public/lib/landing.ts). */
 @media (prefers-reduced-motion: no-preference) {
   html.js .landing:not([data-landed]) .live :is(button, input) {
-    visibility: hidden;
+    pointer-events: none;
   }
 }
 

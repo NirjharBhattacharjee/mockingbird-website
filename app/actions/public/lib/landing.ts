@@ -111,6 +111,8 @@ export function createLanding(box: HTMLElement, word: { x: number; y: number }[]
   }
   if (img.complete) look()
   img.addEventListener('load', look, { signal })
+  // the keyboard is in the finished edit: scroll to where it shows
+  box.addEventListener('focusin', () => place === 'word' && box.scrollIntoView(), { signal })
 
   let now: Plan | null = null
   let clock = 0

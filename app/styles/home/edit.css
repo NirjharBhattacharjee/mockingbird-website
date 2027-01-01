@@ -110,8 +110,12 @@
     translate: none;
     transition: opacity 0.3s 0.1s, translate 0.3s 0.1s;
   }
-  html.js [data-live] .story-beat :is(.story-at, .picture) {
+  html.js [data-live] .story-beat .picture {
     display: none;
+  }
+  /* the clock says it, and it's only drawn: a screen reader has this */
+  html.js [data-live] .story-at {
+    @apply sr-only;
   }
   html.js [data-live] .story-body {
     margin-top: 0.5rem;
@@ -155,12 +159,14 @@
     display: block;
     container-type: size;
     background: none;
-    visibility: hidden;
+    /* only out of sight: the keyboard and a screen reader can go to it, and
+       then the story does too (public/story.tsx) */
+    pointer-events: none;
     opacity: 0;
-    transition: opacity 0.2s, visibility 0s 0.2s;
+    transition: opacity 0.2s;
   }
   html.js [data-live] .story-stage[data-end] .story-answer {
-    visibility: visible;
+    pointer-events: auto;
     opacity: 1;
     transition: opacity 0.35s;
   }
