@@ -14,7 +14,7 @@ You run one command, then tell mockingbird which agents may use it. Most of the 
 - About 3 GB of free space
 - An agent that can use tools over MCP, such as Claude Code, Codex, Cursor or Gemini CLI
 
-On Linux, install git, curl, unzip and ffmpeg with your package manager first. ffmpeg should be version 8.0 or newer: an older one runs, but some videos can come out wrong.
+On Linux, install git, curl, unzip and ffmpeg with your package manager first. [What you need](requirements.md) has the details for each computer.
 
 ## 1. Install it
 
