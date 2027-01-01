@@ -49,10 +49,10 @@ times: The moments to save, in seconds.
 ## Good to know
 
 - The pictures are PNG files, the same size as the recording.
-- It reads the recording from the beginning each time. For a still every few seconds of a long video, [`frames`](index.md#frames) is faster.
+- It reads the recording from the beginning each time. For a still every few seconds of a long video, [`frames`](frames.md) is faster.
 - A time past the end of the video is an error, not the last picture.
 
 ## Next
 
-- [Find when the screen changed](index.md#screen_changes), when you don't know the times
-- [Look for private things on screen](index.md#screen_privacy) before you share a picture
+- [Find when the screen changed](screen_changes.md), when you don't know the times
+- [Look for private things on screen](screen_privacy.md) before you share a picture

@@ -68,5 +68,5 @@ There are five looks to start from: clean, punchy, warm film, teal and orange, a
 
 ## Next
 
-- [Put music under it](index.md)
-- [The colour tools](../tools/index.md#color_grade)
+- [Put music under it](background-music.md)
+- [The colour tools](../tools/color_grade.md)

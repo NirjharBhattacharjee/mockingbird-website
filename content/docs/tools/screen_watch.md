@@ -63,9 +63,9 @@ columns: How many stills go side by side. 4, if you don't say.
 ## Good to know
 
 - One sheet holds at most 48 stills. For a long recording, look less often or at one part.
-- It shows moments, not what happens between them. To find the changes, use [`screen_changes`](index.md#screen_changes).
-- The stills are small. To read the text on screen, ask for [`screen_frames`](index.md#screen_frames).
-- A recording that's stored on its side has to be straightened with [`screen_normalize`](index.md#screen_normalize) first.
+- It shows moments, not what happens between them. To find the changes, use [`screen_changes`](screen_changes.md).
+- The stills are small. To read the text on screen, ask for [`screen_frames`](screen_frames.md).
+- A recording that's stored on its side has to be straightened with [`screen_normalize`](screen_normalize.md) first.
 
 ## Next
 

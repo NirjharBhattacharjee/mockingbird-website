@@ -61,5 +61,5 @@ speed: How many times as fast to play. 2 is double speed, 0.5 is half.
 
 ## Next
 
-- [Zoom in and point at things](index.md#screen_render)
-- [Find when the screen changed](index.md#screen_changes)
+- [Zoom in and point at things](screen_render.md)
+- [Find when the screen changed](screen_changes.md)

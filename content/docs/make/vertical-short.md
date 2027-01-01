@@ -66,5 +66,5 @@ Open on the last line instead, then go back to the start.
 
 ## Next
 
-- [Put captions on a video](index.md)
-- [Cut the pauses out of a talk](index.md)
+- [Put captions on a video](captions.md)
+- [Cut the pauses out of a talk](cut-pauses.md)

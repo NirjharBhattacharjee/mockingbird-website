@@ -24,7 +24,7 @@ Cover the email address in the second field with a solid box for the whole video
 
 ## A real run
 
-We sped two minutes of the recording up to 15 seconds with [`screen_normalize`](index.md#screen_normalize), then asked for two zooms, a box and two lines of text. This is a part of it:
+We sped two minutes of the recording up to 15 seconds with [`screen_normalize`](screen_normalize.md), then asked for two zooms, a box and two lines of text. This is a part of it:
 
 ```call
 { "screen_render": { "path": "fast.mp4", "out": "demo.mp4", "camera": [{ "at": 1.5, "x": 960, "y": 600, "zoom": 1 }, { "at": 2.3, "x": 1130, "y": 840, "zoom": 1.7 }], "overlays": [{ "kind": "text", "from": 2.3, "to": 5.5, "x": 960, "y": 300, "text": "The cut lands on the timeline", "size": 48 }] } }
@@ -63,5 +63,6 @@ easing: How the camera moves from place to place. Smooth starts and stops gently
 
 ## Next
 
-- [Find private things on screen](index.md#screen_privacy)
+- [Turn a screen recording into a demo](../make/screen-demo.md), from start to finish
+- [Find private things on screen](screen_privacy.md)
 - [Every tool your agent has](index.md)

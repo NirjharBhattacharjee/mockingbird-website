@@ -26,9 +26,9 @@ We tried it on a slow talk by a fire, from Sintel. It went from 1 minute and 2 s
 
 Hear the first four sentences, before and after. Both are set to about the same loudness:
 
-![Before: 16 seconds, with long gaps](sound:make-pauses-before)
+![Before: long gaps between the sentences](sound:make-pauses-before)
 
-![After: the same sentences in under 12 seconds](sound:make-pauses-after)
+![After: the same sentences, closer together](sound:make-pauses-after)
 
 First your agent asks where the silences are:
 
@@ -72,5 +72,5 @@ I started the part about pricing three times. Keep the last one.
 
 ## Next
 
-- [Put captions on it](index.md)
-- [Put quiet music under it](index.md)
+- [Put captions on it](captions.md)
+- [Put quiet music under it](background-music.md)
