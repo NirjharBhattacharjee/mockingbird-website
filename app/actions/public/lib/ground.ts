@@ -1,7 +1,8 @@
 // The ground everything else is drawn on: background dots that twinkle, a level
 // meter along the bottom edge (meter.ts), the warmth the pointer leaves, the
 // square ripple of a click, and the ring a film's cut sends out. It keeps clear
-// of the page's words (quiet.ts).
+// of the page's words (quiet.ts). The home page has all of it (pixel-field.ts),
+// the docs a calmer one (docs-field.ts).
 
 import { createMeter } from './meter.ts'
 import { hash } from './noise.ts'
@@ -30,6 +31,25 @@ interface Star {
   phase: number
 }
 
+// a twinkling dot is out while the sine of its clock is under -0.3
+const OUT = -0.3
+const LOW = Math.PI + Math.asin(-OUT)
+const HIGH = 2 * Math.PI - Math.asin(-OUT)
+
+/** How long until a dot goes out or comes back, s. */
+export function untilTwinkle(t: number, rate: number, phase: number): number {
+  let at = (t * rate + phase) % (2 * Math.PI)
+  return ((at < LOW ? LOW : at < HIGH ? HIGH : LOW + 2 * Math.PI) - at) / rate
+}
+
+/** How the ground differs from the home page's. */
+interface Calm {
+  /** how many cells have a dot, 0 to 1 */
+  dots: number
+  /** how fast they twinkle, times the home page's */
+  pace: number
+}
+
 /** What a frame of it needs to know. */
 interface Frame {
   now: number
@@ -49,7 +69,8 @@ interface Frame {
   streak: number
 }
 
-export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
+export function createGround({ css, paint, flush }: Pen, signal: AbortSignal, calm?: Calm) {
+  let { dots, pace } = calm ?? { dots: 0.018, pace: 1 }
   let cols = 0
   let rows = 0
   let C = 10
@@ -60,6 +81,8 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
   /** each cell's place in the meter's dither */
   let cellNoise = new Float32Array(0)
   let heat = new Float32Array(0)
+  /** whether the last frame still had warm cells */
+  let warmth = false
   let ripples: { x: number; y: number; at: number }[] = []
   /** the last cut's ring: the film's frame, how far the page was scrolled, and when */
   let pulse = { box: new DOMRect(), scroll: 0, at: -1e9 }
@@ -73,8 +96,8 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
     for (let x = 0; x < cols; x++) {
       for (let y = 0; y < rows; y++) {
         let r = (cellNoise[y * cols + x] = hash(x, y))
-        if (r >= 0.018) continue
-        stars.push({ x, y, bright: hash(x, y, 2) > 0.92, rate: hash(x, y, 3) < 0.25 ? 0.4 + hash(x, y, 4) : 0, phase: r * 40 })
+        if (r >= dots) continue
+        stars.push({ x, y, bright: hash(x, y, 2) > 0.92, rate: hash(x, y, 3) < 0.25 ? (0.4 + hash(x, y, 4)) * pace : 0, phase: r * 40 })
       }
     }
     heat = new Float32Array(cols * rows)
@@ -89,6 +112,7 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
         if (d > 1 || Math.random() > (1 - d) * strength) continue
         let i = y * cols + x
         heat[i] = Math.max(heat[i], 0.55 + 0.45 * (1 - d))
+        warmth = true
       }
     }
   }
@@ -109,7 +133,7 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
     for (let star of stars) {
       let { x, y, bright, rate, phase } = star
       if (rows - y <= heights[x] + 1 && heights[x] > 0.5) continue
-      if (rate && !still && Math.sin(t * rate + phase) <= -0.3) continue
+      if (rate && !still && Math.sin(t * rate + phase) <= OUT) continue
       if (words?.[y * cols + x]) continue
       let color = bright ? mid : dim
       if (streak) paint(color, x * C, y * C, C - gap, (C - gap) * (1 + streak * 3))
@@ -167,11 +191,16 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
     }
     ripples = ripples.filter((rp) => now - rp.at < 38 * 22)
 
+    warmth = false
+    let cool = 0.93 ** (dt / 16.7)
     for (let i = 0; i < heat.length; i++) {
       let h = heat[i]
       if (h < 0.1) continue
+      warmth = true
+      heat[i] = h * cool
+      // where there's reading to do, not even the pointer draws over the words
+      if (calm && words?.[i]) continue
       square(i % cols, Math.floor(i / cols), h > 0.85 ? crest : h > 0.6 ? lit : h > 0.35 ? mid : dim)
-      heat[i] = h * 0.93
     }
     flush(ctx)
   }
@@ -181,5 +210,13 @@ export function createGround({ css, paint, flush }: Pen, signal: AbortSignal) {
     ripples.push({ x, y, at })
   }
 
-  return { resize, warm, ripple, draw }
+  /** How long it stays as it is, ms: 0 while something's moving. */
+  function rest(now: number): number {
+    if (warmth || ripples.length || meter.busy() || now - pulse.at < PULSE_MS) return 0
+    let next = Infinity
+    for (let { rate, phase } of stars) if (rate) next = Math.min(next, untilTwinkle(now / 1000, rate, phase))
+    return next * 1000
+  }
+
+  return { resize, warm, ripple, draw, rest }
 }
