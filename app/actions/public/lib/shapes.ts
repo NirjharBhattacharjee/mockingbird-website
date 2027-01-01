@@ -1,24 +1,14 @@
 // The shapes the pixel field's "transition element" re-forms into, one per
 // scene. Each is drawn once on a tiny offscreen canvas, one canvas pixel per
-// grid cell, and read back as cells. Most are Nerd Font icons.
+// grid cell, and read back as cells. Some are Nerd Font icons, and those with
+// a life of their own have a file each in shapes/.
 
 import type { Role } from './palette.ts'
+import { type Cell, FONT, type Layer, type Shape, extrude, glyph, rasterize } from './shape-kit.ts'
+import { ask } from './shapes/ask.ts'
 
-export interface Cell {
-  x: number
-  y: number
-  role: Role
-  /** shapes with parts number them from 1 (the engine's four stages) */
-  group: number
-  /** depth in cells, toward the viewer; flat shapes leave it out */
-  z?: number
-  /** how far into the distance, 1-3: darkens it like depth does */
-  fade?: number
-  /** on a ring around the middle: it orbits there, always facing you */
-  ring?: { radius: number; angle: number }
-}
-
-export const FONT = '"JetBrains Mono Nerd", "JetBrains Mono Nerd Icons"'
+/** The shapes with a file of their own. */
+export const SHAPES: Record<string, Shape> = { ask }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -33,44 +23,6 @@ const ICON = {
 /** Resolves once the shapes' glyphs can be drawn on a canvas. */
 export function loadShapeFonts(): Promise<unknown> {
   return document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')).catch(() => {})
-}
-
-type Draw = (ctx: CanvasRenderingContext2D, size: number) => void
-interface Layer {
-  role: Role
-  group?: number
-  draw: Draw
-}
-
-function rasterize(size: number, layers: Layer[]): Cell[] {
-  let canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  let ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  let cells = new Map<number, Cell>()
-  for (let layer of layers) {
-    ctx.clearRect(0, 0, size, size)
-    ctx.fillStyle = ctx.strokeStyle = '#fff'
-    layer.draw(ctx, size)
-    let alpha = ctx.getImageData(0, 0, size, size).data
-    for (let i = 0; i < size * size; i++) {
-      if (alpha[i * 4 + 3] > 110) cells.set(i, { x: i % size, y: Math.floor(i / size), role: layer.role, group: layer.group ?? 0 })
-    }
-  }
-  return [...cells.values()]
-}
-
-/** Draws `text` with its ink centered on (cx, cy), scaled to fit a `box`-sized square. */
-function glyph(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, box: number, weight = 400) {
-  ctx.font = `${weight} 100px ${FONT}`
-  let m = ctx.measureText(text)
-  let w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight
-  let h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
-  let s = box / Math.max(w, h, 1)
-  ctx.save()
-  ctx.translate(cx, cy)
-  ctx.scale(s, s)
-  ctx.fillText(text, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
-  ctx.restore()
 }
 
 const icon = (code: string, role: Role, scale = 0.86): Layer => ({
@@ -132,6 +84,9 @@ export interface Motion {
 /** What a shape does unless MOTION says otherwise: sway, and face you when touched. */
 export const SWAY: Motion = { sway: 0.22, holdOnTouch: true }
 
+/** The shapes with a file of their own are solid: they turn further, and lean so you see their tops. */
+export const SOLID: Motion = { sway: 0.45, tilt: 0.16, holdOnTouch: true }
+
 /** Each shape's own motion, set as the sections get their redesigns. */
 export const MOTION: Record<string, Motion> = {
   // the bird in the middle sways; the four stages orbit it once every 24s
@@ -166,23 +121,11 @@ export const AMBIENT: Record<string, Ambient> = {
   lock: 'motes',
   road: 'rush',
   heart: 'rise',
+  ask: 'flock',
 }
 
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
 export const RING = 0.62
-
-/** Gives a flat shape thickness: its face in front, its border repeated back as walls. */
-export function extrude(face: Cell[], depth: number, step = 2): Cell[] {
-  let cells: Cell[] = face.map((c) => ({ ...c, z: depth / 2 }))
-  for (let z = -depth / 2; z < depth / 2; z += step) for (let c of edge(face)) cells.push({ ...c, z })
-  return cells
-}
-
-/** The cells on a shape's own border: the ones with an empty neighbor. */
-function edge(cells: Cell[]): Cell[] {
-  let filled = new Set(cells.map((c) => `${c.x},${c.y}`))
-  return cells.filter((c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !filled.has(`${c.x + dx},${c.y + dy}`)))
-}
 
 /** The one-cell ring around a shape: every empty cell touching it, diagonals included. */
 export function outline(cells: { x: number; y: number }[]): { x: number; y: number }[] {
@@ -202,6 +145,7 @@ export function outline(cells: { x: number; y: number }[]): { x: number; y: numb
 
 /** Cells of the shape called `name`, fitted to a `size`-cell square. */
 export function buildShape(name: string, size: number, logo: HTMLImageElement | null): Cell[] {
+  if (SHAPES[name]) return SHAPES[name].build(size)
   switch (name) {
     case 'bird': {
       if (!logo) return []

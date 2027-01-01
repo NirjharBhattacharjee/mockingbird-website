@@ -32,7 +32,8 @@ import { createLanding } from './landing.ts'
 import { createMeter } from './meter.ts'
 import { FONT_ROWS, layout, measure } from './pixel-font.ts'
 import { createQuiet } from './quiet.ts'
-import { AMBIENT, type Ambient, type Cell, MOTION, type Motion, RING, SWAY, buildShape, loadShapeFonts, outline, sampleLogo } from './shapes.ts'
+import { AT_REST, type Cell, type Life, type Part } from './shape-kit.ts'
+import { AMBIENT, type Ambient, MOTION, type Motion, RING, SHAPES, SOLID, SWAY, buildShape, loadShapeFonts, outline, sampleLogo } from './shapes.ts'
 
 const WORD = 'mockingbird'
 const WORD_COLS = measure(WORD)
@@ -60,6 +61,8 @@ interface Formation {
   gap: number
   anchor: HTMLElement
   motion?: Motion
+  /** what its parts are doing (shapes/), for the shapes that have any */
+  pose?: (life: Life) => Part[]
   /** current turn around the vertical axis, radians */
   angle: number
   /** current turn of the ring cells around the middle, radians */
@@ -221,6 +224,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let shackleOpen = 0
   let shutAt = -1e9
   let clicked = true
+  /** when the shape on the screen was last pressed */
+  let pressedAt = -Infinity
 
   let formations = new Map<string, Formation>()
   let particles: Particle[] = []
@@ -312,7 +317,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let size = Math.max(8, Math.floor(room / cell))
       let cells = buildShape(shape, size, logo)
       // shuffle, so a morph sends pixels criss-crossing like a flock
-      cells.sort((a, b) => hash(a.x, a.y, 11) - hash(b.x, b.y, 11))
+      // (what lies on its front comes last, so it's drawn over the rest)
+      cells.sort((a, b) => Number(a.top ?? false) - Number(b.top ?? false) || (a.top ? 0 : hash(a.x, a.y, 11) - hash(b.x, b.y, 11)))
       let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
       formations.set(scene.id, {
         cells,
@@ -320,7 +326,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         cell,
         gap: cell >= 5 ? 1 : 0,
         anchor: stage,
-        motion: MOTION[shape] ?? SWAY,
+        motion: MOTION[shape] ?? (SHAPES[shape] ? SOLID : SWAY),
+        pose: SHAPES[shape]?.pose,
         angle: 0,
         orbit: 0,
         hue: hue.startsWith('#') ? hex(hue) : undefined,
@@ -453,6 +460,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     })
     active = key
     morphAt = now
+    pressedAt = -Infinity
     // arriving at the lock: the shackle hangs open, then drops shut once
     // the pixels have settled
     if (key === 'local') {
@@ -605,6 +613,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           shutAt = now + 140
           clicked = false
         }
+        let shape = formations.get(active)
+        if (shape?.pose && hits(shape, e.clientX, e.clientY)) pressedAt = now
         if (overWord(e.clientX, e.clientY)) startGlitch(now, true)
       },
       { signal },
@@ -904,6 +914,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cover = panel ? Math.round(DIM_STEPS * clamp01((r.height * 0.85 - panel.top) / (r.height * 0.6))) : 0
     for (let [letter, g] of glitches) if (g.until < now) glitches.delete(letter)
 
+    let look = pointer ? { x: clamp((pointer.x - cx) / (half * cell * 2), 1), y: clamp((pointer.y - cy) / (half * cell * 2), 1) } : AT_REST.look
+    let parts = f.pose?.(reduced ? AT_REST : { now, pressed: now - pressedAt, look })
+
     let flying = isWord && landing?.moving
     let box = active === 'app' ? origin(f) : null
 
@@ -917,11 +930,17 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let scale = 1
       let depth = 0
       let z = 0
+      let part = c && parts?.[c.group]
       if (c) {
         // turn the cell around the shape's vertical axis, lean it, project
         let u = (c.x - half) * (1 + beat)
         let v = (c.y - f.size.h / 2) * (1 + beat) - (c.group === 1 ? lift : 0)
         let z0 = c.z ?? 0
+        if (part) {
+          if (part.squash) v = (part.squash.at - 0.5) * f.size.h + (v - (part.squash.at - 0.5) * f.size.h) * part.squash.by
+          u += (part.dx ?? 0) * f.size.w
+          v += (part.dy ?? 0) * f.size.h
+        }
         let x1 = u * cos + z0 * sin
         let z1 = -u * sin + z0 * cos
         if (c.ring) {
@@ -944,7 +963,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let goal: RGB = palette.bg
       let dim = cover
       if (c) {
-        goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[c.role]
+        goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[part?.role ?? c.role]
         if (highlight && c.group && orbit && c.group !== highlight) dim = DIM_STEPS
         if (!reduced && k === 1 && hash(c.x, c.y, Math.floor(now / 500)) > 0.985) goal = palette.crest
         // a pulse runs round the orbit, see → cut → draw → grade, and each
@@ -1004,6 +1023,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       pt.size = size
       pt.spare = !c
       if (!size || (!c && k === 1)) return
+      if (part?.until !== undefined && c!.x > part.until * f.size.w) return
       // a dash is lit for half of each stretch of road; the stretches shrink
       // toward the horizon, 1 / distance
       if (c && road && c.group === 1 && k === 1) {
@@ -1020,7 +1040,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
       if (panel && x >= panel.left && x < panel.right && y >= panel.top && y < panel.bottom) dim = Math.max(dim, DIM_STEPS - 2)
-      ;(z > 0 ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
+      ;(z > 0 || (c?.top && cos > 0) ? ink.rectInFront : ink.rect)(shade(color, depth, dim), x, y, size)
       // in flight, a short streak behind each pixel
       if (k > 0 && k < 1 && !reduced) {
         ink.rect(shade(color, 2, dim), lerp(x, lastX, 0.5), lerp(y, lastY, 0.5), size)
