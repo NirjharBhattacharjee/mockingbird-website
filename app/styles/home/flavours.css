@@ -18,14 +18,7 @@
 }
 @media (min-width: 1024px) {
   .section-flavours .section-head .section-title {
-    font-size: clamp(2.25rem, 4vw, 4rem);
-  }
-  .section-flavours .section-head .section-words.section-words {
-    grid-template-columns: max-content minmax(0, 52ch);
-    justify-content: space-between;
-  }
-  .section-flavours .section-lede {
-    font-size: 1rem;
+    font-size: clamp(2.25rem, 4.6vw, 4rem);
   }
 }
 

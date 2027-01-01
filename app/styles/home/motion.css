@@ -1,21 +1,14 @@
 /* #motion: app/actions/home/motion.tsx. The title as wide as the screen, and
    under it some of the agent's code. The piece that's being drawn is lit. */
-.section-motion {
+.section.section-motion {
   /* 100vw has the scrollbar in it */
   overflow-x: clip;
+  /* so its Play is in sight with the heading */
+  padding-top: clamp(1.5rem, 5vh, 3.5rem);
 }
 /* one line, with what it means beside it, so the title starts right under both */
 .section-motion .section-head .section-title {
   max-width: none;
-}
-@media (min-width: 1024px) {
-  .section-motion .section-head .section-words.section-words {
-    grid-template-columns: max-content minmax(0, 52ch);
-    justify-content: space-between;
-  }
-  .section-motion .section-lede {
-    font-size: 1rem;
-  }
 }
 .motion-pair {
   display: grid;
