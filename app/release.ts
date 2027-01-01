@@ -15,6 +15,11 @@ export const editorSoon = RELEASE.editor ? '' : `The editor comes with the next 
 /** The same for the page of a tool that came after that release. */
 export const toolSoon = RELEASE.editor ? '' : `This tool comes with the next release. Version ${RELEASE.version} doesn’t have it yet.`
 
+/** And for a page about a job that needs those tools. */
+export const colourSoon = RELEASE.editor
+  ? ''
+  : `The tools that match shots and grade a whole video come with the next release. Version ${RELEASE.version} doesn’t have them yet.`
+
 /** What someone who installs it today gets, in a sentence or two. */
 export const whatsOut = RELEASE.editor
   ? `Version ${RELEASE.version} is out, with the editor.`

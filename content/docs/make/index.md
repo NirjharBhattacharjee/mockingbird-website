@@ -1,6 +1,6 @@
 ---
-title: Things you can make
-description: Shorts, trailers, tidy talks, colour, music and titles, with the words to ask your agent for each.
+title: What to ask an AI video editor for
+description: Words to copy for a short, a trailer, a tighter talk, captions, music, colour, titles or a screen demo, and how each one is made.
 group: make
 order: 0
 nav: Ideas to start from
@@ -77,16 +77,20 @@ Turn ~/Movies/screen-recording.mp4 into a 15 second demo. Speed up the waiting, 
 ## Just the words
 
 ```ask
-Transcribe ~/Desktop/interview.m4a.
+Write out everything that's said in ~/Desktop/interview.m4a, with the times.
 ```
+
+If it isn't in English, [say which language it is](../tools/transcribe.md#change-how-it-works).
 
 ## Finish it somewhere else
 
-Your agent can save the edit as a file that Final Cut Pro, DaVinci Resolve and Premiere open.
+Your agent can save the cut as a timeline for Final Cut Pro, DaVinci Resolve or Premiere. Captions, colour and zooms don't come along.
 
 ```ask
 Save this edit so I can finish it in DaVinci Resolve.
 ```
+
+[What comes along, and what doesn't](../tools/export.md).
 
 ## Where to go next
 

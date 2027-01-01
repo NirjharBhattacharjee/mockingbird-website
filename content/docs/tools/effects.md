@@ -4,6 +4,7 @@ description: "What you can do to a clip: blur, warm up, steady, slow down, play 
 group: tools
 order: 90
 nav: effects
+also: blur, denoise, shaky, stabilize, slow motion, green screen, chroma key, vignette, reverse, remove background
 ---
 
 This is the list your agent picks from when you ask for a clip to look or sound different. An effect can go on one clip, on part of the picture, or on everything for a few seconds.

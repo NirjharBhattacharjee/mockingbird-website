@@ -4,6 +4,7 @@ description: Get background music made for your video on your own computer, with
 group: make
 order: 70
 nav: Background music
+also: music, song, royalty free, music copyright, copyright, soundtrack
 ---
 
 Ask your agent for music and say how it should feel. It writes the piece as code and mockingbird plays it into a file, so there are no samples in it and nothing to license. It's made to the length of your video.
@@ -42,13 +43,13 @@ lofi.wav (00:30, 48 kHz stereo, -14.0 LUFS), made in 4.9 s
 
 ## Under a voice
 
-This is where music goes wrong most often: it's too loud. So we put a calm piece under half a minute of talk, set it to dip whenever someone speaks, and measured how far it sits under the voice:
+This is where music goes wrong most often: it's too loud. So we put a calm piece under half a minute of talk, set it to dip whenever someone speaks, and measured how far it sits under the voice. That's counted in dB, and a bigger number means quieter music:
 
-| The music | Between the sentences |
+| How loud the music is set | How far under the voice, between sentences |
 |---|---|
-| at 15% | 11.4 dB under the voice |
-| at 5% | 14.6 dB under the voice |
-| none at all | 15.3 dB under the voice |
+| 15% | 11.4 dB |
+| 5% | 14.6 dB |
+| No music | 15.3 dB |
 
 ![At 15%: you clearly hear it between the sentences](sound:make-music-under-15)
 

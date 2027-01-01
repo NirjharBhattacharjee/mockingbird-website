@@ -1,9 +1,10 @@
 ---
-title: What stays on your computer
+title: "Privacy: what stays on your computer"
 description: What mockingbird reads, what it keeps, when it uses the network, and what your agent may send to its own provider.
 group: help
 order: 20
 nav: Privacy
+also: telemetry, analytics, upload, cloud, data, private, security, permissions
 ---
 
 mockingbird never sends your footage, its sound or its words anywhere, and there's no account to make.
@@ -44,7 +45,7 @@ To keep it that way, put the two lines in `~/.zshrc` on a Mac or `~/.bashrc` on 
 
 - **Your footage** is read where it is, and never changed or moved.
 - **Your projects** are ordinary folders. They stay if you remove mockingbird.
-- **Working files**, such as drafts' pieces and the words of a video, are kept in `~/.mockingbird` so the next edit is faster. Most have a size limit, and what you haven't used for longest goes first. They can include parts of your footage and your transcripts, and you can delete the `cache` folder in there at any time.
+- **Working files**, such as pieces of previews and the words of a video, are kept in the `cache` folder in `~/.mockingbird`, so the next edit is faster. They can include parts of your footage and what was said in it. In version 1.0.0 they have no size limit. From the next release most of them do, and what you haven't used for longest goes first. You can delete the `cache` folder at any time when nothing is being made.
 - **Names you taught it, and what you said about colour**, are kept until you remove them.
 - **Conversations in the editor** are kept on your computer until you delete the thread.
 

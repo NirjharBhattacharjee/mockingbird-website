@@ -4,6 +4,7 @@ description: Ask for a natural, warm, moody or crisp grade. Every shot gets its 
 group: tools
 order: 41
 nav: color_grade
+also: grade, color correction, fix the colour, black and white, skin
 ---
 
 Use this when your footage looks flat, or when shots from the same day don't look like they belong together.

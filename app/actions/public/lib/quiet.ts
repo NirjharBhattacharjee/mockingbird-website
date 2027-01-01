@@ -11,7 +11,8 @@
 /** Sent to something with data-sticks when it shows other words. */
 export const WORDS_EVENT = 'mb:words'
 
-const TEXT = 'h1, h2, h3, h4, p, li, dt, dd, label, legend, summary, figcaption, code, button, a, blockquote, td, th'
+/** Text that isn't on the screen, whatever its boxes say. */
+const UNSEEN = '.sr-only, script, style, noscript, template, option'
 /** room around a line, px */
 const AROUND = 6
 
@@ -27,19 +28,18 @@ interface Line {
 function measure(root: HTMLElement, from: number): Line[] {
   let lines: Line[] = []
   let range = document.createRange()
-  for (let el of root.querySelectorAll(TEXT)) {
+  let texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+    let el = node.parentElement
+    if (!el || !node.nodeValue?.trim() || el.closest(UNSEEN)) continue
     let holder = el.closest<HTMLElement>('[data-sticks]')
     if (holder && holder !== root) continue
     // one of several that take turns in the same place
     if (holder && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
-    // only what has words of its own: the rest is counted further down
-    for (let node of el.childNodes) {
-      if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue?.trim()) continue
-      range.selectNode(node)
-      for (let r of range.getClientRects()) {
-        if (r.width < 2 || r.height < 2) continue
-        lines.push({ top: r.top - from - AROUND, bottom: r.bottom - from + AROUND, left: r.left - AROUND, right: r.right + AROUND })
-      }
+    range.selectNode(node)
+    for (let r of range.getClientRects()) {
+      if (r.width < 2 || r.height < 2) continue
+      lines.push({ top: r.top - from - AROUND, bottom: r.bottom - from + AROUND, left: r.left - AROUND, right: r.right + AROUND })
     }
   }
   return lines.sort((a, b) => a.top - b.top)
