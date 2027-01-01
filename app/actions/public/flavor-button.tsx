@@ -1,6 +1,6 @@
 import { clientEntry, on, type Handle } from 'remix/component'
 
-import { THEME_EVENT, cx, isPageShortcut, prefersReducedMotion, storage } from './lib/events.ts'
+import { THEME_EVENT, cx, isPageShortcut, onTheme, prefersReducedMotion, storage } from './lib/events.ts'
 import { musicPlaying, startMusic, stopMusic } from './lib/spooky-music.ts'
 
 type Flavor = 'mocha' | 'macchiato' | 'frappe' | 'latte' | 'halloween'
@@ -20,7 +20,8 @@ function currentFlavor(): Flavor {
 // Cycles the Catppuccin flavor. Also owns the page-wide letter shortcuts: T
 // for the flavor, M for the Halloween music, and the nav links marked with
 // data-key ("[g] guide").
-export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(handle: Handle) {
+// A second one on a page passes keys={false}, so a key press counts once.
+export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(handle: Handle<{ keys?: boolean }>) {
   let flavor: Flavor = 'mocha'
 
   function apply(next: Flavor) {
@@ -58,6 +59,11 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
   handle.queueTask(() => {
     flavor = currentFlavor()
     handle.update()
+    onTheme(() => {
+      flavor = currentFlavor()
+      handle.update()
+    }, handle.signal)
+    if (handle.props.keys === false) return
     window.addEventListener(
       'keydown',
       (e) => {
