@@ -52,6 +52,3 @@ export function filmWords(name: string): string[] {
   let cues = readFileSync(file, 'utf8').trim().split('\n\n').slice(1)
   return cues.map((cue) => cue.split('\n').slice(1).join(' '))
 }
-
-/** Seconds as the editor writes them: 0:12. */
-export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
