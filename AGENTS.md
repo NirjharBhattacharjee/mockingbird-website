@@ -1,6 +1,6 @@
 # mockingbird-website agent guide
 
-The website for [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird), the video editing engine for AI agents (an MCP server an agent drives to edit real footage locally) and its editor. It is not about voice dictation: that was removed after v0.3.2. Remix 3, TypeScript, Tailwind v4, run with Bun.
+The website for [mockingbird](https://github.com/NirjharBhattacharjee/mockingbird), a free, open source video editor you talk to: your AI agent drives it over MCP to edit real footage on your own computer. It is not about voice dictation: that was removed after v0.3.2. Remix 3, TypeScript, Tailwind v4, run with Bun.
 
 ## Commands
 
@@ -8,9 +8,15 @@ The website for [mockingbird](https://github.com/NirjharBhattacharjee/mockingbir
 bun install
 bun run dev        # builds CSS, watches it, and restarts the server on change: http://localhost:44100
 bun run start      # production mode
+bun run css        # builds public/styles.css
 bun run test       # remix test
 bun run typecheck
+bun run check      # every page in a real Chrome
+bun run look       # pictures of pages, to see a change: bun run look / --flavour latte
+bun run export     # the whole site as files in dist/; bun run files serves them
 ```
+
+The other scripts in `package.json` are explained beside what they make, below.
 
 There's no HMR script: the scaffold's `hmr.ts` relies on a Node-only runner. `bun --watch` restarts the server, so reload the browser after a change.
 
@@ -23,10 +29,15 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/routes.ts`, `app/router.ts`, `app/actions/controller.tsx`: route contract, router, actions
 - `app/actions/document.tsx`: the `<html>` shell (fonts, `/styles.css`, `/theme-init.js`, import map)
 - `app/actions/home/`: the home page, one file per section. `sections.ts` is their order, names, colours and pixel shapes, `page.tsx` puts them together, and `app/ui/section.tsx` is the layout they share
+- The first screen: `home/window.tsx` and `app/actions/public/lib/landing.ts`, where the wordmark's pixels pour into a picture of the editor
+- The story (`home/edit.tsx`): one real edit, told by scrolling. `app/actions/public/story.tsx` runs it, `app/actions/public/lib/story.ts` has its times and places, `story-canvas.ts` and `story-clock.ts` draw it, and its numbers and pictures are in `public/media/story/`. Without JavaScript or with reduced motion it's a list
+- The dock, the home page's own timeline along the bottom: `app/ui/dock.tsx` draws it, `app/actions/public/dock.tsx` runs it, `app/actions/public/lib/dock.ts` is its arithmetic
 - `app/actions/docs-page.tsx`, `app/docs.ts`, `app/docs-markdown.ts`: the `/docs` pages, rendered with `Bun.markdown`
 - `app/docs-blocks.tsx`: what a docs page can show besides text (`ask`, `reply`, `call` and `result` blocks, pictures by name, notes, a tool's options). The top of the file lists them. A name that doesn't exist fails a test, never a page
 - `app/guides.ts`, `content/guides/`, `app/actions/guide-page.tsx`: pages that answer one question people search for, such as `/edit-video-with-claude-code`. One Markdown file each, and the footer links to them all. What they say about other products comes from those products' own pages, and `checked` is the day someone last looked
-- `app/sounds.ts`, `content/sounds/`: the sounds a docs page can play, made with `bun scripts/sound.ts`
+- `app/sounds.ts`, `content/sounds/`: the sounds a docs page can play, made with `bun scripts/sound.ts` (needs ffmpeg), which writes `public/media/sounds/`
+- `app/media.ts`, `content/media/`: the pictures, made with `bun scripts/media.ts`, which writes `public/media/`. `<Picture name />` shows one. `app/unused.test.ts` fails on a picture or a sound nothing asks for
+- `app/release.ts`: what's out, in one place. `app/credits.ts`: whose films are shown, and under what licence
 - `app/ui/docs-frame.tsx`, `app/actions/docs-home.tsx`: the menu round every docs page, and the docs' first page. Both draw themselves from the pages' front matter and the tools' list
 - `app/docs-search.ts`, `app/actions/public/docs-search.tsx`, `app/actions/public/find.ts`: search. The pages become `/search.json`, and the reader's browser looks through it
 - `app/docs-plain.ts`: the docs for agents: every page at its address plus `.md`, `/llms.txt` and `/llms-full.txt`. A new kind of block in `docs-blocks.tsx` needs its text here too
@@ -37,8 +48,8 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/ui/json-ld.tsx`: structured data for search engines. It may only say what the page shows
 - `bun run indexnow` tells search engines which pages changed. It only shows what it would send, until you add `--send`
 - `scripts/export.ts`: `bun run export` writes the whole site to `dist/` as plain files, by asking the app for its pages and following what they load. A new page needs nothing there. `scripts/files.ts` serves it the way GitHub Pages would, and `bun run check --dist` opens every page of it
-- `app/films.ts`, `content/films/`: the finished videos, made with `bun scripts/film.ts`. `<Film name />` (`app/ui/film.tsx`) plays one with sound, `<Loop name />` (`app/ui/loop.tsx`) plays a silent one by itself. A page that shows either needs `<Pictures />` too
-- `app/ui/`: server-only pieces (nav, section, picture, command, tabs, footer) and `links.ts`
+- `app/films.ts`, `content/films/`: the finished videos, made with `bun scripts/film.ts`, which writes `public/media/films/`. `bun scripts/levels.ts` works out their loudness for the level meter behind the page. `<Film name />` (`app/ui/film.tsx`) plays one with sound, `<Loop name />` (`app/ui/loop.tsx`) plays a silent one by itself. A page that shows either needs `<Pictures />` too
+- `app/ui/`: server-only pieces (`layout.tsx` has the nav, footer and tabs; section, picture, compare, film, loop, dock) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)
   - `lib/shapes.ts`: each scene's shape, drawn from Nerd Font icons or canvas paths
@@ -47,8 +58,10 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
   - `lib/pixel-font.ts`: the "mockingbird" pixel font
   - `lib/flight.ts`: the last scene's fly-the-bird mode: input, motion, the back-view sprites and notes
   - `lib/events.ts`: window events the hydrated pieces use to talk to each other
-- `app/styles/app.css`: Tailwind entry, fonts, Catppuccin flavors as CSS variables, tabs, docs prose, motion. `section.css` is the home page's layout
+- `app/styles/app.css`: Tailwind entry, fonts, Catppuccin flavors as CSS variables, tabs, motion. Beside it a file per thing (`docs.css`, `dock.css`, `film.css` and so on). `section.css` is the home page's layout, and imports a file per section from `home/`
 - `public/`: static files served as-is. `public/styles.css` is generated, don't edit it
+- `scripts/site.ts` starts the site and a Chrome for `check`, `look` and `share`. Tests sit beside what they test
+- `design/REDESIGN.md`: the idea, the words and the look. [HOSTING.md](HOSTING.md): the static export on GitHub Pages
 
 The tests run under Bun (`bun --bun remix test`) because the docs need `Bun.markdown`.
 
