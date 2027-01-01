@@ -23,7 +23,7 @@ If that worked, [check it](#check-that-it-worked) and you're done. The rest of t
 
 <!-- agent: Claude Code -->
 
-The plugin and the command by hand do the same job, so you only need one of them.
+The plugin has the same tools. It also brings the guides as commands you can type, such as `/mockingbird:viral-short`. Without it, your agent reads the same guides by itself.
 
 ## Codex
 

@@ -17,12 +17,11 @@ export function Agents() {
         <div class="agents-none">
           <h3>Don’t have one? Start with Claude Code</h3>
           <p>
-            It made the videos on this page. Its maker, Anthropic, asks for a paid plan or account. What any agent costs is between you and its maker:
-            mockingbird itself is free.
+            It made the videos on this page. Its maker, Anthropic, asks for a paid plan or account. mockingbird itself is free, and has no AI of its own.
           </p>
           <p>A chat on a website won’t do, because it can’t reach the videos on your computer.</p>
-          <a href={links.claudeCode} class="btn-primary">
-            Get Claude Code
+          <a href={links.getAgent} class="btn-primary">
+            How to get Claude Code
           </a>
         </div>
         <div class="agents">
@@ -45,7 +44,7 @@ export function Agents() {
                 <details>
                   <summary>Or add it by hand</summary>
                   <p>{agent.byHand.where.split('`').map((words, i) => (i % 2 ? <code>{words}</code> : words))}</p>
-                  <Command command={agent.byHand.code} prompt={agent.byHand.code.startsWith('claude') ? undefined : ''} label="Copy it" />
+                  <Command command={agent.byHand.code} prompt="" label="Copy it" />
                 </details>
               )}
               <p class="agent-editor">{agent.editor}</p>

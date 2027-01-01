@@ -31,10 +31,9 @@ export const AGENTS: Agent[] = [
   {
     name: 'Claude Code',
     logo: { file: 'claude' },
-    where: 'In Claude Code, add the plugin. It brings the tools, and guides for each kind of video.',
-    command: install.plugin,
-    prompt: '',
-    byHand: { where: 'In a terminal, for the tools without the guides:', code: 'claude mcp add --scope user mockingbird -- mockingbird mcp' },
+    where: 'In a terminal. It finds Claude Code and asks before it adds itself.',
+    command: install.setup,
+    byHand: { where: 'In Claude Code, these two lines add mockingbird’s plugin. Do this or the line above, not both, or every tool is there twice:', code: install.plugin },
     editor: inEditor,
   },
   {

@@ -39,6 +39,14 @@
 .install-type {
   min-width: 0;
 }
+.install-have {
+  border-left: 4px solid var(--surface2);
+  padding-left: 1.25rem;
+}
+.install-have p {
+  margin: 0 0 0.875rem;
+  color: var(--text);
+}
 .install-line {
   display: flex;
   align-items: center;
