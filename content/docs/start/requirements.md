@@ -1,6 +1,6 @@
 ---
-title: What you need
-description: The computer, the disk space and the other programs that mockingbird needs, and what each one is for.
+title: System requirements
+description: Which Macs, Linux and Windows computers mockingbird runs on, the disk space and programs it needs, and what it costs.
 group: start
 order: 5
 nav: What you need
@@ -29,11 +29,17 @@ On a Mac with an Apple chip, mockingbird uses a bigger speech model that gets mo
 | A Chrome without a window, and its fonts | About 150 MB |
 | The other tools, and mockingbird itself | About 1 GB |
 
-Your videos need space of their own.
+Your videos need space of their own. mockingbird also keeps working files, so that the next edit goes faster. They can grow to several gigabytes, and you can [delete them at any time](../help/privacy.md#what-it-reads-and-keeps).
 
 ## An agent
 
-mockingbird doesn't think for itself. You need an agent that can use tools over MCP, such as Claude Code, Codex, Cursor, Gemini CLI, OpenCode or VS Code. mockingbird is free, but your agent may ask for a plan or a key.
+An agent is an AI that can do things on your computer as well as chat. mockingbird has no AI of its own, so you need one. It works with Claude Code, Codex, Cursor, Gemini CLI, OpenCode, VS Code, and any other agent that can use tools over MCP, the usual way to give an agent new abilities.
+
+If you don't have one, start with [Claude Code](https://claude.com/claude-code). It's the one that made the videos on this site. A chat on a website or a phone can't do this, because it can't reach the files on your computer.
+
+## What it costs
+
+mockingbird costs nothing, and has no paid version. Your agent is made by another company, which may ask for a plan or charge for what you use. A long edit uses more of it than a short question does.
 
 ## Other programs
 

@@ -1,6 +1,6 @@
 ---
-title: Why it's free
-description: Why mockingbird exists, what it will always be, and what it will never do.
+title: Why mockingbird is free
+description: mockingbird has no paid tier, account or usage limit. Why it exists, what it will always be, and what it will never do.
 group: help
 order: 30
 nav: Philosophy
