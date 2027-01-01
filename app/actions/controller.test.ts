@@ -1,6 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
+import { movedPaths } from '../docs-moved.ts'
 import { router } from '../router.ts'
 import { routes } from '../routes.ts'
 
@@ -34,16 +35,27 @@ describe('root controller', () => {
     assert.match(body, /<html[^>]* data-rmx-preserve-attrs="class style data-flavor"/)
   })
 
-  it('GET /docs renders the user guide from its file', async () => {
+  it('GET /docs renders the docs\' own first page', async () => {
     let response = await get(routes.docs.href())
     let body = await response.text()
 
     assert.equal(response.status, 200)
-    assert.match(body, /<h1[^>]*>User guide<\/h1>/)
-    assert.match(body, /id="quick-start"/)
-    // links between docs stay on the site, links into the repo go to GitHub
-    assert.match(body, /href="\/docs\/philosophy"/)
-    assert.match(body, /href="https:\/\/github\.com\/NirjharBhattacharjee\/mockingbird\/blob\/staging\/scripts\/install\.sh"/)
+    assert.match(body, /<h1[^>]*>Docs<\/h1>/)
+    assert.match(body, /href="\/docs\/start\/install"/)
+  })
+
+  it('sends every old docs address to what replaced it', async () => {
+    for (let path of movedPaths()) {
+      let response = await router.fetch(new URL(routes.docs.href({ path }), 'http://localhost'), { redirect: 'manual' })
+      let to = response.headers.get('Location') ?? ''
+
+      assert.equal(response.status, 301, path)
+      if (to.startsWith('https://github.com/')) continue
+      let [page, id] = to.split('#')
+      let body = await (await get(page)).text()
+      assert.ok(!id || body.includes(`id="${id}"`), `${path} goes to ${to}, which isn't there`)
+      assert.match(body, /<article/, `${path} goes to ${to}, which isn't a page`)
+    }
   })
 
   it('GET /docs/philosophy has an anchor for each heading', async () => {
@@ -51,12 +63,6 @@ describe('root controller', () => {
 
     assert.match(body, /id="where-it-came-from"/)
     assert.match(body, /href="#where-it-came-from"/)
-  })
-
-  it('GET /docs/models keeps the double dash GitHub makes for an em dash', async () => {
-    let body = await (await get(routes.docs.href({ path: 'models' }))).text()
-
-    assert.match(body, /id="3-speech-to-text--whisper"/)
   })
 
   it('GET /docs/<unknown> is a 404', async () => {

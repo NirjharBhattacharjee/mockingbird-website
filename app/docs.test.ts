@@ -37,11 +37,11 @@ describe('a page\'s front matter', () => {
 })
 
 describe('renderMarkdown', () => {
-  it('numbers repeated headings like GitHub does', () => {
-    let { html } = renderMarkdown('# Title\n\n## Setup\n\n## Setup\n\n### Setup')
+  it('gives headings the anchors GitHub does', () => {
+    let { html } = renderMarkdown('## Setup\n\n## Setup\n\n### 3. Sound — the "mix"')
 
     let ids = [...html.matchAll(/<h\d id="([^"]+)"/g)].map((m) => m[1])
-    assert.deepEqual(ids, ['setup', 'setup-1', 'setup-2'])
+    assert.deepEqual(ids, ['setup', 'setup-1', '3-sound--the-mix'])
   })
 
   it('points a link to a page\'s file at the page', () => {
@@ -72,6 +72,8 @@ describe('the pages', () => {
     it(`content/docs/${page.file}`, () => {
       assert.deepEqual(page.problems, [], `content/docs/${page.file}: ${page.problems.join('; ')}`)
       let { html } = loadDoc(page.path)!
+      assert.doesNotMatch(html, /<h1/, 'start at ##: the title is drawn from the front matter')
+      assert.doesNotMatch(html, /\b(commit|merge|worktree|SHA)\b/i, 'say it without git words')
       // an unrendered link or picture would show up as raw Markdown
       assert.ok(!/\]\(/.test(html), 'it has a link that didn\'t render')
       for (let [, path] of html.matchAll(/href="\/docs\/?([^"#]*)/g)) {

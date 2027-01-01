@@ -171,7 +171,7 @@ export function ArrowLink(handle: Handle<{ href: string; children?: RemixNode }>
 export function Footer() {
   let columns: [string, [string, string][]][] = [
     ['Explore', [['What it is', '/#about'], ['The engine', '/#engine'], ['The editor', '/#editor'], ["What's new", '/#new'], ['What to ask', '/#ask'], ['Install', '/#install']]],
-    ['Docs', [['Getting started', links.start], ['User guide', links.docs], ['The editor', links.editor], ['The engine', links.engine], ['Tools (MCP)', links.mcp], ['Architecture', links.architecture], ['Models', links.models], ['Troubleshooting', links.troubleshooting]]],
+    ['Docs', [['Install', links.start], ['Your first edit', links.firstEdit], ['The editor', links.editor], ['Things you can make', links.make], ['The tools', links.tools], ['Troubleshooting', links.troubleshooting]]],
     ['Project', [['GitHub', links.repo], ['Releases', links.releases], ['v1.0.0', links.v1], ['Security & privacy', links.privacy], ['License (MIT)', links.license]]],
     ['Community', [['Issues', links.issues], ['Contributing', links.contributing], ['Philosophy', links.philosophy]]],
   ]

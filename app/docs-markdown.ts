@@ -34,9 +34,6 @@ export function rewriteHref(href: string, file = 'index.md'): string {
   return pathname.replace(/\.md$/, '').replace(/\/index$/, '') + hash
 }
 
-// A picture in a page copied from mockingbird's docs is `assets/...`.
-const rewriteSrc = (src: string) => (src.startsWith('assets/') ? `/media/docs/${src.slice(7)}` : src)
-
 /** `file` is where the page is in content/docs, for the links that start from there. */
 export function renderMarkdown(markdown: string, file?: string): { html: string; toc: TocEntry[] } {
   let toc: TocEntry[] = []
@@ -54,13 +51,11 @@ export function renderMarkdown(markdown: string, file?: string): { html: string;
       return `<h${level} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${inner}</h${level}>`
     })
     .replace(/href="([^"]+)"/g, (_, href: string) => `href="${rewriteHref(href, file)}"`)
-    .replace(/<img src="([^"]+)"/g, (_, src: string) => `<img loading="lazy" src="${rewriteSrc(src)}"`)
+    .replace(/<img /g, '<img loading="lazy" ')
     // code and wide tables scroll sideways on their own, so a keyboard has to reach them
     .replace(/<pre>/g, '<pre tabindex="0">')
     .replace(/<table>/g, '<table tabindex="0">')
     // a table's empty corner cell isn't a heading of anything
     .replace(/<th([^>]*)><\/th>/g, '<td$1></td>')
-    // the first h1 is the page title, which the page draws itself
-    .replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
   return { html, toc }
 }
