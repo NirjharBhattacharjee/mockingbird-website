@@ -51,6 +51,8 @@ the server on change, so reload the browser after an edit.
 | `bun run test` | Tests (under Bun, the docs need `Bun.markdown`) |
 | `bun run typecheck` | Type-check |
 | `bun run export` | The whole site as plain files, in `dist/` |
+| `bun run files` | Serves `dist/` the way GitHub Pages would |
+| `bun run check` | Every page in a real Chrome. `--dist` checks the exported files, `--url` a running site |
 
 ## ⌨️ On the page
 

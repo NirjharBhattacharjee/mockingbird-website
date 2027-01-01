@@ -34,7 +34,7 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/versioned.ts`: gives a file in `public/` its `?v=`. Files asked for with one are kept by browsers for a year, so link to them with `versioned('/path')`
 - `app/ui/json-ld.tsx`: structured data for search engines. It may only say what the page shows
 - `bun run indexnow` tells search engines which pages changed. It only shows what it would send, until you add `--send`
-- `scripts/export.ts`: `bun run export` writes the whole site to `dist/` as plain files, by asking the app for its pages and following what they load. A new page needs nothing there
+- `scripts/export.ts`: `bun run export` writes the whole site to `dist/` as plain files, by asking the app for its pages and following what they load. A new page needs nothing there. `scripts/files.ts` serves it the way GitHub Pages would, and `bun run check --dist` opens every page of it
 - `app/films.ts`, `content/films/`: the finished videos, made with `bun scripts/film.ts`. `<Film name />` (`app/ui/film.tsx`) plays one with sound, `<Loop name />` (`app/ui/loop.tsx`) plays a silent one by itself. A page that shows either needs `<Pictures />` too
 - `app/ui/`: server-only pieces (nav, section, picture, command, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
