@@ -672,7 +672,7 @@ html:not(.js) .copy {
 /* The blocks below are a docs page's own. `:where` keeps them to `.doc` without
    changing what beats what, so a class like `ask` means nothing elsewhere. */
 
-/* the names over a tool call, a result and an answer */
+/* the name over an answer */
 :where(.doc) .block-name {
   color: var(--subtle-ink);
   font-size: 0.8125rem;
@@ -706,7 +706,27 @@ html:not(.js) .copy {
   margin-top: 0.75rem !important;
 }
 
-/* a tool call, and what it gives back under it */
+/* a tool call, and what it gives back under it: a line each, until you open one */
+.doc .fold {
+  border: 0;
+  padding: 0;
+}
+.doc .fold > summary {
+  padding: 0.5rem 1.1rem;
+  color: var(--subtle-ink);
+  font-size: 0.875rem;
+}
+.doc .fold > summary:hover {
+  color: var(--text);
+}
+.doc .fold > summary:focus-visible {
+  outline-offset: -3px;
+}
+.doc .fold > p {
+  margin: 0;
+  padding: 0 1.1rem 1rem;
+  font-size: 0.875rem;
+}
 .doc :where(.call, .result, .code) {
   @apply px-corners;
   background: var(--mantle);
@@ -715,12 +735,9 @@ html:not(.js) .copy {
 .doc pre:focus-visible {
   outline-offset: -3px;
 }
-:where(.doc) .call > .block-name,
-:where(.doc) .result > .block-name {
-  padding: 0.625rem 1.1rem;
-}
 .doc :where(.call, .result) pre {
-  padding-top: 0;
+  margin: 0;
+  padding-top: 0.25rem;
 }
 :where(.doc) .call pre {
   white-space: pre-wrap;
