@@ -1,0 +1,23 @@
+{
+  "alt": "The agent checks its own cut and writes: Three things to fix: the chase music is too quiet to build, one sky shot is nearly empty, and the sound stops dead on the last frame",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "f597268d",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAACwBACdASogABQAPslaoUynpiMiN/qoAPAZCWUAxzBYeE6R382XFHwvLmQoJCuAAP7sVTym7pl6uOSwVKOCK8gII3KuSVHTNayKCOzjPs29rcWZcKwi56JcTnF4XR0pdD6fP14kTP4DrhP1x9Nj8uBbowAAAA==",
+    "latte": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASogABQAPt1mrFEopSQiqAgBEBuJZQDLpFnl3fVBzYaiB6YmVzcQAAD+9Qa5Xnza6Cs/dYbEORHmtzo/AEUbcfhE6UTjZLJ5ZBXZwun1+SPKh57sJbSNrvH4GfoFObqiCzz8ybPtwHx0JgdHKEXULEK4mm7fVbe3u3l+TMh6rCiepogA"
+  }
+}
