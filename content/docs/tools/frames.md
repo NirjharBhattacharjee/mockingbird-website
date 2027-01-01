@@ -59,6 +59,6 @@ It can also look very closely. Here's the cut at 18 seconds, with a still every 
 
 ## Next
 
-- [Find every change of shot](scenes.md)
+- [Find the cuts in a video](scenes.md)
 - [Follow something through a shot](track.md)
 - [Build and change the cut](edit.md)

@@ -1,6 +1,6 @@
 ---
-title: Find every change of shot
-description: Get the time of every cut in a video, to pick shots from a long film or to copy the pace of a video you like.
+title: Find the cuts in a video
+description: Get the time of each cut in a video, to pick shots from a long film or to copy the pace of a video you like.
 group: tools
 order: 30
 nav: scenes
