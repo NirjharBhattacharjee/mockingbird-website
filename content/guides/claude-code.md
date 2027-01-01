@@ -6,7 +6,7 @@ search: How to edit video with Claude Code, with a real edit
 description: What Claude Code can do with your footage, three ways to set it up, and one real edit shown step by step, with its mistakes.
 nav: Edit video with Claude Code
 share: claude
-checked: "2027-01-01"
+checked: "2027-01-02"
 answer: Claude Code can’t play a video, but it can run programs that open one. With ffmpeg alone it trims, joins and converts. Give it stills, the time of every word and a way to check its own work, and it can cut a whole piece from your footage.
 ---
 
@@ -66,9 +66,23 @@ Then start Claude Code in the folder with your footage, and ask it whether mocki
 
 <!-- release -->
 
-## A real edit, step by step
+## A short, made in the terminal
 
-This is the trailer at the top of the page. We made it in the editor that comes with the next release. The times count from when we pressed send.
+Version 1.0.0 has no window of its own. You type to Claude Code, and the video lands beside yours. We gave it one scene and asked for this:
+
+```ask
+Cut a 30-second vertical short with captions from campfire.mp4. Start on a line that makes people want to hear the rest.
+```
+
+![A 30 second short, cut by Claude Code in a terminal](film:campfire-short)
+
+It took 4 minutes and 15 seconds. It read what’s said, picked a line that leaves a question open, and found every change of shot so that faces stay in the frame. Then it measured its own video, found a quarter of a second of black, took that out and made it again.
+
+“Move the captions lower so they don’t cover her mouth” was the only thing we had to add. That took a minute. [Read the whole conversation](/#today).
+
+## A trailer, step by step
+
+This is the one at the top of the page. We made it in the editor that comes with the next release. The times count from when we pressed send.
 
 ```ask
 Cut a 40 second trailer from Sintel for YouTube. Open on the old man and the girl talking by the fire, build through the city and the chase, and finish on the dragon. Keep their own voices, add word-by-word captions, and put a big title at the end.
