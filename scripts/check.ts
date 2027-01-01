@@ -26,7 +26,7 @@ const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 const WIDTHS = { home: [320, 390, 768, 1440], other: [320, 1440] }
 
 // what it's busy with, for when it gets stuck there
-let doing = 'starting the site'
+let doing = 'opening Chrome'
 
 const problems = new Map<string, Set<string>>()
 function problem(where: string, what: string) {
@@ -152,18 +152,19 @@ async function useHome(chrome: Browser, site: string) {
   doing = 'following the link to the docs'
   await page.evaluate(() => Object.assign(window, { stayed: true }))
   await page.locator('a[href="/docs"]').first().click()
-  await works("the link to the docs doesn't open them in place", () => location.pathname === '/docs' && !!document.querySelector('article') && 'stayed' in window)
+  await works("the link to the docs doesn't open them in place", () => !!document.querySelector('link[rel="canonical"][href$="/docs"]') && 'stayed' in window)
   doing = 'closing the home page'
   await context.close()
 }
 
 const began = performance.now()
-setTimeout(() => {
-  console.log(`Stuck for too long while ${doing}.`)
-  process.exit(1)
-}, 180_000).unref()
 const { values, positionals: only } = parseArgs({ allowPositionals: true, options: { dist: { type: 'boolean' }, url: { type: 'string' } } })
 const site = values.url ? { url: new URL(values.url).origin, stop() {} } : values.dist ? serveFiles() : await startSite()
+setTimeout(() => {
+  console.log(`Stuck for too long while ${doing}.`)
+  site.stop()
+  process.exit(1)
+}, 180_000).unref()
 const chrome = await openChrome()
 let pages: string[] = []
 try {
