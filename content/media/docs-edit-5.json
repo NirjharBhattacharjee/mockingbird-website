@@ -1,0 +1,22 @@
+{
+  "alt": "The same three clips with a new music track under the voices, as long as the video",
+  "width": 1624,
+  "height": 457,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "093da36e",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACQAwCdASogAAkAPt1cqUyopSQiMAgBEBuJZRwA+FxNsF/4FLCAAP7uhV6eXGhV5nWy+6tHvuccA+zIbP7IectNcX4hjjrHag7BLoDFVanLjjyLh/fAz5+C1hEzK5h86GOZXZKdnJlXx1qr5phZTZ2MLSEuP6bNgAbkBUy+EoGyckAA",
+    "latte": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQAwCdASogAAkALqVut1ujKKioiICkSygF2AHo+jUrDwAA/vcqsaf4iqLlG8Xfo/jCFFHSCm+oUcHZTjd5p5Ni0HrYczKYuwgAXls5EFeupz6OhIIGqfhfPe/MR6e1EuvCydkDpZ/AAA=="
+  }
+}
