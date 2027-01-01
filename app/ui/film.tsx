@@ -24,7 +24,7 @@ export interface FilmProps {
 }
 
 /** Whose film it's made from. The licence asks for it wherever one shows. */
-function MadeFrom(handle: Handle<{ id: string }>) {
+export function MadeFrom(handle: Handle<{ id: string }>) {
   return () => {
     let { title, year, by, href, licence, licenceHref } = credit(handle.props.id as CreditId)!
     return (
@@ -36,7 +36,7 @@ function MadeFrom(handle: Handle<{ id: string }>) {
 }
 
 /** The still a film waits behind: one of the site's pictures, so it sharpens like they do. */
-function Poster(handle: Handle<{ name: string; sizes: string; eager?: boolean }>) {
+export function Poster(handle: Handle<{ name: string; sizes: string; eager?: boolean }>) {
   return () => {
     let { name, sizes, eager } = handle.props
     let it = media(name)
@@ -58,7 +58,7 @@ function Poster(handle: Handle<{ name: string; sizes: string; eager?: boolean }>
 }
 
 /** Both files. The browser takes the first it can play, and asks for nothing until then. */
-const sources = (name: string) => {
+export const sources = (name: string) => {
   let { codecs, loop } = film(name)
   let sound = loop ? '' : ', mp4a.40.2'
   return (['av1', 'h264'] as const).map((codec) => (
@@ -66,7 +66,9 @@ const sources = (name: string) => {
   ))
 }
 
-const frame = (name: string): Vars => {
+export const posterUrl = (name: string) => mediaUrl(`${name}-poster`, webpWidth(media(`${name}-poster`)), 'webp')
+
+export const frame = (name: string): Vars => {
   let { width, height } = film(name)
   return { 'aspect-ratio': `${width} / ${height}`, '--mosaic-any': `url(${media(`${name}-poster`).mosaic.any})` }
 }
@@ -103,7 +105,7 @@ export function Film(handle: Handle<FilmProps>) {
             <FilmStart title={it.title} />
             <noscript>
               <style>{'[data-film-video], .film-start, .film-bar { display: none !important }'}</style>
-              <video controls poster={mediaUrl(`${name}-poster`, webpWidth(media(`${name}-poster`)), 'webp')} {...shared}>
+              <video controls poster={posterUrl(name)} {...shared}>
                 {inside}
               </video>
             </noscript>
