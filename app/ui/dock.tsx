@@ -12,7 +12,7 @@ type Vars = Record<string, string>
  */
 export function Dock() {
   return () => (
-    <nav class="dock" aria-label="Sections">
+    <nav class="dock" aria-label="Sections" aria-keyshortcuts="ArrowUp ArrowDown">
       <p class="dock-time" aria-hidden="true">
         <b data-dock-now="">{timecode(0)}</b>
         <span>
