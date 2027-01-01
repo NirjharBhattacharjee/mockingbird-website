@@ -10,7 +10,8 @@
     "test": "NODE_ENV=test bun --bun remix test",
     "typecheck": "tsc --noEmit",
     "look": "bun scripts/look.ts",
-    "check": "bun scripts/check.ts"
+    "check": "bun scripts/check.ts",
+    "icons": "bun scripts/icons.ts"
   },
   "dependencies": {
     "remix": "^3.0.0"
