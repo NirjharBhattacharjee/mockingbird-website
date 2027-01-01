@@ -1,1 +1,95 @@
 /* #hands: app/actions/home/hands.tsx */
+
+/* ---------- the timeline and its tracks: app/ui/tracks.tsx ---------- */
+
+/* Where each track is in the picture, which is 692 px tall. --from and --to
+   are its top and bottom there, --track is its colour in the editor. */
+.track-v2, .tracks:has(#track-v2:checked) { --from: 187; --to: 261; --track: var(--peach); }
+.track-v1, .tracks:has(#track-v1:checked) { --from: 261; --to: 367; --track: var(--blue); }
+.track-a1, .tracks:has(#track-a1:checked) { --from: 367; --to: 481; --track: var(--teal); }
+.track-a2, .tracks:has(#track-a2:checked) { --from: 481; --to: 637; --track: var(--green); }
+.track-c1, .tracks:has(#track-c1:checked) { --from: 637; --to: 687; --track: var(--mauve); }
+
+.track-names {
+  display: flex;
+  min-inline-size: 0;
+  margin: 0 0 1rem -1.1rem;
+  border: 0;
+  padding: 0;
+}
+.track-names label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6ch;
+  min-height: 48px;
+  padding-inline: 1.1rem;
+  border-bottom: 3px solid transparent;
+  color: var(--subtext1);
+  font-size: 16px;
+  cursor: pointer;
+}
+.track-names label:hover { color: var(--text); }
+.track-names label:has(:checked) {
+  border-color: var(--track, var(--hue));
+  color: var(--text);
+  font-weight: 700;
+}
+.track-names label:has(:focus-visible) {
+  outline: 2px solid var(--sky);
+  outline-offset: -2px;
+}
+
+.track-picture {
+  position: relative;
+  overflow: hidden;
+}
+/* the picked track stays lit: everything around it is its shadow */
+.track-light,
+.track-row {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--from, 0) / 692 * 100%);
+  height: calc((var(--to, 692) - var(--from, 0)) / 692 * 100%);
+}
+.track-light {
+  pointer-events: none;
+  box-shadow: 0 0 0 1400px color-mix(in oklab, var(--crust), transparent 24%);
+  transition: top 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), height 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.track-row { cursor: pointer; }
+.track-row:hover { box-shadow: inset 3px 0 0 var(--track); }
+
+.track-words {
+  max-width: 62ch;
+  min-height: 6.2em;
+  margin-top: 1.25rem;
+  color: var(--text);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.track-words p { display: none; }
+.tracks:has(#track-all:checked) [data-track="all"],
+.tracks:has(#track-v2:checked) [data-track="v2"],
+.tracks:has(#track-v1:checked) [data-track="v1"],
+.tracks:has(#track-a1:checked) [data-track="a1"],
+.tracks:has(#track-a2:checked) [data-track="a2"],
+.tracks:has(#track-c1:checked) [data-track="c1"] {
+  display: block;
+}
+.section-hands .film-credit { color: var(--subtext1); }
+
+@media (max-width: 1023px) {
+  .track-names {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 767px) {
+  .track-names {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-left: 0;
+  }
+  .track-names label { padding-inline: 0.25rem; }
+}
