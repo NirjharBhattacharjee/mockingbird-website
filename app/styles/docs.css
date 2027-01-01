@@ -298,8 +298,10 @@ html:not(.js) .docs-search-button {
 /* previous and next */
 .docs-steps {
   display: grid;
-  gap: 1rem;
+  gap: 1rem 2rem;
   margin-top: 4rem;
+  border-top: 1px solid var(--surface1);
+  padding-top: 1.25rem;
 }
 @media (min-width: 640px) {
   .docs-steps {
@@ -307,13 +309,12 @@ html:not(.js) .docs-search-button {
   }
 }
 .docs-step {
-  @apply px-corners;
   display: block;
-  background: var(--mantle);
-  padding: 1rem 1.25rem;
 }
-.docs-step:hover {
-  background: var(--surface0);
+.docs-step:hover strong {
+  color: var(--sky-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .docs-step span {
   display: block;
@@ -740,6 +741,27 @@ html:not(.js) .copy {
   margin: 0.55rem 0.55rem 0 0;
 }
 
+/* too narrow for a long command: it wraps, with its button under it */
+@media (max-width: 639px) {
+  .doc :where(.code, .result) pre {
+    white-space: pre-wrap;
+  }
+  .doc :where(.code, .result) pre code {
+    overflow-wrap: anywhere;
+  }
+  .code {
+    flex-direction: column;
+  }
+  .code > pre {
+    align-self: stretch;
+    padding-bottom: 0.25rem;
+  }
+  .code > .copy {
+    align-self: flex-end;
+    margin: 0 0.55rem 0.55rem;
+  }
+}
+
 .doc .note {
   max-width: 68ch;
   border-left: 4px solid var(--note);
@@ -871,4 +893,42 @@ html:not(.js) .tool-say-copy {
 /* the one a link led to */
 .doc :where(.tool-list > div, .option):target {
   background: var(--surface0);
+}
+
+/* ---------- on paper ----------
+   Just the page: black on white, commands whole, nothing to press. */
+@media print {
+  html[data-flavor]:has(.docs) {
+    --text: #000; --subtext1: #222; --subtle-ink: #444;
+    --sky-ink: #00507a; --peach-ink: #8a2200; --green-ink: #0e5600; --mauve-ink: #eee;
+    --crust: #fff; --mantle: #fff; --base: #fff;
+    --surface0: #ccc; --surface1: #aaa; --surface2: #888;
+  }
+  body:has(.docs) > :not(.docs),
+  .docs :is(.docs-side, .docs-contents, .docs-contents-fold, .docs-for-agents, .docs-steps, .docs-edit, .copy, .tool-say-copy, .film-bar, .film-start) {
+    display: none;
+  }
+  .docs {
+    display: block;
+    padding: 0;
+  }
+  .doc pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .doc .ask-text {
+    border-left: 4px solid #888;
+    clip-path: none;
+    color: #000;
+  }
+  /* one still on its way on screen would print as its mosaic */
+  .docs .picture-frame[data-waiting] img {
+    opacity: 1;
+  }
+  .docs :is(figure, .ask, .option, tr) {
+    break-inside: avoid;
+  }
+  .docs :is(h2, h3) {
+    break-after: avoid;
+  }
 }
