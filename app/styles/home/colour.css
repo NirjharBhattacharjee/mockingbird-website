@@ -1,1 +1,156 @@
 /* #colour: app/actions/home/colour.tsx */
+@import "../compare.css";
+@import "../wide.css";
+
+/* a phone would show a strip: fill its width, and keep the girl and the dog */
+@media (max-width: 767px) {
+  .section-colour .compare {
+    margin-inline: -1rem;
+  }
+  .section-colour .compare .picture-frame {
+    aspect-ratio: 4 / 3 !important;
+  }
+  html.js .section-colour .compare figcaption {
+    top: auto;
+    bottom: 1rem;
+  }
+  .section-colour .compare img {
+    object-position: 50%;
+  }
+}
+
+/* what the agent said and did, with its settings beside it */
+.grade-notes {
+  display: grid;
+  gap: 2rem 4rem;
+  margin-top: 2rem;
+}
+.grade-quote,
+.grade-title {
+  max-width: 30ch;
+  color: var(--text);
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.grade-words {
+  max-width: 56ch;
+  margin-block: 1rem 0.75rem;
+  color: var(--subtext1);
+  text-wrap: pretty;
+}
+.section-colour .film-credit {
+  color: var(--subtext1);
+}
+.grade-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.35rem 2rem;
+  align-content: start;
+  font-size: 14px;
+}
+.grade-settings > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.grade-settings dt { color: var(--subtext1); }
+.grade-settings dd {
+  color: var(--text);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.grade-swatches {
+  display: flex;
+  align-items: center;
+}
+.grade-swatches span:not(.sr-only) {
+  width: 1.75rem;
+  height: 1rem;
+}
+@media (min-width: 1024px) {
+  .grade-notes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.grade-pages { margin-top: clamp(4rem, 10vh, 6rem); }
+
+/* the tabs are the app's own row of tabs, in its place over the picture */
+.grade-pages .tablist {
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-top: 1.5rem;
+  background: var(--mantle);
+}
+.grade-pages .tablist label {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 0;
+  border-top: 3px solid transparent;
+  padding: 0 1.5rem 3px;
+  font-size: 15px;
+}
+.grade-pages .tablist label:has(input:checked) {
+  border-color: var(--hue);
+  background: var(--base);
+  color: var(--text);
+  font-weight: 700;
+}
+.grade-pages .tablist label:has(input:focus-visible) { outline-offset: -3px; }
+.grade-pages .tabpanel { margin-top: 0; }
+.grade-pages .picture-frame { clip-path: none; }
+.grade-page-words {
+  max-width: 65ch;
+  min-height: 3.3em;
+  margin-block: 1rem 0.5rem;
+  color: var(--text);
+}
+@media (max-width: 767px) {
+  .grade-pages .tablist { margin-inline: -1rem; }
+  .grade-pages .tablist label {
+    flex: 1 1 auto;
+    padding-inline: 0.25rem;
+  }
+}
+
+/* Match: the still on the left, what it did on the right */
+.grade-match {
+  display: grid;
+  gap: 2rem 3.5rem;
+  margin-top: clamp(4rem, 10vh, 6rem);
+}
+.grade-match .film-credit { margin-top: 0.75rem; }
+.grade-match .picture { margin-top: 1.5rem; }
+.grade-match .compare .picture { margin-top: 0; }
+.grade-closer {
+  margin-top: 1.25rem;
+  color: var(--text);
+  font-weight: 700;
+}
+.grade-closer strong {
+  display: block;
+  color: var(--hue-ink);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+@media (min-width: 1024px) {
+  .grade-match { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); }
+  .grade-match-words {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 2rem;
+  }
+  .grade-closer {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  /* taller than the film, to stand beside the words: its sides are cropped */
+  .grade-match .compare .picture-frame {
+    aspect-ratio: 5 / 4 !important;
+  }
+}

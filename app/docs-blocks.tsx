@@ -8,16 +8,23 @@
 //   ![caption](shot:editor)      a picture from content/media
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
+//   <!-- tools -->               every tool, group by group
+//
+// The same blocks as text, for agents, are in app/docs-plain.ts.
 //
 // A name that isn't there never breaks a page. It's a problem a test reports.
 
 import { renderToString } from 'remix/component/server'
 
 import { type Credit, credit } from './credits.ts'
+import { toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
 import { media, pictureNames } from './media.ts'
-import { type ToolOption, listedTools, options, tool } from './tools.ts'
+import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
 import { Picture } from './ui/picture.tsx'
+
+/** Told what's wrong with a page. */
+export type Problem = (what: string) => void
 
 /** How wide a docs page draws a picture. */
 const DOC_SIZES = '(min-width: 1024px) 800px, calc(100vw - 2rem)'
@@ -55,17 +62,21 @@ const coloured = (json: string) =>
     text ? `<span class="${key ? 'json-key' : 'json-text'}">${escapeHtml(text)}</span>${key ?? ''}` : other ? `<span class="json-other">${other}</span>` : escapeHtml(all),
   )
 
-function call(text: string, problem: (what: string) => void): string {
-  let name = ''
-  let given: Record<string, unknown> = {}
+/** What a call block says: the tool, and what it's given. Nothing when it can't be read. */
+export function callOf(text: string): { name: string; given: Record<string, unknown> } | undefined {
   try {
     let [only, ...more] = Object.entries(JSON.parse(text) as object)
-    if (!only || more.length || typeof only[1] !== 'object') throw new Error()
-    ;[name, given] = only
-  } catch {
+    if (only && !more.length && only[1] && typeof only[1] === 'object') return { name: only[0], given: only[1] }
+  } catch {}
+}
+
+function call(text: string, problem: Problem): string {
+  let read = callOf(text)
+  if (!read) {
     problem('a call has to be JSON with the tool\'s name around its options: { "pauses": { "path": "talk.mp4" } }')
     return result(text)
   }
+  let { name, given } = read
   let schema = tool(name)?.inputSchema
   if (!schema) problem(`there's no tool called ${name}`)
   else {
@@ -95,12 +106,12 @@ function option(one: ToolOption, id: string): string {
 
 const list = (all: ToolOption[], id: string) => `<dl class="options">${all.map((one) => option(one, `${id}-${one.name}`)).join('')}</dl>`
 
-/** `say` is what the page puts in place of the app's own words: "minPause: The shortest pause to cut." */
-function optionList(name: string, say: string, problem: (what: string) => void): string {
+/** A tool's options. `say` is what the page puts in place of the app's own words: "minPause: The shortest pause to cut." */
+export function toolOptions(name: string, say: string, problem: Problem): ToolOption[] | undefined {
   let found = tool(name)
   if (!found) {
     problem(`there's no tool called ${name}: the app has ${listedTools().join(', ')}`)
-    return ''
+    return
   }
   let all = options(found.inputSchema)
   let words: Record<string, string> = {}
@@ -114,8 +125,23 @@ function optionList(name: string, say: string, problem: (what: string) => void):
     one.words = String(words[one.name] ?? one.words)
     if (!one.words) problem(`the app doesn't say what ${name}'s ${one.name} does, so say it: <!-- options: ${name}\n${one.name}: ...\n-->`)
   }
+  return all
+}
+
+function optionList(name: string, say: string, problem: Problem): string {
+  let all = toolOptions(name, say, problem)
+  if (!all) return ''
   return all.length ? list(all, name) : '<p>It has no options.</p>'
 }
+
+const everyTool = () =>
+  TOOL_GROUPS.map((group) => {
+    let rows = tools().filter((one) => one.group === group).map(
+      (one) =>
+        `<div id="${one.name}"><dt><a href="${toolHref(one.name)}">${code(one.name)}</a></dt><dd>${escapeHtml(one.summary)}</dd></div>`,
+    )
+    return `<h3>${group}</h3><dl class="tool-list">${rows.join('')}</dl>`
+  }).join('')
 
 const Credited = ({ title, by, href, licence, licenceHref }: Credit) => (
   <span class="credit">
@@ -123,7 +149,7 @@ const Credited = ({ title, by, href, licence, licenceHref }: Credit) => (
   </span>
 )
 
-async function picture(src: string, words: string, problem: (what: string) => void): Promise<string> {
+async function picture(src: string, words: string, problem: Problem): Promise<string> {
   let name = src.replace(/^shot:/, '')
   if (name === src) problem(`a picture is written ![caption](shot:name), not ${src}`)
   else if (!pictureNames().includes(name)) problem(`there's no picture called ${name} in content/media`)
@@ -166,6 +192,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
       return `<div class="note note-${kind.toLowerCase()}" role="note"><p class="note-name">${NOTES[kind] ?? 'Note'}</p><p>${inner}</div>`
     })
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionList(name, say, problem))
+    .replace(/<!--\s*tools\s*-->/g, everyTool)
 
   // pictures draw with the site's own <Picture>, which takes a promise
   let parts = html.split(/<p>\s*<img src="([^"]*)" alt="([^"]*)"[^>]*>\s*<\/p>/)

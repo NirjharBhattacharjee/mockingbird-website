@@ -46,10 +46,21 @@ const types = (found: Record<string, unknown>[]) => found.map((thing) => thing['
 describe('structured data', () => {
   it('says on the home page that mockingbird is a free app', async () => {
     let found = things(await page('/'))
-    assert.deepEqual(types(found), ['WebSite', 'SoftwareApplication', 'Offer'])
+    assert.deepEqual(types(found).slice(0, 3), ['WebSite', 'SoftwareApplication', 'Offer'])
     assert.equal(found[2].price, '0')
     // nothing we can't show: nobody has rated it here
     assert.equal(found[1].aggregateRating, undefined)
+  })
+
+  it('gives search engines the same questions and answers as the page', async () => {
+    let html = await page('/')
+    let questions = things(html).filter((thing) => thing['@type'] === 'Question')
+    assert.ok(questions.length >= 8)
+    for (let { name, acceptedAnswer } of questions) {
+      assert.ok(html.includes(`<summary>${name}</summary>`), `${name} isn't on the page`)
+      let answer = String((acceptedAnswer as { text: string }).text)
+      assert.ok(html.includes(answer.replaceAll(`href="${SITE_URL}/`, 'href="/')), `the answer to ${name} isn't on the page`)
+    }
   })
 
   it('says where each docs page sits, ending at its own address', async () => {
