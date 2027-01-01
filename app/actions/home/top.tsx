@@ -1,4 +1,6 @@
+import { MadeFrom } from '../../ui/film.tsx'
 import { Picture } from '../../ui/picture.tsx'
+import { AppWindow } from './window.tsx'
 
 // The first screen: the bird on the wordmark (the pixel field draws both, over
 // their slots), what this is, and the app itself.
@@ -36,9 +38,13 @@ export function Top() {
         {/* the request on top, the finished edit under it: the wordmark's pixels
             land in between (public/lib/landing.ts) */}
         <div id="app" class="landing px-corners">
-          <Picture name="editor" class="landing-after" eager />
+          <AppWindow />
           <Picture name="ask" class="landing-before" alt="" eager />
         </div>
+        <p class="top-caption">
+          Everything on that timeline came from the one request in the chat. Press play<span>, or drag through the timeline</span>.
+          <MadeFrom id="sintel" />
+        </p>
       </div>
     </section>
   )
