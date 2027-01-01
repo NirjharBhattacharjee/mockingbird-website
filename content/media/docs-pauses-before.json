@@ -1,0 +1,22 @@
+{
+  "alt": "A timeline with one clip, 1 minute 2 seconds long. Its sound wave is mostly flat, with bursts of speech",
+  "width": 1624,
+  "height": 378,
+  "widths": [
+    800,
+    1600
+  ],
+  "folder": "docs",
+  "version": "35bd3448",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASogAAcAPt1gp00opaOiMAgBEBuJZwDCgCHfGqI7bH0AAP7uypG7ZN/IKNR8UGcStWMhhn67HLVZfgYlEJqHCYSoGh8KmukfJ+cL7J7awtkFAZHMUcAAAA==",
+    "latte": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAwCdASogAAcAPt1epkyopSOiMAgBEBuJZQC7AB6PUhy4xPgA/vAKaw9hq4l2Exdnl4A4+xEhYUdnW4ZAdZ/IsaCR2gvuRSdjl615GlhpleKWMrw2CAAA"
+  }
+}
