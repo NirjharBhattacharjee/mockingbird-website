@@ -13,7 +13,7 @@ export const CopyButton = clientEntry(import.meta.url, function CopyButton(handl
   return () => (
     <button
       type="button"
-      class="btn-primary shrink-0"
+      class="needs-js btn-primary shrink-0"
       mix={on('click', async (_event, signal) => {
         try {
           await navigator.clipboard.writeText(handle.props.text)
