@@ -1,7 +1,14 @@
 // The pixels that drift behind each section, each world in its own way
-// (AMBIENT in shapes.ts says which). A flock is real birds: loose Vs of them,
+// (home/sections.ts says which). A flock is real birds: loose Vs of them,
 // three pixels each, crossing the sky and flapping.
-import type { Ambient } from './shapes.ts'
+
+/**
+ * How a section's pixels move. flock is birds crossing the sky, rise floats up
+ * (dust, embers), orbit circles the middle, fall rains down like a scrolling
+ * log, motes drift out and get pulled back (nothing leaves), rush streams out
+ * to the sides.
+ */
+export type Ambient = 'flock' | 'rise' | 'orbit' | 'fall' | 'motes' | 'rush'
 
 interface Mote {
   x: number
@@ -17,7 +24,7 @@ export interface Sky {
   H: number
   /** the background's cell, px */
   cell: number
-  /** the middle of the section's shape */
+  /** the middle of the section's shape, or of the screen */
   cx: number
   cy: number
   pointer: { x: number; y: number } | null

@@ -26,10 +26,10 @@ export interface SectionProps {
 export function Section(handle: Handle<SectionProps>) {
   return () => {
     let { id, title, lede, actions, ownStage, children } = handle.props
-    let { hue, shape, editor } = section(id)
+    let { hue, world, shape, editor } = section(id)
     let beside = shape && !ownStage
     return (
-      <section id={id} data-scene={id} data-shape={shape} class={`section section-${id}`} style={{ '--hue': `var(--${hue})`, '--hue-ink': `var(--${hue}-ink)` } as Vars}>
+      <section id={id} data-scene={id} data-world={world} data-shape={shape} class={`section section-${id}`} style={{ '--hue': `var(--${hue})`, '--hue-ink': `var(--${hue}-ink)` } as Vars}>
         <div class={cx('section-head page', beside && 'section-head-shape')}>
           <div class="section-words">
             <h2 class="section-title">{title}</h2>

@@ -23,7 +23,7 @@
 // (sizes snap to whole pixels, brightness drops in steps with depth), and a
 // shared wave field ripples them under the pointer.
 
-import { createAmbient } from './ambient.ts'
+import { type Ambient, createAmbient } from './ambient.ts'
 import { currentSceneIndex, onTheme, prefersReducedMotion, scenes } from './events.ts'
 import { type Palette, type RGB, hex, mix, readPalette } from './palette.ts'
 import { createHeroBird } from './hero-bird.ts'
@@ -38,7 +38,7 @@ import { FONT_ROWS, layout, measure } from './pixel-font.ts'
 import { createQuiet } from './quiet.ts'
 import { WORD, createGlitches, wordBands } from './word.ts'
 import type { Cell, Part } from './shape-kit.ts'
-import { AMBIENT, type Ambient, MOTION, type Motion, RING, SHAPES, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
+import { MOTION, type Motion, RING, SHAPES, SWAY, buildShape, loadShapeFonts } from './shapes.ts'
 
 const WORD_COLS = measure(WORD)
 const MORPH_MS = 900
@@ -252,9 +252,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       let shape = scene.dataset.shape
       let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
       let lit = hue.startsWith('#') ? hex(hue) : undefined
+      let world = scene.dataset.world as Ambient | undefined
       if (!stage || !shape) {
         // nothing to draw: its pixels are all over the screen, out of sight
-        if (scene !== hero) formations.set(scene.id, { cells: [], size: { w: cols, h: rows }, cell: C, gap: 0, anchor: canvas, angle: 0, orbit: 0, hue: lit })
+        if (scene !== hero) formations.set(scene.id, { cells: [], size: { w: cols, h: rows }, cell: C, gap: 0, anchor: canvas, angle: 0, orbit: 0, hue: lit, ambient: world })
         continue
       }
       let r = stage.getBoundingClientRect()
@@ -278,7 +279,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         angle: 0,
         orbit: 0,
         hue: lit,
-        ambient: AMBIENT[shape],
+        ambient: world,
       })
     }
     let need = Math.max(0, ...[...formations.values()].map((f) => f.cells.length))
