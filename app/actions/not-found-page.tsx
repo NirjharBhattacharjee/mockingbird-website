@@ -1,5 +1,6 @@
 import { Footer, Nav } from '../ui/layout.tsx'
 import { links } from '../ui/links.ts'
+import { versioned } from '../versioned.ts'
 import { Document } from './document.tsx'
 
 export function NotFoundPage() {
@@ -19,7 +20,7 @@ export function NotFoundPage() {
             </a>
           </p>
         </div>
-        <img src="/brand/logo.png" alt="" width="387" height="489" class="pixelated" />
+        <img src={versioned('/brand/logo.webp')} alt="" width="387" height="489" class="pixelated" />
       </main>
       <Footer />
     </Document>
