@@ -25,6 +25,7 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/actions/home/`: the home page, one file per section. `sections.ts` is their order, names, colours and pixel shapes, `page.tsx` puts them together, and `app/ui/section.tsx` is the layout they share
 - `app/actions/docs-page.tsx`, `app/docs.ts`, `app/docs-markdown.ts`: the `/docs` pages, rendered with `Bun.markdown`
 - `app/docs-blocks.tsx`: what a docs page can show besides text (`ask`, `reply`, `call` and `result` blocks, pictures by name, notes, a tool's options). The top of the file lists them. A name that doesn't exist fails a test, never a page
+- `app/sounds.ts`, `content/sounds/`: the sounds a docs page can play, made with `bun scripts/sound.ts`
 - `app/ui/docs-frame.tsx`, `app/actions/docs-home.tsx`: the menu round every docs page, and the docs' first page. Both draw themselves from the pages' front matter and the tools' list
 - `app/docs-search.ts`, `app/actions/public/docs-search.tsx`, `app/actions/public/find.ts`: search. The pages become `/search.json`, and the reader's browser looks through it
 - `app/docs-plain.ts`: the docs for agents: every page at its address plus `.md`, `/llms.txt` and `/llms-full.txt`. A new kind of block in `docs-blocks.tsx` needs its text here too
