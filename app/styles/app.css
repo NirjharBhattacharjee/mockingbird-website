@@ -138,9 +138,16 @@
     background: var(--crust);
     color: var(--text);
     scroll-behavior: smooth;
+    /* the bar with the strip over it, and where a link stops under it */
+    --nav: 5.5rem;
     --nav-room: 7rem;
     scroll-padding-top: var(--nav-room);
     -webkit-font-smoothing: antialiased;
+  }
+  /* the home page has no strip */
+  html:has(.section-top) {
+    --nav: 3.5rem;
+    --nav-room: 5rem;
   }
   body {
     @apply font-mono text-[1rem] leading-[1.65];

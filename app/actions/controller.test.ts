@@ -2,7 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { movedPaths } from '../docs-moved.ts'
-import { RELEASE, whatsOut } from '../release.ts'
+import { outToday, RELEASE, whatsOut } from '../release.ts'
 import { router } from '../router.ts'
 import { routes } from '../routes.ts'
 import { tools } from '../tools.ts'
@@ -35,10 +35,11 @@ describe('root controller', () => {
   })
 
   it('says what is out on every page, and never a date for what is not', async () => {
-    for (let path of [routes.home.href(), routes.docs.href()]) {
+    // the home page says it under its buttons, every other page in the strip on top
+    for (let [path, says] of [[routes.home.href(), outToday], [routes.docs.href(), whatsOut]]) {
       let body = await (await get(path)).text()
       assert.ok(body.includes(`/releases/tag/v${RELEASE.version}"`), path)
-      assert.ok(body.includes(whatsOut), path)
+      assert.ok(body.includes(says), path)
     }
   })
 

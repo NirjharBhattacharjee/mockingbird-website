@@ -1,0 +1,23 @@
+{
+  "alt": "The editor with a finished trailer: the request in the chat, the film beside it with the caption Scales!, and 21 clips with their voices and music on the timeline",
+  "width": 3200,
+  "height": 1664,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "07155ae5",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAACQBACdASogABEAPt1irE8opSSiKAqpEBuJQBg5hr9OnO7HQYPd+a1Rqbx2AMAA/uxVPKb5mTaJsf9++iwaardrfLpbkxm9w7MDEJk6unm6S5JYHaum3TlCH35z/GIcuT/2HDSGL/na9/fdDRormvbnwuKwflb+kfxCwTYj6K3Zg9mduyIb4yXhULwLpO0ylk2koAAA",
+    "latte": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASogABEAPt1cqE6opKOvsBgIAfAbiWIAwO3/4F/sYCf+QWHK12SDtVN9jmU7YAD+6vELJuWirOwZtz+fZx+6Y90a82Pf0bZ8F5MJydHqvXR+pUZYDxXAIgEWJzLhNMCFZ0qTsotgt803MUZ9tpxE+yEDS69wZ2NUXE/57a8LCcW2g/XHcjD+RafwGLZPWdBd4f3QU2hgAAA="
+  }
+}

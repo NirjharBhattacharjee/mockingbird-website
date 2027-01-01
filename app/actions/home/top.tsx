@@ -1,13 +1,16 @@
+import { outToday, RELEASE } from '../../release.ts'
 import { MadeFrom } from '../../ui/film.tsx'
+import { links } from '../../ui/links.ts'
 import { Picture } from '../../ui/picture.tsx'
 import { AppWindow } from './window.tsx'
 
 // The first screen: the bird on the wordmark (the pixel field draws both, over
-// their slots), what this is, and the app itself.
+// their slots), what this is, and the app itself. A phone shows the app right
+// after the heading, and the rest under it (top.css).
 export function Top() {
   return () => (
     <section id="top" data-scene="top" class="section-top">
-      <div class="page">
+      <div class="page top-grid">
         <div class="top-word">
           <div id="bird-slot" aria-hidden="true" />
           <div id="wordmark-slot">
@@ -19,11 +22,9 @@ export function Top() {
             </p>
           </div>
         </div>
-        <div class="top-words">
-          <div>
-            <h1>The video editor you talk to</h1>
-            <p>Say what you want. Your AI agent cuts, captions, grades and renders the video on your own computer. Free and open source.</p>
-          </div>
+        <h1>The video editor you talk to</h1>
+        <p class="top-say">Say what you want. Your AI agent cuts, captions, grades and renders the video on your own computer. Free and open source.</p>
+        <div class="top-get">
           <div class="top-actions">
             <a href="#install" class="btn-primary">
               Install mockingbird
@@ -32,19 +33,20 @@ export function Top() {
               See a real edit
             </a>
           </div>
+          <p>
+            <a href={links.release}>Version {RELEASE.version} is out</a>: {outToday}
+          </p>
         </div>
-      </div>
-      <div class="page">
         {/* the request on top, the finished edit under it: the wordmark's pixels
             land in between (public/lib/landing.ts) */}
         <div id="app" class="landing px-corners" data-stop="">
           <AppWindow />
           <div aria-hidden="true">
-            <Picture name="ask" class="landing-before" alt="" eager />
+            <Picture name="hero-ask" narrow="hero-phone-ask" class="landing-before" alt="" eager />
           </div>
         </div>
         <p class="top-caption">
-          Everything on that timeline came from the one request in the chat. Press play<span>, or drag through the timeline</span>.
+          Everything on that timeline came from one request. Press play, or drag through it.
           <MadeFrom id="sintel" />
         </p>
       </div>
