@@ -1,1 +1,22 @@
-/* #involved: app/actions/home/involved.tsx */
+/* involved: app/actions/home/involved.tsx */
+.involved a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.5rem;
+  padding-block: 0.5rem;
+  color: var(--subtext1);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+}
+.involved-do {
+  color: var(--text);
+  font-size: clamp(2rem, 6.2vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.involved a:is(:hover, :focus-visible) .involved-do {
+  color: var(--hue-ink);
+  text-decoration: underline 0.06em;
+  text-underline-offset: 0.14em;
+}

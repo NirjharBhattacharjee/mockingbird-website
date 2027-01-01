@@ -1,1 +1,40 @@
-/* #questions: app/actions/home/questions.tsx */
+/* questions: app/actions/home/questions.tsx */
+.questions summary {
+  padding-block: 0.6rem;
+  color: var(--subtext1);
+  font-size: clamp(1.3125rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  list-style: none;
+  cursor: pointer;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions summary::after {
+  content: " +";
+  color: var(--hue-ink);
+}
+.questions [open] summary::after {
+  content: " \2212";
+}
+.questions summary:hover,
+.questions [open] summary {
+  color: var(--hue-ink);
+}
+.questions p {
+  max-width: 62ch;
+  padding-block: 0.25rem 2rem;
+  color: var(--text);
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+}
+.questions a {
+  color: var(--sky-ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+.questions a:hover {
+  text-decoration-thickness: 2px;
+}

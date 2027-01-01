@@ -1,1 +1,77 @@
 /* #top: app/actions/home/top.tsx */
+
+/* The wordmark is as wide as the page's column, so the words under it and the
+   app start on its left edge. The bird sits in the gap over the "moc", where no
+   letter reaches up: that saves a laptop's first screen enough room to show the
+   app. Sizes are in --wpx, the wordmark's own pixel, and --px, the background's. */
+.section-top {
+  --bird: calc(var(--px) * 16);
+  position: relative;
+  z-index: 10;
+  /* the release strip and the nav's links, then the bird */
+  padding-top: calc(6.5rem + var(--bird) * 1.275 - var(--wpx) * 3);
+}
+.top-word {
+  position: relative;
+  width: calc(var(--wpx) * 82);
+  height: calc(var(--wpx) * 12);
+}
+#bird-slot {
+  position: absolute;
+  bottom: calc(var(--wpx) * 9);
+  left: calc(var(--wpx) * 17);
+  width: var(--bird);
+  aspect-ratio: 40 / 51;
+  translate: -50%;
+}
+#wordmark-slot {
+  display: grid;
+  height: 100%;
+  align-items: center;
+  color: var(--sky);
+  font-size: clamp(2.5rem, 12vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.top-words {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 1.5rem 2rem;
+}
+.top-words h1 {
+  color: var(--text);
+  font-size: clamp(1.875rem, 3.2vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.top-words p {
+  max-width: 66ch;
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .top-words {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 3rem;
+  }
+}
+/* wide enough for the bird to fly beside the nav's links, not under them */
+@media (min-width: 768px) {
+  .section-top {
+    padding-top: calc(2.75rem + var(--bird) * 1.275 - var(--wpx) * 3);
+  }
+}
