@@ -1,0 +1,62 @@
+/* Films: app/ui/film.tsx. The frame, its mosaic and what sharpens it are
+   picture.css's; only what a film adds is here. */
+
+.film {
+  /* never taller than the screen, whatever its shape */
+  width: min(100%, max(16rem, (100svh - 12rem) * var(--ratio)));
+  margin-inline: auto;
+}
+.film-player {
+  background: var(--mantle);
+}
+.film-frame > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+.film video::cue {
+  font-family: "JetBrains Mono Nerd", ui-monospace, monospace;
+}
+
+.film figcaption {
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  font-size: 14px;
+}
+.film-title {
+  color: var(--text);
+  font-weight: 700;
+}
+.film-length {
+  margin-left: 0.5ch;
+  font-variant-numeric: tabular-nums;
+}
+.film-credit {
+  display: block;
+  font-size: 13px;
+}
+.film-credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.film-credit a:hover {
+  color: var(--text);
+}
+.film details {
+  max-width: 65ch;
+}
+.film summary {
+  width: fit-content;
+  padding-block: 0.35rem;
+  cursor: pointer;
+}
+.film summary:hover {
+  color: var(--text);
+}
+.film details :where(p, ul) {
+  margin-block: 0.25rem 0.5rem;
+}
+.film details li {
+  padding-left: 1.5ch;
+}
