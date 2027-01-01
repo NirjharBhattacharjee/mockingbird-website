@@ -33,7 +33,7 @@ belowThreshold: 97
 (shortened, and the scores rounded)
 ```
 
-Two moments passed. The bigger one, between 10 and 12 seconds, is the cut landing on the timeline:
+It found two moments. The bigger one, between 10 and 12 seconds, is the cut landing on the timeline:
 
 ![At 10 seconds, the timeline is empty](shot:doc-screen-before)
 
@@ -47,10 +47,7 @@ It took under a second.
 
 **How often it looks.** "Check every second" gives closer times. It looks every 5 seconds if you don't say.
 
-<!-- options: screen_changes
-from: Where to start, in seconds. The beginning, if you don't say.
-to: Where to stop, in seconds. The end, if you don't say.
--->
+<!-- options: screen_changes -->
 
 ## Good to know
 

@@ -33,7 +33,7 @@ Your agent sets them on the edit:
 { "edit": { "project": "project.json", "ops": [{ "op": "set", "captions": { "perCue": 3, "lit": true, "style": "creator" } }] } }
 ```
 
-Then it can read them, with the time of every word:
+Then it can read all 16 of them, with the time of every word:
 
 ```result
 9

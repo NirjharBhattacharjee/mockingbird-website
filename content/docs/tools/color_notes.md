@@ -24,6 +24,8 @@ What do you know about how I like my colours?
 
 ## A real run
 
+We asked for the first of those.
+
 ```call
 { "color_notes": { "said": "My phone goes blue indoors." } }
 ```

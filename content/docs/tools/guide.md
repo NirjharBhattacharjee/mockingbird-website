@@ -20,7 +20,7 @@ Check the finished short against the reviewer guide before you show it to me.
 
 ## A real run
 
-An agent making a product demo can ask for just the part about framing:
+An agent making a product demo can read just the part about framing. Among other things, it says to let a result stay on screen for about two seconds, and to move the picture to direct attention, not to keep every shot moving.
 
 ```call
 { "guide": { "topic": "product-demo", "section": "Frame" } }
@@ -51,9 +51,7 @@ In the [trailer we cut from Sintel](../start/first-edit.md#a-real-one), the agen
 
 `cocktail` is about mixing several of these styles in one video. `hooks` is about the first seconds, and `retention-editing` about keeping people watching.
 
-<!-- options: guide
-topic: Which notes to read.
--->
+<!-- options: guide -->
 
 ## Good to know
 

@@ -218,7 +218,7 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
       if (!NOTES[kind]) problem(`[!${kind}] isn't a kind of note: use ${Object.keys(NOTES).join(', ')}`)
       return note(kind, inner)
     })
-    .replace(/<!--\s*options:\s*(\w+)[\s\S]*?-->/g, (_, name: string) => optionList(name, problem))
+    .replace(/<!--\s*options:\s*(\w+)\s*-->/g, (_, name: string) => optionList(name, problem))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
     .replace(/<!--\s*colour\s*-->/g, colourSoon && note('NOTE', `${colourSoon}</p>`))
     .replace(/<!--\s*editor\s*-->/g, editorSoon && note('NOTE', `${editorSoon}</p>`))
