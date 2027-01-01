@@ -46,7 +46,7 @@
     --top: calc(var(--nav) + 1px);
     --tall: calc(100svh - var(--top) - var(--dock, 0px));
     position: relative;
-    height: calc(var(--tall) + 480svh);
+    height: calc(var(--tall) + 420svh);
   }
   /* where the arrow keys stop: the page is scrolled as far as this is down the
      story when the stage has got there */
@@ -335,9 +335,14 @@
     font-size: 0.9375rem;
   }
 
-  /* the film under the words, with its own bar, and the question over it */
+  /* the draft under the words and the question under that, where the film's own
+     bar comes once you've said yes */
   .story-answer {
-    --film: min(100cqw, (100cqh - var(--words) - 7rem) * 16 / 9);
+    --under: 11.5rem;
+    --film: min(100cqw, (100cqh - var(--words) - var(--under)) * 16 / 9);
+  }
+  .story-answer[data-said="yes"] {
+    --under: 7rem;
   }
   .story-film {
     top: var(--words);
@@ -346,19 +351,13 @@
     translate: -50%;
   }
   .story-ask {
-    z-index: 2;
-    top: calc(var(--words) + var(--film) * 9 / 32);
+    top: calc(var(--words) + var(--film) * 9 / 16 + 0.75rem);
     left: 50%;
-    width: min(100cqw - 1.5rem, 24rem);
-    translate: -50% -50%;
+    width: min(100cqw, 30rem);
+    translate: -50%;
   }
-  .story-answer:not([data-said="yes"]) .film-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in oklab, var(--crust), transparent 45%);
-  }
-  .story-answer[data-said="yes"] .story-ask {
+  .story-answer[data-said="yes"] .story-ask,
+  .story-answer:not([data-said="yes"]) .film-bar {
     display: none;
   }
   .story-scrub {
