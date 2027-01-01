@@ -70,7 +70,7 @@ function block(language: string, text: string): string {
 
 const text = (markdown: string, file: string) =>
   markdown
-    .replace(/<!--\s*options:\s*(\w+)[\s\S]*?-->/g, (_, name: string) => `## Every setting\n\n${optionLines(settings(tool(name)!))}`)
+    .replace(/<!--\s*options:\s*(\w+)\s*-->/g, (_, name: string) => `## Every setting\n\n${optionLines(settings(tool(name)!))}`)
     .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
     .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
     .replace(/!\[([^\]]*)\]\(film:([^)]+)\)/g, (_, words: string, name: string) => watch(words, name))
