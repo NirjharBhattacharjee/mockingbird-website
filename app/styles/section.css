@@ -1,0 +1,63 @@
+/* A section of the home page: app/ui/section.tsx. What only one of them needs
+   goes in its own file, home/<id>.css. */
+
+/* the column everything sits in */
+@utility page {
+  width: min(100% - 2rem, 1320px);
+  margin-inline: auto;
+}
+
+.section {
+  position: relative;
+  z-index: 10;
+  padding-block: clamp(5rem, 13vh, 9rem);
+}
+
+/* words on the left, the pixels' shape on the right */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 32vw, 440px);
+  align-items: center;
+  gap: 2rem 4rem;
+}
+.section-stage {
+  aspect-ratio: 1;
+}
+.section-title {
+  max-width: 18ch;
+  color: var(--text);
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.section-lede {
+  max-width: 52ch;
+  margin-top: 1.5rem;
+  color: var(--subtext1);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.section-body {
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+}
+
+/* on a phone the shape sits over the words, smaller */
+@media (max-width: 767px) {
+  .section-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .section-stage {
+    order: -1;
+    width: min(62vw, 260px);
+  }
+}

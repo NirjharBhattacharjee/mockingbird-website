@@ -1,0 +1,47 @@
+import { Footer, Nav } from '../../ui/layout.tsx'
+import { Document } from '../document.tsx'
+import { Pictures } from '../public/pictures.tsx'
+import { PixelField } from '../public/pixel-field.tsx'
+import { Agents } from './agents.tsx'
+import { Ask } from './ask.tsx'
+import { Colour } from './colour.tsx'
+import { Edit } from './edit.tsx'
+import { Flavours } from './flavours.tsx'
+import { Fly } from './fly.tsx'
+import { Hands } from './hands.tsx'
+import { Install } from './install.tsx'
+import { Involved } from './involved.tsx'
+import { Local } from './local.tsx'
+import { Motion } from './motion.tsx'
+import { Questions } from './questions.tsx'
+import { Shorts } from './shorts.tsx'
+import { Tools } from './tools.tsx'
+import { Top } from './top.tsx'
+
+export function HomePage() {
+  return () => (
+    <Document>
+      <Nav home />
+      <PixelField birdSrc="/brand/logo.png" />
+      <main>
+        <Top />
+        <Edit />
+        <Hands />
+        <Colour />
+        <Shorts />
+        <Ask />
+        <Motion />
+        <Tools />
+        <Agents />
+        <Flavours />
+        <Local />
+        <Install />
+        <Questions />
+        <Involved />
+        <Fly />
+      </main>
+      <Footer />
+      <Pictures />
+    </Document>
+  )
+}
