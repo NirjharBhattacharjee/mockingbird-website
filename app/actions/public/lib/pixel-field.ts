@@ -219,6 +219,10 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   let particles: Particle[] = []
   let active = ''
   let morphAt = 0
+  // where the middle of the shape was when it was last drawn, px down the screen
+  let drawnAt = 0
+  // whether there's anything on the shape layer
+  let inked = false
   // the stage of the ring its tabs point at, if the section has them (the
   // first starts checked)
   let highlight = document.querySelector('#tools input[name="tools"]') ? 1 : 0
@@ -416,7 +420,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let old = formations.get(active)
     let o = old && origin(old)
     let fromWindow = active === 'app'
+    // it may have scrolled on since its pixels were last drawn
+    let box = old?.anchor.getBoundingClientRect()
+    let moved = box && !fromWindow ? box.top + box.height / 2 - drawnAt : 0
     particles.forEach((pt, i) => {
+      pt.y += moved
       if ((pt.spare || fromWindow) && old && o) {
         pt.x = o.x + hash(i, 3) * old.size.w * old.cell
         pt.y = o.y + hash(i, 4) * old.size.h * old.cell
@@ -660,6 +668,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   function flush(pen: CanvasRenderingContext2D) {
     for (let [color, b] of batch) {
       if (!b.length) continue
+      if (pen === fx) inked = true
       pen.fillStyle = color
       pen.beginPath()
       for (let i = 0; i < b.length; i += 4) pen.rect(b[i], b[i + 1], b[i + 2], b[i + 3])
@@ -792,6 +801,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let cx = r.left + r.width / 2
     let cy = r.top + r.height / 2
     let isWord = active === 'top'
+    let settled = now - morphAt > MORPH_MS + 280
+    // scrolled right off the screen: nothing to draw
+    let reach = f.size.h * f.cell * 0.75 + 100
+    if (settled && !isWord && (cy < -reach || cy > H + reach)) {
+      stageAt = []
+      return
+    }
+    drawnAt = cy
     let wb = isWord ? wordBands(now) : null
     let cell = f.cell
     let target = cell - f.gap
@@ -857,7 +874,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
 
     let flying = isWord && landing?.moving
     let box = active === 'app' ? origin(f) : null
-    let settled = now - morphAt > MORPH_MS + 280
 
     particles.forEach((pt, i) => {
       let c = f.cells[i]
@@ -1165,7 +1181,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   function draw(now: number) {
     let dt = lastFrame ? Math.min(now - lastFrame, 100) : 16
     lastFrame = now
-    fx.clearRect(0, 0, W, H)
+    if (inked) fx.clearRect(0, 0, W, H)
+    inked = false
     let p = heroProgress()
     let key = wanted(p)
     if (landing && (key === 'top' || key === 'app') && (active === 'top' || active === 'app')) land(key, now, dt)
@@ -1192,6 +1209,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     if (!reduced) stepWave()
     drawBird(now, birdP)
     flush(fx)
+    if (!inked) return
     if (glowOn) {
       gx.clearRect(0, 0, glow.width, glow.height)
       gx.drawImage(fg, 0, 0, glow.width, glow.height)
