@@ -425,6 +425,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   function morphTo(key: string, now: number) {
     // spare pixels set off from somewhere inside the shape they leave
     let old = formations.get(active)
+    let next = formations.get(key)
     let o = old && origin(old)
     let fromWindow = active === 'app'
     // it may have scrolled on since its pixels were last drawn
@@ -440,8 +441,12 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
       pt.sx = pt.x
       pt.sy = pt.y
-      pt.from = pt.color
-      pt.fromSize = pt.size
+      // one that wasn't in the old shape grows from nothing, in its new color:
+      // it has no color of its own, and thousands of them make a dark square
+      let c = next?.cells[i]
+      let fresh = pt.spare && !fromWindow && c
+      pt.from = fresh ? palette[c!.role] : pt.color
+      pt.fromSize = fresh ? 0 : pt.size
       pt.delay = reduced ? 0 : hash(i, 7) * 280
     })
     active = key
@@ -998,13 +1003,14 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         }
       }
 
-      let size = Math.max(1, Math.round(lerp(pt.fromSize, target * scale, k)))
+      // what the new shape has no place for shrinks away
+      let size = c || box ? Math.max(pt.fromSize ? 1 : 0, Math.round(lerp(pt.fromSize, target * scale, k))) : Math.round(pt.fromSize * (1 - k))
       pt.x = x
       pt.y = y
       pt.color = color
       pt.size = size
       pt.spare = !c
-      if (!c && k === 1) return
+      if (!size || (!c && k === 1)) return
       // a dash is lit for half of each stretch of road; the stretches shrink
       // toward the horizon, 1 / distance
       if (c && road && c.group === 1 && k === 1) {

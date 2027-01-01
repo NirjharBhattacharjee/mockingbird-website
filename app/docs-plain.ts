@@ -6,8 +6,8 @@ import { credit } from './credits.ts'
 import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
 import { rewriteHref } from './docs-markdown.ts'
 import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
-import { film, filmUrl } from './films.ts'
-import { FILM, type Guide, guides } from './guides.ts'
+import { film, filmNames, filmUrl } from './films.ts'
+import { type Guide, guides } from './guides.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
 import { editorSoon, whatsOut } from './release.ts'
@@ -40,8 +40,8 @@ const everyTool = () =>
   }).join('\n\n')
 
 function credited(words: string, from?: string): string {
-  let film = credit(from ?? '')
-  return film ? `${words.replace(/[^.!?]$/, '$&.')} From [${film.title}](${film.href}), © ${film.by}, [${film.licence}](${film.licenceHref}).` : words
+  let whose = credit(from ?? '')
+  return whose ? `${words.replace(/[^.!?]$/, '$&.')} From [${whose.title}](${whose.href}), © ${whose.by}, [${whose.licence}](${whose.licenceHref}).` : words
 }
 
 function picture(words: string, name: string): string {
@@ -51,6 +51,12 @@ function picture(words: string, name: string): string {
 }
 
 const player = (words: string, name: string) => `[Listen](${pageUrl(soundUrl(name))}): ${credited(words, sound(name)?.credit)}`
+
+function watch(words: string, name: string): string {
+  if (!filmNames().includes(name)) return words
+  let { alt, seconds, credit: whose } = film(name)
+  return `[Watch](${pageUrl(filmUrl(name, 'h264.mp4'))}): ${credited(`${words} (${Math.round(seconds)} seconds)`, whose)}\n\nWhat happens in it: ${alt}`
+}
 
 function block(language: string, text: string): string {
   if (language === 'ask') return `You say:\n\n${quote(text)}`
@@ -66,6 +72,7 @@ const text = (markdown: string, file: string) =>
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionLines(toolOptions(name, say, ignore) ?? []) || 'It has no options.')
     .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
     .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
+    .replace(/!\[([^\]]*)\]\(film:([^)]+)\)/g, (_, words: string, name: string) => watch(words, name))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
     .replace(/<!--\s*editor\s*-->/g, editorSoon && `> **Note:** ${editorSoon}`)
     .replace(/^> \[!(\w+)\]\s*\n> ?/gm, (_, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}:** `)
@@ -84,13 +91,7 @@ export function plainPage({ title, description, body, file }: Pick<DocPage, 'tit
 }
 
 /** One of the pages that answer a question (app/guides.ts), the same way. */
-export const plainGuide = ({ title, answer, body }: Guide) =>
-  plainPage({
-    title,
-    description: answer,
-    file: 'index.md',
-    body: body.replace(new RegExp(FILM, 'gm'), (_, caption: string, name: string) => `[Watch](${pageUrl(filmUrl(name, 'h264.mp4'))}): ${credited(caption, film(name).credit)}`),
-  })
+export const plainGuide = ({ title, answer, body }: Guide) => plainPage({ title, description: answer, body, file: 'index.md' })
 
 const about = () => `# mockingbird
 

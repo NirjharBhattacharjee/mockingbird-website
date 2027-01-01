@@ -569,6 +569,11 @@ html:not(.js) .docs-search-button {
   border: 1px solid var(--surface0);
   padding: 0.5rem 1rem;
 }
+.doc .film details {
+  margin: 0.25rem 0 0;
+  border: 0;
+  padding: 0;
+}
 .doc summary {
   cursor: pointer;
   color: var(--text);
@@ -576,8 +581,8 @@ html:not(.js) .docs-search-button {
 
 /* ---------- what it can show besides text ---------- */
 
-.doc :where(.ask, .reply, .call, .result, .code, .note, .picture, .sound, .options) {
-  margin: 1.5rem 0;
+.doc :where(.ask, .reply, .call, .result, .code, .note, .picture, .film, .sound, .options) {
+  margin-block: 1.5rem;
 }
 .doc :where(.ask, .reply, .call, .result, .code, .note) > :where(p, pre, ul, ol) {
   margin: 0;

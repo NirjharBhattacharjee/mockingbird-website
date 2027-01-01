@@ -12,7 +12,7 @@ import { tools } from './tools.ts'
 const words = (html: string) =>
   textOf(
     html
-      .replace(/<button[\s\S]*?<\/button>|<a class="anchor"[\s\S]*?<\/a>|<!--[\s\S]*?-->|<dl class="tool-list">[\s\S]*?<\/dl>/g, '')
+      .replace(/<button[\s\S]*?<\/button>|<video[\s\S]*?<\/video>|<noscript>[\s\S]*?<\/noscript>|<a class="anchor"[\s\S]*?<\/a>|<!--[\s\S]*?-->|<dl class="tool-list">[\s\S]*?<\/dl>/g, '')
       .replace(/<\/(p|li|dt|dd|td|th|pre|div|summary|figcaption|h\d)>/g, ' '),
   )
     .replace(/\s+/g, ' ')
