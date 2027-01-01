@@ -9,28 +9,16 @@ import { Section } from '../../ui/section.tsx'
 const link = (href: string, words: string) => `<a href="${href}">${words}</a>`
 
 // What's on the page and what search engines are told both come from this list.
-// An answer is HTML.
+// An answer is HTML. What the page has said already (which agent, what stays on
+// your computer, which computers) isn't asked again.
 const QUESTIONS: { question: string; answer: string }[] = [
   {
     question: 'Is it really free?',
     answer: `Yes, all of it, for you and for a company of any size. There’s no paid version, no limit and no account, and the code is open under the MIT licence. ${link(links.philosophy, 'Why it’s free')}`,
   },
   {
-    question: 'What else do I need?',
-    answer: `An AI agent, such as Claude Code, Codex, Cursor or Gemini CLI. mockingbird has no AI model of its own, so what the agent costs is between you and its maker. ${link(links.start, 'What to install')}`,
-  },
-  {
     question: 'Do I need to know how to code?',
-    answer: `No. You install it with one line in a terminal, and then you ask for an edit in your own words. ${link(links.firstEdit, 'Your first edit')}`,
-  },
-  {
-    question: 'Which computers does it run on?',
-    answer:
-      'Macs, Linux, and Windows on an x64 processor, with about 3 GB of free space. A Mac with Apple silicon gets a larger speech model, which spells names better.',
-  },
-  {
-    question: 'Does my footage get uploaded?',
-    answer: `Not by mockingbird. Your agent gets the words and stills it asks for, and if it runs in the cloud, it can send those to the company behind it. ${link(links.privacy, 'What stays on your computer')}`,
+    answer: `No. Installing it is three short commands to copy and paste, and then you ask for an edit in your own words. ${link(links.firstEdit, 'Your first edit')}`,
   },
   {
     question: 'Can it ruin my original files?',
@@ -53,20 +41,27 @@ const QUESTIONS: { question: string; answer: string }[] = [
   },
 ]
 
+const HALF = Math.ceil(QUESTIONS.length / 2)
+
 // For search engines, which read this away from the page, a link needs its full address.
 const forSearch = QUESTIONS.map(({ question, answer }) => ({ question, answer: answer.replace(/href="(\/[^"]*)"/g, (_, path) => `href="${pageUrl(path)}"`) }))
 
 export function Questions() {
   return () => (
-    <Section id="questions" title="What people ask first">
+    <Section id="questions" title="What people ask">
       <JsonLd data={faqPage(forSearch)} />
       <div class="questions">
-        {QUESTIONS.map(({ question, answer }, i) => (
-          // one name, so opening one closes the last
-          <details name="questions" open={i === 0}>
-            <summary>{question}</summary>
-            <p innerHTML={unsafeHTML(answer)} />
-          </details>
+        {/* two lists side by side, so opening an answer moves only what's under it */}
+        {[QUESTIONS.slice(0, HALF), QUESTIONS.slice(HALF)].map((half, side) => (
+          <div>
+            {half.map(({ question, answer }, i) => (
+              // one name, so opening one closes the last
+              <details name="questions" open={side + i === 0}>
+                <summary>{question}</summary>
+                <p innerHTML={unsafeHTML(answer)} />
+              </details>
+            ))}
+          </div>
         ))}
       </div>
     </Section>

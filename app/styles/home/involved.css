@@ -1,22 +1,35 @@
-/* involved: app/actions/home/involved.tsx */
+/* involved: app/actions/home/involved.tsx. One row, and then the runway. */
+.involved {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem 3rem;
+}
 .involved a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 1.5rem;
-  padding-block: 0.5rem;
+  display: block;
   color: var(--subtext1);
-  font-size: clamp(1rem, 1.3vw, 1.125rem);
 }
 .involved-do {
+  display: block;
   color: var(--text);
-  font-size: clamp(2rem, 6.2vw, 5.25rem);
+  font-size: 1.25rem;
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.03em;
+  text-decoration: underline 1px var(--hue-ink);
+  text-underline-offset: 5px;
 }
 .involved a:is(:hover, :focus-visible) .involved-do {
   color: var(--hue-ink);
-  text-decoration: underline 0.06em;
-  text-underline-offset: 0.14em;
+  text-decoration-thickness: 2px;
+}
+@media (max-width: 639px) {
+  .involved {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1.25rem 1.5rem;
+  }
+  .involved a {
+    font-size: 0.875rem;
+  }
+  .involved-do {
+    font-size: 1.0625rem;
+  }
 }
