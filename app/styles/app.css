@@ -7,6 +7,7 @@
 @import "./dock.css";
 @import "./section.css";
 @import "./guide.css";
+@import "./low.css";
 
 /* ---------- fonts (self-hosted: the site makes no third-party requests) ----------
    JetBrains Mono Nerd Font, split in two: the text faces, and the icons as
