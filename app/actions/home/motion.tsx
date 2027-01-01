@@ -34,7 +34,7 @@ export function Motion() {
     <Section
       id="motion"
       title="Nobody drew this title"
-      lede="The agent wrote it, as a small web page, and mockingbird filmed the page frame by frame."
+      lede="Ask in your own words. The agent writes it as a small web page, and mockingbird films that page. You never need the code."
     >
       <div class="motion-pair" data-cues="">
         <Film name="charge-title" sizes="100vw" caption="An opening title for Charge, made from one request" />
@@ -54,7 +54,7 @@ export function Motion() {
           ))}
         </ol>
         <p class="motion-says">
-          Want it slower, or in blue? Just ask. <a href="/docs/make/moving-title#all-of-its-code">See all of its code</a>
+          Want it slower, or in blue? Just ask. Curious? <a href="/docs/make/moving-title#all-of-its-code">See all of its code</a>
         </p>
         <FilmCues />
       </div>
