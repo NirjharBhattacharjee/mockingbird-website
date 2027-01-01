@@ -20,7 +20,7 @@ How fast is this video cut? I want mine to have the same pace.
 
 ## A real run
 
-A minute of Tears of Steel:
+A minute of Tears of Steel has 12 cuts, so a shot lasts 4.6 seconds on average. Your agent gets the time of each cut, and how big the change is, from 0 to 100.
 
 ```call
 { "scenes": { "path": "~/Movies/bridge.mp4" } }
@@ -37,7 +37,7 @@ A minute of Tears of Steel:
 (7 more)
 ```
 
-Each line is a cut: when it happens, and how big the change is, from 0 to 100. The first line gives you the pace. Here's a still from each of the first 12 shots:
+Here's a still from each of the first 12 shots:
 
 ![One still from each shot](shot:docs-scenes)
 
@@ -48,9 +48,7 @@ The argument on the bridge is one shot of 15 seconds. Then the film speeds up. F
 - **How different two pictures must be.** It reports a change of 10 or more. "You missed a cut" lowers that, and "those aren't cuts, that's just the camera moving" raises it (`threshold`).
 - **Which part.** "Only the first five minutes" (`from` and `to`).
 
-<!-- options: scenes
-threshold: How different two pictures must be to count as a cut. Lower finds more.
--->
+<!-- options: scenes -->
 
 ## Good to know
 
