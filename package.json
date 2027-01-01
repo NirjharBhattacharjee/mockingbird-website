@@ -12,6 +12,7 @@
     "look": "bun scripts/look.ts",
     "check": "bun scripts/check.ts",
     "share": "bun scripts/share.ts",
+    "indexnow": "bun scripts/indexnow.ts",
     "icons": "bun scripts/icons.ts"
   },
   "dependencies": {
