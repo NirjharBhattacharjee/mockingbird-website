@@ -34,12 +34,12 @@
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2190-21FF, U+2212, U+2215, U+2300-23FF, U+2500-25FF, U+2600-26FF, U+2713-2717;
 }
-/* the Nerd Font icons, fetched only when a page shows one */
+/* the six icons the pixels draw. public/fonts/NOTICE.md says how to add one. */
 @font-face {
   font-family: "JetBrains Mono Nerd Icons";
-  src: url("/fonts/jetbrains-mono-nerd-icons.woff2?v=0b3d53e9") format("woff2");
+  src: url("/fonts/jetbrains-mono-nerd-icons.woff2?v=7ca90339") format("woff2");
   font-display: block;
-  unicode-range: U+E0A0-E0D4, U+F000-F2E0, U+F400-F533;
+  unicode-range: U+F008, U+F06E, U+F0C4, U+F0D0, U+F1FB, U+F489;
 }
 
 /* ---------- Catppuccin flavors (press T to cycle) ---------- */
