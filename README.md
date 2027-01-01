@@ -24,15 +24,10 @@ The site explains mockingbird: an MCP server your agent drives to edit real
 footage on your computer, and an editor where you talk to that agent and see
 each change in pictures. The home page sits on a pixel canvas that changes
 shape as you scroll. The docs at [/docs](https://mockingbirdvoice.org/docs)
-have two sources:
-
-- **Written for this site**, in `content/docs/`: [Getting
-  started](content/docs/GETTING_STARTED.md), [The
-  engine](content/docs/ENGINE.md) and [The editor](content/docs/EDITOR.md).
-  Edit these here.
-- **Copied from mockingbird's own `docs/`**: the user guide, the tools
-  reference, colour, philosophy, architecture and the rest. Edit these in the
-  mockingbird repo, then run `bun run docs:sync`.
+are one Markdown file per page in [`content/docs/`](content/docs). Edit one, or
+add one, and it's in the sidebar: the top of [`app/docs.ts`](app/docs.ts) says
+how. Docs for people working on mockingbird itself are in the
+[mockingbird repo](https://github.com/NirjharBhattacharjee/mockingbird/tree/staging/docs).
 
 This repo is separate from the app on purpose: nothing here ships with
 mockingbird, and nothing in the app depends on it.
@@ -55,7 +50,6 @@ the server on change, so reload the browser after an edit.
 | `bun run start` | Production mode |
 | `bun run test` | Tests (under Bun, the docs need `Bun.markdown`) |
 | `bun run typecheck` | Type-check |
-| `bun run docs:sync` | Copy the upstream docs listed in `app/docs.ts` from `../mockingbird/docs` (or `$MOCKINGBIRD_DIR/docs`). Site-written docs are never touched |
 
 ## ⌨️ On the page
 

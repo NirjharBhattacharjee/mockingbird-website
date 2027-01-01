@@ -9,10 +9,10 @@
     "css:watch": "tailwindcss -i app/styles/app.css -o public/styles.css --watch",
     "test": "NODE_ENV=test bun --bun remix test",
     "typecheck": "tsc --noEmit",
-    "docs:sync": "bun scripts/docs-sync.ts",
     "look": "bun scripts/look.ts",
     "check": "bun scripts/check.ts",
     "share": "bun scripts/share.ts",
+    "indexnow": "bun scripts/indexnow.ts",
     "icons": "bun scripts/icons.ts"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import * as assert from 'remix/assert'
+import { readdirSync } from 'node:fs'
 import { describe, it } from 'remix/test'
 
 import { SITE_URL, sitePages } from './pages.ts'
@@ -32,6 +33,12 @@ describe('crawling', () => {
     }
   })
 
+  it('serves the IndexNow key at its own address', async () => {
+    let [file, ...more] = readdirSync(new URL('../public/', import.meta.url)).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name))
+    assert.equal(more.length, 0)
+    assert.equal(await (await ask(`/${file}`)).text(), file.slice(0, 32))
+  })
+
   it('points robots.txt at the sitemap', async () => {
     let body = await (await ask('/robots.txt')).text()
     assert.ok(body.includes(`Sitemap: ${SITE_URL}/sitemap.xml`))
@@ -51,7 +58,7 @@ describe('crawling', () => {
   it('sends every other address of a page to its one address, for good', async () => {
     let moves = {
       '/docs/': 'http://localhost/docs',
-      '/docs/start/?a=1': 'http://localhost/docs/start?a=1',
+      '/docs/tools/?a=1': 'http://localhost/docs/tools?a=1',
       'http://localhost//elsewhere.com/': 'http://localhost/elsewhere.com',
       'https://www.mockingbirdvoice.org/docs/': `${SITE_URL}/docs`,
       'https://www.mockingbirdvoice.org/': `${SITE_URL}/`,
