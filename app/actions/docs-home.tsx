@@ -32,8 +32,11 @@ export function DocsHome(handle: Handle<{ doc: Doc }>) {
         <section class="docs-home-start">
           <div>
             <h2>Get it running</h2>
-            <p>It takes one command. Then you tell it which agent you use, and ask for your first edit.</p>
+            <p>You need an agent, such as Claude Code, and this command. Then you ask for your first edit.</p>
             <ol>
+              <li>
+                <a href={links.getAgent}>Get an agent, if you don’t have one</a>
+              </li>
               <li>
                 <a href={links.start}>Install mockingbird</a>
               </li>
