@@ -55,9 +55,9 @@ Make a 15 second version of this trailer too, and keep this one.
 
 - Listen to the places where the music changes. Your agent can measure how loud they are, but can't hear them.
 - If you're using someone else's film, check that you're allowed to. Ours asks for a credit, and the agent added one under the title.
-- If the film's music and voices are on one track, ask for [music of your own](index.md).
+- If the film's music and voices are on one track, ask for [music of your own](background-music.md).
 
 ## Next
 
-- [Make a title that moves](index.md)
-- [Give the whole video one look](index.md)
+- [Make a title that moves](moving-title.md)
+- [Give the whole video one look](one-look.md)

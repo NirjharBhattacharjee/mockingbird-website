@@ -64,5 +64,5 @@ Same title, but in our font, ~/Fonts/Brand.ttf, and in blue.
 
 ## Next
 
-- [Music made for your video](index.md)
-- [The motion and look tools](../tools/index.md#motion)
+- [Music made for your video](background-music.md)
+- [The motion and look tools](../tools/motion.md)

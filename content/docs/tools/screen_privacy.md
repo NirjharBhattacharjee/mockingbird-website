@@ -34,7 +34,7 @@ We filled in a booking form with a made-up person, then had it looked at once a 
 (shortened: the same place again at 10, 11, 12 and 13)
 ```
 
-It found the address in every second from 8 on, in the same place. Then [`screen_render`](index.md#screen_render) put a box over it:
+It found the address in every second from 8 on, in the same place. Then [`screen_render`](screen_render.md) put a box over it:
 
 ![The same moment, covered](shot:doc-screen-masked)
 
@@ -65,5 +65,5 @@ names: Names or words to look for as well, such as a client's.
 
 ## Next
 
-- [Cover, zoom and point at things](index.md#screen_render)
+- [Cover, zoom and point at things](screen_render.md)
 - [What stays on your computer](../help/privacy.md)

@@ -41,7 +41,7 @@ Everything here is in place. This is what each part is for:
 ## Good to know
 
 - It answers in a fraction of a second.
-- It doesn't check tesseract, which only [`screen_privacy`](index.md#screen_privacy) needs.
+- It doesn't check tesseract, which only [`screen_privacy`](screen_privacy.md) needs.
 
 It has no settings.
 

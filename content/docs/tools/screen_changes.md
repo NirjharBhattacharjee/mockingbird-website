@@ -58,10 +58,10 @@ to: Where to stop, in seconds. The end, if you don't say.
 - It can't see clicks or the pointer, only that the picture is different.
 - Something that comes and goes between two looks is missed.
 - It looks at most 120 times in one go. For a long recording, do one part at a time.
-- For the cuts in a film, use [`scenes`](index.md#scenes).
+- For the cuts in a film, use [`scenes`](scenes.md).
 
 ## Next
 
-- [See a whole recording on one sheet](index.md#screen_watch)
-- [Zoom in on what matters](index.md#screen_render)
+- [See a whole recording on one sheet](screen_watch.md)
+- [Zoom in on what matters](screen_render.md)
 - [Every tool your agent has](index.md)

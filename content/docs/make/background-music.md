@@ -72,7 +72,7 @@ There are five kinds to start from:
 | Cinematic | strings, big drums | trailers, reveals |
 | Electronic | steady beat, deep bass | fast cuts |
 
-Or ask for something else. For our [Charge title](index.md), the agent wrote a score from nothing, with a hit on every cut.
+Or ask for something else. For our [Charge title](moving-title.md), the agent wrote a score from nothing, with a hit on every cut.
 
 ## Good to know
 
@@ -83,5 +83,5 @@ Or ask for something else. For our [Charge title](index.md), the agent wrote a s
 
 ## Next
 
-- [Cut the pauses out of a talk](index.md)
-- [The sound tools](../tools/index.md#music)
+- [Cut the pauses out of a talk](cut-pauses.md)
+- [The sound tools](../tools/music.md)

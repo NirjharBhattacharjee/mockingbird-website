@@ -16,6 +16,8 @@ For Shorts, Reels and TikTok. Your agent finds the moment, keeps whoever is talk
 Make a 25 second vertical short from the opening scene on the bridge, where they argue about his robot hand. Keep whoever is talking in frame, add punchy word-by-word captions, and end on the best line.
 ```
 
+[See a real one, step by step](vertical-short.md).
+
 ## A tighter talk or tutorial
 
 It takes out long pauses and false starts. Every cut lands between words.
@@ -23,6 +25,8 @@ It takes out long pauses and false starts. Every cut lands between words.
 ```ask
 Edit ~/Movies/tutorial.mov into a tighter YouTube video. Cut the long pauses and false starts, and write chapters.
 ```
+
+[How to cut the pauses out of a talk](cut-pauses.md).
 
 ## A trailer
 
@@ -32,6 +36,8 @@ Say where to start, what to build through and where to finish.
 Cut a 40 second trailer from Sintel for YouTube. Open on the old man and the girl talking by the fire, build through the city and the chase, and finish on the dragon. Keep their own voices, add word-by-word captions, and put a big title at the end.
 ```
 
+[See a real one, step by step](trailer.md).
+
 ## One look across every shot
 
 Your agent measures each shot, then matches them so a cut doesn't jump. It can also take the colours of a film still or a video you like.
@@ -40,6 +46,8 @@ Your agent measures each shot, then matches them so a cut doesn't jump. It can a
 Make a calm 30 second piece from the sunrise over the valley near the end of Spring. Match the colour from shot to shot, give it a warm film look, and put soft music underneath that builds a little. No captions.
 ```
 
+[How to give a video one look](one-look.md). The music has [a page of its own](background-music.md).
+
 ## Titles and graphics
 
 These are written as code for your video, so they can look like anything. Say the words, the mood and what should move.
@@ -47,6 +55,24 @@ These are written as code for your video, so they can look like anything. Say th
 ```ask
 Make a 12 second opening title for Charge. Use the robot's close-ups, put the word CHARGE on screen in big moving type that hits with the cuts, and add a small readout that counts the power up from 0 to 100%. Dark, warm, a bit industrial.
 ```
+
+[How to make a title that moves](moving-title.md).
+
+## Captions
+
+```ask
+Add captions to ~/Movies/talk.mp4. Three words at a time, in bold capitals, with the word being said in yellow.
+```
+
+[How to put captions on a video](captions.md).
+
+## A demo from a screen recording
+
+```ask
+Turn ~/Movies/screen-recording.mp4 into a 15 second demo. Speed up the waiting, zoom in on what matters, and add a short line of text to each part.
+```
+
+[How to turn a recording into a demo](screen-demo.md).
 
 ## Just the words
 

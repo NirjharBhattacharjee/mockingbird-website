@@ -66,5 +66,5 @@ It wrote "Kinrid". It's "kindred". Fix it everywhere, and keep the timing.
 
 ## Next
 
-- [Make a vertical short](index.md)
-- [Teach it a name](../tools/index.md#dictionary_add), so it's right the next time
+- [Make a vertical short](vertical-short.md)
+- [Teach it a name](../tools/dictionary_add.md), so it's right the next time
