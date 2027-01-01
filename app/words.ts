@@ -1,5 +1,5 @@
-// The first time a docs page uses a word that only people who edit for a living
-// know, it links to what it means in content/docs/help/words.md. What's folded
+// The first time a docs page uses a word that only people who edit or code for a
+// living know, it links to what it means in content/docs/help/words.md. What’s folded
 // has a first time of its own, because it may be all you open.
 
 const PAGE = '/docs/help/words'
@@ -24,6 +24,9 @@ const WORDS: [RegExp, string][] = [
   [/\bOpenTimelineIO\b/, 'opentimelineio'],
   [/\bJSON\b/, 'json'],
   [/\bH\.264\b/, 'h264'],
+  [/\bterminal\b/, 'terminal'],
+  [/\bMCP\b(?! server)/, 'mcp'],
+  [/\bplugin\b/, 'plugin'],
 ]
 
 export const wordIds = () => WORDS.map(([, id]) => id)

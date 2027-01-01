@@ -1,6 +1,6 @@
 ---
 title: Video words, in plain English
-description: What LUFS, LUT, SRT, dB, log, halation and other video words mean, for when your agent uses one you don't know.
+description: What LUFS, LUT, SRT, dB, MCP, terminal and other words mean, for when your agent or these pages use one you don't know.
 group: help
 order: 30
 nav: What the words mean
@@ -90,6 +90,24 @@ A way to write lists and settings so that programs can read them. mockingbird ke
 ### H.264
 
 The most common way to pack the picture in a video file. Nearly every phone, browser and app can play it.
+
+## Your computer
+
+### Terminal
+
+A window where you type what the computer should do, instead of pressing buttons. On a Mac, press Cmd+Space, type Terminal and press Enter. On Windows it's PowerShell, in the Start menu.
+
+### ~/Movies
+
+The `~` stands for your home folder, the one with your name on it. So `~/Movies/talk.mp4` is a file called `talk.mp4` in your Movies folder. On a Mac you can drag a file into the terminal, and its place is typed for you.
+
+### MCP
+
+The usual way to give an agent new tools. You don't need to know how it works: `mockingbird setup` connects the two for you.
+
+### Plugin
+
+Something you add to a program to make it do more. mockingbird's plugin for Claude Code brings the same tools, and its guides as commands you can type.
 
 ## Next
 
