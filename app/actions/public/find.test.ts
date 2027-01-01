@@ -39,7 +39,8 @@ describe('search', () => {
     let all = await searchEntries()
     assert.equal(find(all, 'transcribe')[0].heading, 'transcribe')
     assert.equal(find(all, 'install mockingbird')[0].href, '/docs/start/install')
-    for (let { href, heading, text } of all) assert.doesNotMatch(`${heading} ${text}`, /<\/?\w+[ >]|<!--|#$|Copy the code/, href)
+    // render's own default is written "<source>-short-N.mp4"
+    for (let { href, heading, text } of all) assert.doesNotMatch(`${heading} ${text.replace('<source>-', '')}`, /<\/?\w+[ >]|<!--|#$|Copy the code/, href)
     // small enough to fetch without a thought, before it's compressed
     assert.ok(JSON.stringify(all).length < 400_000)
   })
