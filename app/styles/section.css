@@ -26,11 +26,29 @@
 .section {
   position: relative;
   z-index: 10;
-  padding-block: clamp(5rem, 13vh, 9rem);
+  padding-block: clamp(3rem, 7.5vh, 5.5rem);
 }
 
+/* the title, and what it means beside it: low, so the work starts at once */
+@media (min-width: 1024px) {
+  .section-head:not(.section-head-shape) .section-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 52ch);
+    align-items: end;
+    gap: 0 4rem;
+  }
+  .section-head:not(.section-head-shape) :is(.section-lede, .section-soon, .section-actions) {
+    grid-column: 2;
+  }
+  .section-head:not(.section-head-shape) .section-title {
+    grid-row: 1 / span 3;
+  }
+  .section-head:not(.section-head-shape) .section-lede {
+    margin-top: 0;
+  }
+}
 /* words on the left, the pixels' shape on the right */
-.section-head {
+.section-head-shape {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(260px, 32vw, 440px);
   align-items: center;
@@ -56,6 +74,14 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
+.section-soon {
+  width: fit-content;
+  margin-top: 1rem;
+  border: 1px solid var(--hue-ink);
+  padding: 0.25rem 0.7rem;
+  color: var(--hue-ink);
+  font-size: 0.875rem;
+}
 .section-actions {
   display: flex;
   flex-wrap: wrap;
@@ -63,12 +89,12 @@
   margin-top: 2rem;
 }
 .section-body {
-  margin-top: clamp(2.5rem, 6vh, 4rem);
+  margin-top: clamp(1.75rem, 4.5vh, 3rem);
 }
 
 /* on a phone the shape sits over the words, smaller */
 @media (max-width: 767px) {
-  .section-head {
+  .section-head-shape {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }

@@ -250,7 +250,13 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     for (let scene of sceneList) {
       let stage = scene.querySelector<HTMLElement>('[data-stage]')
       let shape = scene.dataset.shape
-      if (!stage || !shape) continue
+      let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
+      let lit = hue.startsWith('#') ? hex(hue) : undefined
+      if (!stage || !shape) {
+        // nothing to draw: its pixels are all over the screen, out of sight
+        if (scene !== hero) formations.set(scene.id, { cells: [], size: { w: cols, h: rows }, cell: C, gap: 0, anchor: canvas, angle: 0, orbit: 0, hue: lit })
+        continue
+      }
       let r = stage.getBoundingClientRect()
       // dense: cells about 0.45 of the grid, so a shape has thousands of pixels
       let cell = Math.max(3, Math.round((C * 0.45) / density))
@@ -262,7 +268,6 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       // shuffle, so a morph sends pixels criss-crossing like a flock
       // (what lies on its front comes last, so it's drawn over the rest)
       cells.sort((a, b) => Number(a.top ?? false) - Number(b.top ?? false) || (a.top ? 0 : hash(a.x, a.y, 11) - hash(b.x, b.y, 11)))
-      let hue = getComputedStyle(scene).getPropertyValue('--hue').trim()
       formations.set(scene.id, {
         cells,
         size: { w: size, h: size },
@@ -273,7 +278,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         pose: SHAPES[shape]?.pose,
         angle: 0,
         orbit: 0,
-        hue: hue.startsWith('#') ? hex(hue) : undefined,
+        hue: lit,
         ambient: AMBIENT[shape],
       })
     }
@@ -671,7 +676,9 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
     let parts = f.pose?.(reduced ? AT_REST : { now, pressed: now - pressedAt, look })
 
     let flying = isWord && landing?.moving
-    let box = active === 'app' ? origin(f) : null
+    // no shape here: they go into the app's window, or scatter over the screen and go out
+    let box = f.cells.length ? null : origin(f)
+    let scatter = box && active !== 'app'
 
     particles.forEach((pt, i) => {
       let c = f.cells[i]
@@ -709,11 +716,11 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
         ty = cy + y2 * scale * cell
         depth = Math.max(c.fade ?? 0, z < -half * 0.45 ? 3 : z < -half * 0.25 ? 2 : z < -half * 0.08 ? 1 : 0)
       } else if (box) {
-        // back into the window: it's in front of this canvas, so they slip behind it
+        // the window is in front of this canvas, so they slip behind it
         tx = box.x + hash(i, 5) * f.size.w * cell
         ty = box.y + hash(i, 6) * f.size.h * cell
       }
-      let goal: RGB = palette.bg
+      let goal: RGB = scatter ? pt.from : palette.bg
       let dim = cover
       if (c) {
         goal = wb && c.letter !== undefined ? wb[c.letter][c.group] : palette[part?.role ?? c.role]
@@ -769,7 +776,7 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
       }
 
       // what the new shape has no place for shrinks away
-      let size = c || box ? Math.max(pt.fromSize ? 1 : 0, Math.round(lerp(pt.fromSize, target * scale, k))) : Math.round(pt.fromSize * (1 - k))
+      let size = c || (box && !scatter) ? Math.max(pt.fromSize ? 1 : 0, Math.round(lerp(pt.fromSize, target * scale, k))) : Math.round(pt.fromSize * (1 - (scatter ? k ** 5 : k)))
       pt.x = x
       pt.y = y
       pt.color = color
