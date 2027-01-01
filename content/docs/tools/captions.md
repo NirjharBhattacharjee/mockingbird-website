@@ -20,7 +20,7 @@ Put plain white captions on this interview. No colours, no capitals.
 
 ## A real run
 
-We cut 14 seconds out of Tears of Steel, where two people argue on a bridge, and asked for captions. Your agent points the tool at the edit:
+We cut 14 seconds out of Tears of Steel, where two people argue on a bridge, and asked for captions. It made 21 of them in all, and your agent gets them as text, to check the words.
 
 ```call
 { "captions": { "project": "~/Movies/bridge/project.json" } }
@@ -40,7 +40,7 @@ just <00:00:01,180>admit <00:00:01,440>that
 you're <00:00:02,080>freaked <00:00:02,540>out
 ```
 
-Those are the first three of 21. Each has the time it appears, the time it goes, and the moment each word is said. The finished video uses those times to light up the words:
+Each one knows when it appears, when it goes, and the moment every word is said. The finished video uses those times to light up the words:
 
 ![The same caption three times in under a second, each word lit as it's said](shot:docs-captions-words)
 
@@ -66,9 +66,7 @@ Show up to six words at a time, and leave each line up longer.
 Move the captions up so they don't cover my hands.
 ```
 
-<!-- options: captions
-path: The video with the speech in it.
--->
+<!-- options: captions -->
 
 ## Good to know
 

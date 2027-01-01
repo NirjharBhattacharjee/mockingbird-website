@@ -38,7 +38,7 @@ And this shot, from Tears of Steel, as the camera recorded it:
 
 The greens calm down, the shadows turn brown and the sky goes a soft cream, as in the still. Her blue sleeves stay blue.
 
-The answer has the new settings, and says how far apart the two pictures are, before and after. This is a small part of it:
+Your agent is also told how close it got, part by part. The shadows, for one, were much lighter than the still's and a little too green. After the match there's hardly a difference.
 
 ```result
 before: shadows: 0.022 greener, 0.012 bluer, 0.114 lighter than the reference
@@ -65,7 +65,7 @@ Copy the mood of that still, but ignore the red wall in it.
 
 ## Good to know
 
-- **Look at the face.** The same still on a close-up of his face burnt his skin to white, although the numbers said it was a close match. Trust the picture, and ask for less.
+- **Look at the face.** The same still on a close-up of his face burnt his skin to white, although it measured as a close match. Trust the picture, and ask for less.
 - Pick a reference with the same kind of light as your shot. A sunset won't sit well on an office.
 - A video works better than one still, because its shots agree on the look and not on what's in them.
 - It takes about 10 seconds a shot. Trying another strength after that takes two or three.

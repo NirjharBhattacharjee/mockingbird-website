@@ -6,7 +6,7 @@ order: 45
 nav: scopes
 ---
 
-Use this to check a grade. Your eyes get used to a picture, and your agent only sees stills. Numbers don't drift.
+Use this to check a grade. Your eyes get used to a picture, and your agent only sees stills. It's named after the scopes that colourists use, which draw how bright and how colourful a picture is.
 
 ## Say
 
@@ -26,7 +26,14 @@ We measured one shot from Tears of Steel as the camera recorded it, then again t
 { "scopes": { "path": "~/Movies/celia.mp4", "targets": true, "images": true } }
 ```
 
-The first answer, shortened. Luma is how bright the picture is, from 0 to 1, and saturation is how strong its colours are:
+| | As recorded | Graded | What it means |
+|---|---|---|---|
+| Brightness | 0.38 | 0.45 | The average, from 0 (black) to 1 (white) |
+| From dark to bright | 0.19 to 0.56 | 0.12 to 0.73 | How much of that range the picture uses |
+| Strength of colour | 0.10 | 0.11 | Finished films are usually between 0.07 and 0.22 |
+| Skin | 7.3° too red | 0.2° | How far it is from the line that skin of every colour sits close to |
+
+Before, nothing was really dark or really bright, and her skin was too red. After, the picture uses more of the range and the skin sits on the line.
 
 ```result
 luma: mean 0.38, 5th to 95th percentile 0.19 to 0.56
@@ -35,7 +42,7 @@ saturation: mean 0.10 (aim: 0.07 to 0.22 in finished films)
 skin: its hue 7.3° toward red of the skin-tone line (aim: from 5° toward red to 9° toward yellow)
 ```
 
-And through the grade:
+And the same through the grade:
 
 ```result
 luma: mean 0.45, 5th to 95th percentile 0.12 to 0.73
@@ -43,8 +50,6 @@ crushed blacks 0.1%, clipped whites 0.0% of pixels
 saturation: mean 0.11
 skin: its hue 0.2° toward red of the skin-tone line
 ```
-
-Before, nothing was really dark or really bright, and her skin was too red. After, the picture uses more of the range and the skin sits on the line.
 
 It can draw that too. This is the waveform. Left to right is the shot from left to right, and higher is brighter:
 
