@@ -1,13 +1,13 @@
 // Every page of the site, for the sitemap and whatever else needs the list.
 
-import { DOCS, docHref } from './docs.ts'
+import { docPages } from './docs.ts'
 
 export const SITE_URL = 'https://mockingbirdvoice.org'
 
 /** A page's one full address, e.g. "/docs/start" on mockingbirdvoice.org. */
 export const pageUrl = (path: string) => new URL(path, SITE_URL).href
 
-export const sitePages = (): string[] => ['/', ...DOCS.map((doc) => docHref(doc.slug))]
+export const sitePages = (): string[] => ['/', ...docPages().map((page) => page.href)]
 
 export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
