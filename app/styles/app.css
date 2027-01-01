@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./footer.css";
 @import "./nav.css";
 @import "./picture.css";
 @import "./docs.css";
