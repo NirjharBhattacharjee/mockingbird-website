@@ -4,12 +4,13 @@
   "height": 804,
   "widths": [
     640,
-    1280
+    1280,
+    1600
   ],
   "folder": "films",
-  "version": "6c2bf224",
+  "version": "4d77c9b7",
   "credit": "charge",
   "mosaic": {
-    "any": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACQBACdASogAA0APt1apkyopSOiMAgBEBuJbACdMoAluhf6+4xA5EJKgmnUFAAA/vDayheUSOmEarjLMV3Wltq7gZ7S/5poJ9hQimMiA2w2M3+1OWSV4ZywjIFMg6oNjsc+Z5U95EtQFsrOeuATmosIkHFUZdK5Cf8pwB+zym2ASrUixPo0QcR61nUHffIB4O7uZGhoh4TH7vLJr4XMaYn907uJ7x63EwAAAA=="
+    "any": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABwBACdASogAA0APt1apkyopSOiMAgBEBuJbACdMoAlwRfhCvysSm6EROTOUAD+8NrKF5RKvkgH4XgSwXmCuXvp/PiAmEVcGM/YRTGRA4Mhf0g9dKSgvNg0QXH4lKA8Nycj6lThOqTaGkKNtUy3h7C1jxpAVJg7+JeZvsRRT8MBIQeqEDANLRpgS/0dF3hdSplDlJIH1f22QL8gmnUkhqmbRR3EWGW2aDWq/G8kAAA="
   }
 }

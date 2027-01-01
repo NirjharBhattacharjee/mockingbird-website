@@ -57,7 +57,9 @@ describe('structured data', () => {
   it('gives search engines the same questions and answers as the page', async () => {
     let html = await page('/')
     let questions = things(html).filter((thing) => thing['@type'] === 'Question')
-    assert.ok(questions.length >= 8)
+    let asked = [...html.slice(html.indexOf('class="questions"'), html.indexOf('id="involved"')).matchAll(/<summary>([^<]+)</g)].map(([, question]) => question)
+    assert.ok(asked.length > 0)
+    assert.deepEqual(questions.map(({ name }) => name), asked)
     for (let { name, acceptedAnswer } of questions) {
       assert.ok(html.includes(`<summary>${name}</summary>`), `${name} isn't on the page`)
       let answer = String((acceptedAnswer as { text: string }).text)
