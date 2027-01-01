@@ -3,7 +3,7 @@ import { describe, it } from 'remix/test'
 
 import { film, filmNames } from '../../../films.ts'
 import { levelsOf } from '../../../../scripts/levels.ts'
-import { readLevels } from './levels.ts'
+import { crossed, readLevels } from './levels.ts'
 
 /** Two bands, ten steps a second: a low note, then both, then nothing. */
 const small = readLevels(new Uint8Array([2, 10, 255, 0, 255, 255, 0, 0, 0, 0]))
@@ -39,6 +39,15 @@ describe("a film's levels", () => {
     assert.equal(loudest(1000), 9)
     assert.equal(loudest(11_000), 15)
     assert.ok(levelsOf(new Float32Array(48_000)).slice(2).every((level) => level === 0))
+  })
+
+  it('knows a cut from a jump through the film', () => {
+    assert.ok(crossed([0, 3.13, 5], 3.12, 3.14))
+    assert.ok(!crossed([0, 3.13, 5], 3.14, 3.16))
+    // the start is no cut, and neither is going back or far ahead
+    assert.ok(!crossed([0, 3.13, 5], 0, 0.02))
+    assert.ok(!crossed([0, 3.13, 5], 4, 3))
+    assert.ok(!crossed([0, 3.13, 5], 3, 9))
   })
 
   for (let name of filmNames()) {

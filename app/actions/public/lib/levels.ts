@@ -5,6 +5,11 @@
 /** How much of the full height a level falls back in a second. */
 const FALL = 1.5
 
+/** Whether the film went over a cut between two frames: the next clip's first picture is on the screen. A jump through the film is no cut. */
+export function crossed(cuts: number[], from: number, to: number): boolean {
+  return to > from && to - from < 0.25 && cuts.some((cut) => cut > from && cut <= to)
+}
+
 export interface Levels {
   /** How loud it is `seconds` in, 0 to 1. `note` goes from 0, the lowest band, to 1, the highest. */
   at(seconds: number, note: number): number

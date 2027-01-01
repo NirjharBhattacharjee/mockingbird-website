@@ -71,6 +71,9 @@ interface Formation {
 const DEPTH = [0, 0.16, 0.32, 0.48]
 /** the film's meter, quiet to loud: how much of the section's color */
 const METER = [0.13, 0.18, 0.24, 0.3, 0.37, 0.45]
+/** how many cells a cut's ring goes before it's gone, and how long that takes */
+const PULSE = 9
+const PULSE_MS = 600
 // how many steps a shape dims in as the text panel covers it (to 40%)
 const DIM_STEPS = 7
 
@@ -248,6 +251,8 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
   // how far down the road you've come, in dash lengths
   let roadAt = 0
   let ripples: { x: number; y: number; at: number }[] = []
+  /** the last cut's ring: the film's frame, how far the page was scrolled, and when */
+  let pulse = { box: new DOMRect(), scroll: 0, at: -1e9 }
   let glitches = new Map<number, Glitch>()
   let bootAt = 0
   let lastHover = 0
@@ -758,6 +763,31 @@ export function createPixelField({ birdSrc, signal }: FieldOptions) {
           if (x < 0 || y < 0 || x >= cols || y >= rows || (x + y) % 2) continue
           heat[y * cols + x] = Math.max(heat[y * cols + x], 0.95 - radius * 0.035)
         }
+      }
+    }
+    // a cut in the film that's playing: a thin ring sets off from its edges, over
+    // the top and down both sides (its caption is under it), thinning out as it
+    // goes. Cuts that come faster than it fades share one, so it never flickers.
+    let cut = meter.cut()
+    if (cut && now - pulse.at > PULSE_MS) pulse = { box: cut, scroll: scrollY, at: now }
+    if (now - pulse.at < PULSE_MS) {
+      let { box, scroll, at } = pulse
+      let gone = (now - at) / PULSE_MS
+      let out = Math.floor(gone * PULSE) + 1
+      let left = Math.floor(box.left / C) - out
+      let right = Math.ceil(box.right / C) - 1 + out
+      let top = Math.floor((box.top + scroll - scrollY) / C) - out
+      let bottom = Math.floor((box.bottom + scroll - scrollY) / C)
+      let color = css(mix(tint ?? palette.bg, meterHue, 0.6 * (1 - gone)))
+      let dot = (x: number, y: number) => {
+        if (x < 0 || y < 0 || x >= cols || y >= rows) return
+        let i = y * cols + x
+        if (!words?.[i] && cellNoise[i] < 0.9 - 0.6 * gone) square(x, y, color)
+      }
+      for (let x = left; x <= right; x++) dot(x, top)
+      for (let y = top + 1; y < bottom; y++) {
+        dot(left, y)
+        dot(right, y)
       }
     }
     ripples = ripples.filter((rp) => now - rp.at < 38 * 22)
