@@ -19,7 +19,7 @@ function currentFlavor(): Flavor {
 
 // Cycles the Catppuccin flavor. Also owns the page-wide letter shortcuts: T
 // for the flavor, M for the Halloween music, and the nav links marked with
-// data-key ("[g] guide").
+// data-key ("[d] Docs").
 // A second one on a page passes keys={false}, so a key press counts once.
 export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(handle: Handle<{ keys?: boolean }>) {
   let flavor: Flavor = 'mocha'
@@ -102,7 +102,7 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
         </button>
       )}
       <button type="button" title="Change the flavor (T)" class="chip" aria-keyshortcuts="t" mix={on('click', cycle)}>
-        <span aria-hidden="true" class={cx('text-sky', flavor === 'halloween' && 'max-sm:hidden')}>
+        <span aria-hidden="true" class={cx('nav-key', flavor === 'halloween' && 'max-sm:hidden')}>
           [t]
         </span>
         <span aria-hidden="true" class="grid grid-cols-2 gap-px">
@@ -111,7 +111,7 @@ export const FlavorButton = clientEntry(import.meta.url, function FlavorButton(h
           <i class="block size-[5px] bg-peach" />
           <i class="block size-[5px] bg-green" />
         </span>
-        <span>{LABELS[flavor].toLowerCase()}</span>
+        <span>{LABELS[flavor]}</span>
       </button>
     </span>
   )
