@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { along, clipAt, cut, readingTime } from './dock.ts'
+import { along, clipAt, cut, nextCut, readingTime } from './dock.ts'
 
 describe("the dock, the page's timeline", () => {
   it('is as long as the page takes to read', () => {
@@ -36,5 +36,18 @@ describe("the dock, the page's timeline", () => {
     assert.equal(along(-40, 3000), 0)
     assert.equal(along(3040, 3000), 1)
     assert.equal(along(0, 0), 0)
+  })
+
+  it('steps from cut to cut, and on to the end of the page', () => {
+    let clips = cut([0, 900, 2000], 3000)
+    let step = (y: number, way: 1 | -1) => nextCut(clips, 3000, y, way)
+    assert.equal(step(0, 1), 900)
+    assert.equal(step(899.5, 1), 2000)
+    assert.equal(step(2400, 1), 3000)
+    assert.equal(step(3000, 1), undefined)
+    // from the middle of a clip, back to where it starts
+    assert.equal(step(1500, -1), 900)
+    assert.equal(step(900.4, -1), 0)
+    assert.equal(step(0, -1), undefined)
   })
 })

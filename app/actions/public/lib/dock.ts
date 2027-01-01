@@ -30,3 +30,14 @@ export const clipAt = (clips: Clip[], y: number) => Math.max(0, clips.findLastIn
 
 /** How far along the page is, 0 to 1. A phone lets you pull it past both its ends. */
 export const along = (y: number, end: number) => (end > 0 ? Math.min(1, Math.max(0, y / end)) : 0)
+
+/**
+ * Where an arrow key takes you from `y`: to the next cut (1) or the one before
+ * (-1), as in the editor. Past the last cut is the end of the page. Nothing
+ * when you're there already.
+ */
+export function nextCut(clips: Clip[], end: number, y: number, way: 1 | -1): number | undefined {
+  // browsers round where you've scrolled to
+  let cuts = [...clips.map((clip) => clip.from), end]
+  return way > 0 ? cuts.find((cut) => cut > y + 1) : cuts.findLast((cut) => cut < y - 1)
+}

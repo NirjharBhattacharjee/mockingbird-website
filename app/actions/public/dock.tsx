@@ -1,12 +1,17 @@
 import { clientEntry, ref, type Handle } from 'remix/component'
 
 import { timecode } from './lib/clock.ts'
-import { along, clipAt, cut, readingTime, type Clip } from './lib/dock.ts'
+import { along, clipAt, cut, nextCut, readingTime, type Clip } from './lib/dock.ts'
 
 /** How much of the first screen you scroll before the dock comes up. */
 const COMES_UP = 0.3
 /** How far a pointer goes, in px, before a press is a drag. */
 const SLIP = 4
+/** How long the page glides to a cut, about, and how often a key that's held steps, in ms. */
+const GLIDE = 800
+const REPEAT = 400
+/** What has arrow keys of its own. */
+const HAS_ARROWS = 'input, select, textarea, video, audio, iframe, [contenteditable], .film-player, [role="menu"], [role="listbox"], [role="slider"]'
 
 // Runs the dock (app/ui/dock.tsx). It measures the page only when the page
 // changes shape. While you scroll it reads how far, and moves the playhead.
@@ -104,6 +109,27 @@ function run(dock: HTMLElement, signal: AbortSignal) {
   track.addEventListener('click', (e) => dragged && e.detail && e.preventDefault(), { signal })
   // the browser would pick up the link instead
   track.addEventListener('dragstart', (e) => e.preventDefault(), { signal })
+
+  // The up and down arrow keys step from cut to cut. Press again on the way, and
+  // it goes on from where you were heading.
+  let heading = { to: 0, at: -Infinity }
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      let way = ({ ArrowDown: 1, ArrowUp: -1 } as const)[e.key]
+      if (!way || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+      if (e.target instanceof Element && e.target.closest(HAS_ARROWS)) return
+      let since = performance.now() - heading.at
+      let to = nextCut(clips, end, since < GLIDE ? heading.to : scrollY, way)
+      if (to === undefined) return
+      e.preventDefault()
+      if (e.repeat && since < REPEAT) return
+      heading = { to, at: performance.now() }
+      // it glides, or jumps with reduced motion: app.css says which
+      window.scrollTo({ top: to })
+    },
+    { signal },
+  )
 
   window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(show)), { passive: true, signal })
   // the body holds the footer too, which is part of how far the page scrolls
