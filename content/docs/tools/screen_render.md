@@ -1,5 +1,5 @@
 ---
-title: Zoom in and point at things
+title: Zoom and highlight a screen recording
 description: Make a screen recording easy to follow with zooms, boxes, a spotlight and short text, or cover what is private.
 group: tools
 order: 660
@@ -37,7 +37,7 @@ demo.mp4 (00:15, 1920x1200, 30 fps), drawn in 34.3 s; fonts: Inter
 
 ![Close on the timeline as the cut arrives](shot:doc-screen-zoom)
 
-![Then close on the finished draft](shot:doc-screen-result)
+![Then close on the finished preview](shot:doc-screen-result)
 
 ## Change how it works
 
