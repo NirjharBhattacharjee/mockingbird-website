@@ -26,6 +26,10 @@ This is Remix 3, not Remix 2 or React Router. Components are setup functions tha
 - `app/actions/docs-page.tsx`, `app/docs.ts`, `app/docs-markdown.ts`: the `/docs` pages, rendered with `Bun.markdown`
 - `content/docs/`: one Markdown file per page. `start/install.md` is served at `/docs/start/install`, and a folder's `index.md` at the folder. The front matter (`title`, `description`, `group`, `order`, optional `nav`, explained at the top of `app/docs.ts`) puts the page in the sidebar; there's no list to add it to. Don't write the title again as a heading. Link to another page by its file (`../tools/edit.md`), so the link works on GitHub too. `bun run test` says what's wrong with a page
 - `content/tools/tools.json`, `app/tools.ts`: the tools the app gives an agent, exactly as the app lists them, and our group and summary for each. `bun run tools:sync` refreshes the list from an installed mockingbird
+- `app/pages.ts`: every page of the site, for `/sitemap.xml`, breadcrumbs and share pictures. `app/share.ts` says what the share pictures show, and `bun run share` draws them
+- `app/versioned.ts`: gives a file in `public/` its `?v=`. Files asked for with one are kept by browsers for a year, so link to them with `versioned('/path')`
+- `app/ui/json-ld.tsx`: structured data for search engines. It may only say what the page shows
+- `bun run indexnow` tells search engines which pages changed. It only shows what it would send, until you add `--send`
 - `app/ui/`: server-only pieces (nav, section, picture, command, tabs, footer) and `links.ts`
 - `app/actions/public/`: everything that runs in the browser. Each `*.tsx` here is a `clientEntry`
   - `lib/pixel-field.ts`: the fixed pixel canvas behind the home page (background, level meter, the wordmark that morphs into each scene's shape, the bird that flies into the nav)

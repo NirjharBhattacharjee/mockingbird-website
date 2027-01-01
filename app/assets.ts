@@ -16,6 +16,8 @@ export const assets = createAssetServer({
   sourceMaps: isDevelopment ? 'external' : undefined,
   minify: !isDevelopment,
   watch: isDevelopment,
+  // each script's address has a hash of what's in it, so a browser can keep it for good
+  fingerprint: !isDevelopment,
   hmr: isHmr
     ? {
         channel: async () => (await import('remix/node-hmr/runtime')).createBrowserHmrChannel(),
