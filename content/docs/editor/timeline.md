@@ -13,7 +13,15 @@ Your agent makes the first cut. When you only want a clip to end half a second s
 
 ![Each kind of thing has a track of its own](shot:timeline)
 
-Time runs from left to right. Titles are at the top, then other pictures, then the main clips, then the voices and the music.
+Time runs from left to right, and each kind of thing has its own row:
+
+| Track | What's on it |
+|---|---|
+| Overlays | Titles, graphics and cutaways, over the film |
+| Main | The cut itself, clip after clip |
+| Voice | Each clip's own sound, as a wave. It can start before its picture or run on after it. |
+| Music | Music and sound effects, each from the moment you choose |
+| Captions | Whether captions are on. Press it for a list of every word, to [fix one](captions.md). |
 
 ## Find your place
 
