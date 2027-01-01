@@ -15,7 +15,7 @@ mockingbird has no AI of its own. The agent you already use does the thinking, a
 mockingbird setup
 ```
 
-It lists the agents it finds, and asks before it adds itself to each. It adds a few lines to the agent's settings file and leaves the rest as it was.
+It lists the agents it finds, and asks if it may add itself. Press Enter for yes. It adds a few lines to each agent's settings and leaves the rest as it was.
 
 If that worked, [check it](#check-that-it-worked) and you're done. The rest of this page is for OpenCode, for other agents, and for doing it by hand.
 

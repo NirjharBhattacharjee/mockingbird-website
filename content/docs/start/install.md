@@ -11,11 +11,11 @@ You paste one command, then tell mockingbird which agents may use it. It usually
 
 ## What you need
 
-- A Mac, Linux, or Windows on an ordinary PC (not ARM)
-- About 3 GB of free space
-- An agent on this computer, such as Claude Code, Codex, Cursor or Gemini CLI
+- **An agent** on this computer, such as Claude Code, Codex, Cursor or Gemini CLI. mockingbird has no AI of its own. If you don't have one, [get Claude Code first](claude-code.md).
+- **A computer** that's a Mac, Linux, or Windows on an ordinary PC (not ARM).
+- **About 3 GB** of free space.
 
-On Linux, install git, curl, unzip and ffmpeg with your package manager first. [System requirements](requirements.md) has the details for each computer, and says [which agent to get](requirements.md#an-agent) if you don't have one.
+On Linux, install git, curl, unzip and ffmpeg with your package manager first. [System requirements](requirements.md) has the details for each computer.
 
 ## 1. Install it
 
@@ -36,7 +36,23 @@ On Windows, paste this:
 irm https://github.com/NirjharBhattacharjee/mockingbird/releases/latest/download/install.ps1 | iex
 ```
 
-If a Mac has no [Homebrew](https://brew.sh), the program that installs the other parts, it offers to get that first. That asks for your Mac's password and can add 5 to 15 minutes.
+You'll see a clock, then a green tick for each part as it's done. This is most of what it prints on a Mac:
+
+```text
+==> Installing mockingbird
+    This takes a few minutes, most of it downloading 1.1 GB of models.
+    ✓ tools: Bun, whisper-cpp, ffmpeg
+    ✓ code: v1.0.0
+    ✓ dependencies
+    ✓ models
+    ✓ Chrome
+
+All set. mockingbird v1.0.0 is installed.
+```
+
+If it stops with `error:` instead, [look for the message here](../help/troubleshooting.md#installing).
+
+**If your Mac has no Homebrew**, it offers to get that first. [Homebrew](https://brew.sh) is a free program that installs other programs. Press Enter for yes, then type your Mac's password. Nothing shows while you type it, not even dots, and that's normal. This can add 5 to 15 minutes.
 
 It gets three things: ffmpeg, which cuts video, a speech model that turns talk into text (1.1 GB on a Mac with an Apple chip, 0.2 GB elsewhere), and a Chrome without a window, which draws captions and graphics (about 150 MB). It's safe to run again, and it skips what you already have.
 
@@ -56,7 +72,7 @@ Open a new terminal window, so that it knows the new command. Then type:
 mockingbird setup
 ```
 
-It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, and asks before it adds itself to each. Then close your agent and open it again, because most agents only look for new tools when they start.
+It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, says which of them you have, and asks if it may add itself. Press Enter for yes. Then close your agent and open it again, because most agents only look for new tools when they start.
 
 For OpenCode, any other agent, or the lines to add by hand, see [Connect your agent](connect.md).
 
