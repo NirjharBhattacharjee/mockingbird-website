@@ -9,6 +9,7 @@
 //   > [!NOTE]                    a note; [!TIP] and [!WARNING] too
 //   <!-- options: pauses -->     that tool's options, from the app itself
 //   <!-- tools -->               every tool, group by group
+//   <!-- editor -->              that the editor isn't out yet, for as long as that's so (app/release.ts)
 //
 // The same blocks as text, for agents, are in app/docs-plain.ts.
 //
@@ -20,6 +21,7 @@ import { type Credit, credit } from './credits.ts'
 import { toolHref } from './docs.ts'
 import { escapeHtml, unescapeHtml } from './html.ts'
 import { media, pictureNames } from './media.ts'
+import { editorSoon } from './release.ts'
 import { TOOL_GROUPS, type ToolOption, listedTools, options, tool, tools } from './tools.ts'
 import { Picture } from './ui/picture.tsx'
 
@@ -173,6 +175,9 @@ async function picture(src: string, words: string, problem: Problem): Promise<st
 
 const NOTES: Record<string, string> = { NOTE: 'Note', TIP: 'Tip', WARNING: 'Careful' }
 
+const note = (kind: string, inner: string) =>
+  `<div class="note note-${kind.toLowerCase()}" role="note"><p class="note-name">${NOTES[kind] ?? 'Note'}</p><p>${inner}</div>`
+
 /** Draws the blocks in a page's HTML. */
 export async function drawBlocks(html: string): Promise<{ html: string; problems: string[] }> {
   let problems: string[] = []
@@ -189,10 +194,11 @@ export async function drawBlocks(html: string): Promise<{ html: string; problems
     })
     .replace(/<blockquote>\s*<p>\[!(\w+)\]\s*([\s\S]*?)<\/blockquote>/g, (_, kind: string, inner: string) => {
       if (!NOTES[kind]) problem(`[!${kind}] isn't a kind of note: use ${Object.keys(NOTES).join(', ')}`)
-      return `<div class="note note-${kind.toLowerCase()}" role="note"><p class="note-name">${NOTES[kind] ?? 'Note'}</p><p>${inner}</div>`
+      return note(kind, inner)
     })
     .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionList(name, say, problem))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/<!--\s*editor\s*-->/g, editorSoon && note('NOTE', `${editorSoon}</p>`))
 
   // pictures draw with the site's own <Picture>, which takes a promise
   let parts = html.split(/<p>\s*<img src="([^"]*)" alt="([^"]*)"[^>]*>\s*<\/p>/)

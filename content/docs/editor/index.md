@@ -8,6 +8,8 @@ nav: A tour
 
 The editor is a window on your edit. You talk to your agent on one side, watch the video on the other, and the timeline runs along the bottom.
 
+<!-- editor -->
+
 ![A finished trailer: the conversation, the video beside it, and the timeline below](shot:editor)
 
 You don't need it to use mockingbird, because your agent can edit without it. It's there for when you want to see what changed, or do something by hand.
@@ -19,8 +21,6 @@ mockingbird workspace
 ```
 
 It prints a link. Open the link in your browser. Press Ctrl+C in the terminal to stop it.
-
-If your mockingbird doesn't know that command, [update it](../start/install.md#update-it-or-remove-it).
 
 ## Projects and threads
 

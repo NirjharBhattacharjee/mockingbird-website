@@ -53,6 +53,8 @@ To keep it that way, put the two lines in `~/.zshrc` on a Mac or `~/.bashrc` on 
 
 ## The editor
 
+<!-- editor -->
+
 The editor is a page that your own computer serves to itself. Other devices can't reach it, and it opens only with the link that `mockingbird workspace` prints.
 
 ## Permissions
