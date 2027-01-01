@@ -1,5 +1,5 @@
 ---
-title: Agents and settings
+title: Agents, themes and fonts
 description: See which agents mockingbird's editor can use and how much they've used, and choose the editor's colours and font.
 group: editor
 order: 80
@@ -34,7 +34,7 @@ Press the **Settings** icon.
 
 ![Six themes, and a choice of fonts](shot:settings)
 
-- **Theme:** Latte is light. Frappé, Macchiato and Mocha are dark. **System** follows your computer.
+- **Theme:** There are five, and **System**, which follows your computer. Latte is light. Frappé, Macchiato, Mocha and Classic are dark.
 - **Font:** pick one from the list, or type the name of a font you have installed.
 
 You see a change at once, and it's saved for you. These only change the editor, never your video.

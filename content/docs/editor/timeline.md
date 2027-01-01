@@ -1,6 +1,6 @@
 ---
-title: Cut by hand
-description: Trim, split, move and delete clips on the timeline in mockingbird's editor, and change titles, pictures and music yourself.
+title: Trim, split and move clips by hand
+description: Trim, split, move and delete clips on the timeline yourself, change titles, pictures and music, and take a change back.
 group: editor
 order: 30
 nav: Cut by hand
