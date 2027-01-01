@@ -690,6 +690,11 @@ html:not(.js) .copy {
   margin-top: 0.75rem;
 }
 
+/* a name in a table stays whole: the table scrolls */
+.doc td code {
+  overflow-wrap: normal;
+}
+
 /* the browser's own player, in the page's light or dark */
 .sound audio {
   display: block;

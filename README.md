@@ -51,6 +51,8 @@ the server on change, so reload the browser after an edit.
 | `bun run test` | Tests (under Bun, the docs need `Bun.markdown`) |
 | `bun run typecheck` | Type-check |
 | `bun run export` | The whole site as plain files, in `dist/` |
+| `bun run files` | Serves `dist/` the way GitHub Pages would |
+| `bun run check` | Every page in a real Chrome. `--dist` checks the exported files, `--url` a running site |
 
 ## ⌨️ On the page
 
@@ -74,6 +76,7 @@ From mockingbird's [philosophy](https://github.com/NirjharBhattacharjee/mockingb
 
 - [AGENTS.md](AGENTS.md): project layout and how Remix 3 works here
 - [CONTRIBUTING.md](CONTRIBUTING.md): checks to run, and how deploys work
+- [HOSTING.md](HOSTING.md): moving the site to GitHub Pages, step by step
 - [design/MOTION.md](design/MOTION.md): motion notes
 
 Every merge to `main` deploys to [mockingbirdvoice.org](https://mockingbirdvoice.org) on Render, once CI passes on that commit.

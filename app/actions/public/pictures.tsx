@@ -54,8 +54,9 @@ function run(signal: AbortSignal) {
 
   for (let frame of frames) {
     dress(frame)
-    // what's on screen already stays as it is
-    if (still || frame.getBoundingClientRect().top < innerHeight) continue
+    // what's on screen already stays as it is, and the hero's window has pixels
+    // of its own coming
+    if (still || frame.closest('.landing') || frame.getBoundingClientRect().top < innerHeight) continue
     frame.setAttribute('data-waiting', '')
     seen.observe(frame)
   }

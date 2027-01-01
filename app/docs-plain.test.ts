@@ -3,6 +3,7 @@ import { describe, it } from 'remix/test'
 
 import { llms, llmsFull, plainPage } from './docs-plain.ts'
 import { docPages, parsePage } from './docs.ts'
+import { RELEASE } from './release.ts'
 import { router } from './router.ts'
 
 const get = (path: string) => router.fetch(new URL(path, 'http://localhost'))
@@ -21,6 +22,7 @@ describe('the docs for agents', () => {
         '> [!TIP]\n> Say how tight.',
         '<!-- options: pauses\npath: The video to listen to.\n-->',
         '<!-- tools -->',
+        '<!-- editor -->',
       ].join('\n\n'),
     )
     assert.ok(text.startsWith('# Pauses\n\n> Cut them.\n\nYou say:\n\n> Cut the pauses.\n> Keep the laugh.\n'))
@@ -30,6 +32,7 @@ describe('the docs for agents', () => {
     assert.match(text, /\[Listen\]\(https:\/\/\S+\/media\/sounds\/music-evening\.m4a\?v=\w+\): A quiet tune/)
     assert.ok(text.includes('> **Tip:** Say how tight.'))
     assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
+    assert.equal(text.includes('comes with the next release'), !RELEASE.editor)
     assert.match(text, /- \[`render`\]\(https:\/\/\S+\): /)
   })
 

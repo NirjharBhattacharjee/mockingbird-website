@@ -8,7 +8,7 @@ import { rewriteHref } from './docs-markdown.ts'
 import { DOC_GROUPS, type DocPage, docPages, toolHref } from './docs.ts'
 import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
-import { whatsOut } from './release.ts'
+import { editorSoon, whatsOut } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
 import { TOOL_GROUPS, type ToolOption, tools } from './tools.ts'
 
@@ -65,6 +65,7 @@ const text = (markdown: string, file: string) =>
     .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
     .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
     .replace(/<!--\s*tools\s*-->/g, everyTool)
+    .replace(/<!--\s*editor\s*-->/g, editorSoon && `> **Note:** ${editorSoon}`)
     .replace(/^> \[!(\w+)\]\s*\n> ?/gm, (_, kind: string) => `> **${kind[0]}${kind.slice(1).toLowerCase()}:** `)
     .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => {
       let to = rewriteHref(href, file)
