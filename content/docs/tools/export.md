@@ -20,7 +20,7 @@ I'll do the colour in Final Cut. Give me the cut without it.
 
 ## A real run
 
-This is the scene from [the `edit` page](index.md#edit): three clips, captions, and music that's turned down under the voices.
+This is the scene from [the `edit` page](edit.md): three clips, captions, and music that's turned down under the voices.
 
 ![What's in the edit](shot:docs-edit-5)
 
@@ -67,5 +67,5 @@ Want the captions too? Ask for them as a file of their own.
 
 ## Next
 
-- [Get the captions as a file](index.md#captions)
-- [Or make the video here](index.md#render)
+- [Get the captions as a file](captions.md)
+- [Or make the video here](render.md)

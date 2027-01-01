@@ -43,7 +43,7 @@ clips: [{"from":2.79,"to":5.37},{"from":7.39,"to":10.23},
 {"from":12.93,"to":19.05}, (17 more)]
 ```
 
-First come the pauses, each with its start, its end and its length in seconds. Then come the stretches to keep. Your agent puts those on the timeline with [`edit`](index.md#edit), and 1 minute 2 seconds become 36 seconds:
+First come the pauses, each with its start, its end and its length in seconds. Then come the stretches to keep. Your agent puts those on the timeline with [`edit`](edit.md), and 1 minute 2 seconds become 36 seconds:
 
 ![Before: one clip, and a lot of silence](shot:docs-pauses-before)
 
@@ -74,6 +74,6 @@ Listen to the same half minute, before and after:
 
 ## Next
 
-- [Build and change the cut](index.md#edit)
-- [Get the words, with their times](index.md#transcribe)
-- [Put music under it](index.md#music)
+- [Build and change the cut](edit.md)
+- [Get the words, with their times](transcribe.md)
+- [Put music under it](music.md)

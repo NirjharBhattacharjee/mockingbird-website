@@ -37,17 +37,17 @@ cuts: call `scenes` on the same file
 
 It's upright, 25 seconds long, and as loud as the apps play it. The true peak is the loudest instant. Below -1, it won't crackle after an app has squeezed the file.
 
-The last line is a hint to your agent: [`scenes`](index.md#scenes) says how fast the video is cut.
+The last line is a hint to your agent: [`scenes`](scenes.md) says how fast the video is cut.
 
 <!-- options: measure -->
 
 ## Good to know
 
 - It took 0.3 seconds.
-- It reads numbers and doesn't look at the picture. For a caption over a face or a black frame, ask your agent to look at [stills](index.md#frames).
-- For more about the sound, such as noise or music over a voice, there's [`audio_stats`](index.md#audio_stats).
+- It reads numbers and doesn't look at the picture. For a caption over a face or a black frame, ask your agent to look at [stills](frames.md).
+- For more about the sound, such as noise or music over a voice, there's [`audio_stats`](audio_stats.md).
 
 ## Next
 
-- [Find every change of shot](index.md#scenes)
-- [Check how it sounds](index.md#audio_stats)
+- [Find every change of shot](scenes.md)
+- [Check how it sounds](audio_stats.md)

@@ -74,12 +74,12 @@ Captions are made from the same times. That's how the word being said lights up:
 
 - This minute took 34 seconds the first time and 9 the next. An hour of English takes a few minutes, and other languages take longer.
 - It can mishear a name or a rare word. Heard from the middle of this scene, "kindred" came back as "kinrid". Say "it's kindred, not kinrid" and it's right everywhere, captions included.
-- Tell it how to spell your name once, and it remembers. See [`dictionary_add`](index.md#dictionary_add).
+- Tell it how to spell your name once, and it remembers. See [`dictionary_add`](dictionary_add.md).
 - It often leaves out "um" and repeated words, so your agent can't cut those by quoting them.
 - It doesn't say who is talking.
 
 ## Next
 
-- [Cut by quoting words](index.md#edit)
-- [Put the words on screen](index.md#captions)
-- [Cut the pauses out](index.md#pauses)
+- [Cut by quoting words](edit.md)
+- [Put the words on screen](captions.md)
+- [Cut the pauses out](pauses.md)

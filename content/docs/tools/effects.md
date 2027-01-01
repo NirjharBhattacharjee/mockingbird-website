@@ -55,7 +55,7 @@ For the picture:
 | Smooth slow motion | `interpolate` |
 | The clip backwards, sound too | `reverse` |
 
-For film looks and grading a whole video, there's [`color_grade`](index.md#color_grade).
+For film looks and grading a whole video, there's [`color_grade`](color_grade.md).
 
 For the sound:
 
@@ -69,7 +69,7 @@ For the sound:
 
 ## Only part of the picture
 
-Nearly every picture effect can be kept to one area: a box, an oval, a shape of your own, or the person in the shot. Say "only the sky" or "everything but me". Together with [`track`](index.md#track) the area can follow something that moves.
+Nearly every picture effect can be kept to one area: a box, an oval, a shape of your own, or the person in the shot. Say "only the sky" or "everything but me". Together with [`track`](track.md) the area can follow something that moves.
 
 To find the outline of a person, mockingbird needs one more free download of 26 MB. Your agent tells you when.
 
@@ -82,6 +82,6 @@ To find the outline of a person, mockingbird needs one more free download of 26 
 
 ## Next
 
-- [Grade every clip in one go](index.md#color_grade)
-- [Follow something in a shot](index.md#track)
-- [Build and change the cut](index.md#edit)
+- [Grade every clip in one go](color_grade.md)
+- [Follow something in a shot](track.md)
+- [Build and change the cut](edit.md)
