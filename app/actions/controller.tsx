@@ -6,10 +6,12 @@ import { loadDoc } from '../docs-markdown.ts'
 import { llms, llmsFull, plainPage } from '../docs-plain.ts'
 import { searchIndex } from '../docs-search.ts'
 import { docPages } from '../docs.ts'
+import { drawGuide, guideAt } from '../guides.ts'
 import { pageUrl, robots, sitemap } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { DocsHome } from './docs-home.tsx'
 import { DocsPage } from './docs-page.tsx'
+import { GuidePage } from './guide-page.tsx'
 import { HomePage } from './home/page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
 
@@ -63,6 +65,11 @@ export default createController(routes, {
       if (moved) return new Response(null, { status: 301, headers: { Location: moved } })
       if (!doc) return context.render(<NotFoundPage />, { status: 404 })
       return context.render(doc.path ? <DocsPage doc={doc} /> : <DocsHome doc={doc} />)
+    },
+    async guide(context) {
+      let guide = guideAt(`/${context.params.page}`)
+      if (!guide) return context.render(<NotFoundPage />, { status: 404 })
+      return context.render(<GuidePage guide={guide} sections={(await drawGuide(guide)).sections} />)
     },
   },
 })

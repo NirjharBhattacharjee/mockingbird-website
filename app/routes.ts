@@ -11,4 +11,5 @@ export const routes = route({
   llmsFull: get('/llms-full.txt'),
   docsPlain: get('/docs.md'),
   docs: get('/docs(/*path)'),
+  guide: get('/:page'),
 })
