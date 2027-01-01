@@ -39,7 +39,9 @@ export function Top() {
             land in between (public/lib/landing.ts) */}
         <div id="app" class="landing px-corners" data-stop="">
           <AppWindow />
-          <Picture name="ask" class="landing-before" alt="" eager />
+          <div aria-hidden="true">
+            <Picture name="ask" class="landing-before" alt="" eager />
+          </div>
         </div>
         <p class="top-caption">
           Everything on that timeline came from the one request in the chat. Press play<span>, or drag through the timeline</span>.
