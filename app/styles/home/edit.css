@@ -1,1 +1,357 @@
 /* #edit: app/actions/home/edit.tsx */
+
+/* Where the story can't run it's a list, with a picture to some of the beats. */
+.story-beats {
+  display: grid;
+  gap: 4rem;
+}
+.story-beat {
+  display: grid;
+  gap: 0 3rem;
+}
+.story-at {
+  color: var(--hue-ink);
+  font-weight: 700;
+}
+.story-beat h3 {
+  color: var(--text);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.story-body {
+  max-width: 62ch;
+  margin-top: 0.75rem;
+  color: var(--subtext1);
+  text-wrap: pretty;
+}
+.story-beat .picture {
+  margin-top: 1.5rem;
+}
+.story-picture,
+.story-clock,
+.story-log,
+.story-answer {
+  display: none;
+}
+
+/* Scrolling through it is the edit's own time: public/story.tsx. The stage
+   stands still under the nav, and the page goes by behind it. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  html.js .story[data-live] {
+    --top: 5.6rem;
+    --tall: calc(100svh - var(--top) - var(--dock, 0px));
+    height: calc(var(--tall) + 480svh);
+  }
+  html.js [data-live] .story-stage {
+    position: sticky;
+    top: var(--top);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 24rem;
+    gap: 0 2.5rem;
+    align-items: start;
+    align-content: start;
+    height: var(--tall);
+    padding-top: 1.75rem;
+  }
+  html.js [data-live] .story-picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* 26 of the wordmark's pixels by 10 */
+  html.js [data-live] .story-clock {
+    --cell: 8px;
+    display: block;
+    width: calc(var(--cell) * 26);
+    height: calc(var(--cell) * 10);
+  }
+
+  html.js [data-live] .story-beats {
+    position: relative;
+    gap: 0;
+  }
+  html.js [data-live] .story-beat {
+    grid-area: 1 / 1;
+    align-self: start;
+    /* only out of sight: a screen reader still has them all */
+    opacity: 0;
+    translate: 0 10px;
+    transition: opacity 0.16s, translate 0.16s;
+  }
+  html.js [data-live] .story-beat.on {
+    opacity: 1;
+    translate: none;
+    transition: opacity 0.3s 0.1s, translate 0.3s 0.1s;
+  }
+  html.js [data-live] .story-beat :is(.story-at, .picture) {
+    display: none;
+  }
+  html.js [data-live] .story-body {
+    margin-top: 0.5rem;
+  }
+
+  /* what it was doing, as it did it */
+  html.js [data-live] .story-log {
+    position: relative;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .story-step {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 1.5em;
+    color: var(--subtext1);
+  }
+  .story-step dt {
+    color: var(--hue-ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .story-step dd {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .story-step[data-now] {
+    color: var(--text);
+  }
+
+  /* ---------- the end: the app's question, and the trailer ----------
+     It lies over the picture, clear of the words (--words tall) and of the
+     timeline the picture has drawn (--cut tall, --bottom up, --left in). */
+  html.js [data-live] .story-answer {
+    position: absolute;
+    inset: 0;
+    display: block;
+    container-type: size;
+    background: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s, visibility 0s 0.2s;
+  }
+  html.js [data-live] .story-stage[data-end] .story-answer {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.35s;
+  }
+  html.js [data-live] .story-log {
+    transition: opacity 0.2s;
+  }
+  html.js [data-live] .story-stage[data-end] .story-log {
+    opacity: 0;
+  }
+
+  /* the card is the app's own, in the app's type */
+  .story-ask {
+    position: absolute;
+    padding: 1rem 1.15rem;
+    border: 1.5px solid var(--overlay1);
+    border-radius: 14px;
+    background: var(--mantle);
+    color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .story-needs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--subtext1);
+    font-size: 15px;
+  }
+  .story-needs svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .story-choice {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .story-choice button {
+    min-width: 3.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--surface1);
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .story-choice button:hover {
+    border-color: var(--overlay1);
+  }
+  .story-choice [data-story-yes] {
+    border-color: transparent;
+    background: var(--mauve);
+    color: var(--crust);
+  }
+  .story-choice [data-story-yes]:hover {
+    background: color-mix(in oklab, var(--mauve), var(--text) 18%);
+  }
+  .story-answer[data-said="yes"] :is(.story-choice, .story-needs),
+  .story-answer[data-said="no"] [data-story-no],
+  .story-answer:not([data-said="yes"]) .film-start {
+    display: none;
+  }
+
+  .story-film {
+    position: absolute;
+  }
+}
+
+/* with room for both: the words and the question on the left, the film on the right */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 1100px) {
+  .story-ask {
+    top: var(--words);
+    left: calc(208px + 2.5rem);
+    width: min(24rem, 50cqw - 208px - 5rem);
+  }
+  .story-step[data-now] dd {
+    white-space: normal;
+  }
+  html.js [data-live] .story-beat:last-child {
+    max-width: min(24rem, 50cqw - 208px - 5rem);
+  }
+  .story-film {
+    /* as tall as there's room for over the timeline, and its buttons under it */
+    top: 1.75rem;
+    right: 0;
+    width: min(50cqw, (100cqh - var(--bottom) - var(--cut) - 1.75rem - 3.75rem) * 16 / 9);
+  }
+  .story-film .film-bar {
+    padding: 0;
+    border: 0;
+  }
+  .story-film .film-timeline {
+    display: none;
+  }
+  .story-scrub {
+    position: absolute;
+    left: var(--left);
+    right: 0;
+    bottom: var(--bottom);
+    height: var(--cut);
+  }
+  .story-scrub input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .story-scrub input::-webkit-slider-thumb {
+    appearance: none;
+    width: 1px;
+    height: 100%;
+  }
+  .story-scrub input::-moz-range-thumb {
+    width: 1px;
+    height: 100%;
+    border: 0;
+  }
+  .story-head {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--at, 0) * 100%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--red);
+    pointer-events: none;
+  }
+  .story-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 12px;
+    height: 9px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 100% 56%, 83% 56%, 83% 78%, 67% 78%, 67% 100%, 33% 100%, 33% 78%, 17% 78%, 17% 56%, 0 56%);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) and (max-width: 1099px) {
+  html.js [data-live] .story-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-top: 1rem;
+  }
+  html.js [data-live] .story-clock {
+    --cell: 5px;
+  }
+  /* only what it's doing now, along the bottom */
+  html.js [data-live] .story-log {
+    position: absolute;
+    inset: auto 0 0.5rem;
+  }
+  .story-step:not([data-now]) {
+    display: none;
+  }
+  html.js [data-live] .story-body {
+    font-size: 15px;
+  }
+
+  /* the film under the words, with its own bar, and the question over it */
+  .story-answer {
+    --film: min(100cqw, (100cqh - var(--words) - 7rem) * 16 / 9);
+  }
+  .story-film {
+    top: var(--words);
+    left: 50%;
+    width: var(--film);
+    translate: -50%;
+  }
+  .story-ask {
+    z-index: 2;
+    top: calc(var(--words) + var(--film) * 9 / 32);
+    left: 50%;
+    width: min(100cqw - 1.5rem, 24rem);
+    translate: -50% -50%;
+  }
+  .story-answer:not([data-said="yes"]) .film-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--crust), transparent 45%);
+  }
+  .story-answer[data-said="yes"] .story-ask {
+    display: none;
+  }
+  .story-scrub {
+    display: none;
+  }
+}
+/* a low screen: the question in a row, under the clock too */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) and (max-height: 760px) and (min-width: 1100px) {
+  .story-ask {
+    left: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 1.5rem;
+    width: calc(50cqw - 2.5rem);
+  }
+  .story-needs {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .story-choice {
+    margin-top: 0;
+  }
+}
