@@ -4,14 +4,21 @@
 // - an error in the console, a file that doesn't load, a request to another site
 // - a page that scrolls sideways, from a small phone to a wide screen
 // - what axe finds wrong for people who use a keyboard or a screen reader
+// - an old address that doesn't lead to the new one, or a missing page that isn't a 404
+// - a home page whose pixels, flavour button or links don't work
 //
 //   bun scripts/check.ts            every page
 //   bun scripts/check.ts /docs /    just these
+//   bun scripts/check.ts --dist     the files in dist/, from a host that works like GitHub Pages
+//   bun scripts/check.ts --url https://mockingbirdvoice.org    a site that's already running
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { parseArgs } from 'node:util'
 
 import type { Browser, Page } from 'playwright-core'
 
+import { movedPaths, movedTo } from '../app/docs-moved.ts'
+import { serveFiles } from './files.ts'
 import { type Flavour, openChrome, pool, startSite } from './site.ts'
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
@@ -98,9 +105,51 @@ async function visit(chrome: Browser, site: string, { path, width, flavour }: { 
   await context.close()
 }
 
+/** Old addresses, with and without a slash at the end, and one that was never there. */
+async function visitMoved(chrome: Browser, site: string) {
+  let page = await chrome.newPage()
+  for (let path of movedPaths()) {
+    let to = movedTo(path)!
+    // where it goes on another site isn't ours to open
+    if (!to.startsWith('/')) continue
+    for (let from of [`/docs/${path}`, `/docs/${path}/`]) {
+      await page.goto(site + from)
+      await page.waitForURL(site + to, { timeout: 5000 }).catch(() => problem(from, `ends at ${page.url()}, not ${to}`))
+    }
+  }
+  await page.close()
+  let nowhere = await fetch(`${site}/docs/nowhere`)
+  if (nowhere.status !== 404 || !(await nowhere.text()).includes('content="noindex"')) problem('/docs/nowhere', "isn't answered with the 404 page")
+}
+
+/** Uses the home page with motion on: the pixels, the flavour button, and a link that swaps the page in place. */
+async function useHome(chrome: Browser, site: string) {
+  let context = await chrome.newContext({ viewport: { width: 1440, height: 900 } })
+  let page = await context.newPage()
+  page.on('pageerror', (error) => problem('using /', `error: ${error.message}`))
+  await page.goto(site, { waitUntil: 'load' })
+  let works = (what: string, test: () => boolean) => page.waitForFunction(test, undefined, { timeout: 10_000 }).catch(() => problem('using /', what))
+
+  await works('the pixel background stays empty', () => {
+    let canvas = document.querySelector('canvas')
+    let data = canvas?.width ? canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data : undefined
+    return new Set(data && new Uint32Array(data.buffer)).size > 3
+  })
+  let flavour = await page.evaluate(() => document.documentElement.dataset.flavor)
+  await page.locator('button[aria-keyshortcuts="t"]').first().click()
+  await page
+    .waitForFunction((before) => document.documentElement.dataset.flavor !== before, flavour, { timeout: 5000 })
+    .catch(() => problem('using /', "the flavour button doesn't change the flavour"))
+
+  await page.evaluate(() => Object.assign(window, { stayed: true }))
+  await page.locator('a[href="/docs"]').first().click()
+  await works("the link to the docs doesn't open them in place", () => location.pathname === '/docs' && !!document.querySelector('article') && 'stayed' in window)
+  await context.close()
+}
+
 const began = performance.now()
-const only = process.argv.slice(2)
-const site = await startSite()
+const { values, positionals: only } = parseArgs({ allowPositionals: true, options: { dist: { type: 'boolean' }, url: { type: 'string' } } })
+const site = values.url ? { url: new URL(values.url).origin, stop() {} } : values.dist ? serveFiles() : await startSite()
 const chrome = await openChrome()
 let pages: string[] = []
 try {
@@ -110,6 +159,8 @@ try {
     WIDTHS[path === '/' ? 'home' : 'other'].map((width, i) => ({ path, width, flavour: (i % 2 ? 'mocha' : 'latte') as Flavour })),
   )
   await pool(visits, 6, (v) => visit(chrome, site.url, v))
+  if (!only.length) await visitMoved(chrome, site.url)
+  if (pages.includes('/')) await useHome(chrome, site.url)
 } finally {
   await chrome.close()
   site.stop()
