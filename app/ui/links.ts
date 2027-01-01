@@ -1,9 +1,11 @@
+import { RELEASE } from '../release.ts'
+
 const REPO = 'https://github.com/NirjharBhattacharjee/mockingbird'
 
 export const links = {
   repo: REPO,
   releases: `${REPO}/releases`,
-  v1: `${REPO}/releases/tag/v1.0.0`,
+  release: `${REPO}/releases/tag/v${RELEASE.version}`,
   issues: `${REPO}/issues`,
   newIssue: `${REPO}/issues/new/choose`,
   issue: (n: number) => `${REPO}/issues/${n}`,
