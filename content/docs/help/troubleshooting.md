@@ -39,6 +39,12 @@ On a Mac, only an administrator can install Homebrew. Ask whoever set up the com
 
 The lines under it say why. Most often the connection dropped, and running the install again is enough.
 
+### "Cannot find module ... onnxruntime_binding.node"
+
+Your Mac has an Intel chip, and version 1.0.0 can't run on those: one of the parts it's built with has no version for them. There's no way round it yet. [The report](https://github.com/NirjharBhattacharjee/mockingbird/issues/1476) will say when that changes.
+
+To take it off again, delete these three by hand, because `mockingbird uninstall` stops the same way: `~/mockingbird` (the program), `~/.mockingbird` (its models) and `~/.local/bin/mockingbird`.
+
 ### "... has local changes, so it wasn't updated"
 
 Something in mockingbird's own folder was edited, so the update stopped to keep those edits. If they aren't yours, move the folder somewhere else and run the install again.
