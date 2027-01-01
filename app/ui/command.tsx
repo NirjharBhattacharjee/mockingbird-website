@@ -13,7 +13,7 @@ export interface CommandProps {
 }
 
 /** A line that can break after a slash, so an address wraps where it reads best. */
-const breakable = (line: string) => line.split(/(?<=\/)(?=\w)/).flatMap((part, i) => (i ? [<wbr />, part] : [part]))
+export const breakable = (line: string) => line.split(/(?<=\/)(?=\w)/).flatMap((part, i) => (i ? [<wbr />, part] : [part]))
 
 /** A command to run, all of it in sight, with a button that copies it. */
 export function Command(handle: Handle<CommandProps>) {
