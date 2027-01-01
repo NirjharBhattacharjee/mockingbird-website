@@ -59,6 +59,8 @@ function run(dock: HTMLElement, signal: AbortSignal) {
 
   function show() {
     frame = 0
+    // scrolled before it was first measured, which shows it too
+    if (!clips.length) return
     let y = scrollY
     // it's as wide as the track, so its own percent are the track's
     head.style.transform = `translateX(${along(y, end) * 100}%)`
