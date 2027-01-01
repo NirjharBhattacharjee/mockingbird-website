@@ -1,0 +1,23 @@
+{
+  "alt": "A thread's menu: Rename, Settle, New thread in Sintel, Files of Sintel, Show only Sintel, and Delete",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "98bf1627",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAACQBACdASogABQAPsVQoEynpKMiN+gA8BiJZQDIXDVtnqZoKmeH6AvTqN5HcAAA/ulX9ZTt2Wl2CamW+/Z3AuFb5x/H1Hb7Ke33oqnAejSryJyBI9vWlxX5+fWdcM/l9K0MdwZJyFxxH4DaTLN4A2R/DggAAA==",
+    "latte": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADQBACdASogABQAPt1mq1EopSOiqAgBEBuJZQDLpFnl3oxLgsou/a57s1GU87M3QAD+9Qa5Xnzbbg50atij3vwi7M7+Qbb7c5ViNmcoig3O9ikBAF3QLjVBJ2HWr+1lPJ6CdGJjJqW7MFAagcMcQesc2AiZJOdujdik02F77xJpE3fk+fcAAA=="
+  }
+}
