@@ -1,0 +1,23 @@
+{
+  "alt": "The Hex page: seven hexagons of coloured pixels for lift, gamma, gain, offset, shadows, midtones and highlights, three of them pushed towards a colour, with brightness sliders and a waveform",
+  "width": 2624,
+  "height": 664,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "e9f4b076",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACwAwCdASogAAgAPt1ep00opSOiMAgBEBuJZQAAW4FaAfHi8Mm0gAD+7tZDfOFNuSx0uvZhNsK5eRw4a+XlJY3XCoa4QVPm0STbwKLDROgpC2S4qsGwVzvv79omcILjcb2M6cMPQAA=",
+    "latte": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABwAwCdASogAAgALqVut1ujKKioiICkSygFtkIeAG8H4i588yAA/u5av1i9W+MLstsfakbINOs2TxXwXjWRT33rhIMi4EzmKObyM2dArtdzX04OWDWo/qfF2wRlnAAA"
+  }
+}
