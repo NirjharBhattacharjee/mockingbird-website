@@ -25,6 +25,8 @@ jobs:
       - run: bun run typecheck
       - run: bun run css
       - run: bun run test
+      # every page in the runner's own Chrome: links, console, sideways scroll, axe
+      - run: bun run check
 
   docker:
     runs-on: ubuntu-latest

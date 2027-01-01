@@ -472,7 +472,7 @@ function Command(handle: Handle<{ command: string; foot?: RemixNode; prompt?: st
     let { command, foot, prompt = '$ ', label = 'Copy command' } = handle.props
     return (
       <>
-        <pre class="overflow-x-auto border border-surface0 bg-crust px-4 py-3 text-[14px] leading-relaxed text-text">
+        <pre tabIndex={0} class="overflow-x-auto border border-surface0 bg-crust px-4 py-3 text-[14px] leading-relaxed text-text">
           {command.split('\n').map((line, i) => (
             <>
               {i > 0 && '\n'}
