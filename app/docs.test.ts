@@ -42,7 +42,7 @@ describe('a page\'s front matter', () => {
 
     assert.match(parsePage('a.md', 'Text').problems[0], /needs front matter/)
     assert.match(first(GOOD.replace('title: Cut', 'title: Cut: ')), /quotes/)
-    assert.match(first(GOOD.replace('title', 'titel')), /"titel" isn't known.*title, description, group, order, nav/)
+    assert.match(first(GOOD.replace('title', 'titel')), /"titel" isn't known.*title, description, group, order, nav, also/)
     assert.match(first(GOOD.replace(/description.*/, '')), /needs a description/)
     assert.match(first(GOOD.replace(/description:.*/, `description: ${'x'.repeat(155)}`)), /155 characters/)
     assert.match(first(GOOD.replace('the pauses', 'x'.repeat(40))), /title has 44 characters/)

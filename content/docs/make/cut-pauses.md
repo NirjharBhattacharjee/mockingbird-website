@@ -4,6 +4,7 @@ description: Take the silences, false starts and "um"s out of a talk or tutorial
 group: make
 order: 40
 nav: Cut the pauses
+also: silence, silences, dead air, ums, uhs, filler words, jump cuts, remove silence, make it shorter, tighten
 ---
 
 Ask your agent to cut the pauses, and say how tight you want it. mockingbird listens for the silences, and your agent cuts them out and leaves a little air around every sentence, so it still sounds like a person talking.
@@ -46,7 +47,7 @@ First your agent asks where the silences are:
 clips: [{"from":2.79,"to":5.37},{"from":7.39,"to":10.23}, ...]
 ```
 
-Then it keeps the 20 stretches in between and joins them. Finding the pauses took a fifth of a second, and the draft 7 seconds. We had it write down the words before and after: 68 both times.
+Then it keeps the 20 stretches in between and joins them. Finding the pauses took a fifth of a second, and making a preview 7 seconds. We had it write down the words before and after: 68 both times.
 
 ## The "um"s
 
