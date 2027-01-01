@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./picture.css";
+@import "./film.css";
 @import "./section.css";
 
 /* ---------- fonts (self-hosted: the site makes no third-party requests) ----------
