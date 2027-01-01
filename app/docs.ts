@@ -38,7 +38,7 @@ export interface DocPage {
   nav: string
   /** Its Markdown, without the front matter. */
   body: string
-  /** What's wrong with its front matter. A test fails on these; the page still shows. */
+  /** What's wrong with it. A test fails on these; the page still shows. */
   problems: string[]
 }
 
@@ -110,10 +110,11 @@ const atStart = readPages()
 export const docPages = (): DocPage[] => (process.env.NODE_ENV === 'development' ? readPages() : atStart)
 
 // Rendering takes a millisecond or two, so there's no cache to go stale.
-export function loadDoc(path: string): Doc | null {
+export async function loadDoc(path: string): Promise<Doc | null> {
   let pages = docPages()
   let at = pages.findIndex((page) => page.path === path)
   if (at < 0) return null
   let page = pages[at]
-  return { ...page, ...renderMarkdown(page.body, page.file), previous: pages[at - 1], next: pages[at + 1] }
+  let drawn = await renderMarkdown(page.body, page.file)
+  return { ...page, ...drawn, problems: [...page.problems, ...drawn.problems], previous: pages[at - 1], next: pages[at + 1] }
 }

@@ -8,6 +8,8 @@ nav: A tour
 
 The editor is a window on your edit. You talk to your agent on one side, watch the video on the other, and the timeline runs along the bottom.
 
+![A finished trailer: the conversation, the video beside it, and the timeline below](shot:editor)
+
 You don't need it to use mockingbird, because your agent can edit without it. It's there for when you want to see what changed, or do something by hand.
 
 ## Open it
@@ -43,10 +45,14 @@ The editor uses the agent you already have on your computer. It comes with none 
 | Side chat | Ask something else while the agent works |
 | Changes | What was changed, with a picture of each change |
 
+![Changes lists what the agent did, with a picture of each clip it added](shot:changes)
+
 ## Along the bottom
 
 - **Timeline** shows every clip, with its voice, music, titles and captions on tracks of their own. Trim, split, move or delete a clip by hand.
 - **Basic, Hex, Curves, Finish and Match** change the colour of the clip you're on. Match gives it the colours of a picture or a video you like.
+
+![The Hex page changes the colour of the shadows, the midtones and the highlights](shot:colour-hex)
 
 While the agent works, you can look but not change anything by hand, so the two of you never change the same thing at once.
 

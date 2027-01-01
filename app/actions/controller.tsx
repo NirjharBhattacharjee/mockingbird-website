@@ -27,9 +27,9 @@ export default createController(routes, {
     home(context) {
       return context.render(<HomePage />)
     },
-    docs(context) {
+    async docs(context) {
       let path = context.params.path ?? ''
-      let doc = loadDoc(path)
+      let doc = await loadDoc(path)
       // a page written since at an old address is the page people want
       let moved = !doc && movedTo(path)
       if (moved) return new Response(null, { status: 301, headers: { Location: moved } })

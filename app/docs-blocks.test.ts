@@ -1,0 +1,70 @@
+import * as assert from 'remix/assert'
+import { describe, it } from 'remix/test'
+
+import { tidy } from './docs-blocks.tsx'
+import { renderMarkdown } from './docs-markdown.ts'
+
+const block = (kind: string, text: string) => renderMarkdown(`\`\`\`${kind}\n${text}\n\`\`\``)
+const problem = async (markdown: string) => (await renderMarkdown(markdown)).problems[0] ?? ''
+
+describe('blocks on a docs page', () => {
+  it('draws what you say as plain text to copy', async () => {
+    let { html } = await block('ask', 'Cut <b>this</b> & "that"')
+
+    assert.match(html, /data-text>Cut &lt;b&gt;this&lt;\/b&gt; &amp; &quot;that&quot;<\/p>/)
+    assert.match(html, /<button[^>]* data-copy/)
+  })
+
+  it('draws an answer as Markdown, with its links', async () => {
+    let { html } = await block('reply', 'It is **done**. See [the cut](edit.md).')
+
+    assert.match(html, /<strong>done<\/strong>/)
+    assert.match(html, /href="\/docs\/edit"/)
+  })
+
+  it('draws a tool call, and says what is wrong with one', async () => {
+    let { html, problems } = await block('call', '{"pauses":{"path":"<talk>.mp4","minPause":0.8}}')
+
+    assert.deepEqual(problems, [])
+    assert.match(html, /Your agent uses <code>pauses<\/code>/)
+    assert.match(html, /&lt;talk&gt;/)
+    assert.match(await problem('```call\n{"pause":{}}\n```'), /no tool called pause$/)
+    assert.match(await problem('```call\n{"pauses":{"path":"a","min":1}}\n```'), /pauses has no option called min/)
+    assert.match(await problem('```call\n{"pauses":{}}\n```'), /pauses needs path/)
+    assert.match(await problem('```call\npauses talk.mp4\n```'), /has to be JSON/)
+  })
+
+  it('keeps what fits of a call on one line', () => {
+    assert.equal(tidy({ a: 1, b: [1, 2] }), '{ "a": 1, "b": [ 1, 2 ] }')
+    assert.equal(tidy({ words: 'x'.repeat(60), b: [1] }), `{\n  "words": "${'x'.repeat(60)}",\n  "b": [ 1 ]\n}`)
+  })
+
+  it('shows a picture with its words, its caption and its film\'s credit', async () => {
+    let { html } = await renderMarkdown('![Ready to watch](shot:editor)')
+
+    assert.match(html, /<img [^>]*alt="The editor with a finished trailer/)
+    assert.match(html, /<figcaption>Ready to watch .*Sintel.*Blender Foundation.*CC BY 3\.0/s)
+    assert.match(await problem('![Hi](shot:nope)'), /no picture called nope/)
+    assert.match(await problem('![](shot:editor)'), /needs a caption/)
+    assert.match(await problem('![Hi](/media/a.png)'), /shot:name/)
+    assert.match(await problem('Look: ![Hi](shot:editor)'), /paragraph of its own/)
+  })
+
+  it('draws notes', async () => {
+    let { html } = await renderMarkdown('> [!TIP]\n> Say it **once**.')
+
+    assert.match(html, /class="note note-tip" role="note"><p class="note-name">Tip<\/p><p>Say it <strong>once/)
+    assert.match(await problem('> [!HINT]\n> Hi'), /isn't a kind of note: use NOTE, TIP, WARNING/)
+  })
+
+  it('lists a tool\'s options in the app\'s words, or the page\'s', async () => {
+    let { html, problems } = await renderMarkdown('<!-- options: pauses\nminPause: The shortest gap to take out.\n-->')
+
+    assert.deepEqual(problems, [])
+    assert.match(html, /id="pauses-path"><dt><code>path<\/code><span class="option-needed">needed/)
+    assert.match(html, /The shortest gap to take out\.<\/dd><dd class="option-facts">Number · default: 0\.4/)
+    assert.match(await problem('<!-- options: pause -->'), /no tool called pause/)
+    assert.match(await problem('<!-- options: pauses\nmin: x\n-->'), /pauses has no option called min/)
+    assert.match(await problem('<!-- options: dictionary_add -->'), /doesn't say what dictionary_add's entry does/)
+  })
+})
