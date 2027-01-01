@@ -58,7 +58,7 @@ export function FilmBar(handle: Handle<FilmBarProps>) {
           {cuts.map((cut, i) => (
             <i class="film-clip" style={{ left: part(cut), width: part((cuts[i + 1] ?? seconds) - cut) } as Vars} />
           ))}
-          <i class="film-playhead" />
+          <i class="film-playhead" data-film-head="" />
           <input data-film-scrub="" type="range" min="0" max={String(seconds)} step="0.1" defaultValue="0" aria-label="Where you are in the film" />
         </div>
         <div class="film-buttons">

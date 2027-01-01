@@ -5,6 +5,8 @@ import { clock, tenths, timecode } from './lib/clock.ts'
 
 /** How far an arrow key goes, in seconds. */
 const STEP = 5
+/** How far a film goes before the page shows it, in seconds: about a frame of it, and two of the screen's. */
+const SHOWS = 0.03
 
 type State = 'poster' | 'preview' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed'
 
@@ -12,6 +14,11 @@ type State = 'poster' | 'preview' | 'loading' | 'playing' | 'paused' | 'ended' |
 const MOVING: State[] = ['preview', 'loading', 'playing']
 
 const START: Partial<Record<State, string>> = { preview: 'With sound', loading: 'Loading', ended: 'Watch again', failed: "It didn't load. Try again" }
+
+/** Writes `words` in it, unless it says so already. */
+function say(el: HTMLElement, words: string) {
+  if (el.textContent !== words) el.textContent = words
+}
 
 // Runs one film's controls (app/ui/film.tsx, or the app's window on the home
 // page, which has its play button and its slider twice). The server draws them;
@@ -24,6 +31,9 @@ function run(player: HTMLElement, signal: AbortSignal) {
   let all = <T extends HTMLElement>(name: string) => [...player.querySelectorAll<T>(`[data-film-${name}]`)]
   let video = find<HTMLVideoElement>('video')!
   let scrubs = all<HTMLInputElement>('scrub')
+  // only what moves with the film is told where it is: a style on the player
+  // would be worked out again for everything in it
+  let heads = all<HTMLElement>('head')
   let now = find<HTMLElement>('now')!
   let code = find<HTMLElement>('code')
   let start = find<HTMLButtonElement>('start')!
@@ -41,6 +51,7 @@ function run(player: HTMLElement, signal: AbortSignal) {
   let write = now.dataset.filmNow === 'tenths' ? tenths : clock
   let state: State = 'poster'
   let frame = 0
+  let shown = -1
 
   function become(next: State) {
     state = next
@@ -58,18 +69,20 @@ function run(player: HTMLElement, signal: AbortSignal) {
   }
 
   function show(time: number) {
+    shown = time
     for (let scrub of scrubs) {
       scrub.value = String(time)
       scrub.setAttribute('aria-valuetext', `${clock(time)} of ${clock(length)}`)
     }
-    player.style.setProperty('--at', String(time / length))
-    now.textContent = write(time)
-    if (code) code.textContent = timecode(time)
+    for (let head of heads) head.style.setProperty('--at', String(time / length))
+    say(now, write(time))
+    if (code) say(code, timecode(time))
   }
 
   function follow() {
     if (signal.aborted || (state !== 'playing' && state !== 'preview')) return
-    show(state === 'preview' ? preview!.currentTime : video.currentTime)
+    let time = state === 'preview' ? preview!.currentTime : video.currentTime
+    if (Math.abs(time - shown) >= SHOWS) show(time)
     frame = requestAnimationFrame(follow)
   }
 
