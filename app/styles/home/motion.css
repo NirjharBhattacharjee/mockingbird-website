@@ -1,1 +1,112 @@
-/* #motion: app/actions/home/motion.tsx */
+/* #motion: app/actions/home/motion.tsx. The agent's code beside the film it
+   draws. The piece that's being drawn is lit. */
+.motion-pair {
+  display: grid;
+  gap: 1.5rem;
+}
+.motion-code {
+  display: grid;
+  /* keeps the pixels behind the page from speckling small type */
+  background: color-mix(in oklab, var(--crust), transparent 25%);
+}
+.motion-code li {
+  position: relative;
+  padding: 0.85rem 0.75rem 0.85rem 1.25rem;
+  transition: opacity 0.2s;
+}
+/* how far this piece of the film has played */
+.motion-code li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(var(--red) calc(var(--done, 0) * 100%), var(--surface1) 0);
+}
+.motion-code li:not([data-now])::before {
+  background: var(--surface0);
+}
+.motion-code li:hover:not([data-now])::before {
+  background: var(--red);
+}
+[data-lit] > .motion-code li:not([data-now], :hover, :focus-within) {
+  opacity: 0.55;
+}
+.motion-code a {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+/* all of a piece is its link */
+.motion-code a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.motion-code a:focus-visible {
+  outline: 0;
+}
+.motion-code a:focus-visible::after {
+  outline: 2px solid var(--sky);
+}
+.motion-code li:is([data-now], :hover) a {
+  color: var(--red-ink);
+}
+.motion-code pre {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  margin-top: 0.25rem;
+  color: var(--subtext1);
+  font-size: 13px;
+  line-height: 1.6;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.motion-line {
+  color: var(--overlay-ink);
+  user-select: none;
+}
+.code-note { color: var(--subtle-ink); }
+.code-key { color: var(--mauve-ink); }
+.code-word { color: var(--green-ink); }
+.code-number { color: var(--peach-ink); }
+.code-dab {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35ch;
+  border: 1px solid var(--surface2);
+  vertical-align: -0.05em;
+}
+.motion-rest {
+  max-width: 60ch;
+  color: var(--subtext1);
+}
+
+/* narrow: the film stays in sight while you go through the code */
+@media (max-width: 1023px) {
+  .motion-pair > .film {
+    display: contents;
+  }
+  .motion-pair .film-player {
+    position: sticky;
+    z-index: 2;
+    top: var(--nav-height, 5.6rem);
+    order: -1;
+  }
+}
+@media (min-width: 1024px) {
+  .motion-pair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: 2rem clamp(2rem, 4vw, 4rem);
+  }
+  .motion-code {
+    grid-row: 1 / 3;
+    align-content: start;
+  }
+  .motion-pair > .film {
+    width: 100%;
+  }
+}
