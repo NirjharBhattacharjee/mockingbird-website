@@ -13,18 +13,18 @@
 //   --width 1280         how wide to make it (720 for a vertical one)
 //   --av1 48 --h264 26   quality: lower is better and heavier
 //
-// Writes public/media/films/<name>.{av1.mp4,h264.mp4,vtt} and content/films/<name>.json,
+// Writes public/media/films/<name>.{av1.mp4,h264.mp4,vtt,levels} and content/films/<name>.json,
 // and the poster as the picture <name>-poster. Needs ffmpeg with libsvtav1, and what
 // scripts/media.ts needs.
 
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { cutsOf, toVtt } from './film-parts.ts'
+import { versionOf, writeLevels } from './levels.ts'
 
 const root = new URL('..', import.meta.url).pathname
 const { values, positionals } = parseArgs({
@@ -81,6 +81,7 @@ encode(files.h264, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', values.h264
 const vtt = join(out, `${name}.vtt`)
 if (values.captions) writeFileSync(vtt, toVtt(readFileSync(values.captions, 'utf8'), values.drawn))
 else rmSync(vtt, { force: true })
+if (!values.loop) writeLevels(name)
 
 const still = join(tmpdir(), `${name}-${process.pid}.png`)
 try {
@@ -92,8 +93,6 @@ try {
 }
 
 const made = { av1: probe(files.av1), h264: probe(files.h264) }
-const hash = createHash('sha256')
-for (let file of [files.av1, files.h264, vtt]) if (existsSync(file)) hash.update(readFileSync(file))
 const two = (n: number) => String(n).padStart(2, '0')
 const entry = {
   ...(values.loop ? { loop: true } : {}),
@@ -110,7 +109,7 @@ const entry = {
   ...(values.project ? { cuts: cutsOf(JSON.parse(readFileSync(values.project, 'utf8'))) } : {}),
   ...(values.captions ? { captions: values.drawn ? 'drawn' : 'track' } : {}),
   credit,
-  version: hash.digest('hex').slice(0, 8),
+  version: versionOf(name),
 }
 writeFileSync(join(root, 'content/films', `${name}.json`), `${JSON.stringify(entry, null, 2)}\n`)
 const weight = (file: string) => `${Math.round(statSync(file).size / 1024)} kB`
