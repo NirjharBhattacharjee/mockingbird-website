@@ -30,6 +30,15 @@ function run(root: HTMLElement, signal: AbortSignal) {
     if (!video.paused) frame = requestAnimationFrame(light)
   }
 
+  // the first lights up by itself, once, as it comes on the screen: these can be pressed
+  let seen = new IntersectionObserver(([{ isIntersecting }]) => {
+    if (!isIntersecting) return
+    seen.disconnect()
+    cues[0].part.toggleAttribute('data-try', player.dataset.state === 'poster')
+  }, { rootMargin: '0px 0px -25%', threshold: 1 })
+  seen.observe(cues[0].link)
+  signal.addEventListener('abort', () => seen.disconnect())
+
   for (let { link, from } of cues) {
     link.addEventListener('click', (event) => {
       // a new tab is still a new tab
