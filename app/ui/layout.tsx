@@ -52,7 +52,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
   return () => {
     let { home, current } = handle.props
     return (
-      <header class="nav" data-over={home ? '' : undefined}>
+      <header class="nav" data-over={home ? '' : undefined} data-sticks="">
         {/* past the bar and, in the docs, the menu: 50 links and more */}
         <a href="#main" class="skip">
           Skip to the page

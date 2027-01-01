@@ -28,7 +28,7 @@ export interface Sky {
   cx: number
   cy: number
   pointer: { x: number; y: number } | null
-  /** whether there are words over a point: nothing is drawn there */
+  /** whether there are words over a point, or near it: nothing is drawn there */
   words: (x: number, y: number) => boolean
 }
 

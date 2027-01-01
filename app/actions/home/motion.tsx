@@ -40,7 +40,7 @@ export function Motion() {
         <Film name="charge-title" sizes="100vw" caption="An opening title for Charge, made from one request" />
         <ol class="motion-code">
           {PIECES.map(({ from, until, says, line, code }) => (
-            <li data-cue-part="">
+            <li data-cue-part="" data-quiet="">
               <a href={`${filmUrl('charge-title', 'h264.mp4')}#t=${from}`} data-cue={from} data-until={until}>
                 {says}
               </a>

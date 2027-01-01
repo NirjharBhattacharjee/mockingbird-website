@@ -3,34 +3,52 @@ import { describe, it } from 'remix/test'
 
 import { mark } from './quiet.ts'
 
-const LINES = [
-  { top: 100, bottom: 130, left: 20, right: 60 },
-  { top: 900, bottom: 930, left: 0, right: 500 },
-]
-/** The marked cells, as "x,y". */
-const marked = (scroll: number, cols = 10, rows = 20, cell = 10) => {
-  let grid = mark(new Uint8Array(cols * rows), LINES, cols, rows, cell, scroll)
-  return [...grid].flatMap((on, i) => (on ? [`${i % cols},${Math.floor(i / cols)}`] : []))
+const COLS = 12
+const ROWS = 11
+const CELL = 6
+const LINE = { top: 30, bottom: 36, left: 30, right: 42 }
+
+/** The grid as rows of text: # is on the words, - is near them, and . is clear. */
+function picture(lines: (typeof LINE)[], scroll = 0, grid: Uint8Array = new Uint8Array(COLS * ROWS)) {
+  let cells = [...mark(grid, lines, COLS, ROWS, CELL, scroll)].map((what) => '.-#'[what]).join('')
+  return Array.from({ length: ROWS }, (_, y) => cells.slice(y * COLS, (y + 1) * COLS))
 }
 
+const CLEAR = '............'
+const ONE = [
+  CLEAR,
+  '.----------.',
+  '.----------.',
+  '.----------.',
+  '.---####---.',
+  '.---####---.',
+  '.---####---.',
+  '.----------.',
+  '.----------.',
+  '.----------.',
+  CLEAR,
+]
+
 describe('where the words are', () => {
-  it('marks the cells under a line, and only those', () => {
-    assert.deepEqual(marked(0), ['2,10', '3,10', '4,10', '5,10', '2,11', '3,11', '4,11', '5,11', '2,12', '3,12', '4,12', '5,12'])
+  it('marks the cells on a line, and the air round it', () => {
+    assert.deepEqual(picture([LINE]), ONE)
   })
 
   it('follows the page as it scrolls', () => {
-    assert.ok(marked(100).includes('2,0'))
-    assert.ok(!marked(100).includes('2,10'))
+    assert.deepEqual(picture([LINE], CELL), [...ONE.slice(1), CLEAR])
   })
 
-  it('adds to what another part of the page has marked', () => {
-    let grid = mark(new Uint8Array(200).fill(1, 0, 5), LINES, 10, 20, 10, 0)
-    assert.equal(grid.filter(Boolean).length, 5 + 12)
+  it('keeps a line that is in the air of another', () => {
+    let next = { ...LINE, top: LINE.top + 3 * CELL, bottom: LINE.bottom + 3 * CELL }
+    let both = picture([LINE, next])
+    assert.deepEqual(both.slice(3, 10), ['.----------.', ...Array(6).fill('.---####---.')])
+    // and one from another part of the page, marked after it
+    let grid = mark(new Uint8Array(COLS * ROWS), [next], COLS, ROWS, CELL, 0)
+    assert.deepEqual(picture([LINE], 0, grid), both)
   })
 
   it('leaves out what has scrolled away, and stays inside the grid', () => {
-    assert.deepEqual(marked(400), [])
-    // the wide line, cut off at the grid's right edge
-    assert.equal(marked(800).length, 30)
+    assert.deepEqual(picture([LINE], 400), Array(ROWS).fill(CLEAR))
+    assert.deepEqual(picture([{ top: 0, bottom: 66, left: -50, right: 500 }]), Array(ROWS).fill('############'))
   })
 })
