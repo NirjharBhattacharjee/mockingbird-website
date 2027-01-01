@@ -14,6 +14,8 @@ export interface StoryFiles {
   film: string
   picks: string
   wall: { small: string; large: string }
+  /** The stills again, bigger, 20 to a sheet. */
+  closer: string[]
 }
 
 /** The same as in home/edit.css: otherwise the story is a plain list. */
@@ -137,6 +139,36 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
   function wake() {
     if (!frame) frame = requestAnimationFrame(tick)
   }
+  function again() {
+    stale = true
+    wake()
+  }
+
+  // Point at the film, a word, a still or a clip to look closer: with a mouse
+  // it's what's under it, on a touch screen what you tapped.
+  let hand = { x: -1, y: -1 }
+  let pointing = false
+  function point(event: MouseEvent | null) {
+    if (!show || (!event && !pointing)) return
+    let box = stage.getBoundingClientRect()
+    // not through the words and the buttons over the picture
+    let to = event && (event.target === stage || event.target === canvas) ? { x: event.clientX - box.left, y: event.clientY - box.top } : null
+    pointing = show.point(p, to)
+    stage.style.cursor = pointing ? 'crosshair' : ''
+    again()
+  }
+  stage.addEventListener(
+    'pointermove',
+    (event) => {
+      // a page that scrolls under a still mouse says it moved
+      if (event.pointerType === 'touch' || (event.clientX === hand.x && event.clientY === hand.y)) return
+      hand = { x: event.clientX, y: event.clientY }
+      point(event)
+    },
+    { signal, passive: true },
+  )
+  stage.addEventListener('pointerleave', (event) => event.pointerType !== 'touch' && point(null), { signal })
+  stage.addEventListener('click', (event) => (event as PointerEvent).pointerType === 'touch' && point(event), { signal })
 
   // the last beat: the question, and the trailer
   let video = answer.querySelector<HTMLVideoElement>('[data-film-video]')!
@@ -180,7 +212,7 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
     ])
     await document.fonts.ready
     data = it
-    show = createStoryCanvas(canvas, it, { film, wall, picks })
+    show = createStoryCanvas(canvas, it, { film, wall, picks }, files.closer, again)
     measure()
     p = scrolled()
     wake()
@@ -214,12 +246,19 @@ function run(story: HTMLElement, files: StoryFiles, signal: AbortSignal) {
   })
   shape.observe(stage)
   for (let beat of beats) shape.observe(beat)
-  window.addEventListener('scroll', () => near && wake(), { signal, passive: true })
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!near) return
+      point(null)
+      wake()
+    },
+    { signal, passive: true },
+  )
   onTheme(() => {
     time.restyle()
     show?.restyle()
-    stale = true
-    wake()
+    again()
   }, signal)
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame)

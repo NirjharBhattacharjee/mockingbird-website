@@ -4,6 +4,7 @@
 // you've scrolled in beats, so it runs backwards as well as forwards.
 
 import { type RGB, hex, mix, rgb } from './palette.ts'
+import { type Spot, createCloser } from './story-closer.ts'
 import { type StoryData, type Word, LISTENS, LOOKS, easeInOut, easeOut, heard, lerp, sentences, span, stills, typeset, wall } from './story.ts'
 
 export interface Sprites {
@@ -63,7 +64,8 @@ const FIXES = [
 // Stable noise in [0, 1) for a still.
 const noise = (i: number) => ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000
 
-export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sprites: Sprites) {
+/** `closer` are the stills again, bigger, 20 to a sheet: fetched when you point at one. `redraw` is asked for when one is here. */
+export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sprites: Sprites, closer: string[], redraw: () => void) {
   let ctx = canvas.getContext('2d')!
   let all = stills(data)
   let spoken = heard(data)
@@ -72,6 +74,10 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
   let lights = averages()
   let font = getComputedStyle(canvas).fontFamily
   let colors = readColors()
+  let drawCloser = createCloser(data, all, sprites, closer, redraw)
+  /** where the pointer is, px, and what's under it */
+  let hand: { x: number; y: number } | null = null
+  let spot: Spot | null = null
 
   let width = 0
   let height = 0
@@ -202,6 +208,37 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
     return { x, y: t.video.y, w: Math.max(2, inCut(t, at + d) - x - (small ? 1 : 2)), h: t.video.h }
   }
 
+  /** What you're pointing at: a clip of the trailer, a word, a still or a moment of the film. */
+  function under(p: number): Spot | null {
+    if (!hand) return null
+    let { x, y } = hand
+    let t = tracks()
+    if (p > 3.25) {
+      let clip = y >= t.video.y && y < t.video.y + t.video.h ? data.clips.findLastIndex((_, k) => x >= clipBox(t, k).x) : -1
+      let box = clip < 0 ? null : clipBox(t, clip)
+      if (box) return { clip, at: data.clips[clip].from, d: data.clips[clip].d, x: box.x + box.w / 2, top: t.times.y, bottom: height }
+    }
+    if (p > LISTENS[0] && p < LOOKS[0] + 0.03) {
+      let box = speechBox()
+      let row = Math.floor((y - box.y) / type.tall)
+      let col = (x - box.x) / type.wide
+      let i = speech.findLastIndex((_, i) => type.places[i].row === row && type.places[i].col <= col)
+      let top = box.y + row * type.tall
+      if (i >= 0 && p > speech[i].lands && col < type.places[i].col + speech[i].text.length + 1) return { at: speech[i].at, x, top: top + 6, bottom: top + type.tall - 6 }
+    }
+    if (p > LOOKS[0] && p < 2.95) {
+      let col = Math.floor(x / grid.width)
+      let row = Math.floor((y - wallBox().y) / grid.height)
+      let i = row * grid.cols + col
+      let box = cellBox(i)
+      if (row >= 0 && col < grid.cols && p > all[i]?.lands) return { still: i, at: all[i].at, x: box.x + box.w / 2, top: box.y, bottom: box.y + box.h }
+    }
+    let film = strip(p)
+    if (filmLeft(p) < 0.5 || y < film.y - 4 || y > film.y + film.h + 12) return null
+    let tall = film.h > 120
+    return { at: (x / width) * data.film, x, top: tall ? y - 8 : film.y - ruler(), bottom: tall ? y + 8 : film.y + film.h + 12 }
+  }
+
   // ---------- drawing ----------
 
   const fill = (color: RGB, { x, y, w, h }: Box) => {
@@ -278,7 +315,7 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
       times({ x: 0, y: box.y - ruler(), w: width, h: ruler() }, data.film, small ? 240 : 120, inFilm, true)
       ctx.imageSmoothingEnabled = false
       ctx.drawImage(sprites.film, 0, 0, sprites.film.naturalWidth, sprites.film.naturalHeight, 0, box.y, width, box.h)
-      let note = small ? 'The whole film. A column is 3 seconds.' : 'The whole film, 14 minutes and 48 seconds of it. Each column of pixels is three seconds.'
+      let note = small ? 'The whole film. Tap it to look inside.' : 'The whole film, 14 minutes and 48 seconds of it. Each column of pixels is three seconds: point at one to look inside.'
       faint(1 - span(p, 0.42, 0.55), () => say(note, 0, box.y + box.h + 18, colors.soft))
 
       // where it heard words
@@ -415,8 +452,10 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
       let y = lerp(y0, y1, on)
       let light = ctx.createLinearGradient(0, y0, 0, y1)
       let color = lights[k].join(' ')
-      light.addColorStop(0, `rgb(${color} / ${strength})`)
-      light.addColorStop(1, `rgb(${color} / ${strength * 0.34})`)
+      // the clip you point at is the one that's lit
+      let glow = spot?.clip === undefined ? strength : spot.clip === k ? 0.9 : strength * 0.25
+      light.addColorStop(0, `rgb(${color} / ${glow})`)
+      light.addColorStop(1, `rgb(${color} / ${glow * 0.34})`)
       ctx.fillStyle = light
       ctx.beginPath()
       ctx.moveTo(x0, y0)
@@ -531,6 +570,16 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
     })
   }
 
+  /** What you point at: its place in the film, and that moment bigger. */
+  function drawSpot(p: number, spot: Spot) {
+    let film = strip(p)
+    let ink = colors.light ? colors.skyInk : colors.sky
+    if (filmLeft(p) > 0.5) fill(colors.red, whole({ x: inFilm(spot.at) - 1, y: film.y - 5, w: 2, h: film.h + 10 }))
+    if (spot.clip !== undefined) edge(ink, whole(clipBox(tracks(), spot.clip)), 2)
+    if (spot.still !== undefined) edge(ink, whole(cellBox(spot.still)), 2)
+    drawCloser(ctx, spot, { width, top: ceiling(p), bottom: height - foot() }, font, { edge: rgb(ink), onEdge: rgb(colors.crust), paper: rgb(colors.crust), text: rgb(colors.text) })
+  }
+
   /** What was wrong, marked where it was: peach until it's fixed, then green. */
   function drawFixes(p: number, t: Tracks, fixed: number[]) {
     let gone = 1 - span(p, 4.98, 5.08)
@@ -583,11 +632,18 @@ export function createStoryCanvas(canvas: HTMLCanvasElement, data: StoryData, sp
       colors = readColors()
     },
     draw(p: number) {
+      spot = under(p)
       ctx.clearRect(0, 0, width, height)
       drawCut(p)
       drawFilm(p)
       drawSpeech(p)
       drawWall(p)
+      if (spot) drawSpot(p, spot)
+    },
+    /** Points at a place in the picture, or at nothing. Says whether there's something there. */
+    point(p: number, to: typeof hand) {
+      hand = to
+      return !!under(p)
     },
     /** What it heard fills this box, while it's there. */
     speech(): Box {
