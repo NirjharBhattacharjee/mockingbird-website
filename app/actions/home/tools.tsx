@@ -54,7 +54,7 @@ export function Tools() {
         })}
       </fieldset>
       <div class="crew-rest">
-        <p>It also gets tips for each kind of video, and a check that everything works:</p>
+        <p>Two more look after the rest:</p>
         <Names tools={rest} />
       </div>
     </Section>
@@ -64,10 +64,10 @@ export function Tools() {
 function Names(handle: Handle<{ tools: Tool[] }>) {
   return () => (
     <ul class="crew-names">
-      {handle.props.tools.map(({ name, summary }) => (
+      {handle.props.tools.map(({ name, job, summary }) => (
         <li>
-          <a href={toolHref(name)} title={summary}>
-            {name}
+          <a href={toolHref(name)} title={`${name}: ${summary}`}>
+            {job}
           </a>
         </li>
       ))}

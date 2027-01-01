@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { SUMMARIES, listedTools, options, settings, settingsToFix, tool, tools } from './tools.ts'
+import { JOBS, SUMMARIES, listedTools, options, settings, settingsToFix, tool, tools } from './tools.ts'
 
 describe('the tools', () => {
   let described = Object.values(SUMMARIES).flatMap((group) => Object.entries(group))
@@ -18,6 +18,11 @@ describe('the tools', () => {
 
   it('are summed up in under 12 words', () => {
     for (let [name, summary] of described) assert.ok(summary.split(' ').length < 12, `${name}: ${summary}`)
+  })
+
+  it('each have a job in a few words, short enough for a phone', () => {
+    assert.deepEqual(Object.keys(JOBS).sort(), listedTools().sort(), 'give each tool a job in app/tools.ts')
+    for (let [name, job] of Object.entries(JOBS)) assert.ok(job.length <= 31, `${name}: ${job}`)
   })
 
   it('say which ones v1.0.0 lacks', () => {

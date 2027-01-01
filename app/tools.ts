@@ -69,6 +69,42 @@ export const SUMMARIES: Record<ToolGroup, Record<string, string>> = {
   },
 }
 
+/** What you'd have each one do, in a few of your own words: how the home page lists them. */
+export const JOBS: Record<string, string> = {
+  transcribe: 'Write down what’s said',
+  frames: 'Look at any moment',
+  scenes: 'Find every change of shot',
+  measure: 'Check a finished video',
+  edit: 'Cut and join clips',
+  pauses: 'Take out the pauses',
+  sync: 'Line up two cameras',
+  track: 'Follow a face or a logo',
+  effects: 'Blur, steady or slow down',
+  render: 'Make the video',
+  export: 'Finish it in another editor',
+  captions: 'Add captions',
+  dictionary_add: 'Teach it to spell a name',
+  dictionary_list: 'See the names it knows',
+  color_read: 'See the light in every shot',
+  color_grade: 'Grade a whole video',
+  color_match: 'Match a picture you like',
+  color_lut: 'Use a LUT',
+  color_notes: 'Remember what you like',
+  scopes: 'See if a shot is too dark',
+  audio_stats: 'Check the music isn’t too loud',
+  music: 'Make background music',
+  motion: 'Draw titles that move',
+  look: 'Choose a look first',
+  screen_frames: 'Save a still of a screen',
+  screen_changes: 'Find when a screen changed',
+  screen_watch: 'See a recording at a glance',
+  screen_privacy: 'Spot private details',
+  screen_normalize: 'Even out the frame rate',
+  screen_render: 'Zoom in on a screen',
+  guide: 'Get tips for your kind of video',
+  status: 'Check that it all works',
+}
+
 /** What v1.0.0 doesn't have. */
 const SINCE_V1 = ['color_grade', 'color_lut', 'color_match', 'color_notes', 'color_read']
 
@@ -94,6 +130,8 @@ export interface Tool {
   inputSchema: Schema
   group: ToolGroup
   summary: string
+  /** From JOBS. */
+  job: string
   isNew: boolean
 }
 
@@ -107,7 +145,7 @@ export const listedTools = (): string[] => listed.tools.map((tool) => tool.name)
 const all: Tool[] = TOOL_GROUPS.flatMap((group) =>
   Object.entries(SUMMARIES[group]).flatMap(([name, summary]) => {
     let found = listed.tools.find((tool) => tool.name === name)
-    return found ? [{ ...found, group, summary, isNew: SINCE_V1.includes(name) }] : []
+    return found ? [{ ...found, group, summary, job: JOBS[name], isNew: SINCE_V1.includes(name) }] : []
   }),
 )
 

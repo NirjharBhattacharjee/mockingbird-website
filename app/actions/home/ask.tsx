@@ -133,7 +133,19 @@ export function Ask() {
         </article>
       ))}
       <p class="ask-more">
-        Smaller jobs work too: <q>Cut the pauses and add captions</q>, or <q>Add calm background music under the talking</q>.
+        Smaller jobs work too:{' '}
+        <a href="/docs/make/cut-pauses" class="link">
+          Cut the long pauses
+        </a>
+        ,{' '}
+        <a href="/docs/make/captions" class="link">
+          add captions
+        </a>{' '}
+        or{' '}
+        <a href="/docs/make/background-music" class="link">
+          put calm music under the talking
+        </a>
+        .
       </p>
     </Section>
   )
