@@ -43,6 +43,8 @@ function run(dock: HTMLElement, signal: AbortSignal) {
     for (let [i, { from, to }] of clips.entries()) {
       links[i].style.left = `${along(from, end) * 100}%`
       links[i].style.width = `${along(to - from, end) * 100}%`
+      // its name hangs over it from the side that has the room
+      links[i].toggleAttribute('data-late', from > end / 2)
     }
     total.textContent = timecode(seconds)
     show()

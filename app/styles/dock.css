@@ -138,10 +138,8 @@ html[data-flying] .dock {
   z-index: 1;
 }
 /* the name of the one you point at, over it, and of the one you drag through */
-.dock-clip:focus-visible::after,
-.dock[data-dragging] .dock-clip[aria-current]::after,
-.dock:not([data-dragging]) .dock-clip:hover::after {
-  content: attr(data-name) / "";
+.dock-clip::after {
+  width: max-content;
   position: absolute;
   bottom: calc(100% + 14px);
   left: 0;
@@ -152,7 +150,11 @@ html[data-flying] .dock {
   white-space: nowrap;
   pointer-events: none;
 }
-.dock-clip:nth-last-of-type(-n + 3)::after {
+.dock-clip:is(:focus-visible, .dock[data-dragging] [aria-current])::after,
+.dock:not([data-dragging]) .dock-clip:hover::after {
+  content: attr(data-name) / "";
+}
+.dock-clip[data-late]::after {
   right: 0;
   left: auto;
 }
@@ -193,6 +195,20 @@ html[data-flying] .dock {
   }
 }
 @media (max-width: 599px) {
+  html:has(.dock) {
+    --dock: 2.25rem;
+  }
+  .dock-clip {
+    inset-block: 7px 4px;
+  }
+  .dock-play svg {
+    width: 12px;
+    height: 12px;
+  }
+  /* a finger hides what's right over it */
+  .dock-clip::after {
+    margin-bottom: 1.25rem;
+  }
   .dock-time {
     display: none;
   }
