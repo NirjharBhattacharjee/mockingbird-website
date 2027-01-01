@@ -1,0 +1,23 @@
+{
+  "alt": "The Hex page: seven hexagons of coloured pixels that push the colour of the shadows, midtones and highlights, next to a waveform",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "5d2b6059",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADQBACdASogABQAPt1kqE+opSOiKAqpEBuJZQDA3DX5z5gQwVLyxkVaWiVBtYceAAD+7u3nwPmZNtp19ZIM63CIYR1GtTRiTyMuGbzDoeI6FcACUfiKgtJ/dxhFYvWK2AuO4Xkm4m/VglW9vEQIX4pShPcUb/3xjnwjZYIlbWbKj+gWxUAAAA==",
+    "latte": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAADQBACdASogABQAPt1kqE+opSOiKAqpEBuJZQDBkDX2hKX1TE3oFPZAyHYiz4XAAAD+8BnZVW02PvTNF91Y3MS1vJu/a7/2vQAJv2hEOFjvW/iKjtuuVXEitQn7XSHv+wnaLAiTRhv8UKHGqory7MBfCS08mf6zk6sNq533MeXHmd1l+bus5HvQITR+zvALrbdQAAAA"
+  }
+}

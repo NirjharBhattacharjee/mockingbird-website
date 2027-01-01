@@ -1,0 +1,23 @@
+{
+  "alt": "The Finish page: film grain, halation, bloom, diffusion, vignette and sharpening, next to a waveform",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "d50a1a8a",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwBACdASogABQAPt1ep04opSOiKA1REBuJZQDI1EftvLKZaoh/qDJATAaZdmaYAP7xHxWg/mRa6lUnQAvfyD8RgVAQ6AheQmXNJZgpWHhNqopbC1dFy8EQk/6MC31BnN9WWj3SSSbvQRF5E6drjZerOdyxIEMoS7QrCAXZ0U9GC/Uo4osAAA==",
+    "latte": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASogABQAPt1gp04opaOiKA1REBuJZQDNhEf/9KJWYvX3rnbY/tzt24AA/vAZ2VVtNj70zTHjHuKqkzW/7z0n5NYnGyRlM6/iJyLXOYJ2WRtTVIpK0mNzWoouaejIoeEGbChxqqLP/KZA4WWM59GWL7TN2YN9cccqQOj8UIrK5FGjYAAA"
+  }
+}
