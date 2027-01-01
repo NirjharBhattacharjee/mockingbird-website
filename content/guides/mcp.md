@@ -117,4 +117,5 @@ Or put this in the file where your agent keeps its servers:
 
 - [Edit video with Claude Code](/edit-video-with-claude-code)
 - [Edit video with Codex, Cursor, Gemini CLI or OpenCode](/edit-video-with-codex-cursor-gemini-opencode)
+- [Open source AI video editors, compared](/open-source-ai-video-editor)
 - [Connect any agent, step by step](/docs/start/connect)

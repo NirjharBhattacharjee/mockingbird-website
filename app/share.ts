@@ -78,6 +78,20 @@ export const SHARES = {
     credit: 'charge',
     alt: 'Video tools over MCP, over the editor while an agent uses its tools for music, the edit and a draft',
   },
+  opensource: {
+    title: 'Open source AI editors',
+    line: 'Nine, with their sources',
+    picture: 'spring',
+    credit: 'spring',
+    alt: 'Open source AI editors, over mockingbird’s editor with a finished piece cut from Spring',
+  },
+  local: {
+    title: 'AI editing without uploads',
+    line: 'What stays, what goes out',
+    picture: 'captions',
+    credit: 'tears',
+    alt: 'AI editing without uploads, over the editor’s list of every word in a video',
+  },
 } satisfies Record<string, Share>
 
 export type ShareName = keyof typeof SHARES

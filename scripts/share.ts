@@ -42,6 +42,8 @@ const PIECES: Record<ShareName, Piece[]> = {
   claude: [{ from: [560, 130, 2640, 1700], to: [470, 90, 900], breaks: 130 }],
   agents: [{ from: [2105, 130, 1095, 1080], to: [540, 0, 660], breaks: 130 }],
   mcp: [{ from: [560, 130, 2640, 1700], to: [470, 90, 900], breaks: 130 }],
+  opensource: [{ from: [560, 130, 2640, 1700], to: [470, 90, 900], breaks: 130 }],
+  local: [{ from: [560, 130, 2640, 1700], to: [470, 90, 900], breaks: 130 }],
 }
 
 const cells = (word: string, size: number) => {

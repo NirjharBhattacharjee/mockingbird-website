@@ -87,7 +87,7 @@ Make a 25 second vertical short from the opening scene on the bridge, where they
 
 mockingbird edits on your own computer. The agent is a separate thing: the words and stills it asks for go to whoever runs its model, and it may need a plan or a key. Google asks for a paid key, or Gemini Code Assist Standard or Enterprise, for Gemini CLI.
 
-OpenCode can also use a model that runs on your own computer. Then the words and stills stay there too.
+OpenCode can also use a model that runs on your own computer. Then [the words and stills stay there too](/local-ai-video-editor).
 
 ## Next
 
