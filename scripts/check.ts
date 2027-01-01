@@ -25,6 +25,9 @@ const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 // the home page gets every width; the others the two that break first
 const WIDTHS = { home: [320, 390, 768, 1440], other: [320, 1440] }
 
+// what it's busy with, for when it gets stuck there
+let doing = 'starting the site'
+
 const problems = new Map<string, Set<string>>()
 function problem(where: string, what: string) {
   if (!problems.has(what)) problems.set(what, new Set())
@@ -109,6 +112,7 @@ async function visit(chrome: Browser, site: string, { path, width, flavour }: { 
 async function visitMoved(chrome: Browser, site: string) {
   let page = await chrome.newPage()
   for (let path of movedPaths()) {
+    doing = `following the old address ${path}`
     let to = movedTo(path)!
     // where it goes on another site isn't ours to open
     if (!to.startsWith('/')) continue
@@ -118,46 +122,58 @@ async function visitMoved(chrome: Browser, site: string) {
     }
   }
   await page.close()
+  doing = 'asking for a page that was never there'
   let nowhere = await fetch(`${site}/docs/nowhere`)
   if (nowhere.status !== 404 || !(await nowhere.text()).includes('content="noindex"')) problem('/docs/nowhere', "isn't answered with the 404 page")
 }
 
 /** Uses the home page with motion on: the pixels, the flavour button, and a link that swaps the page in place. */
 async function useHome(chrome: Browser, site: string) {
+  doing = 'opening the home page with motion on'
   let context = await chrome.newContext({ viewport: { width: 1440, height: 900 } })
   let page = await context.newPage()
   page.on('pageerror', (error) => problem('using /', `error: ${error.message}`))
   await page.goto(site, { waitUntil: 'load' })
   let works = (what: string, test: () => boolean) => page.waitForFunction(test, undefined, { timeout: 10_000 }).catch(() => problem('using /', what))
 
+  doing = 'looking at the pixel background'
   await works('the pixel background stays empty', () => {
     let canvas = document.querySelector('canvas')
     let data = canvas?.width ? canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data : undefined
     return new Set(data && new Uint32Array(data.buffer)).size > 3
   })
+  doing = 'pressing the flavour button'
   let flavour = await page.evaluate(() => document.documentElement.dataset.flavor)
   await page.locator('button[aria-keyshortcuts="t"]').first().click()
   await page
     .waitForFunction((before) => document.documentElement.dataset.flavor !== before, flavour, { timeout: 5000 })
     .catch(() => problem('using /', "the flavour button doesn't change the flavour"))
 
+  doing = 'following the link to the docs'
   await page.evaluate(() => Object.assign(window, { stayed: true }))
   await page.locator('a[href="/docs"]').first().click()
   await works("the link to the docs doesn't open them in place", () => location.pathname === '/docs' && !!document.querySelector('article') && 'stayed' in window)
+  doing = 'closing the home page'
   await context.close()
 }
 
 const began = performance.now()
+setTimeout(() => {
+  console.log(`Stuck for too long while ${doing}.`)
+  process.exit(1)
+}, 180_000).unref()
 const { values, positionals: only } = parseArgs({ allowPositionals: true, options: { dist: { type: 'boolean' }, url: { type: 'string' } } })
 const site = values.url ? { url: new URL(values.url).origin, stop() {} } : values.dist ? serveFiles() : await startSite()
 const chrome = await openChrome()
 let pages: string[] = []
 try {
+  doing = 'following the links'
   pages = await crawl(site.url, only.length ? only : ['/'])
   if (only.length) pages = pages.filter((path) => only.includes(path))
   let visits = pages.flatMap((path) =>
     WIDTHS[path === '/' ? 'home' : 'other'].map((width, i) => ({ path, width, flavour: (i % 2 ? 'mocha' : 'latte') as Flavour })),
   )
+  doing = 'visiting the pages'
   await pool(visits, 6, (v) => visit(chrome, site.url, v))
   if (!only.length) await visitMoved(chrome, site.url)
   if (pages.includes('/')) await useHome(chrome, site.url)
