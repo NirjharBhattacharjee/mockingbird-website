@@ -15,10 +15,10 @@ export const editorSoon = RELEASE.editor ? '' : `The editor comes with the next 
 /** The same for the page of a tool that came after that release. */
 export const toolSoon = RELEASE.editor ? '' : `This tool comes with the next release. Version ${RELEASE.version} doesn’t have it yet.`
 
-/** And for a page about a job that needs those tools. */
+/** And for a job that goes better with those tools: grading. */
 export const colourSoon = RELEASE.editor
   ? ''
-  : `The tools that match shots and grade a whole video come with the next release. Version ${RELEASE.version} doesn’t have them yet.`
+  : `Version ${RELEASE.version} grades one clip at a time: it fixes what’s dark, flat or washed out, and can put the same look on each. The tools that match all the shots in one go, or take the colours from a picture, come with the next release.`
 
 /** The same beside the first screen's buttons, after "Version 1.0.0 is out". */
 export const outToday = RELEASE.editor
