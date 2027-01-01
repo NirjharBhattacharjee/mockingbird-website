@@ -11,9 +11,6 @@ import { router } from './router.ts'
 import { SHARES } from './share.ts'
 import { soundNames } from './sounds.ts'
 
-/** No page shows it yet, but one being written will. Take it off here then. */
-const KEPT = ['fixes']
-
 const html = (await Promise.all(sitePages().map(async (path) => (await router.fetch(new URL(path, 'http://localhost'))).text()))).join('\n')
 // what asks for a picture besides a page: a share picture, and a film for its poster
 const asked = [...Object.values(SHARES).map((share) => share.picture), ...filmNames().map((name) => `${name}-poster`)]
@@ -31,7 +28,7 @@ describe('nothing left behind', () => {
   it('shows every picture in content/media', () => {
     none(
       pictureNames().filter(
-        (name) => !KEPT.includes(name) && !asked.includes(name) && !html.includes(`data-picture="${name}"`) && !filesOf(name).some((file) => html.includes(file)),
+        (name) => !asked.includes(name) && !html.includes(`data-picture="${name}"`) && !filesOf(name).some((file) => html.includes(file)),
       ),
     )
   })
