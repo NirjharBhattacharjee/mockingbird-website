@@ -28,14 +28,14 @@ export function HomePage() {
       <main id="main" tabIndex={-1}>
         <Top />
         <Edit />
-        <Hands />
-        <Colour />
-        <Shorts />
         <Ask />
+        <Shorts />
+        <Colour />
         <Motion />
-        <Tools />
-        <Agents />
+        <Hands />
         <Flavours />
+        <Agents />
+        <Tools />
         <Local />
         <Install />
         <Questions />

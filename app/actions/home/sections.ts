@@ -8,25 +8,27 @@ export interface SectionInfo {
   label: string
   /** The accent it's lit in, one of the flavour's colours. */
   hue: 'sky' | 'teal' | 'blue' | 'mauve' | 'lavender' | 'green' | 'peach' | 'yellow' | 'red'
-  /** What the pixels draw beside its heading: a shape in public/lib/shapes.ts. */
+  /** What the pixels draw there: a shape in public/lib/shapes.ts. Without one they scatter into the background. */
   shape?: string
+  /** It shows the editor's window, which comes with a later release (release.ts). */
+  editor?: boolean
 }
 
 export const SECTIONS = [
   { id: 'top', label: 'mockingbird', hue: 'sky' },
   { id: 'edit', label: 'One edit', hue: 'sky', shape: 'film' },
-  { id: 'hands', label: 'By hand', hue: 'lavender', shape: 'hands' },
+  { id: 'ask', label: 'What to ask', hue: 'blue' },
+  { id: 'shorts', label: 'Shorts', hue: 'mauve' },
   { id: 'colour', label: 'Colour', hue: 'peach', shape: 'wheel' },
-  { id: 'shorts', label: 'Shorts', hue: 'mauve', shape: 'shorts' },
-  { id: 'ask', label: 'What to ask', hue: 'sky', shape: 'ask' },
-  { id: 'motion', label: 'Graphics', hue: 'red', shape: 'motion' },
+  { id: 'motion', label: 'Graphics', hue: 'red' },
+  { id: 'hands', label: 'The editor', hue: 'lavender', editor: true },
+  { id: 'flavours', label: 'Flavours', hue: 'mauve', editor: true },
+  { id: 'agents', label: 'Your agent', hue: 'lavender' },
   { id: 'tools', label: 'Tools', hue: 'teal', shape: 'pipeline' },
-  { id: 'agents', label: 'Your agent', hue: 'lavender', shape: 'agents' },
-  { id: 'flavours', label: 'Flavours', hue: 'mauve', shape: 'flavours' },
   { id: 'local', label: 'Stays local', hue: 'yellow', shape: 'lock' },
   { id: 'install', label: 'Install', hue: 'green', shape: 'terminal' },
-  { id: 'questions', label: 'Questions', hue: 'blue', shape: 'questions' },
-  { id: 'involved', label: 'Get involved', hue: 'red', shape: 'heart' },
+  { id: 'questions', label: 'Questions', hue: 'blue' },
+  { id: 'involved', label: 'Get involved', hue: 'red' },
   { id: 'fly', label: 'Fly', hue: 'blue', shape: 'road' },
 ] as const satisfies readonly SectionInfo[]
 
