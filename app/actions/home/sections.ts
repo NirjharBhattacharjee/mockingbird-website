@@ -19,7 +19,7 @@ export const SECTIONS = [
   { id: 'colour', label: 'Colour', hue: 'peach', shape: 'wheel' },
   { id: 'shorts', label: 'Shorts', hue: 'mauve', shape: 'shorts' },
   { id: 'ask', label: 'What to ask', hue: 'sky', shape: 'ask' },
-  { id: 'motion', label: 'Graphics', hue: 'red', shape: 'terminal' },
+  { id: 'motion', label: 'Graphics', hue: 'red', shape: 'motion' },
   { id: 'tools', label: 'Tools', hue: 'teal', shape: 'pipeline' },
   { id: 'agents', label: 'Your agent', hue: 'lavender', shape: 'bird' },
   { id: 'flavours', label: 'Flavours', hue: 'mauve', shape: 'wheel' },

@@ -7,10 +7,11 @@ import type { Role } from './palette.ts'
 import { type Cell, FONT, type Layer, type Shape, extrude, glyph, rasterize } from './shape-kit.ts'
 import { ask } from './shapes/ask.ts'
 import { hands } from './shapes/hands.ts'
+import { motion } from './shapes/motion.ts'
 import { shorts } from './shapes/shorts.ts'
 
 /** The shapes with a file of their own. */
-export const SHAPES: Record<string, Shape> = { ask, hands, shorts }
+export const SHAPES: Record<string, Shape> = { ask, hands, motion, shorts }
 
 // Nerd Font (Font Awesome / Octicons) code points
 const ICON = {
@@ -24,7 +25,7 @@ const ICON = {
 
 /** Resolves once the shapes' glyphs can be drawn on a canvas. */
 export function loadShapeFonts(): Promise<unknown> {
-  return document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')).catch(() => {})
+  return Promise.all([document.fonts.load(`40px ${FONT}`, Object.values(ICON).join('')), document.fonts.load(`800 40px ${FONT}`, '{}?')]).catch(() => {})
 }
 
 const icon = (code: string, role: Role, scale = 0.86): Layer => ({
@@ -126,6 +127,7 @@ export const AMBIENT: Record<string, Ambient> = {
   ask: 'flock',
   hands: 'rush',
   shorts: 'rush',
+  motion: 'rush',
 }
 
 /** The engine ring's radius, as a share of the shape: wide enough to clear the panel. */
