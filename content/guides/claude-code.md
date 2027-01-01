@@ -58,7 +58,7 @@ These give it the words, the stills and the checks. All three are open source:
 
 ## Set it up with mockingbird
 
-[Install mockingbird](/docs/start/install) with one line in a terminal. It needs about 3 GB, most of it for hearing speech.
+[Install mockingbird](/docs/start/install) with one line in a terminal. It needs about 3 GB of space.
 
 <!-- agent: Claude Code -->
 
@@ -76,7 +76,7 @@ Cut a 30-second vertical short with captions from campfire.mp4. Start on a line 
 
 ![A 30 second short, cut by Claude Code in a terminal](film:campfire-short)
 
-It took 4 minutes and 15 seconds. It read what’s said, picked a line that leaves a question open, and found every change of shot so that faces stay in the frame. Then it measured its own video, found a quarter of a second of black, took that out and made it again.
+It took 4 minutes and 15 seconds. It read what’s said, picked a line that leaves a question open, and found where the shots change, so that faces stay in the frame. Then it measured its own video, found a quarter of a second of black, took that out and made it again.
 
 “Move the captions lower so they don’t cover her mouth” was the only thing we had to add. That took a minute. [Read the whole conversation](/#today).
 

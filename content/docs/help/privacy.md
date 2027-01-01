@@ -41,6 +41,14 @@ export DO_NOT_TRACK=1
 
 To keep it that way, put the two lines in `~/.zshrc` on a Mac or `~/.bashrc` on most Linux computers. Other programs read `DO_NOT_TRACK` too, as a request not to track you.
 
+Codex doesn't pass those lines on to mockingbird. If you use Codex, add this at the end of `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.mockingbird.env]
+ORT_DISABLE_TELEMETRY = "1"
+DO_NOT_TRACK = "1"
+```
+
 ## What it reads and keeps
 
 - **Your footage** is read where it is, and never changed or moved.

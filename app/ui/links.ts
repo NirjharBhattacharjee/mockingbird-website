@@ -41,5 +41,6 @@ export const install = {
     'Set up mockingbird on this computer by following',
     'https://raw.githubusercontent.com/NirjharBhattacharjee/mockingbird/main/docs/AGENT_INSTALL.md',
   ].join('\n'),
-  plugin: ['/plugin marketplace add NirjharBhattacharjee/mockingbird', '/plugin install mockingbird@mockingbird'].join('\n'),
+  // without #main, its guides would be the next release's, and name tools this one doesn't have
+  plugin: ['/plugin marketplace add NirjharBhattacharjee/mockingbird#main', '/plugin install mockingbird@mockingbird'].join('\n'),
 }

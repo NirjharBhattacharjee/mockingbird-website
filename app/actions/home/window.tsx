@@ -84,7 +84,7 @@ export function AppWindow() {
 
       {/* the bar under it */}
       <div class="live-bar" style={at([1066, 363.4, 518, 24], [16, 217.4, 358, 40])}>
-        <span class="live-large live-line">
+        <span class="live-large live-line" data-film-head="">
           <i class="live-done" />
           <i class="live-knob" />
         </span>
@@ -110,7 +110,7 @@ export function AppWindow() {
         <Toggle />
       </button>
       <div class="live-tracks" style={at([392, 586, 1208, 246], [88, 301.4, 286, 279.6])}>
-        <i class="live-head" />
+        <i class="live-head" data-film-head="" />
         <input data-film-scrub="" {...scrub} aria-hidden="true" tabIndex={-1} />
       </div>
       <FilmPlayer />

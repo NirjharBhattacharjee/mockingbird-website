@@ -16,7 +16,7 @@ const SYSTEMS: { id: string; label: string; first: string; also?: string; comman
   {
     id: 'mac',
     label: 'Mac',
-    first: 'Press Cmd+Space, type Terminal and press Enter. Paste this in the window that opens, and press Enter again.',
+    first: 'Press Cmd+Space, type Terminal and press Enter. Paste this in the window that opens, and press Enter again. It needs a Mac with an Apple chip (M1 or newer).',
     also: 'It gets its parts with Homebrew, a free program for installing others. If you don’t have that, it offers to get it first, which asks for your Mac’s password and adds 5 to 15 minutes.',
     command: install.script,
     prompt: '$',
@@ -25,7 +25,7 @@ const SYSTEMS: { id: string; label: string; first: string; also?: string; comman
   {
     id: 'linux',
     label: 'Linux',
-    first: 'Get git, curl, unzip and ffmpeg 8 or newer with your package manager. Then open a terminal, paste this and press Enter.',
+    first: 'Get git, curl, unzip and ffmpeg (6 or newer) with your package manager. Then open a terminal, paste this and press Enter.',
     command: install.script,
     prompt: '$',
     prints: ['tools: Bun, ffmpeg', CODE, 'dependencies', 'models', 'Chrome'],
@@ -83,8 +83,8 @@ export function Install() {
                 </Step>
                 <Step title="Connect your agent" command={install.setup} prompt={prompt}>
                   <p>
-                    Open a new terminal window for this. It finds the agents you have, and asks if it may add itself. Press Enter for yes. Then close your
-                    agent and open it again.
+                    Open a new terminal window for this{id === 'linux' && ' (on Ubuntu and Debian, log out and in again first)'}. It finds the agents you
+                    have, and asks if it may add itself. Type y and press Enter. Then close your agent and open it again.
                   </p>
                 </Step>
                 <Step title="Check it" command="mockingbird doctor" prompt={prompt} after={id === 'mac' && <Doctor />}>

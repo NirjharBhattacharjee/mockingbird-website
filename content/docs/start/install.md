@@ -12,7 +12,7 @@ You paste one command, then tell mockingbird which agents may use it. It usually
 ## What you need
 
 - **An agent** on this computer, such as Claude Code, Codex, Cursor or Gemini CLI. mockingbird has no AI of its own. If you don't have one, [get Claude Code first](claude-code.md).
-- **A computer** that's a Mac, Linux, or Windows on an ordinary PC (not ARM).
+- **A computer**: a Mac with an Apple chip (M1 or newer), Linux, or Windows on an ordinary PC (not ARM).
 - **About 3 GB** of free space.
 
 On Linux, install git, curl, unzip and ffmpeg with your package manager first. [System requirements](requirements.md) has the details for each computer.
@@ -66,13 +66,13 @@ mockingbird models pull chrome
 
 ## 2. Connect your agent
 
-Open a new terminal window, so that it knows the new command. Then type:
+Open a new terminal window, so that it knows the new command. On Ubuntu and Debian, log out and in again first. Then type:
 
 ```sh
 mockingbird setup
 ```
 
-It finds Claude Code, Cursor, Codex, Gemini CLI and VS Code, says which of them you have, and asks if it may add itself. Press Enter for yes. Then close your agent and open it again, because most agents only look for new tools when they start.
+It finds Claude Code, Cursor, Codex, Gemini CLI and, on a Mac, VS Code. It says which of them you have, and asks if it may add itself. Type `y` and press Enter. Then close your agent and open it again, because most agents only look for new tools when they start.
 
 For OpenCode, any other agent, or the lines to add by hand, see [Connect your agent](connect.md).
 
@@ -106,6 +106,8 @@ mockingbird uninstall
 ```
 
 It lists what it will delete, and asks first. Your recordings, your edits and your finished videos stay, and so do ffmpeg and the other programs it used. If you installed it with Homebrew, run `brew uninstall mockingbird` afterwards.
+
+On Windows, and on many Linux computers, version 1.0.0's `uninstall` [stops before it starts](../help/troubleshooting.md#executable-not-found-in-path). There you delete a few folders by hand.
 
 ## Where to go next
 

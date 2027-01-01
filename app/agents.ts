@@ -53,13 +53,13 @@ export const AGENTS: Agent[] = [
     where: 'In a terminal. It finds Gemini CLI and asks before it adds itself.',
     command: install.setup,
     byHand: { where: 'In `~/.gemini/settings.json`:', code: json({ mcpServers: { mockingbird: { ...server, timeout: DAY * 1000 } } }) },
-    editor: `${inEditor} Google asks for a paid API key, or Gemini Code Assist Standard or Enterprise.`,
+    editor: `${inEditor} Google asks for a paid API key, unless you already have Gemini Code Assist Standard or Enterprise.`,
   },
   {
     name: 'OpenCode',
     logo: { file: 'opencode', plain: true },
     where: 'In a terminal.',
-    command: 'opencode mcp add mockingbird -- mockingbird mcp',
+    command: 'opencode mcp add mockingbird --global -- mockingbird mcp',
     editor: inEditor,
   },
   {
