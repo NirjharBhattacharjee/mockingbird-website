@@ -79,7 +79,7 @@ describe('blocks on a docs page', () => {
 
   it('lists every tool with something to say, from its own page', async () => {
     let { html } = await renderMarkdown('<!-- tools -->')
-    assert.match(html, /id="render">.*?data-text>Show me a draft\.<\/span><\/button>/)
+    assert.ok(html.split('id="render"')[1].includes(`data-text>${toolAsk('render')}</span></button>`))
     for (let name of listedTools()) assert.ok(toolAsk(name), `content/docs/tools/${name}.md needs an ask block`)
   })
 
