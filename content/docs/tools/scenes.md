@@ -60,6 +60,6 @@ threshold: How different two pictures must be to count as a cut. Lower finds mor
 
 ## Next
 
-- [See what's in a video](index.md#frames)
-- [Check a finished video](index.md#measure)
-- [Build and change the cut](index.md#edit)
+- [See what's in a video](frames.md)
+- [Check a finished video](measure.md)
+- [Build and change the cut](edit.md)

@@ -72,6 +72,6 @@ Your agent doesn't have to start from nothing. mockingbird's plugin has five rea
 
 ## Next
 
-- [Put it under the video](index.md#edit)
-- [Check that it isn't too loud](index.md#audio_stats)
-- [Make the video](index.md#render)
+- [Put it under the video](edit.md)
+- [Check that it isn't too loud](audio_stats.md)
+- [Make the video](render.md)

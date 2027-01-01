@@ -47,7 +47,7 @@ The line to read is "between phrases". In the gaps, the music is only 1.5 dB qui
 
 Now it measures 10.3 dB under the voice. That's still short of 18, but this scene has sounds of its own between the lines. With no music at all it measures 13.6.
 
-It finds a beat too. For the piece on [the `music` page](index.md#music):
+It finds a beat too. For the piece on [the `music` page](music.md):
 
 ```result
 beat: 76.0 BPM, one every 0.790 s from 0:00.77 (steadiness 0.87)
@@ -71,12 +71,12 @@ It measures the whole file unless you ask for a part: "only check the intro" (`f
 ## Good to know
 
 - It took 1 to 2 seconds for a minute of video.
-- It only measures. Your agent fixes what it finds, by changing the music's volume or adding an [effect](index.md#effects) such as `denoise`.
+- It only measures. Your agent fixes what it finds, by changing the music's volume or adding an [effect](effects.md) such as `denoise`.
 - To find the beat, give it the song itself. Talking over the song hides the beat.
 - In a song, the noise floor says little. Music that never stops has no quiet part to measure.
 
 ## Next
 
-- [Make background music](index.md#music)
-- [Effects for picture and sound](index.md#effects)
-- [Check a finished video](index.md#measure)
+- [Make background music](music.md)
+- [Effects for picture and sound](effects.md)
+- [Check a finished video](measure.md)

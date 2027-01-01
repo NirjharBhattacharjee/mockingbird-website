@@ -55,6 +55,6 @@ path: The video to look in.
 
 ## Next
 
-- [Effects for picture and sound](index.md#effects)
-- [See what's in a video](index.md#frames)
-- [Build and change the cut](index.md#edit)
+- [Effects for picture and sound](effects.md)
+- [See what's in a video](frames.md)
+- [Build and change the cut](edit.md)

@@ -52,6 +52,6 @@ It compares the first two minutes of each recording. If one was started much lat
 
 ## Next
 
-- [Cut between them](index.md#edit)
-- [Check how it sounds](index.md#audio_stats)
-- [See what's in a video](index.md#frames)
+- [Cut between them](edit.md)
+- [Check how it sounds](audio_stats.md)
+- [See what's in a video](frames.md)

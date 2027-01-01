@@ -34,7 +34,7 @@ Five requests, one after another. The pictures are the editor's timeline after e
 Make a short scene from ~/Movies/fireside.mp4. Use the line about the blade, the "fool" line, and the part where she's looking for a dragon.
 ```
 
-Your agent has [the words with their times](index.md#transcribe), so it knows where each line starts and ends. It adds three clips:
+Your agent has [the words with their times](transcribe.md), so it knows where each line starts and ends. It adds three clips:
 
 ```call
 { "edit": { "project": "~/Movies/fireside/project.json", "ops": [
@@ -117,7 +117,7 @@ The captions are made from the cut itself, so they stay right when you change it
 Put quiet music under it, and turn it down while they talk.
 ```
 
-Your agent makes the piece with [`music`](index.md#music), then lays it under the whole video. `volume` is how loud it is, and `duck` turns it down under the voices:
+Your agent makes the piece with [`music`](music.md), then lays it under the whole video. `volume` is how loud it is, and `duck` turns it down under the voices:
 
 ```call
 { "edit": { "project": "~/Movies/fireside/project.json", "ops": [
@@ -135,7 +135,7 @@ a1  0:00.00  audio evening.wav volume 0.15 duck
 
 ![Three clips, their voices, music and captions](shot:docs-edit-5)
 
-Now [`render`](index.md#render) can make the video.
+Now [`render`](render.md) can make the video.
 
 ## What else you can ask for
 
@@ -147,7 +147,7 @@ Now [`render`](index.md#render) can make the video.
 | "Let me hear him before I see him" | Starts a clip's sound ahead of its picture |
 | "Show the product while I talk about it" | Lays a picture or a second video over the voice |
 | "Put the title 'Part two' at the top" | Adds text, in a font you pick |
-| "Make this clip warmer" | Puts an [effect](index.md#effects) on it |
+| "Make this clip warmer" | Puts an [effect](effects.md) on it |
 | "Both speakers should be equally loud" | Evens out the recordings |
 | "It's Gatekeepers, with a capital G" | Fixes a word that was heard wrong, everywhere |
 | "Try another version with a faster start" | Copies the edit and changes the copy |
@@ -167,6 +167,6 @@ The edit itself is a small file, `project.json`. It says what goes where, and ne
 
 ## Next
 
-- [Make the video](index.md#render)
-- [Cut the pauses out](index.md#pauses)
+- [Make the video](render.md)
+- [Cut the pauses out](pauses.md)
 - [See each change in the editor](../editor/index.md)

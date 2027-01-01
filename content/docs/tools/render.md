@@ -24,7 +24,7 @@ Let me hear just the sound. I want to check the music.
 
 ## A real run
 
-This is the 23-second scene built on [the `edit` page](index.md#edit): three clips, captions and music.
+This is the 23-second scene built on [the `edit` page](edit.md): three clips, captions and music.
 
 ```call
 { "render": { "project": "~/Movies/fireside/project.json", "draft": true } }
@@ -64,7 +64,7 @@ The third row is quicker because mockingbird keeps the parts it has already draw
 - **Only the sound.** "Just the sound" is the quickest way to check music and voices (`soundOnly`).
 - **How loud.** Videos come out near -14 LUFS, the level YouTube, Shorts, Reels and TikTok play at. "Make it -23 for TV" changes that. It's kept with the edit.
 
-Everything else, such as captions, crops, music and effects, belongs to [the edit](index.md#edit). The options below also let your agent make a video from one recording in a single go, without a project.
+Everything else, such as captions, crops, music and effects, belongs to [the edit](edit.md). The options below also let your agent make a video from one recording in a single go, without a project.
 
 <!-- options: render
 soundOnly: The sound by itself, to check the mix without waiting for the picture.
@@ -90,6 +90,6 @@ captionStyle: How the captions and titles look. One of four styles, or your own 
 
 ## Next
 
-- [Check a finished video](index.md#measure)
-- [Take the edit to Final Cut, Resolve or Premiere](index.md#export)
-- [Build and change the cut](index.md#edit)
+- [Check a finished video](measure.md)
+- [Take the edit to Final Cut, Resolve or Premiere](export.md)
+- [Build and change the cut](edit.md)
