@@ -1,5 +1,6 @@
 import { Dock } from '../../ui/dock.tsx'
 import { Footer, Nav } from '../../ui/layout.tsx'
+import { versioned } from '../../versioned.ts'
 import { Document } from '../document.tsx'
 import { Pictures } from '../public/pictures.tsx'
 import { PixelField } from '../public/pixel-field.tsx'
@@ -23,7 +24,7 @@ export function HomePage() {
   return () => (
     <Document>
       <Nav home />
-      <PixelField birdSrc="/brand/logo.png" />
+      <PixelField birdSrc={versioned('/brand/logo.webp')} />
       <main id="main" tabIndex={-1}>
         <Top />
         <Edit />

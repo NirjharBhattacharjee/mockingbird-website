@@ -59,6 +59,8 @@ function run(dock: HTMLElement, signal: AbortSignal) {
 
   function show() {
     frame = 0
+    // a link to a section scrolls before the page is measured
+    if (!clips.length) return
     // scrolled before it was first measured, which shows it too
     if (!clips.length) return
     let y = scrollY

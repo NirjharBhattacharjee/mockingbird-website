@@ -6,6 +6,7 @@ import { NavGround } from '../actions/public/nav-ground.tsx'
 import { CREDITS } from '../credits.ts'
 import { guides } from '../guides.ts'
 import { RELEASE, whatsOut } from '../release.ts'
+import { versioned } from '../versioned.ts'
 import { links } from './links.ts'
 
 type Vars = Record<string, string>
@@ -68,7 +69,7 @@ export function Nav(handle: Handle<{ home?: boolean; current?: string }>) {
             class="pointer-events-auto flex min-h-11 items-center gap-2.5"
             aria-label="mockingbird home"
           >
-            <img src="/brand/logo.png" alt="" width="28" height="36" class="pixelated h-9 w-auto" />
+            <img src={versioned('/brand/logo.webp')} alt="" width="28" height="36" class="pixelated h-9 w-auto" />
             <span class="hidden text-[1.125rem] font-extrabold tracking-tight text-sky sm:inline">mockingbird</span>
           </a>
           <ul class="pointer-events-auto ml-auto flex items-center gap-1 sm:gap-3">

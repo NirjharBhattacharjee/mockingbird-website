@@ -4,7 +4,8 @@
 //   ```ask                       what you'd say to your agent
 //   ```reply                     what it says back, in Markdown
 //   ```call                      a tool it uses: { "pauses": { "path": "talk.mp4" } }
-//   ```result                    what the tool gives back
+//   ```result                    what the tool gives back. Both are for developers, so a docs page
+//                                folds them: what they show has to be said in the text as well
 //   ![caption](shot:editor)      a picture from content/media
 //   ![caption](sound:music-evening)   a sound to play, from content/sounds
 //   ![caption](film:sintel-trailer)   a film to play, from content/films, with its credit
@@ -50,8 +51,10 @@ const ask = (text: string) =>
 
 const reply = (markdown: string) => `<div class="reply"><p class="block-name">Your agent</p>${Bun.markdown.html(markdown)}</div>`
 
-const result = (text: string) =>
-  `<div class="result"><p class="block-name">What comes back</p><pre tabindex="0"><code>${escapeHtml(text)}</code></pre></div>`
+/** Something to open. It's drawn open, and a docs page closes it (app/docs-markdown.ts). */
+const fold = (kind: string, name: string, inner: string) => `<details class="fold ${kind}" open><summary>${name}</summary>${inner}</details>`
+
+const result = (text: string) => fold('result', 'What comes back', `<pre tabindex="0"><code>${escapeHtml(text)}</code></pre>`)
 
 /** JSON with what fits on a line kept on one. */
 export function tidy(value: unknown, indent = ''): string {
@@ -91,8 +94,8 @@ function call(text: string, problem: Problem): string {
     for (let key of Object.keys(given)) if (!Object.hasOwn(schema.properties ?? {}, key)) problem(`${name} has no option called ${key}`)
     for (let key of schema.required ?? []) if (!Object.hasOwn(given, key)) problem(`${name} needs ${key}`)
   }
-  let body = Object.keys(given).length ? `<pre tabindex="0"><code>${coloured(tidy(given))}</code></pre>` : ''
-  return `<div class="call"><p class="block-name">Your agent uses ${code(name)}</p>${body}</div>`
+  let body = Object.keys(given).length ? `<pre tabindex="0"><code>${coloured(tidy(given))}</code></pre>` : '<p>Only the name of the tool.</p>'
+  return fold('call', `What your agent sends to ${code(name)}`, body)
 }
 
 function option(one: ToolOption, id: string): string {
