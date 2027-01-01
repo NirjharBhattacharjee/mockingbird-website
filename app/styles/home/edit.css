@@ -79,6 +79,7 @@
     position: absolute;
     left: 0;
     display: block;
+    pointer-events: none;
   }
   /* 26 of the wordmark's pixels by 10 */
   html.js [data-live] .story-clock {
@@ -88,9 +89,12 @@
     height: calc(var(--cell) * 10);
   }
 
+  /* it's as tall as the longest of them, over the picture: only the words that
+     show take the pointer */
   html.js [data-live] .story-beats {
     position: relative;
     gap: 0;
+    pointer-events: none;
   }
   html.js [data-live] .story-beat {
     grid-area: 1 / 1;
@@ -102,6 +106,7 @@
   }
   html.js [data-live] .story-beat.on {
     opacity: 1;
+    pointer-events: auto;
     translate: none;
     transition: opacity 0.3s 0.1s, translate 0.3s 0.1s;
   }

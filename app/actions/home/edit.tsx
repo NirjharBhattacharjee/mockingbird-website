@@ -61,6 +61,7 @@ const FILES = {
   film: versioned('/media/story/film.webp'),
   picks: mediaUrl('picks', 1600, 'avif'),
   wall: { small: mediaUrl('wall', 1600, 'avif'), large: mediaUrl('wall', 2560, 'avif') },
+  closer: Array.from({ length: 16 }, (_, i) => versioned(`/media/story/closer-${String(i).padStart(2, '0')}.avif`)),
 }
 
 /**
