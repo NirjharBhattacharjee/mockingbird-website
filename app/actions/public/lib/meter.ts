@@ -5,7 +5,7 @@
 // touched, and a muted film moves it just the same.
 
 import { prefersReducedMotion } from './events.ts'
-import { type Levels, readLevels } from './levels.ts'
+import { type Levels, crossed, readLevels } from './levels.ts'
 
 /** What someone may lay along the bottom edge, px: the film's meter rises from behind it. */
 const EDGE = 44
@@ -33,6 +33,9 @@ function levelsFor(src: string): Promise<Levels> {
 export function createMeter(signal: AbortSignal) {
   let video: HTMLVideoElement | null = null
   let levels: Levels | null = null
+  let cuts: number[] = []
+  /** where the film was at the last frame, s */
+  let was = 0
   /** how much of the meter is the film's, 0 to 1 */
   let on = 0
   let heights = new Float32Array(0)
@@ -43,11 +46,21 @@ export function createMeter(signal: AbortSignal) {
     if (prefersReducedMotion() || !(target instanceof HTMLVideoElement) || !target.matches('[data-film-video]')) return
     if (target !== video) levels = null
     video = target
+    cuts = target.dataset.cuts?.split(' ').map(Number) ?? []
+    was = target.currentTime
     let its = await levelsFor(target.currentSrc).catch(() => null)
     if (video === target) levels = its
   }, { capture: true, signal })
 
   return {
+    /** The film's frame on the page, in the frame where the film cuts to its next clip. */
+    cut(): DOMRect | null {
+      if (!video || video.paused) return null
+      let from = was
+      was = video.currentTime
+      if (!crossed(cuts, from, was)) return null
+      return (video.closest('.live, .film-player') ?? video).getBoundingClientRect()
+    },
     /** How high each column is, in cells, and how loud, 0 to 1. `idle` is how much it idles without a film. */
     step(now: number, dt: number, cols: number, rows: number, cell: number, idle: number) {
       if (heights.length !== cols) {

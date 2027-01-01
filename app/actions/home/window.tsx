@@ -55,7 +55,7 @@ export function AppWindow() {
 
       {/* a hair wider than the preview, so none of the picture's own frame shows round the film */}
       <div class="live-film" style={at(1065.4, 71.5, 519.2, 292.4)}>
-        <video data-film-video="" playsInline preload="none" width={it.width} height={it.height} aria-label={it.title}>
+        <video data-film-video="" data-cuts={it.cuts?.join(' ')} playsInline preload="none" width={it.width} height={it.height} aria-label={it.title}>
           {sources(FILM)}
         </video>
         <FilmStart title={it.title} />

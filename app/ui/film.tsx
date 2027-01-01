@@ -99,7 +99,7 @@ export function Film(handle: Handle<FilmProps>) {
         <div class="film-player px-corners" data-state="poster">
           <div class="film-frame picture-frame" style={frame(name)}>
             <Poster name={`${name}-poster`} sizes={sizes} eager={eager} />
-            <video data-film-video="" {...shared}>
+            <video data-film-video="" data-cuts={it.cuts?.join(' ')} {...shared}>
               {inside}
             </video>
             <FilmStart title={it.title} />
