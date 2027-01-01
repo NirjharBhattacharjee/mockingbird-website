@@ -1,0 +1,23 @@
+{
+  "alt": "The New project window, with a field for its name",
+  "width": 3200,
+  "height": 2000,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "e5f48dd0",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASogABQAPt1epkyopSOiMAgBEBuJZwAAW+i3Ke2p87PfymvmgAD+7s1A1C65DYe8CzWiZyefJ8O93DlxtiAD7PeaOCh8P1VccZ27Nwv17a90j5w0krsLcdAHcAAAAA==",
+    "latte": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBACdASogABQAPt1ipk6opaMiKA1REBuJZwDO7EahbMTBi9i1AFG8AAD+JQj9iMK6hpdMEgXETBXasYLKXH9mHpu62OEIOYMM3Mo2NQFZthPuiioOPn/WRyvpdQS1omAp5tZbAAA="
+  }
+}

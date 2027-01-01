@@ -1,0 +1,23 @@
+{
+  "alt": "The finished trailer's timeline: captions and a title on top, 21 clips with pictures from the film, their voices as sound waves, and music underneath",
+  "width": 2624,
+  "height": 692,
+  "widths": [
+    800,
+    1600,
+    2400
+  ],
+  "folder": "shots",
+  "version": "025432ac",
+  "flavours": [
+    "mocha",
+    "macchiato",
+    "frappe",
+    "latte"
+  ],
+  "credit": "sintel",
+  "mosaic": {
+    "mocha": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAwCdASogAAgAPt1gqU2opaQiMAgBEBuJZwABHoMGOlETOswA/vrxT+e2InyfbWjmfMILT+twmWqjaJGEoTcgABB2AGUdGsAmfR6pFIUtuZssRENaUQAA",
+    "latte": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAwCdASogAAgALqVut1ujKKioiICkSygE6AIejql59UAA/vKFWqzDEC4QfwCv4L4FVa7Nzq6uKHyJAEusgewmm6x5hlwo6Og/lfxe1SX5GuQ09gtlEhv4zABnlYygAAA="
+  }
+}
