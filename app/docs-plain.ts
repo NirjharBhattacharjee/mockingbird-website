@@ -3,7 +3,7 @@
 // What a page draws (app/docs-blocks.tsx) is written out here as text.
 
 import { credit } from './credits.ts'
-import { type Problem, callOf, tidy, toolOptions } from './docs-blocks.tsx'
+import { callOf, tidy } from './docs-blocks.tsx'
 import { rewriteHref } from './docs-markdown.ts'
 import { DOC_GROUPS, type DocPage, docPages, toolAsk, toolHref } from './docs.ts'
 import { film, filmNames, filmUrl } from './films.ts'
@@ -12,13 +12,10 @@ import { media, mediaUrl, pictureNames, webpWidth } from './media.ts'
 import { pageUrl } from './pages.ts'
 import { colourSoon, editorSoon, whatsOut } from './release.ts'
 import { sound, soundUrl } from './sounds.ts'
-import { TOOL_GROUPS, type Tool, type ToolOption, tools } from './tools.ts'
+import { TOOL_GROUPS, type Tool, type ToolOption, settings, tool, tools } from './tools.ts'
 
 /** A page's address as Markdown: /docs/tools → /docs/tools.md, and #every-tool stays on the end. */
 export const plainHref = (href: string) => href.replace(/^(\/docs[^#]*)/, '$1.md')
-
-// a page's own test reports these (app/docs.test.ts)
-const ignore: Problem = () => {}
 
 const quote = (text: string) => text.replace(/^/gm, '> ').replace(/ +$/gm, '')
 const fence = (language: string, text: string) => `\`\`\`${language}\n${text}\n\`\`\``
@@ -73,7 +70,7 @@ function block(language: string, text: string): string {
 
 const text = (markdown: string, file: string) =>
   markdown
-    .replace(/<!--\s*options:\s*(\w+)([\s\S]*?)-->/g, (_, name: string, say: string) => optionLines(toolOptions(name, say, ignore) ?? []) || 'It has no options.')
+    .replace(/<!--\s*options:\s*(\w+)\s*-->/g, (_, name: string) => `## Every setting\n\n${optionLines(settings(tool(name)!))}`)
     .replace(/!\[([^\]]*)\]\(shot:([^)]+)\)/g, (_, words: string, name: string) => picture(words, name))
     .replace(/!\[([^\]]*)\]\(sound:([^)]+)\)/g, (_, words: string, name: string) => player(words, name))
     .replace(/!\[([^\]]*)\]\(film:([^)]+)\)/g, (_, words: string, name: string) => watch(words, name))

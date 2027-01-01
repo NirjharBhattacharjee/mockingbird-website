@@ -21,7 +21,7 @@ describe('the docs for agents', () => {
         '![A quiet tune](sound:music-evening)',
         '![A calm piece](film:spring-calm)',
         '> [!TIP]\n> Say how tight.',
-        '<!-- options: pauses\npath: The video to listen to.\n-->',
+        '<!-- options: pauses -->',
         '<!-- tools -->',
         '<!-- editor -->',
       ].join('\n\n'),
@@ -33,7 +33,7 @@ describe('the docs for agents', () => {
     assert.match(text, /\[Listen\]\(https:\/\/\S+\/media\/sounds\/music-evening\.m4a\?v=\w+\): A quiet tune/)
     assert.match(text, /\[Watch\]\(https:\/\/\S+\/media\/films\/spring-calm\.h264\.mp4\?v=\w+\): A calm piece \(30 seconds\)\. From \[Spring\].*CC BY 4\.0.*\n\nWhat happens in it: Mist/)
     assert.ok(text.includes('> **Tip:** Say how tight.'))
-    assert.match(text, /- `path` \(needed; text\): The video to listen to\./)
+    assert.match(text, /- `path` \(needed; text\): The video or sound file to listen to\./)
     assert.equal(text.includes('comes with the next release'), !RELEASE.editor)
     assert.ok(text.split('\n').find((line) => line.startsWith('- [`render`](https://'))?.endsWith(`. Say: "${toolAsk('render')}"`))
   })

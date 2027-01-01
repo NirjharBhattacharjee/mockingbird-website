@@ -42,13 +42,13 @@ speech: aim for 18 to 24; ducking lowers it further under words)
 (shortened)
 ```
 
-The line to read is "between phrases". In the gaps, the music is only 1.5 dB quieter than the voice, so the two are almost equally loud. Your agent turns the music down to 0.15 and lets it dip while someone speaks:
+In the gaps between the sentences, the music is only 1.5 dB quieter than the voice, so the two are almost equally loud. Your agent turns the music down to 0.15 and lets it dip while someone speaks:
 
 ![Music at 0.15, turned down under the voices. Every word is clear](sound:mix-right)
 
-Now it measures 10.3 dB under the voice. That's still short of 18, but this scene has sounds of its own between the lines. With no music at all it measures 13.6.
+Now it measures 10.3 dB under the voice. 18 is a good aim, but this scene has sounds of its own between the lines. With no music at all it measures 13.6.
 
-It finds a beat too. For the piece on [the `music` page](music.md):
+It finds a beat too. The piece on [the `music` page](music.md) has 76 beats a minute, and the first comes at 0.77 seconds. Your agent can put every cut on one.
 
 ```result
 beat: 76.0 BPM, one every 0.790 s from 0:00.77 (steadiness 0.87)

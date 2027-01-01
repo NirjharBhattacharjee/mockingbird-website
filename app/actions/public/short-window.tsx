@@ -27,6 +27,8 @@ function run(pair: HTMLElement, signal: AbortSignal) {
   }
 
   wide.muted = true
+  // the short's own controls do this for a keyboard
+  hole.parentElement!.addEventListener('click', () => short.click(), { signal })
   for (let type of ['play', 'pause', 'ended', 'seeked']) short.addEventListener(type, follow, { signal })
   // it may have been on its way somewhere else when the short stopped
   wide.addEventListener('seeked', () => short.paused && follow(), { signal })
