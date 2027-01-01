@@ -1,9 +1,8 @@
 import { unsafeHTML, type Handle } from 'remix/component'
 
-import { film, filmUrl } from '../films.ts'
 import type { Guide, GuideSection } from '../guides.ts'
-import { Film, posterUrl } from '../ui/film.tsx'
-import { JsonLd, article, videoObject } from '../ui/json-ld.tsx'
+import { Film } from '../ui/film.tsx'
+import { JsonLd, article, filmObject } from '../ui/json-ld.tsx'
 import { Footer, Nav } from '../ui/layout.tsx'
 import { Document } from './document.tsx'
 import { DocsActions } from './public/docs-actions.tsx'
@@ -19,15 +18,7 @@ export function GuidePage(handle: Handle<{ guide: Guide; sections: GuideSection[
     let films = sections.flatMap(({ parts }) => parts.flatMap((part) => (typeof part === 'string' ? [] : [part])))
     return (
       <Document title={guide.search} description={guide.description} path={guide.path}>
-        <JsonLd
-          data={[
-            article(guide),
-            ...films.map(({ film: name, caption }) => {
-              let { alt, seconds } = film(name)
-              return videoObject({ name: caption, description: alt, thumbnail: posterUrl(name), video: filmUrl(name, 'h264.mp4'), uploaded: '2027-01-01', seconds })
-            }),
-          ]}
-        />
+        <JsonLd data={[article(guide), ...films.map(({ film, caption }) => filmObject(film, caption))]} />
         <Nav />
         <main id="main" tabIndex={-1} class="guide page">
           <header class="guide-head">
