@@ -36,3 +36,21 @@ html.js .nav[data-over]:not([data-ground]) {
     display: none;
   }
 }
+
+/* the page for an address that isn't there */
+.not-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  min-height: 90svh;
+  padding-block: 9rem 5rem;
+}
+.not-found img {
+  width: min(56vw, 387px);
+  height: auto;
+}
+[data-flavor="latte"] .not-found img {
+  filter: drop-shadow(2px 0 0 var(--text)) drop-shadow(-2px 0 0 var(--text)) drop-shadow(0 2px 0 var(--text)) drop-shadow(0 -2px 0 var(--text));
+}

@@ -6,12 +6,20 @@ export function NotFoundPage() {
   return () => (
     <Document title="Page not found | mockingbird" noindex>
       <Nav />
-      <main class="mx-auto max-w-[1200px] px-4 pt-40 pb-40">
-        <h1 class="text-[38px] font-extrabold tracking-[-0.035em] text-text">There's no page here</h1>
-        <p class="mt-3 text-[17px] text-soft">
-          Check the address, or start from the <a class="link" href={links.docs}>user guide</a> or the{' '}
-          <a class="link" href="/">home page</a>.
-        </p>
+      <main class="not-found page">
+        <div>
+          <h1 class="section-title">There’s no page here</h1>
+          <p class="section-lede">The address may have changed, or have a letter wrong in it.</p>
+          <p class="section-actions">
+            <a class="btn-primary" href="/">
+              Home
+            </a>
+            <a class="btn-ghost" href={links.docs}>
+              Docs
+            </a>
+          </p>
+        </div>
+        <img src="/brand/logo.png" alt="" width="387" height="489" class="pixelated" />
       </main>
       <Footer />
     </Document>
